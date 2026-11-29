@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Noviembre de 2026
 
+**Flujos de actualización manual :** Active `x-dockge-update` para que Update ejecute hooks en contenedores, recree servicios en orden y compruebe disponibilidad con imágenes oficiales. No se ejecutan hooks de éxito tras fallar requisitos; los registros fallidos/interrumpidos exigen revisar la recuperación. Las actualizaciones por servicio, ImageWatcher y API/webhook no eluden el flujo. Las acciones explícitas de ciclo de vida conservan su significado; coordine las copias externas. [→](docs/update-workflows.es.md).
+
 **Instalación de componentes del host :** Instalar componentes del host desde Dockge: estado explícito, instalación/reparación y permisos en la interfaz, primer inventario inmediato. Sin comandos ni cambios Compose por parte del usuario. [→](docs/host-management.es.md).
 
 **Autoactualización protegida frente a ImageWatcher :** ImageWatcher sigue supervisando Dockge-Enhanced, pero excluye su imagen de las recreaciones automáticas y manuales, también como dependiente de un espacio de nombres de red. Utilice el mecanismo dedicado con su sidecar de recuperación. Se eliminan las actualizaciones de imagen pendientes antiguas para esta imagen; se mantiene la protección que bloquea reintentos de un digest fallido. [→](docs/self-update-recovery.es.md).
@@ -664,6 +666,8 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Guías: [Copias Restic y recuperación](docs/restic.es.md) · [Instalación y recuperación de Zerobyte](docs/zerobyte.es.md)
 
 ### Actualizaciones e ImageWatcher
+
+- Flujos manuales opcionales: hooks en contenedores, grupos ordenados, disponibilidad y registros de fallo. [→](docs/update-workflows.es.md).
 
 - **Comparar vulnerabilidades de imágenes** — Antes del despliegue, compare la imagen en ejecución con el destino actual de su tag: CVE ya no detectadas, nuevas y persistentes. Solo para administradores, bajo demanda y con confirmación; ambos análisis usan las mismas bases. Requiere escáner temporal, disco y descargas. No despliega ni cambia las actualizaciones automáticas; una CVE ausente no garantiza una corrección. Actualice también las instancias vinculadas.
 

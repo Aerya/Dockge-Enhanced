@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-11-29 — Flujos de actualización manual** — Active `x-dockge-update` para que Update ejecute hooks en contenedores, recree servicios en orden y compruebe disponibilidad con imágenes oficiales. No se ejecutan hooks de éxito tras fallar requisitos; los registros fallidos/interrumpidos exigen revisar la recuperación. Las actualizaciones por servicio, ImageWatcher y API/webhook no eluden el flujo. Las acciones explícitas de ciclo de vida conservan su significado; coordine las copias externas. [→](docs/update-workflows.es.md).
+
 > **Instalación de componentes del host** — Instalar componentes del host desde Dockge: estado explícito, instalación/reparación y permisos en la interfaz, primer inventario inmediato. Sin comandos ni cambios Compose por parte del usuario.
 
 

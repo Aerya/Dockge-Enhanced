@@ -1,0 +1,38 @@
+# Copy this extension into an existing, working Nextcloud Compose project.
+# Keep its existing services, volumes, networks, credentials and image tags.
+# Bind-mount update-workflow-nextcloud.sh read-only in app as
+# /opt/dockge/update-workflow.sh before enabling this workflow.
+# Make the source script executable and also bind-mount it read-only at
+# /docker-entrypoint-hooks.d/before-starting/90-dockge-maintenance.sh in app.
+x-dockge-update:
+  version: 1
+  services: [app, cron]
+  stop: [cron]
+  before:
+    - service: app
+      user: www-data
+      workingDir: /var/www/html
+      command: [sh, /opt/dockge/update-workflow.sh, before]
+      timeoutSeconds: 60
+  readiness:
+    app:
+      service: app
+      user: www-data
+      workingDir: /var/www/html
+      command: [sh, /opt/dockge/update-workflow.sh, ready]
+      timeoutSeconds: 300
+    cron:
+      service: cron
+      command: [sh, -ec, 'kill -0 1']
+      timeoutSeconds: 30
+  after:
+    - service: web
+      user: root
+      command: [sh, -ec, 'nginx -t && nginx -s reload']
+      timeoutSeconds: 30
+    - service: app
+      user: www-data
+      workingDir: /var/www/html
+      command: [sh, /opt/dockge/update-workflow.sh, after]
+      timeoutSeconds: 60
+# No automatic failure hook: an unsuccessful update needs inspection.

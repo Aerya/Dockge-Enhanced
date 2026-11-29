@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-11-29 — Manuelle Update-Workflows** — Mit `x-dockge-update` führt Stack-Update Container-Hooks, geordnete Neuerstellung und Bereitschaftsprüfungen mit offiziellen Images aus. Keine Erfolgs-Hooks nach fehlgeschlagenen Voraussetzungen; unterbrochene/fehlgeschlagene Journale verlangen Wiederherstellungsprüfung. Dienst-, ImageWatcher- und API/Webhook-Updates dürfen den Workflow nicht umgehen. Explizite Lebenszyklusaktionen behalten ihre Bedeutung; externe Backups müssen koordiniert werden. [→](docs/update-workflows.de.md).
+
 > **Host-Komponenten installieren** — Host-Komponenten direkt aus Dockge installieren: klarer Status, Installation/Reparatur und Berechtigungen in der Oberfläche, erstes Inventar startet sofort. Keine Benutzerbefehle oder Compose-Änderungen nötig.
 
 

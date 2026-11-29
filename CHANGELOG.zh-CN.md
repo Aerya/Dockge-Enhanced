@@ -1,5 +1,7 @@
 # Dockge Enhanced 更新日志
 
+**2026-11-29 — 手动更新工作流** — 通过 `x-dockge-update` 启用整栈 Update 的容器 hook、顺序重建与就绪检查，继续使用官方镜像。前置条件失败后不执行成功 hook；失败或中断记录要求先检查恢复状态。单服务、ImageWatcher 和 API/webhook 更新不可绕过已配置的工作流。显式生命周期操作保留原意；仍须协调外部备份。 [→](docs/update-workflows.zh-CN.md).
+
 > **安装主机组件** — 直接在 Dockge 中安装主机组件：明确状态、安装/修复及权限选择，立即启动首次清单采集。用户无需执行命令或修改 Compose。
 
 

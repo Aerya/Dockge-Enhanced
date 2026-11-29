@@ -78,6 +78,10 @@ jobs:
         if: steps.docs.outputs.docs_only != 'true'
         run: npx tsx --test backend/stack-file-history.test.ts common/env-form.test.ts frontend/src/configuration-tools-ui.test.js
 
+      - name: Tests des workflows de mise à jour manuelle
+        if: steps.docs.outputs.docs_only != 'true'
+        run: npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts
+
       - name: Tests de l’aperçu des versions d’images
         if: steps.docs.outputs.docs_only != 'true'
         run: npx tsx --test backend/watchers/image-version-preview.test.ts backend/watchers/image-version-registry.test.ts backend/watchers/trivy-comparison.test.ts backend/watchers/trivy-comparison-runner.test.ts

@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 2026 年 11 月
 
+**手动更新工作流 :** 通过 `x-dockge-update` 启用整栈 Update 的容器 hook、顺序重建与就绪检查，继续使用官方镜像。前置条件失败后不执行成功 hook；失败或中断记录要求先检查恢复状态。单服务、ImageWatcher 和 API/webhook 更新不可绕过已配置的工作流。显式生命周期操作保留原意；仍须协调外部备份。 [→](docs/update-workflows.zh-CN.md).
+
 **安装主机组件 :** 直接在 Dockge 中安装主机组件：明确状态、安装/修复及权限选择，立即启动首次清单采集。用户无需执行命令或修改 Compose。 [→](docs/host-management.zh-CN.md).
 
 **防止 ImageWatcher 重建自身 :** ImageWatcher 继续监控 Dockge-Enhanced，但不会自动或手动重建其镜像，也不会因网络命名空间依赖而重建它。请使用带恢复 sidecar 的专用自更新机制。该镜像已有的待处理镜像更新会被移除；失败摘要的自动重试保护保持不变。 [→](docs/self-update-recovery.zh-CN.md).
@@ -662,6 +664,8 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - 指南：[Restic 备份与恢复](docs/restic.zh-CN.md) · [Zerobyte 安装与恢复](docs/zerobyte.zh-CN.md)
 
 ### 更新与 ImageWatcher
+
+- 可选手动整栈更新工作流：容器 hook、有序服务组、就绪检查与失败记录. [→](docs/update-workflows.zh-CN.md).
 
 - **比较镜像漏洞** — 部署前比较运行中的镜像与其标签当前指向的目标：不再检测到、新增和持续存在的 CVE。仅管理员可在确认后按需执行；两次扫描使用相同数据库。需要临时扫描器、磁盘空间和下载。不会部署或改变自动更新；未检测到某项 CVE 不保证已修复。关联实例也需更新。
 

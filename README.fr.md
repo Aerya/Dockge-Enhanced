@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Novembre 2026
 
+**Workflows de mise à jour manuelle :** Activez `x-dockge-update` pour que Update exécute des hooks dans les conteneurs, recrée les services dans l’ordre et vérifie leur disponibilité avec les images officielles. Aucun hook de succès après un prérequis échoué ; les journaux interrompus/échoués exigent une inspection de récupération. Les mises à jour par service, ImageWatcher et API/webhook refusent de contourner le workflow. Les actions de cycle de vie explicites gardent leur sens ; coordonnez les sauvegardes externes. [→](docs/update-workflows.fr.md).
+
 **Installation des composants hôtes :** Installation des composants hôtes depuis Dockge : état explicite, installation/réparation et choix des permissions dans l’interface, premier inventaire lancé immédiatement. Aucune commande ni modification Compose demandée à l’utilisateur. [→](docs/host-management.fr.md).
 
 **Auto-mise à jour protégée contre ImageWatcher :** ImageWatcher continue de surveiller Dockge-Enhanced mais exclut son image des recréations automatiques et manuelles, y compris comme dépendant d’un namespace réseau. Utilisez le mécanisme dédié avec son sidecar de récupération. Les anciennes mises à jour d’image en attente sont retirées pour cette image ; la sécurité bloquant les nouvelles tentatives sur un digest en échec est conservée. [→](docs/self-update-recovery.fr.md).
@@ -663,6 +665,8 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Guides : [Sauvegardes et restauration Restic](docs/restic.fr.md) · [Installation et reprise Zerobyte](docs/zerobyte.fr.md)
 
 ### Mises à jour & ImageWatcher
+
+- Workflows manuels facultatifs : hooks conteneurs, groupes ordonnés, disponibilité et journaux d’échec. [→](docs/update-workflows.fr.md).
 
 - **Comparer les vulnérabilités des images** — Avant déploiement, comparez l’image exécutée à la cible actuelle de son tag : CVE non détectées dans la cible, nouvelles et persistantes. Réservé aux administrateurs, à la demande avec confirmation ; les deux scans utilisent les mêmes bases. Scanner temporaire, espace disque et téléchargements nécessaires. Aucun déploiement ni changement des mises à jour automatiques ; une CVE absente ne garantit pas un correctif. Mettez aussi les instances liées à jour.
 

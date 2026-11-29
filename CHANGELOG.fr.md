@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-11-29 — Workflows de mise à jour manuelle** — Activez `x-dockge-update` pour que Update exécute des hooks dans les conteneurs, recrée les services dans l’ordre et vérifie leur disponibilité avec les images officielles. Aucun hook de succès après un prérequis échoué ; les journaux interrompus/échoués exigent une inspection de récupération. Les mises à jour par service, ImageWatcher et API/webhook refusent de contourner le workflow. Les actions de cycle de vie explicites gardent leur sens ; coordonnez les sauvegardes externes. [→](docs/update-workflows.fr.md).
+
 > **Installation des composants hôtes** — Installation des composants hôtes depuis Dockge : état explicite, installation/réparation et choix des permissions dans l’interface, premier inventaire lancé immédiatement. Aucune commande ni modification Compose demandée à l’utilisateur.
 
 

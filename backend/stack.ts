@@ -50,6 +50,8 @@ import { prepareRollout, rolloutTransport, type ComposeRun } from "./service-rol
 import { rolloutStates } from "./rollout-recovery";
 import { stackMutation } from "./stack-mutation";
 import { tryReserveDockerUpdate } from "./self-update/operation-coordinator";
+import { assertNoUpdateWorkflow, parseUpdateWorkflow, runUpdateWorkflow, workflowJournalPath, type WorkflowModel } from "./update-workflow";
+import { AuditLogger } from "./audit-log";
 
 // ─── Cache court de getServiceStatusList (point #9 : éviter `docker inspect`
 // de TOUS les containers à chaque refresh / chaque onglet ouvert). TTL piloté
@@ -1440,7 +1442,9 @@ export class Stack {
                 deploy: [ command("up", "-d", "--remove-orphans") ],
                 start: [ command("up", "-d", "--remove-orphans") ],
                 restart: [ command("restart") ],
-                update: [ command("pull"), command("up", "-d", "--force-recreate", "--remove-orphans") ],
+                update: Object.hasOwn(yaml.parse(this.composeYAML) ?? {}, "x-dockge-update")
+                    ? [ "Dockge update workflow: see x-dockge-update in Compose (ordered services and hooks)" ]
+                    : [ command("pull"), command("up", "-d", "--force-recreate", "--remove-orphans") ],
                 recreate: [ command("up", "-d", "--force-recreate", "--remove-orphans") ],
                 build: buildServices.length > 0 ? [ command("build", "--pull", ...buildServices), command("up", "-d", "--remove-orphans") ] : [],
                 stop: [ command("stop") ],
@@ -1690,6 +1694,9 @@ export class Stack {
         if (authorizeTargets) {
             await authorizeTargets(targets);
         }
+        if (action === "update" || action === "pull-recreate") {
+            assertNoUpdateWorkflow(model);
+        }
         const terminalName = getComposeTerminalName(socket.endpoint, this.name);
         const exec = async (command: string, ...args: string[]) => {
             const exitCode = await Terminal.exec(this.server, socket, terminalName, "docker", this.getComposeOptions(command, ...args), this.path);
@@ -1813,9 +1820,69 @@ export class Stack {
         }, completed);
     }
 
+    /** Other update entry points must not silently bypass an application workflow. */
+    async assertNoManualUpdateWorkflow(): Promise<void> {
+        const transport = rolloutTransport(this.getComposeOptions("config").slice(0, -1), this.path);
+        assertNoUpdateWorkflow(JSON.parse(await transport.compose([ "config", "--format", "json" ], 30_000)) as WorkflowModel);
+    }
+
+    private async manualUpdateWorkflow(socket: DockgeSocket): Promise<boolean> {
+        const transport = rolloutTransport(this.getComposeOptions("config").slice(0, -1), this.path);
+        const model = JSON.parse(await transport.compose([ "config", "--format", "json" ], 30_000)) as WorkflowModel;
+        const workflow = parseUpdateWorkflow(model);
+        if (!workflow) {
+            return false;
+        }
+        await this.withImageUpdateReservation(async () => {
+            const snapshots = await capturePostUpdateSnapshot(transport.compose, transport.docker, workflow.services);
+            try {
+                await runUpdateWorkflow({ ...transport,
+                    model,
+                    workflow,
+                    journal: workflowJournalPath(this.server.config.dataDir, this.path),
+                    onPulled: async images => {
+                        for (const snapshot of snapshots) {
+                            snapshot.targetImageId = images.get(snapshot.service);
+                        }
+                        await this.retainUpdateImages(snapshots);
+                    },
+                    progress: async phase => {
+                        socket.emitAgent("terminalWrite", getComposeTerminalName(socket.endpoint, this.name), `[Dockge] Update workflow: ${phase}\r\n`);
+                        await AuditLogger.getInstance().logFromSocket(socket, { action: "stack.update_workflow.phase",
+                            category: "stack",
+                            targetType: "stack",
+                            target: this.name,
+                            metadata: { phase } });
+                    },
+                });
+                await this.retainUpdateImages(await verifiedPostUpdateSnapshots(snapshots, transport.compose, transport.docker), true);
+                await this.writeMeta({ lastUpdated: new Date().toISOString(),
+                    lastStartedAt: new Date().toISOString() });
+                await AuditLogger.getInstance().logFromSocket(socket, { action: "stack.update_workflow",
+                    category: "stack",
+                    targetType: "stack",
+                    target: this.name });
+            } catch (error) {
+                await AuditLogger.getInstance().logFromSocket(socket, { action: "stack.update_workflow",
+                    category: "stack",
+                    targetType: "stack",
+                    target: this.name,
+                    status: "failure",
+                    message: "Update workflow failed; inspect application state and recovery journal" });
+                throw error;
+            } finally {
+                serviceStatusCache.delete(this.name);
+            }
+        });
+        return true;
+    }
+
     @stackMutation
     async pullAndRecreate(socket: DockgeSocket) : Promise<number> {
         await this.assertStartGuard();
+        if (await this.manualUpdateWorkflow(socket)) {
+            return 0;
+        }
         if (await this.tryRollingUpdate()) {
             return 0;
         }
