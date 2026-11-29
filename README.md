@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 November 2026
 
+**Manual update workflows :** Opt in with `x-dockge-update` to make stack Update run container hooks, ordered service recreation and readiness checks with the official images. Success hooks never run after a failed prerequisite; interrupted/failed journals require recovery inspection. Single-service, ImageWatcher and API/webhook update paths refuse to bypass configured workflows. Explicit lifecycle actions keep their normal meanings; external backups still need coordination. [→](docs/update-workflows.md).
+
 **Host component installation :** Install host components from Dockge: explicit status, installation/repair and permission choices in the UI, with the first inventory started immediately. No user commands or Compose changes required. [→](docs/host-management.md).
 
 **Self-update protected from ImageWatcher :** ImageWatcher keeps monitoring Dockge-Enhanced but excludes its image from automatic and manual recreation, including network namespace dependents. Use the dedicated self-update mechanism with its recovery sidecar. Existing pending image updates are cleared for this image; the failed-digest retry safeguard remains in place. [→](docs/self-update-recovery.md).
@@ -662,6 +664,8 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Guides: [Restic backups and recovery](docs/restic.md) · [Zerobyte setup and recovery](docs/zerobyte.md)
 
 ### Updates & ImageWatcher
+
+- Optional manual stack update workflows: container hooks, ordered service groups, readiness and failure journals. [→](docs/update-workflows.md). <!-- docs-scope: update-workflows -->
 
 - **Compare image vulnerabilities** — Before deployment, compare the running image with the current target of its configured tag: CVEs no longer detected, new and persistent. Administrator-only, on demand with confirmation; both scans use the same databases. Temporary scanner, disk space and downloads required. No deployment or change to automatic updates; a missing CVE does not guarantee a fix. Linked instances must also be updated.
 

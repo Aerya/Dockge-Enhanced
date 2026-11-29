@@ -1,5 +1,6 @@
 import { composeInvocation, managedComposeEnvFiles } from "../compose-invocation";
 import { rolloutTransport } from "../service-rollout";
+import { assertNoUpdateWorkflow, type WorkflowModel } from "../update-workflow";
 /**
  * ImageWatcher — Lit les compose.yaml de chaque stack active, compare les digests
  * distants via API Registry v2 (sans pull), notifie Discord.
@@ -2422,6 +2423,7 @@ export class ImageWatcher {
         try {
             const stdout = await docker(configCommand.args, { cwd: configCommand.cwd,
                 timeout: 30_000 });
+            assertNoUpdateWorkflow(JSON.parse(stdout) as WorkflowModel);
             const plan = buildImageUpdateComposePlan(stdout, image);
             // Namespace dependents are recreated too, even for a different selected image.
             assertNoDockgeRecreation(stdout, plan.recreateArgs);
@@ -2986,15 +2988,16 @@ export class ImageWatcher {
             );
 
             let recreateArgs = [ "up", "-d" ];
-            if (services.length > 0) {
-                const configCommand = invocation([ "config", "--format", "json" ]);
-                try {
-                    const output = await docker(configCommand.args, { cwd: configCommand.cwd,
-                        timeout: 30_000 });
+            const configCommand = invocation([ "config", "--format", "json" ]);
+            try {
+                const output = await docker(configCommand.args, { cwd: configCommand.cwd,
+                    timeout: 30_000 });
+                assertNoUpdateWorkflow(JSON.parse(output) as WorkflowModel);
+                if (services.length > 0) {
                     recreateArgs = buildRollbackComposeRecreateArgs(output, services);
-                } catch (error) {
-                    throw composeModelReadError(error);
                 }
+            } catch (error) {
+                throw composeModelReadError(error);
             }
 
             // Re-tag l'ancienne image pour lui redonner son nom (détache la nouvelle)
