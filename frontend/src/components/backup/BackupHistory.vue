@@ -60,7 +60,7 @@
                             </template>
                             <template v-else-if="restoreTestStatus(h) === 'fail'">
                                 <span class="badge bg-danger"
-                                    :title="(h.destinations ?? []).filter(d => d.restoreTest && !d.restoreTest.ok).map(d => `${d.label}: ${d.restoreTest?.error ?? '?'}`).join('\n')">
+                                    :title="(h.destinations ?? []).filter(d => d.restoreTest && !d.restoreTest.ok).map(d => `${d.label}: ${serverMessage(d.restoreTest?.error ?? '?')}`).join('\n')">
                                     {{ $t('watcher.backup.restoreTestFail') }}
                                 </span>
                             </template>
@@ -70,7 +70,7 @@
                         </td>
                         <td class="small">
                             <span v-if="h.warnings?.length" class="badge bg-warning text-dark"
-                                :title="h.warnings.join('\n')">
+                                :title="h.warnings.map(serverMessage).join('\n')">
                                 {{ h.warnings.length }}
                             </span>
                             <span v-else class="form-text">—</span>
@@ -80,12 +80,12 @@
                         <td colspan="9">
                             <div class="backup-error-detail">
                                 <div v-if="h.error" class="backup-error-global">
-                                    <pre>{{ h.error }}</pre>
+                                    <pre>{{ serverMessage(h.error) }}</pre>
                                 </div>
                                 <template v-if="h.destinations?.some(d => d.error)">
                                     <div v-for="d in h.destinations?.filter(d => d.error)" :key="d.label" class="backup-error-dest">
                                         <span class="backup-error-dest-label">{{ d.label }}</span>
-                                        <pre>{{ d.error }}</pre>
+                                        <pre>{{ serverMessage(d.error) }}</pre>
                                     </div>
                                 </template>
                             </div>
@@ -99,6 +99,7 @@
 </template>
 
 <script setup lang="ts">
+import { localizeApiMessage as serverMessage } from "../../server-message-browser";
 import { ref, computed } from "vue";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";
 import { fmtDate } from "../../composables/useServerTz";

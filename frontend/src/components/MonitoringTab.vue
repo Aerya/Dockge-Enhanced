@@ -315,7 +315,7 @@
                                             </span>
                                             <span class="disk-example-bracket">]</span>
                                         </span>
-                                        <span>19% 2Tio</span>
+                                        <span>{{ $t('watcher.monitoring.diskExample') }}</span>
                                     </span>
                                 </label>
                             </div>
@@ -675,7 +675,7 @@
                                 <span :class="healthStatusBadge(ev.actionStatus)">
                                     {{ healthStatusLabel(ev.actionStatus) }}
                                 </span>
-                                <span v-if="ev.message" class="text-muted ms-2">{{ ev.message }}</span>
+                                <span v-if="ev.message" class="text-muted ms-2">{{ serverMessage(ev.message) }}</span>
                             </td>
                             <td class="text-muted">{{ fmtDate(ev.timestamp) }}</td>
                         </tr>
@@ -936,7 +936,7 @@
                     <strong>{{ $t("watcher.powerwatch.current") }}:</strong>
                     <span><font-awesome-icon icon="bolt" /> {{ powerWatchDisplayWatts }}</span>
                     <span v-if="powerWatchStatus.confidence">{{ powerWatchConfidence }}</span>
-                    <small v-if="powerWatchStatus.lastError" class="text-warning">{{ powerWatchStatus.lastError }}</small>
+                    <small v-if="powerWatchStatus.lastError" class="text-warning">{{ serverMessage(powerWatchStatus.lastError) }}</small>
                 </div>
             </template>
 
@@ -996,7 +996,7 @@
                 </template>
                 <div v-if="powerWatchHubStatus" class="col-12 small">
                     <span v-if="powerWatchHubStatus.reachable" class="text-success">{{ $t("watcher.powerwatch.hubOnline") }}</span>
-                    <span v-else class="text-warning">{{ $t("watcher.powerwatch.hubOffline") }}<template v-if="powerWatchHubStatus.lastError">: {{ powerWatchHubStatus.lastError }}</template></span>
+                    <span v-else class="text-warning">{{ $t("watcher.powerwatch.hubOffline") }}<template v-if="powerWatchHubStatus.lastError">: {{ serverMessage(powerWatchHubStatus.lastError) }}</template></span>
                 </div>
             </div>
             <div class="d-flex flex-wrap gap-2 mt-3 align-items-center service-actions">
@@ -1025,6 +1025,7 @@
 </template>
 
 <script setup lang="ts">
+import { localizeApiMessage as serverMessage } from "../server-message-browser";
 import { ref, computed, nextTick, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";
 import { initServerTz, fmtDate } from "../composables/useServerTz";

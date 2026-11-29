@@ -128,7 +128,7 @@
                     <button type="button" class="btn btn-outline-danger btn-sm ms-2" :disabled="busy" @click="acknowledgeWorkflow(workflow.id)">{{ $t('watcher.zerobyte.acknowledgeWorkflow') }}</button>
                 </div>
                 <div v-if="workflowStatus?.active" class="alert alert-info mt-2">{{ $t('watcher.zerobyte.workflowActive') }} : {{ workflowStatus.active.workflow }}</div>
-                <ul v-if="workflowStatus?.events?.length" class="small mt-3 mb-0"><li v-for="event in workflowStatus.events" :key="event.at + event.workflow" :class="event.state === 'failure' ? 'text-danger' : ''">{{ date(event.at) }} · {{ event.state }} · {{ event.detail }}</li></ul>
+                <ul v-if="workflowStatus?.events?.length" class="small mt-3 mb-0"><li v-for="event in workflowStatus.events" :key="event.at + event.workflow" :class="event.state === 'failure' ? 'text-danger' : ''">{{ date(event.at) }} · {{ event.state }} · {{ serverMessage(event.detail) }}</li></ul>
             </div>
             <div v-for="workflow in workflowStatus?.workflows" :key="'recovery-' + workflow.id" class="border rounded p-2 mb-2" role="status">
                 <p v-if="!workflow.protected" class="text-warning mb-1">{{ $t('watcher.zerobyte.migrationPending') }}</p>
@@ -239,6 +239,7 @@
 </template>
 
 <script setup lang="ts">
+import { localizeApiMessage as serverMessage } from "../../server-message-browser";
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";
 import { api } from "./shared";

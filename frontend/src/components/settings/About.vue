@@ -5,9 +5,9 @@
             <div class="fs-4 fw-bold">Dockge-Enhanced</div>
 
             <div class="my-3 update-link">
-                <a href="https://github.com/Aerya/Dockge-Enhanced" target="_blank" rel="noopener">Dockge-Enhanced sur GitHub</a>
+                <a href="https://github.com/Aerya/Dockge-Enhanced" target="_blank" rel="noopener">{{ $t("about.enhancedSource") }}</a>
                 <span class="mx-2">·</span>
-                <a href="https://github.com/louislam/dockge/releases" target="_blank" rel="noopener">Dockge source code</a>
+                <a href="https://github.com/louislam/dockge/releases" target="_blank" rel="noopener">{{ $t("about.upstreamSource") }}</a>
             </div>
 
             <div class="mt-1">
