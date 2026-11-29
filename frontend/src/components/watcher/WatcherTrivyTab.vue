@@ -241,7 +241,7 @@
                                         <span
                                             v-if="r.error"
                                             class="badge bg-danger"
-                                            :title="r.error"
+                                            :title="serverMessage(r.error)"
                                         >
                                             <font-awesome-icon
                                                 icon="exclamation-triangle"
@@ -436,6 +436,7 @@
 </template>
 
 <script setup lang="ts">
+import { localizeApiMessage as serverMessage } from "../../server-message-browser";
 import SchedulingTimezoneNotice from "../SchedulingTimezoneNotice.vue";
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";

@@ -225,8 +225,8 @@ export function repairAndFormatComposeYAML(source: string): {
     const repairedDoc = parseDocument(repairedSource);
 
     if (repairedDoc.errors.length > 0) {
-        const error = repairedDoc.errors[0];
-        throw new Error(`Réparation automatique impossible : ${error.message}`);
+        // The editor supplies the localized explanation; retain the parser detail.
+        throw repairedDoc.errors[0];
     }
 
     return {

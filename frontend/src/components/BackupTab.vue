@@ -133,7 +133,7 @@
                 <p v-for="(item, idx) in repoStatuses" :key="idx" class="form-text mb-1">
                     <strong>{{ item.label }} :</strong>
                     {{ $t(`watcher.backup.repoState.${item.state}`) }}
-                    <span v-if="item.detail">— {{ item.detail }}</span>
+                    <span v-if="item.detail">— {{ serverMessage(item.detail) }}</span>
                 </p>
                 <p class="form-text mt-1 mb-0">{{ $t('watcher.backup.repoState.automatic') }}</p>
             </div>
@@ -243,6 +243,7 @@
 </template>
 
 <script setup lang="ts">
+import { localizeApiMessage as serverMessage } from "../server-message-browser";
 import SchedulingTimezoneNotice from "./SchedulingTimezoneNotice.vue";
 import { ref, computed, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";

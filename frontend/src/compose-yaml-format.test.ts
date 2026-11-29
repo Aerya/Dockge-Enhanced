@@ -83,6 +83,16 @@ test("throws on invalid YAML instead of rewriting it", () => {
     assert.throws(() => formatComposeYAML(source));
 });
 
+test("failed indentation repair retains parser detail for the localized editor message", async () => {
+    const { repairAndFormatComposeYAML } = await import("./compose-yaml-format");
+    assert.throws(() => repairAndFormatComposeYAML("services:\n  app: [\n"), (error: Error) => {
+        assert.equal(error.name, "YAMLParseError");
+        assert.doesNotMatch(error.message, /Réparation automatique impossible/);
+        assert.ok(error.message.length > 0);
+        return true;
+    });
+});
+
 test("repairs common Docker Compose indentation mistakes before formatting", async () => {
     const { repairAndFormatComposeYAML } = await import("./compose-yaml-format");
     const source = `services:

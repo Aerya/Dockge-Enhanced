@@ -1,6 +1,6 @@
 <template>
     <BModal v-model="visible" size="xl" :title="modalTitle" :ok-only="true" :ok-title="$t('close')" @hidden="onHidden">
-        <div v-if="error" class="alert alert-danger py-2">{{ error }}</div>
+        <div v-if="error" class="alert alert-danger py-2">{{ serverMessage(error) }}</div>
 
         <!-- Vue éditeur -->
         <div v-if="editing">
@@ -98,6 +98,7 @@
 </template>
 
 <script>
+import { localizeApiMessage as serverMessage } from "../server-message-browser";
 import { BModal } from "bootstrap-vue-next";
 import CodeMirror from "vue-codemirror6";
 import { javascript } from "@codemirror/lang-javascript";
@@ -197,6 +198,7 @@ export default {
         },
     },
     methods: {
+        serverMessage,
         open(preferredRootPath = "") {
             this.visible = true;
             this.error = "";

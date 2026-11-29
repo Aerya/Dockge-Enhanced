@@ -9,7 +9,7 @@
             {{ $t("updates.images.progress", { completed: imageBatch.completed, total: imageBatch.total, image: imageBatch.current || '…' }) }}
         </p>
         <p v-else-if="imageBatch.error" class="alert alert-danger py-2 mt-2 mb-0">
-            {{ $t("updates.images.failed", { completed: imageBatch.completed, total: imageBatch.total, error: imageBatch.error }) }}
+            {{ $t("updates.images.failed", { completed: imageBatch.completed, total: imageBatch.total, error: serverMessage(imageBatch.error) }) }}
         </p>
         <p v-else-if="imageBatch.total && imageBatch.completed === imageBatch.total" class="alert alert-success py-2 mt-2 mb-0">
             {{ $t("updates.images.done", { count: imageBatch.completed }) }}
@@ -18,6 +18,7 @@
 </template>
 
 <script setup lang="ts">
+import { localizeApiMessage as serverMessage } from "../../server-message-browser";
 import { onMounted, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";
 import { watcherApi } from "./shared";

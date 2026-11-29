@@ -53,7 +53,7 @@
         </div>
         <div v-if="restoreTestStale" class="alert alert-warning py-2 mt-3 mb-0">{{ $t("stackReplication.restoreTestStale") }}</div>
         <div v-if="policy.driftReason" class="alert alert-danger py-2 mt-3 mb-0">{{ $t("stackReplication.driftSuspended") }}: {{ policy.driftReason }}</div>
-        <div v-if="policy.error" class="alert py-2 mt-3 mb-0" :class="policy.status === 'waiting-compatibility' ? 'alert-warning' : 'alert-danger'">{{ policy.error }}</div>
+        <div v-if="policy.error" class="alert py-2 mt-3 mb-0" :class="policy.status === 'waiting-compatibility' ? 'alert-warning' : 'alert-danger'">{{ serverMessage(policy.error) }}</div>
         <div v-if="policy.lastRestoreTestError" class="alert alert-danger py-2 mt-3 mb-0">{{ policy.lastRestoreTestError }}</div>
         <div v-else-if="policy.lastRestoreTestWarnings?.length" class="alert alert-warning py-2 mt-3 mb-0">{{ policy.lastRestoreTestWarnings.join(" · ") }}</div>
         <div v-else-if="policy.cleanupWarning" class="alert alert-warning py-2 mt-3 mb-0">{{ policy.cleanupWarning }}</div>
@@ -62,6 +62,7 @@
 </template>
 
 <script>
+import { localizeApiMessage as serverMessage } from "../server-message-browser";
 export default {
     props: {
         sourceEndpoint: { type: String,
@@ -150,6 +151,7 @@ export default {
         this.sourceRequestId++;
     },
     methods: {
+        serverMessage,
         load() {
             this.$root.getSocket().emit("listStackReplications", this.sourceEndpoint, this.sourceStackName, response => {
                 if (response?.ok) {

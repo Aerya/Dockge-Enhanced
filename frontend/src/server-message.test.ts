@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import { createI18n } from "vue-i18n";
-import { localizeServerMessage, localizeServerResponse } from "./server-message";
+import ts from "typescript";
+import { localizeCleanupResult, localizeServerMessage, localizeServerResponse, serverMessageTemplates } from "./server-message";
 
 for (const lang of [ "fr", "en", "de", "es", "zh-CN" ]) {
     const text = readFileSync(new URL(`./lang/${lang}.json`, import.meta.url), "utf8");
@@ -27,7 +28,8 @@ for (const lang of [ "fr", "en", "de", "es", "zh-CN" ]) {
             assert.equal(response.message, message, "do not mutate persisted/API data");
         }
         assert.equal(localizeServerMessage("Réseau utilisé par 3 conteneur(s)", translate), translate("serverMessage.networkUsed", { count: 3 }));
-        assert.equal(localizeServerMessage("key et digest requis", translate), translate("serverMessage.required", { fields: "key et digest",
+        const conjunction = lang === "en" ? "and" : "et";
+        assert.equal(localizeServerMessage("key et digest requis", translate), translate("serverMessage.required", { fields: `key ${conjunction} digest`,
             detail: "" }));
         for (const raw of [ "Error response from daemon: network abc not found", "/backup/Chemin invalide", "Fichier utilisateur : Chemin invalide", "" ]) {
             assert.equal(localizeServerMessage(raw, translate), raw);
@@ -37,3 +39,95 @@ for (const lang of [ "fr", "en", "de", "es", "zh-CN" ]) {
         assert.equal(new Set(keys).size, keys.length, "no duplicate translation keys");
     });
 }
+
+const english: Record<string, string> = JSON.parse(readFileSync(new URL("./lang/en.json", import.meta.url), "utf8"));
+const enI18n = createI18n({ legacy: false,
+    locale: "en",
+    messages: { en: english } });
+const en = (key: string, values: Record<string, string | number> = {}) => enI18n.global.te(key) ? enI18n.global.t(key, values) : key;
+
+test("English validation errors translate complete field lists and diagnostic prefixes", () => {
+    for (const [ source, expected ] of [
+        [ "amount et unit sont requis", "amount and unit required" ],
+        [ "registry, username et token requis", "registry, username and token required" ],
+        [ "key requis (format: stack::image)", "key required (format: stack::image)" ],
+        [ "Error: Aperçu obligatoire avant application", "Error: Preview required before applying" ],
+        [ "historyEnabled doit être un booléen", "historyEnabled must be a boolean" ],
+        [ "Nom de réseau invalide", "Invalid network name" ],
+    ]) {
+        assert.equal(localizeServerMessage(source, en), expected);
+    }
+});
+
+for (const template of serverMessageTemplates) {
+    test(`English diagnostic template: ${template}`, () => {
+        assert.ok(Object.hasOwn(english, template), "every diagnostic template has an English translation");
+        const values: Record<string, string> = {};
+        const source = template.replace(/\{([a-zA-Z]+)\}/g, (_token, field: string) => {
+            values[field] = field === "detail" ? "Chemin invalide" : `user@host/Terminé-${field}:tag {literal}`;
+            return values[field];
+        });
+        const expected = en(template, { ...values,
+            ...(values.detail ? { detail: "Invalid path" } : {}) });
+        assert.equal(localizeServerMessage(source, en), expected);
+    });
+}
+
+test("English cleanup results preserve resource names and raw Docker output", () => {
+    for (const [ source, expected ] of [
+        [ "Terminé", "Completed" ],
+        [ "Terminé avec erreurs", "Completed with errors" ],
+        [ "Exclu", "Excluded" ],
+        [ "Reporté : un build Docker est en cours", "Deferred: a Docker build is in progress" ],
+        [ "Échec : Error: Chemin invalide", "Failed: Error: Invalid path" ],
+        [ "0 supprimé(s)", "0 removed" ],
+        [ "2 supprimé(s) : Chemin invalide, user@host", "2 removed : Chemin invalide, user@host" ],
+    ]) {
+        assert.equal(localizeCleanupResult(source, en), expected);
+    }
+    for (const source of [
+        "Deleted Volumes:\nChemin invalide\nTotal reclaimed space: 1GB",
+        "/backup/Chemin invalide", "Error: user-defined failure", "User note: Dépôt inaccessible",
+    ]) {
+        assert.equal(localizeServerMessage(source, en), source);
+        assert.equal(localizeCleanupResult(source, en), source);
+    }
+});
+
+test("English presentation leaves persisted paths, labels and nested data unchanged", () => {
+    const payload = { ok: true,
+        data: [{ label: "Chemin invalide",
+            detail: "Mot de passe Restic non configuré" }] };
+    const rendered = payload.data.map(item => ({ ...item,
+        detail: localizeServerMessage(item.detail, en) }));
+    assert.equal(rendered[0].detail, "Restic password not configured");
+    assert.equal(rendered[0].label, "Chemin invalide");
+    assert.equal(payload.data[0].detail, "Mot de passe Restic non configuré");
+    assert.equal(localizeServerResponse(payload, en).data, payload.data);
+});
+
+test("English covers fixed French errors and diagnostic fields from WebUI backend services", () => {
+    let checked = 0;
+    for (const file of [
+        "routers/monitoring-router.ts", "routers/watcher-router.ts", "routers/docker-resources-router.ts",
+        "watchers/backup-manager.ts", "watchers/auto-prune-manager.ts", "watchers/stack-scheduler.ts",
+        "watchers/image-watcher.ts", "volume-files.ts", "watchers/backup-repository-safety.ts", "watchers/dozzle-manager.ts",
+    ]) {
+        const text = readFileSync(new URL(`../../backend/${file}`, import.meta.url), "utf8");
+        const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
+        const visit = (node: ts.Node) => {
+            if (ts.isStringLiteralLike(node)) {
+                const parent = node.parent;
+                const error = ts.isNewExpression(parent) && parent.expression.getText(source) === "Error";
+                const diagnostic = ts.isPropertyAssignment(parent) && [ "message", "msg", "detail", "error" ].includes(parent.name.getText(source));
+                if ((error || diagnostic) && /[éèêàùçœ]|\b(?:requis|invalide|introuvable|Impossible|Aucun|Aucune|plage)\b/.test(node.text)) {
+                    checked++;
+                    assert.notEqual(localizeServerMessage(node.text, en), node.text, `${file}: ${node.text}`);
+                }
+            }
+            ts.forEachChild(node, visit);
+        };
+        visit(source);
+    }
+    assert.ok(checked > 50, "the audit must inspect real backend diagnostics");
+});
