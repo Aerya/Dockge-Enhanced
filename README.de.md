@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 November 2026
 
+**Manuelle Update-Workflows :** Mit `x-dockge-update` führt Stack-Update Container-Hooks, geordnete Neuerstellung und Bereitschaftsprüfungen mit offiziellen Images aus. Keine Erfolgs-Hooks nach fehlgeschlagenen Voraussetzungen; unterbrochene/fehlgeschlagene Journale verlangen Wiederherstellungsprüfung. Dienst-, ImageWatcher- und API/Webhook-Updates dürfen den Workflow nicht umgehen. Explizite Lebenszyklusaktionen behalten ihre Bedeutung; externe Backups müssen koordiniert werden. [→](docs/update-workflows.de.md).
+
 **Host-Komponenten installieren :** Host-Komponenten direkt aus Dockge installieren: klarer Status, Installation/Reparatur und Berechtigungen in der Oberfläche, erstes Inventar startet sofort. Keine Benutzerbefehle oder Compose-Änderungen nötig. [→](docs/host-management.de.md).
 
 **Geschütztes Selbstupdate gegenüber ImageWatcher :** ImageWatcher überwacht Dockge-Enhanced weiterhin, nimmt dessen Image aber von automatischen und manuellen Neuerstellungen aus, auch als Netzwerk-Namespace-Abhängigkeit. Verwenden Sie den eigenen Selbstupdate-Mechanismus mit Wiederherstellungs-Sidecar. Alte ausstehende Image-Updates werden für dieses Image entfernt; die Wiederholungssperre für fehlgeschlagene Digests bleibt erhalten. [→](docs/self-update-recovery.de.md).
@@ -662,6 +664,8 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Anleitungen: [Restic-Backups und Wiederherstellung](docs/restic.de.md) · [Zerobyte-Einrichtung und -Wiederherstellung](docs/zerobyte.de.md)
 
 ### Updates & ImageWatcher
+
+- Optionale manuelle Stack-Workflows: Container-Hooks, geordnete Dienste, Bereitschaft und Fehlerjournale. [→](docs/update-workflows.de.md). <!-- docs-scope: update-workflows -->
 
 - **Schwachstellen von Images vergleichen** — Vor der Bereitstellung das laufende Image mit dem aktuellen Ziel seines Tags vergleichen: nicht mehr, neu und weiterhin erkannte CVEs. Nur für Administratoren, auf Anfrage mit Bestätigung; beide Analysen verwenden dieselben Datenbanken. Temporärer Scanner, Speicherplatz und Downloads erforderlich. Keine Bereitstellung oder Änderung automatischer Updates; fehlende CVEs garantieren keine Behebung. Verknüpfte Instanzen ebenfalls aktualisieren.
 
