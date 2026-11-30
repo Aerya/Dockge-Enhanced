@@ -163,7 +163,7 @@
                 {{ $t("updates.status.deferredReason", { reason: blockerReason }) }}
             </p>
             <p v-if="showStalledPull" class="alert alert-warning py-2 mb-3">{{ $t("updates.status.stalledPull") }}</p>
-            <p v-if="showTechnicalError" class="alert alert-danger py-2 mb-3">{{ operation.message }}</p>
+            <p v-if="showTechnicalError" class="alert alert-danger py-2 mb-3">{{ serverMessage(operation.message) }}</p>
 
             <button
                 v-if="status.updateAvailable && !operationActive"
@@ -184,6 +184,7 @@
 </template>
 
 <script setup lang="ts">
+import { localizeApiMessage as serverMessage } from "../../server-message-browser";
 import SchedulingTimezoneNotice from "../SchedulingTimezoneNotice.vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";

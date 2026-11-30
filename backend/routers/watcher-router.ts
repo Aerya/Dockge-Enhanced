@@ -317,7 +317,7 @@ export class WatcherRouter extends Router {
                 }
                 await watcher.saveSettings(patch, mode !== "immediate");
                 if (mode === "immediate") {
-                    watcher.runImmediateCheck(key).catch(error => console.error("[ImageWatcher] Contrôle immédiat ciblé échoué:", error));
+                    watcher.runImmediateCheck(key).catch(error => console.error("[ImageWatcher] Targeted immediate check failed:", error));
                 }
             }
             await auditWatcherAction(req, "image.auto_update.configure", "image", key, "success", null, { mode,

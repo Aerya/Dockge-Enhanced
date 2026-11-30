@@ -95,10 +95,10 @@ export class MonitoringHistoryCollector {
         try {
             this.previousCpu = await readHostCpuTimes();
         } catch (error) {
-            log.warn("MonitoringHistory", `Initialisation CPU impossible : ${String(error)}`);
+            log.warn("MonitoringHistory", `Unable to initialize CPU sampling : ${String(error)}`);
         }
         this.timer = setInterval(() => this.sample().catch(error => {
-            log.warn("MonitoringHistory", `Échantillon ignoré : ${String(error)}`);
+            log.warn("MonitoringHistory", `Sample skipped : ${String(error)}`);
         }), SAMPLE_INTERVAL_MS);
         this.timer.unref?.();
     }

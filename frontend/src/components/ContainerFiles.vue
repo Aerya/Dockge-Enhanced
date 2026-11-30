@@ -49,7 +49,7 @@
         </form>
         <p v-if="busy" role="status">{{ $t("loading") }}</p>
         <p v-if="error" class="alert alert-danger" role="alert">
-            {{ $t(error) }}
+            {{ serverMessage($t(error)) }}
         </p>
         <template v-if="file">
             <div class="d-flex flex-wrap gap-2 mb-2">
@@ -118,6 +118,7 @@
     </BModal>
 </template>
 <script>
+import { localizeApiMessage as serverMessage } from "../server-message-browser";
 import { BModal } from "bootstrap-vue-next";
 export default {
     components: { BModal },
@@ -180,6 +181,7 @@ export default {
         this.clear();
     },
     methods: {
+        serverMessage,
         clear() {
             this.generation++;
             clearTimeout(this.deadline);

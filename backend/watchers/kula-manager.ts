@@ -165,7 +165,7 @@ export class KulaManager {
         try {
             await fs.rm(KULA_STACK_DIR, { recursive: true,
                 force: true });
-            console.log(`[KulaManager] Stack directory supprimé : ${KULA_STACK_DIR}`);
+            console.log(`[KulaManager] Stack directory removed : ${KULA_STACK_DIR}`);
         } catch {
             // Non bloquant
         }
@@ -182,7 +182,7 @@ export class KulaManager {
 
     async start(): Promise<void> {
         if (this._starting) {
-            console.log("[KulaManager] Démarrage déjà en cours, ignoré");
+            console.log("[KulaManager] Startup already running, skipped");
             return;
         }
         this._starting = true;
@@ -213,7 +213,7 @@ export class KulaManager {
             KULA_IMAGE,
         ];
 
-        console.log(`[KulaManager] Démarrage du conteneur sur le port ${port}`);
+        console.log(`[KulaManager] Starting container on port ${port}`);
         const directory = await fs.mkdtemp(path.join(os.tmpdir(), "dockge-kula-"));
         const config = path.join(directory, "config.yaml");
         let created = false;
@@ -227,9 +227,9 @@ export class KulaManager {
             await fs.chmod(config, 0o644); // readable by the image's unprivileged Kula user
             await this.runDocker([ "cp", config, `${KULA_CONTAINER_NAME}:/app/config.yaml` ]);
             await this.runDocker([ "start", KULA_CONTAINER_NAME ]);
-            console.log(`[KulaManager] Container démarré (port ${port})`);
+            console.log(`[KulaManager] Container started (port ${port})`);
         } catch (e) {
-            console.error("[KulaManager] Échec du démarrage :", e);
+            console.error("[KulaManager] Startup failed :", e);
             if (created) {
                 await this.runDocker([ "rm", "-f", KULA_CONTAINER_NAME ]).catch(() => {});
             }
@@ -244,7 +244,7 @@ export class KulaManager {
         try {
             await this.runDocker([ "stop", KULA_CONTAINER_NAME ]);
             await this.runDocker([ "rm", KULA_CONTAINER_NAME ]);
-            console.log("[KulaManager] Container arrêté");
+            console.log("[KulaManager] Container stopped");
         } catch {
             // Container n'existait pas — normal
         }
