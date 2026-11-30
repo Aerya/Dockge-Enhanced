@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-11-30 — Dockge update badge after self-update** — The stack update badge checks the image actually running after a digest-pinned self-update, even if the local latest tag is old or absent. A genuinely outdated running replica still triggers the badge; an unverifiable image remains unknown. Docker and Podman image ID formats are supported. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
+
 **2026-11-30 — Host monitoring clarity** — Component installation folds away once complete; monitoring and scheduled updates have separate statuses. Missing inventory is distinguished from retained data. APT update scope is explained, and selectable hourly windows show local equivalents alongside UTC, with a daylight-saving notice.
 
 **2026-11-30 — Apprise and translated diagnostics** — Empty Apprise channels stay disabled; backups use their saved destination URLs. Server logs are in English; known WebUI errors, cleanup results and labels follow the selected language. Save and test backup recipients separately. [→](docs/apprise-notifications.md).
