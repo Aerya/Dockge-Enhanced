@@ -1,5 +1,9 @@
 # Dockge Enhanced 更新日志
 
+**2026-11-30 — Apprise 与诊断翻译** — 空 Apprise 通道保持禁用；备份使用已保存的目标 URLs。服务器日志为英语；已知 WebUI 错误、清理结果和标签遵循所选语言。请单独保存并测试备份目标。 [→](docs/apprise-notifications.zh-CN.md).
+
+**2026-11-29 — 手动更新工作流** — 通过 `x-dockge-update`，Update 可使用官方镜像执行容器 hooks、按顺序重建服务并检查就绪状态。前提条件失败后不执行成功 hooks；失败或中断的状态日志需要恢复检查。单服务、ImageWatcher 和 API/webhook 更新无法绕过工作流。显式生命周期操作保持原有含义；请协调外部备份。 [→](docs/update-workflows.zh-CN.md).
+
 > **安装主机组件** — 直接在 Dockge 中安装主机组件：明确状态、安装/修复及权限选择，立即启动首次清单采集。用户无需执行命令或修改 Compose。
 
 

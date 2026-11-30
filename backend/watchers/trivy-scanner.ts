@@ -240,7 +240,7 @@ export class TrivyScanner {
         this.settings.intervalHours = intervalHours;
         // Long intervals use elapsed time, not day-of-month cron steps (which reset each month).
         const cronExpr = intervalHours > 24 ? "* * * * *" : `0 */${intervalHours} * * *`;
-        log.info("trivy", `Démarrage — scan toutes les ${intervalHours}h`);
+        log.info("trivy", `Starting — scan every ${intervalHours}h`);
         this.cronJob = scheduleInTimezone(cronExpr, () => {
             const lastScanAt = Date.parse(this.scanStatus.lastScanAt ?? "");
             if (intervalHours > 24 && Number.isFinite(lastScanAt) && Date.now() - lastScanAt < intervalHours * 3_600_000) {
@@ -256,7 +256,7 @@ export class TrivyScanner {
         if (this.cronJob) {
             this.cronJob.stop();
             this.cronJob = null;
-            console.log("[TrivyScanner] Arrêté");
+            console.log("[TrivyScanner] Stopped");
         }
     }
 
@@ -273,7 +273,7 @@ export class TrivyScanner {
         if (this.getStatus().running) {
             return [];
         }
-        console.log("[TrivyScanner] Début du scan de sécurité...");
+        console.log("[TrivyScanner] Starting security scan...");
         this.scanStatus.running = true;
         const scanResults: ScanResult[] = [];
 
@@ -297,7 +297,7 @@ export class TrivyScanner {
 
             await this.sendDiscordNotifications(scanResults);
         } catch (e) {
-            console.error("[TrivyScanner] Erreur lors du scan:", e);
+            console.error("[TrivyScanner] Scan failed:", e);
         } finally {
             // Suppression de l'image Trivy après le scan pour libérer l'espace disque
             execFileAsync("docker", [ "rmi", "ghcr.io/aquasecurity/trivy:latest" ]).catch(() => { /* silencieux */ });
@@ -393,7 +393,7 @@ export class TrivyScanner {
             }
         } catch (e: unknown) {
             result.error = e instanceof Error ? e.message : String(e);
-            console.error("[TrivyScanner] Erreur de scan:", image, result.error);
+            console.error("[TrivyScanner] Scan error:", image, result.error);
         }
 
         return result;
@@ -461,7 +461,8 @@ export class TrivyScanner {
             if (!serverUrl) return null;
             // URLs spécifiques à Trivy (pas les URLs globales images)
             const urls = this.settings.appriseUrls.filter(Boolean);
-            return new AppriseNotifier(serverUrl, urls);
+            const notifier = new AppriseNotifier(serverUrl, urls);
+            return notifier.isConfigured ? notifier : null;
         } catch {
             return null;
         }
@@ -479,7 +480,7 @@ export class TrivyScanner {
         );
 
         if (alertResults.length === 0) {
-            console.log("[TrivyScanner] Aucune vulnérabilité au-dessus du seuil, pas de notification.");
+            console.log("[TrivyScanner] No vulnerabilities above threshold, notification skipped.");
             return;
         }
 

@@ -700,7 +700,7 @@ export class DockerSocketHandler extends AgentSocketHandler {
                     }
                     await watcher.saveSettings(patch, mode !== "immediate");
                     if (mode === "immediate") {
-                        watcher.runImmediateCheck(key).catch(error => console.error("[ImageWatcher] Contrôle immédiat ciblé distant échoué:", error));
+                        watcher.runImmediateCheck(key).catch(error => console.error("[ImageWatcher] Remote targeted immediate check failed:", error));
                     }
                 }
 

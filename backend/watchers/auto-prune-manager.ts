@@ -573,7 +573,7 @@ export class AutoPruneManager {
             fs.mkdirSync(DATA_DIR, { recursive: true });
             fs.writeFileSync(SETTINGS_PATH, JSON.stringify(this.settings, null, 2), "utf-8");
         } catch (e) {
-            log.error("AutoPruneManager", "Erreur sauvegarde : " + e);
+            log.error("AutoPruneManager", "Unable to save settings: " + e);
         }
     }
 
@@ -596,7 +596,7 @@ export class AutoPruneManager {
             log.error("AutoPruneManager", `Heartbeat : ${String(error)}`);
         }), PRUNE_HEARTBEAT_MS);
         this.heartbeatTimer.unref?.();
-        log.info("AutoPruneManager", "Échéances contrôlées au démarrage puis toutes les 15 minutes");
+        log.info("AutoPruneManager", "Schedules checked at startup and every 15 minutes");
     }
 
     private scheduleStartupCheck(delay = 5_000): void {
@@ -605,12 +605,12 @@ export class AutoPruneManager {
                 return;
             }
             if (!await dockerDaemonAvailable()) {
-                log.info("AutoPruneManager", "Docker indisponible, nouveau contrôle initial dans 30 secondes");
+                log.info("AutoPruneManager", "Docker unavailable, retrying initial check in 30 seconds");
                 this.scheduleStartupCheck(DOCKER_STARTUP_RETRY_MS);
                 return;
             }
             await this.heartbeat(Date.now(), true).catch(error => {
-                log.warn("AutoPruneManager", `Contrôle initial reporté : ${String(error)}`);
+                log.warn("AutoPruneManager", `Initial check deferred : ${String(error)}`);
                 this.scheduleStartupCheck(DOCKER_STARTUP_RETRY_MS);
             });
         }, delay);
@@ -1155,7 +1155,7 @@ export class AutoPruneManager {
         if (record) {
             recordImagePruneReport(origin, "unused", examined, errors);
         }
-        log.info("AutoPruneManager", `Inutilisées : ${summary}`);
+        log.info("AutoPruneManager", `Unused : ${summary}`);
         if (notify) {
             await this.notifyPrune("unused", examined, errors, origin);
         }
@@ -1205,7 +1205,7 @@ export class AutoPruneManager {
             ]);
         } catch (error) {
             if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") {
-                log.warn("AutoPruneManager", `Notification impossible : ${String(error)}`);
+                log.warn("AutoPruneManager", `Unable to send notification : ${String(error)}`);
             }
         }
     }

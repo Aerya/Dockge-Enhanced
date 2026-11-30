@@ -715,12 +715,12 @@ export class DockerCleanupManager {
                 return;
             }
             if (!await dockerDaemonAvailable()) {
-                log.info("DockerCleanupManager", "Docker indisponible, nouveau contrôle initial dans 30 secondes");
+                log.info("DockerCleanupManager", "Docker unavailable, retrying initial check in 30 seconds");
                 this.scheduleStartupCheck(DOCKER_STARTUP_RETRY_MS);
                 return;
             }
             await this.heartbeat(Date.now(), true).catch(error => {
-                log.warn("DockerCleanupManager", `Contrôle initial reporté : ${String(error)}`);
+                log.warn("DockerCleanupManager", `Initial check deferred : ${String(error)}`);
                 this.scheduleStartupCheck(DOCKER_STARTUP_RETRY_MS);
             });
         }, delay);
@@ -758,7 +758,7 @@ export class DockerCleanupManager {
             ]);
         } catch (error) {
             if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") {
-                log.warn("DockerCleanupManager", `Notification impossible : ${String(error)}`);
+                log.warn("DockerCleanupManager", `Unable to send notification : ${String(error)}`);
             }
         }
     }

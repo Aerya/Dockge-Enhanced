@@ -64,6 +64,10 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Noviembre de 2026
 
+**Apprise y diagnósticos traducidos :** Los canales Apprise vacíos permanecen desactivados; las copias usan sus URLs de destino guardadas. Los registros del servidor están en inglés; los errores WebUI conocidos, resultados de limpieza y etiquetas siguen el idioma elegido. Guarde y pruebe los destinatarios de copias por separado. [→](docs/apprise-notifications.es.md).
+
+**Flujos de actualización manual :** Con `x-dockge-update`, Update ejecuta hooks en contenedores, recrea los servicios en orden y comprueba su disponibilidad con imágenes oficiales. Los hooks de éxito no se ejecutan tras un requisito fallido; los diarios fallidos/interrumpidos requieren inspección de recuperación. Las actualizaciones por servicio, ImageWatcher y API/webhook no pueden eludir el flujo. Las acciones de ciclo de vida conservan su significado; coordine las copias externas. [→](docs/update-workflows.es.md).
+
 **Instalación de componentes del host :** Instalar componentes del host desde Dockge: estado explícito, instalación/reparación y permisos en la interfaz, primer inventario inmediato. Sin comandos ni cambios Compose por parte del usuario. [→](docs/host-management.es.md).
 
 **Autoactualización protegida frente a ImageWatcher :** ImageWatcher sigue supervisando Dockge-Enhanced, pero excluye su imagen de las recreaciones automáticas y manuales, también como dependiente de un espacio de nombres de red. Utilice el mecanismo dedicado con su sidecar de recuperación. Se eliminan las actualizaciones de imagen pendientes antiguas para esta imagen; se mantiene la protección que bloquea reintentos de un digest fallido. [→](docs/self-update-recovery.es.md).
@@ -236,6 +240,7 @@ Guarde todo `/app/data`, incluido `two-factor.key`. Restaurar solo la base de da
 En el modo de edición de Compose, **Comprobaciones de salud** también aparece en la barra de acciones de la stack. Elija el servicio si hay varios.
 
 #### Actualizaciones e ImageWatcher
+
 
 **Zona horaria de programaciones y TZ opcional por stack:** Seleccione la **Zona horaria de las programaciones** en **Ajustes → General**. Controla el inicio/parada de stacks, las actualizaciones de imágenes, las franjas de autoactualización y los crons nativos de Restic y seguridad de esta instancia. Sin elección explícita se conserva la zona actual del proceso; no se reescriben las horas guardadas. Las instancias vinculadas y herramientas externas como Zerobyte conservan sus propios ajustes. Los intervalos relativos, vencimientos de pausas y retenciones no cambian. Se aplica el horario de verano de la zona elegida: una hora inexistente no garantiza ejecución y una hora repetida puede ocurrir dos veces. Es preferible elegir una hora fuera de la transición, como las 04:00.
 
@@ -665,6 +670,8 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Actualizaciones e ImageWatcher
 
+- Flujos de actualización manual：hooks de contenedor, grupos ordenados de servicios, comprobaciones de disponibilidad y diarios de fallos。[→](docs/update-workflows.es.md).
+
 - **Comparar vulnerabilidades de imágenes** — Antes del despliegue, compare la imagen en ejecución con el destino actual de su tag: CVE ya no detectadas, nuevas y persistentes. Solo para administradores, bajo demanda y con confirmación; ambos análisis usan las mismas bases. Requiere escáner temporal, disco y descargas. No despliega ni cambia las actualizaciones automáticas; una CVE ausente no garantiza una corrección. Actualice también las instancias vinculadas.
 
 - Vista previa de digests y versiones antes de actualizar, también en instancias vinculadas.
@@ -760,7 +767,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Funciones de Enhanced traducidas al inglés, francés, alemán, español y chino simplificado; los demás idiomas de la interfaz usan el inglés para estas funciones, igual que las traducciones españolas aún pendientes
 
 ### Notificaciones y acceso
-- Notificaciones de Discord y Apprise, localizadas en EN / FR / ES / zh-CN
+- Notificaciones de Discord y Apprise, localizadas en EN / FR / ES / zh-CN [→](docs/apprise-notifications.es.md).
 - Nombre de la instancia en las notificaciones y enlaces `DOCKGE_PUBLIC_URL`
 - Anuncios operativos remotos y registro persistente de novedades no leídas
 - Informes opcionales del conteo anónimo de instalaciones tres noches por semana mediante un webhook de Discord en GitHub Actions

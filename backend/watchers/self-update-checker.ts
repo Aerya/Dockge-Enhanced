@@ -559,7 +559,7 @@ export class SelfUpdateChecker {
 
             log.info(
                 "self-update-checker",
-        `Check GHCR — container=${containerName} repo=${repo} platform=${platformToString(remoteInfo.platform)} local=${localDigest || "indisponible"} remote=${remoteDigest || "indisponible"} update=${updateAvailable}`,
+        `Check GHCR — container=${containerName} repo=${repo} platform=${platformToString(remoteInfo.platform)} local=${localDigest || "unavailable"} remote=${remoteDigest || "unavailable"} update=${updateAvailable}`,
             );
             if (!localInfo.comparable) {
                 log.warn(

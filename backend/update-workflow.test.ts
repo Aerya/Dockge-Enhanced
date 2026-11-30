@@ -1,0 +1,321 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { spawnSync } from "node:child_process";
+import yaml from "yaml";
+import { assertNoUpdateWorkflow, parseUpdateWorkflow, runUpdateWorkflow, workflowJournalPath, type WorkflowModel } from "./update-workflow";
+import type { ComposeRun, DockerRun } from "./service-rollout";
+
+const imageId = "sha256:" + "a".repeat(64);
+const oldImageId = "sha256:" + "b".repeat(64);
+const check = (service: string, command = "ready") => ({ service,
+    command: [ command ],
+    timeoutSeconds: 1 });
+function model(): WorkflowModel {
+    return { name: "example",
+        services: { app: { image: "example/app:stable" },
+            cron: { image: "example/app:stable" },
+            web: { image: "nginx:stable" } },
+        "x-dockge-update": { version: 1,
+            services: [ "app", "cron" ],
+            stop: [ "cron" ],
+            before: [ check("app", "maintenance-on") ],
+            readiness: { app: check("app"),
+                cron: check("cron") },
+            after: [ check("web", "reload"), check("app", "maintenance-off") ],
+            failure: [ check("app", "notify-failure") ] } };
+}
+function configuration(value: WorkflowModel) {
+    return value["x-dockge-update"] as Record<string, unknown>;
+}
+
+test("absent extension is opt-out; other update entry points refuse even malformed opt-in", () => {
+    const value = model();
+    delete value["x-dockge-update"];
+    assert.equal(parseUpdateWorkflow(value), null);
+    assert.doesNotThrow(() => assertNoUpdateWorkflow(value));
+    value["x-dockge-update"] = null;
+    assert.throws(() => assertNoUpdateWorkflow(value), /stack Update button/);
+    assert.throws(() => parseUpdateWorkflow(value), /version 1/);
+});
+
+test("strict schema rejects unknown fields, shell strings, missing checks and invalid references", () => {
+    const changes: Array<(value: WorkflowModel) => void> = [
+        value => {
+            configuration(value).version = 2;
+        },
+        value => {
+            configuration(value).befroe = [];
+        },
+        value => {
+            configuration(value).services = [ "app", "app" ];
+        },
+        value => {
+            configuration(value).services = [ "--all" ];
+        },
+        value => {
+            configuration(value).stop = [ "web" ];
+        },
+        value => {
+            configuration(value).readiness = {};
+        },
+        value => {
+            configuration(value).before = [{ service: "app",
+                command: "touch /host" }];
+        },
+        value => {
+            configuration(value).before = [{ ...check("app"),
+                timeoutSeconds: 0 }];
+        },
+        value => {
+            configuration(value).before = [{ ...check("app"),
+                timeoutSeconds: 601 }];
+        },
+        value => {
+            configuration(value).before = [{ ...check("app"),
+                privileged: true }];
+        },
+        value => {
+            configuration(value).before = [ check("missing") ];
+        },
+        value => {
+            configuration(value).readiness = { app: check("cron"),
+                cron: check("cron") };
+        },
+        value => {
+            value.services.cron.scale = 2;
+        },
+        value => {
+            value.services.app.build = ".";
+        },
+        value => {
+            value.services.app.image = "ghcr.io/aerya/dockge-enhanced:latest";
+        },
+        value => {
+            value.services.consumer = { image: "example/consumer",
+                network_mode: "service:app" };
+        },
+    ];
+    for (const change of changes) {
+        const value = model();
+        change(value);
+        assert.throws(() => parseUpdateWorkflow(value), /Update workflow/);
+    }
+    assert.deepEqual(parseUpdateWorkflow(model())?.services, [ "app", "cron" ]);
+});
+
+async function fixture(t: test.TestContext) {
+    const directory = await mkdtemp(path.join(os.tmpdir(), "dockge-update-workflow-"));
+    t.after(() => rm(directory, { recursive: true,
+        force: true }));
+    const value = model();
+    const events: string[] = [];
+    const calls: Array<{ args: string[];
+        timeout: number }> = [];
+    const ids = { app: "1".repeat(64),
+        cron: "2".repeat(64),
+        web: "3".repeat(64) };
+    const running = new Map(Object.keys(ids).map(service => [ service, true ]));
+    const replaced = new Set<string>();
+    const controls = { fail: "",
+        missingTimeout: false,
+        wrongProject: false,
+        wrongImage: false,
+        replicas: false,
+        changed: false,
+        readinessFailures: 0 };
+    const compose: ComposeRun = async (args, _timeout, override) => {
+        if (args[0] === "config") {
+            return JSON.stringify(controls.changed ? { ...value,
+                name: "changed" } : value);
+        }
+        if (args[0] === "ps") {
+            const service = args.at(-1) as keyof typeof ids;
+            return ids[service] + (controls.replicas ? "\n" + "4".repeat(64) : "");
+        }
+        events.push(args[0] + ":" + args.slice(1).join(" "));
+        if (controls.fail === args[0]) {
+            throw new Error("secret-command-output");
+        }
+        if (args[0] === "stop") {
+            running.set("cron", false);
+        }
+        if (args[0] === "up") {
+            const service = args.at(-1)!;
+            assert.ok(args.includes("--no-deps"));
+            assert.ok(args.includes("--pull"));
+            const pinned = JSON.parse(await readFile(override!, "utf8"));
+            assert.equal(pinned.services[service].image, imageId);
+            assert.equal(pinned.services[service].pull_policy, "never");
+            replaced.add(service);
+            running.set(service, true);
+        }
+        return "";
+    };
+    const docker: DockerRun = async (args, timeout) => {
+        calls.push({ args,
+            timeout });
+        if (args[0] === "image") {
+            return imageId;
+        }
+        if (args[0] === "inspect") {
+            const service = Object.keys(ids).find(name => ids[name as keyof typeof ids] === args[1])!;
+            return JSON.stringify([{ Id: args[1],
+                Image: replaced.has(service) && !controls.wrongImage ? imageId : oldImageId,
+                State: { Running: running.get(service) },
+                Config: { Labels: { "com.docker.compose.project": controls.wrongProject ? "other" : "example",
+                    "com.docker.compose.service": service } } }]);
+        }
+        if (args[0] === "exec") {
+            if (args.at(-1) === "true") {
+                if (controls.missingTimeout) {
+                    throw new Error("timeout missing");
+                }
+                return "";
+            }
+            const command = args.at(-1)!;
+            events.push(command);
+            assert.ok(args.includes("timeout"));
+            assert.ok(args.includes("KILL"));
+            assert.ok(args.some(arg => arg.startsWith("DOCKGE_UPDATE_ID=")));
+            if (command === controls.fail) {
+                throw new Error("secret-command-output");
+            }
+            if (command === "ready" && controls.readinessFailures-- > 0) {
+                throw new Error("not ready yet");
+            }
+            return "";
+        }
+        throw new Error("Unexpected Docker operation");
+    };
+    const journal = workflowJournalPath(directory, "/stacks/example");
+    const run = () => runUpdateWorkflow({ compose,
+        docker,
+        model: value,
+        workflow: parseUpdateWorkflow(value)!,
+        journal,
+        onPulled: async images => {
+            assert.equal(images.get("app"), imageId);
+            events.push("protected-images");
+        },
+        progress: async phase => {
+            events.push("phase:" + phase);
+        } });
+    const state = async () => JSON.parse(await readFile(journal, "utf8"));
+    return { run,
+        events,
+        calls,
+        controls,
+        running,
+        replaced,
+        value,
+        journal,
+        state };
+}
+
+test("manual group update pulls first, protects images, stops workers, orders readiness and success hooks", async t => {
+    const f = await fixture(t);
+    await f.run();
+    assert.deepEqual(f.events, [ "phase:pull", "pull:app cron", "protected-images", "phase:before", "maintenance-on", "phase:stop-workers", "stop:--timeout 60 cron",
+        "phase:recreate:app", "up:-d --no-deps --force-recreate --pull never app", "phase:readiness:app", "ready",
+        "phase:recreate:cron", "up:-d --no-deps --force-recreate --pull never cron", "phase:readiness:cron", "ready",
+        "phase:after", "reload", "maintenance-off", "phase:verified" ]);
+    assert.equal((await f.state()).state, "completed");
+    assert.equal(f.calls.filter(call => call.args[0] === "image").length, 1, "shared image resolved once");
+    assert.equal(f.replaced.has("web"), false, "unselected services are not recreated");
+    assert.ok(!(await readFile(f.journal, "utf8")).includes("maintenance-on"), "journal excludes commands");
+});
+
+for (const failure of [ "pull", "maintenance-on", "stop", "up", "reload" ]) {
+    test(`failure at ${failure} cannot report success or clear maintenance`, async t => {
+        const f = await fixture(t);
+        f.controls.fail = failure;
+        await assert.rejects(f.run(), error => error instanceof Error && /failed during/.test(error.message) && !error.message.includes("secret-command-output"));
+        assert.equal((await f.state()).state, "failed");
+        assert.ok(!f.events.includes("maintenance-off"));
+        assert.equal(f.events.includes("notify-failure"), failure !== "pull");
+        if ([ "pull", "maintenance-on" ].includes(failure)) {
+            assert.equal(f.replaced.size, 0);
+            assert.equal(f.running.get("cron"), true);
+        }
+    });
+}
+
+test("stopped workers, replicas, ownership mismatch and missing timeout fail before pull", async t => {
+    for (const control of [ "stopped", "replicas", "wrongProject", "missingTimeout" ]) {
+        const f = await fixture(t);
+        if (control === "stopped") {
+            f.running.set("cron", false);
+        } else {
+            f.controls[control as "replicas" | "wrongProject" | "missingTimeout"] = true;
+        }
+        await assert.rejects(f.run());
+        assert.deepEqual(f.events, []);
+    }
+});
+
+test("changed Compose is refused before maintenance", async t => {
+    const f = await fixture(t);
+    f.controls.changed = true;
+    await assert.rejects(f.run(), /failed during pull/);
+    assert.ok(!f.events.includes("maintenance-on"));
+});
+
+test("readiness retries and does not advance to cron before app is ready", async t => {
+    const f = await fixture(t);
+    f.controls.readinessFailures = 1;
+    configuration(f.value).readiness = { app: { ...check("app"),
+        timeoutSeconds: 3 },
+    cron: check("cron") };
+    await f.run();
+    assert.equal(f.events.filter(event => event === "ready").length, 3);
+    assert.equal((await f.state()).state, "completed");
+});
+
+test("wrong image times out readiness, keeps workers stopped and sanitizes hook failure output", async t => {
+    const f = await fixture(t);
+    f.controls.wrongImage = true;
+    await assert.rejects(f.run(), /readiness:app/);
+    assert.equal(f.running.get("cron"), false);
+    assert.ok(!f.events.includes("maintenance-off"));
+});
+
+test("an unfinished journal blocks retries after restart without executing any command", async t => {
+    const f = await fixture(t);
+    f.controls.fail = "pull";
+    await assert.rejects(f.run());
+    await writeFile(f.journal, JSON.stringify({ state: "running",
+        phase: "before" }));
+    f.events.length = 0;
+    await assert.rejects(f.run(), /interrupted/);
+    assert.deepEqual(f.events, []);
+});
+
+test("a completed journal allows the next deliberate update", async t => {
+    const f = await fixture(t);
+    await f.run();
+    await f.run();
+    assert.equal((await f.state()).state, "completed");
+});
+
+test("real Compose resolves and retains the documented extension without a Docker daemon", async t => {
+    const version = spawnSync("docker", [ "compose", "version", "--short" ], { encoding: "utf8" });
+    if (version.status !== 0) {
+        t.skip("Docker Compose client unavailable");
+        return;
+    }
+    const f = await fixture(t);
+    const example = yaml.parse(await readFile(new URL("../extra/examples/update-workflow-nextcloud.yaml", import.meta.url), "utf8"));
+    const definition = { ...f.value,
+        "x-dockge-update": example["x-dockge-update"] };
+    // The fixture directory exists; the journal directory is created only during a run.
+    const input = path.join(path.dirname(path.dirname(f.journal)), "compose.json");
+    await writeFile(input, JSON.stringify(definition));
+    const result = spawnSync("docker", [ "compose", "-f", input, "config", "--format", "json" ], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    const resolved = JSON.parse(result.stdout) as WorkflowModel;
+    assert.deepEqual(parseUpdateWorkflow(resolved)?.services, [ "app", "cron" ]);
+    assert.equal(parseUpdateWorkflow(resolved)?.before[0].user, "www-data");
+});

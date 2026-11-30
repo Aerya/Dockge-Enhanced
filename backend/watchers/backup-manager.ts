@@ -34,7 +34,6 @@ const execFileAsync = promisify(execFile);
 const STACKS_DIR = process.env.DOCKGE_STACKS_DIR ?? "/opt/stacks";
 const DATA_DIR = resolveDataDir();
 const SETTINGS_PATH = path.join(DATA_DIR, "backup-settings.json");
-const WATCHER_SETTINGS_PATH = path.join(DATA_DIR, "watcher-settings.json");
 const HISTORY_PATH = path.join(DATA_DIR, "backup-history.json");
 
 // ─── Types ────────────────────────────────────────────────────────
@@ -310,7 +309,7 @@ async function loadHistory(): Promise<void> {
         const raw = await fs.readFile(HISTORY_PATH, "utf8");
         const arr = JSON.parse(raw) as BackupResult[];
         backupHistory.splice(0, backupHistory.length, ...arr.slice(0, 20));
-        console.log(`[BackupManager] Historique chargé — ${backupHistory.length} entrée(s)`);
+        console.log(`[BackupManager] History loaded — ${backupHistory.length} entry/entries`);
     } catch { /* première utilisation */ }
 }
 
@@ -319,7 +318,7 @@ async function saveHistory(): Promise<void> {
         await fs.mkdir(DATA_DIR, { recursive: true });
         await fs.writeFile(HISTORY_PATH, JSON.stringify(backupHistory, null, 2));
     } catch (e) {
-        console.error("[BackupManager] Impossible de sauvegarder l'historique:", e);
+        console.error("[BackupManager] Unable to save history:", e);
     }
 }
 
@@ -842,7 +841,7 @@ export class BackupManager {
     recordBlockedBackup(trigger: "scheduled" | "manual" | "on-save"): void {
         this.lastBlockedBackup = { trigger,
             timestamp: Date.now() };
-        console.warn(`[BackupManager] Backup ${trigger} bloqué : un backup Restic est déjà en cours`);
+        console.warn(`[BackupManager] Backup ${trigger} blocked: a Restic backup is already running`);
     }
 
     settings: BackupSettings = {
@@ -1025,13 +1024,13 @@ export class BackupManager {
         const intervalHours = sanitizeIntervalHours(this.settings.intervalHours);
         this.settings.intervalHours = intervalHours;
         const cronExpr = cronExpressionForIntervalHours(intervalHours);
-        console.log(`[BackupManager] Démarrage — backup toutes les ${intervalHours}h (${cronExpr})`);
+        console.log(`[BackupManager] Starting — backup every ${intervalHours}h (${cronExpr})`);
         this.cronJob = scheduleInTimezone(cronExpr, () => {
             this.runBackup({ trigger: "scheduled" }).catch(e => {
                 if (e instanceof BackupAlreadyRunningError) {
-                    console.log("[BackupManager] Backup planifié ignoré : un backup Restic est déjà en cours");
+                    console.log("[BackupManager] Scheduled backup skipped: a Restic backup is already running");
                 } else {
-                    console.error("[BackupManager] Backup planifié échoué:", e);
+                    console.error("[BackupManager] Scheduled backup failed:", e);
                 }
             });
         });
@@ -1221,7 +1220,7 @@ export class BackupManager {
                     // enfants directs (non récursif). On filtre en streaming à la place.
                     const resticArgs = buildResticCommandArgs(repo, sftpOpts, [ "ls", safeId, "--json", "--long" ]);
 
-                    console.log("[BackupManager] resticLsLines lancé");
+                    console.log("[BackupManager] resticLsLines started");
 
                     const proc = spawn("restic", resticArgs, {
                         env: {
@@ -1265,7 +1264,7 @@ export class BackupManager {
                         settled = true;
                         cleanup(tmpFile);
                         if (exitCode === 0 || exitCode === null) {
-                            console.log("[BackupManager] resticLsLines terminé");
+                            console.log("[BackupManager] resticLsLines completed");
                             resolve();
                         } else {
                             reject(new Error(`restic ls exited with code ${exitCode}: ${stderr.slice(0, 500)}`));
@@ -1358,7 +1357,7 @@ export class BackupManager {
     async initRepoFor(dest: BackupDestination): Promise<void> {
         const status = await this.repositoryStatusFor(dest);
         if (status.state === "ready") {
-            log.info("backup", `Repository déjà initialisé — label=${dest.label} type=${dest.type}`);
+            log.info("backup", `Repository already initialized — label=${dest.label} type=${dest.type}`);
             return;
         }
         if (status.state !== "missing") {
@@ -1378,7 +1377,7 @@ export class BackupManager {
         if (verified.state !== "ready") {
             throw new Error(`"${dest.label}" — Initialisation non vérifiée (${verified.detail ?? verified.state})`);
         }
-        log.info("backup", `Repository initialisé et vérifié — label=${dest.label} type=${dest.type}`);
+        log.info("backup", `Repository initialized and verified — label=${dest.label} type=${dest.type}`);
     }
 
     /** Initialise la première destination activée (compat route /backup/init) */
@@ -1834,14 +1833,14 @@ export class BackupManager {
                     removed: ids.length });
                 log.info(
                     "self-update",
-                    `Rétention Restic self-update — label=${dest.label} supprimés=${ids.length} conservés=${Math.min(keep, ordered.length)}`,
+                    `Self-update Restic retention — label=${dest.label} removed=${ids.length} retained=${Math.min(keep, ordered.length)}`,
                 );
             } catch (error) {
                 const message = error instanceof Error ? error.message : String(error);
                 results.push({ label: dest.label,
                     removed: 0,
                     error: message });
-                log.warn("self-update", `Rétention Restic self-update échouée — label=${dest.label} error=${message}`);
+                log.warn("self-update", `Self-update Restic retention failed — label=${dest.label} error=${message}`);
             }
         }
 
@@ -1861,15 +1860,15 @@ export class BackupManager {
         }
         const now = Date.now();
         if (now - this.lastOnSaveTrigger < 60_000) {
-            console.log(`[BackupManager] on-save ignoré (cooldown) — stack "${stackName}"`);
+            console.log(`[BackupManager] on-save skipped (cooldown) — stack "${stackName}"`);
             return;
         }
         this.lastOnSaveTrigger = now;
-        console.log(`[BackupManager] Backup déclenché par la sauvegarde de "${stackName}"`);
+        console.log(`[BackupManager] Backup triggered by saving "${stackName}"`);
         this.runBackup({ skipForget: true,
             tag: "on-save",
             trigger: "on-save" })
-            .catch(e => console.error("[BackupManager] Backup on-save échoué:", e));
+            .catch(e => console.error("[BackupManager] on-save backup failed:", e));
     }
 
     async runBackup(opts: {
@@ -1994,7 +1993,7 @@ export class BackupManager {
         let allSuccess = true;
         let preparedStacks: PreparedStack[];
 
-        console.log(`[BackupManager] ▶ Backup démarré (${activeDests.length} destination(s))`);
+        console.log(`[BackupManager] ▶ Backup started (${activeDests.length} destination(s))`);
 
         try {
             preparedStacks = await this.prepareStacksForBackup(opts.stackName);
@@ -2024,7 +2023,7 @@ export class BackupManager {
 
                 const destStart = Date.now();
                 this.runningDests.set(dest.label, destStart);
-                log.info("backup", `Destination démarrée — label=${dest.label} type=${dest.type} trigger=${trigger}`);
+                log.info("backup", `Destination started — label=${dest.label} type=${dest.type} trigger=${trigger}`);
 
                 try {
                     if (!dest.resticPassword) {
@@ -2092,9 +2091,9 @@ export class BackupManager {
                     }
 
                     console.log(
-                    `[BackupManager] ✓ "${dest.label}" terminé en ${formatDuration(Date.now() - destStart)}` +
+                    `[BackupManager] ✓ "${dest.label}" completed in ${formatDuration(Date.now() - destStart)}` +
                     ` — Snapshot ${destResult.snapshotId} +${formatBytes(destResult.dataAdded)}` +
-                    (opts.skipForget ? " [on-save, pruning différé]" : "")
+                    (opts.skipForget ? " [on-save, pruning deferred]" : "")
                     );
                 } catch (e: unknown) {
                     destResult.error = e instanceof Error ? e.message : String(e);
@@ -2103,9 +2102,9 @@ export class BackupManager {
                         result.error = destResult.error;
                     }
                     console.error(
-                        "[BackupManager] Échec de destination:",
+                        "[BackupManager] Destination failed:",
                         dest.label,
-                    `après ${formatDuration(Date.now() - destStart)}:`,
+                    `after ${formatDuration(Date.now() - destStart)}:`,
                     destResult.error
                     );
                 } finally {
@@ -2154,7 +2153,7 @@ export class BackupManager {
             }
         }
 
-        console.log(`[BackupManager] ✓ Backup terminé en ${formatDuration(Date.now() - start)} — ${allSuccess ? "succès" : "échec(s)"}`);
+        console.log(`[BackupManager] ✓ Backup completed in ${formatDuration(Date.now() - start)} — ${allSuccess ? "success" : "failure(s)"}`);
 
         result.success = allSuccess;
         result.dataAdded = totalDataAdded;
@@ -2358,7 +2357,7 @@ export class BackupManager {
         const excludedSet = new Set(this.settings.excludedStacks ?? []);
         const addStackFiles = async (source: BackupStackSource): Promise<void> => {
             if (excludedSet.has(source.name)) {
-                console.log(`[BackupManager] Stack "${source.name}" exclue de la sauvegarde — ignorée`);
+                console.log(`[BackupManager] Stack "${source.name}" excluded from backup — skipped`);
                 return;
             }
             for (const composeConfig of source.configFiles?.length ? source.configFiles : [ source.composeFile ]) {
@@ -2707,7 +2706,7 @@ export class BackupManager {
                 }
             }
             const uniqueStackPaths = [ ...new Set(stackPaths) ];
-            console.log(`[BackupManager] listSnapshotFiles: ${uniqueStackPaths.length} stacks détectés`);
+            console.log(`[BackupManager] listSnapshotFiles: ${uniqueStackPaths.length} stacks detected`);
 
             if (uniqueStackPaths.length === 0) {
                 return [];
@@ -2716,7 +2715,7 @@ export class BackupManager {
             // Passe B — fichiers dans chaque stack (compose.yaml, .env…)
             const passB = await this.resticFor(this.primaryDest(), [ "ls", safeId, ...uniqueStackPaths, "--json", "--long" ]);
             const lsLines = passB.split("\n").filter(line => line.includes("\"type\":\"file\""));
-            console.log(`[BackupManager] listSnapshotFiles: ${lsLines.length} fichiers trouvés`);
+            console.log(`[BackupManager] listSnapshotFiles: ${lsLines.length} files found`);
 
             // ── 3. Parse et groupe par (stack, name) pour dédupliquer ────
             // Un fichier est "direct dans la stack" s'il se trouve exactement au niveau
@@ -2849,9 +2848,9 @@ export class BackupManager {
                 ...[ ...groups.values() ],
                 ...standalones.map(r => [ r ]),
             ];
-            console.log(`[BackupManager] listSnapshotFiles: ${allGroups.length} fichiers, construction des métadonnées…`);
+            console.log(`[BackupManager] listSnapshotFiles: ${allGroups.length} files, building metadata…`);
             const files = await Promise.all(allGroups.map(makeFile));
-            console.log("[BackupManager] listSnapshotFiles: métadonnées prêtes, lancement du diff…");
+            console.log("[BackupManager] listSnapshotFiles: metadata ready, starting diff…");
 
             // Enregistre canonical + aliases dans la map pour la résolution du diff
             for (const file of files) {
@@ -2897,10 +2896,10 @@ export class BackupManager {
                             f.snapDiff = "modified";
                         }
                     }
-                    console.log("[BackupManager] listSnapshotFiles: diff terminé");
+                    console.log("[BackupManager] listSnapshotFiles: diff completed");
                 } catch (e) {
                     // Timeout ou erreur → on garde "unchanged" par défaut, pas bloquant
-                    console.warn(`[BackupManager] listSnapshotFiles: diff ignoré (${(e as Error).message})`);
+                    console.warn(`[BackupManager] listSnapshotFiles: diff skipped (${(e as Error).message})`);
                 }
             }
 
@@ -3186,7 +3185,7 @@ export class BackupManager {
             }
 
             if (candidate.size === 0) {
-                console.log(`[BackupManager] Restore test "${dest.label}" — snapshot sans fichier non vide, test de contenu ignoré`);
+                console.log(`[BackupManager] Restore test "${dest.label}" — snapshot has no non-empty file, content test skipped`);
                 return { ok: true,
                     skipped: true,
                     testedFile: candidate.path };
@@ -3513,7 +3512,7 @@ export class BackupManager {
     /** Charge l'AppriseNotifier : serverUrl partagé (watcher-settings) + URLs propres au backup */
     private async loadAppriseNotifier(): Promise<AppriseNotifier | null> {
         try {
-            const raw = await fs.readFile(WATCHER_SETTINGS_PATH, "utf8");
+            const raw = await fs.readFile(path.join(this.dataDir, "watcher-settings.json"), "utf8");
             const data = JSON.parse(raw) as Record<string, unknown>;
             const serverUrl = typeof data.appriseServerUrl === "string" ? data.appriseServerUrl : "";
             if (!serverUrl) {
@@ -3521,7 +3520,8 @@ export class BackupManager {
             }
             // URLs spécifiques au backup (pas les URLs globales images)
             const urls = (this.settings.appriseUrls ?? []).filter(Boolean);
-            return new AppriseNotifier(serverUrl, urls);
+            const notifier = new AppriseNotifier(serverUrl, urls);
+            return notifier.isConfigured ? notifier : null;
         } catch {
             return null;
         }

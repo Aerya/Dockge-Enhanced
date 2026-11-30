@@ -64,7 +64,7 @@ async function ensureHelperImage(): Promise<void> {
     try {
         await childProcessAsync.spawn("docker", [ "image", "inspect", HELPER_IMAGE ], { encoding: "utf-8" });
     } catch {
-        log.info("volume-files", `Téléchargement de l'image helper ${HELPER_IMAGE}…`);
+        log.info("volume-files", `Downloading helper image ${HELPER_IMAGE}…`);
         await childProcessAsync.spawn("docker", [ "pull", HELPER_IMAGE ], { encoding: "utf-8", timeout: 120000 });
     }
     helperImageReady = true;

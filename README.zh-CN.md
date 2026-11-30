@@ -63,6 +63,10 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 2026 年 11 月
 
+**Apprise 与诊断翻译 :** 空 Apprise 通道保持禁用；备份使用已保存的目标 URLs。服务器日志为英语；已知 WebUI 错误、清理结果和标签遵循所选语言。请单独保存并测试备份目标。 [→](docs/apprise-notifications.zh-CN.md).
+
+**手动更新工作流 :** 通过 `x-dockge-update`，Update 可使用官方镜像执行容器 hooks、按顺序重建服务并检查就绪状态。前提条件失败后不执行成功 hooks；失败或中断的状态日志需要恢复检查。单服务、ImageWatcher 和 API/webhook 更新无法绕过工作流。显式生命周期操作保持原有含义；请协调外部备份。 [→](docs/update-workflows.zh-CN.md).
+
 **安装主机组件 :** 直接在 Dockge 中安装主机组件：明确状态、安装/修复及权限选择，立即启动首次清单采集。用户无需执行命令或修改 Compose。 [→](docs/host-management.zh-CN.md).
 
 **防止 ImageWatcher 重建自身 :** ImageWatcher 继续监控 Dockge-Enhanced，但不会自动或手动重建其镜像，也不会因网络命名空间依赖而重建它。请使用带恢复 sidecar 的专用自更新机制。该镜像已有的待处理镜像更新会被移除；失败摘要的自动重试保护保持不变。 [→](docs/self-update-recovery.zh-CN.md).
@@ -234,6 +238,7 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 在 Compose 编辑模式下，Stack 操作栏中也有 **健康检查**。如果 Stack 包含多个服务，请先选择要配置的服务。
 
 #### 更新与 ImageWatcher
+
 
 **统一计划任务时区与可选容器 TZ：** 在 **设置 → 常规** 中选择 **计划任务时区**。它控制此实例的 Stack 启停、镜像更新、内部更新时段，以及原生 Restic 和安全扫描的 cron 任务。未明确选择时保留当前进程时区，不会重写已保存的计划时间。关联实例及 Zerobyte 等外部工具保留各自的设置。相对间隔、暂停截止时间和保留策略不变。夏令时遵循所选时区：不存在的本地时间不保证执行，重复的小时可能出现两次；建议使用过渡时段以外的时间，例如 04:00。
 
@@ -663,6 +668,8 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### 更新与 ImageWatcher
 
+- 可选的 stack 手动更新工作流：容器 hooks、按顺序执行的服务组、就绪检查及失败日志。[→](docs/update-workflows.zh-CN.md).
+
 - **比较镜像漏洞** — 部署前比较运行中的镜像与其标签当前指向的目标：不再检测到、新增和持续存在的 CVE。仅管理员可在确认后按需执行；两次扫描使用相同数据库。需要临时扫描器、磁盘空间和下载。不会部署或改变自动更新；未检测到某项 CVE 不保证已修复。关联实例也需更新。
 
 - 更新前预览摘要及版本，包括关联实例。
@@ -719,7 +726,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - 镜像、卷、网络和未管理容器，并支持搜索
 - 管理 `bridge`、`macvlan` 和 `ipvlan` 网络
 - 统一的手动和自动清理，覆盖镜像、网络、卷和构建缓存，提供预览、排除项和历史
-- 简洁且本地化的 Discord/Apprise 清理报告，显示实例名称，并在历史记录中保留完整详情
+- 简洁且本地化的 Discord/Apprise 清理报告，显示实例名称，并在历史记录中保留完整详情 [→](docs/apprise-notifications.zh-CN.md).
 - 精确补执行计划，按 Image ID 分类
 - 保护运行中和已停止容器、回滚和恢复镜像以及较新的 Dockge-Enhanced 镜像
 

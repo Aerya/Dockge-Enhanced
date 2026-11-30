@@ -375,7 +375,7 @@ export class SelfUpdateManager {
         if (!blocker) {
             return null;
         }
-        log.info("self-update", `Auto-update remise en attente avant ${stage} — blocker=${blocker.code}`);
+        log.info("self-update", `Auto-update deferred before ${stage} — blocker=${blocker.code}`);
         return this.deferAutomaticUpdate(targetImage, blocker);
     }
 
@@ -438,7 +438,7 @@ export class SelfUpdateManager {
                 diskSpace = await checkSelfUpdateDiskSpace(inspected.Image);
             } catch (error) {
                 if (automatic) {
-                    log.warn("self-update", `Espace Docker non vérifiable : ${String(error)}`);
+                    log.warn("self-update", `Unable to check Docker disk space : ${String(error)}`);
                     return this.deferAutomaticUpdate(targetImage, {
                         code: "disk-space",
                         message: BLOCKER_MESSAGES["disk-space"],
@@ -481,7 +481,7 @@ export class SelfUpdateManager {
             await this.saveOperation();
             log.info(
                 "self-update",
-            `Étape 1/8 — préparation sécurisée — id=${plan.id} automatic=${automatic} container=${containerName} current=${inspected.Image} target=${targetImage} repository=${repository}`,
+            `Step 1/8 — secure preparation — id=${plan.id} automatic=${automatic} container=${containerName} current=${inspected.Image} target=${targetImage} repository=${repository}`,
             );
             await atomicWriteJson(recoveryPath, this.buildRecoverySnapshot(inspected, plan));
 
@@ -490,7 +490,7 @@ export class SelfUpdateManager {
 
             if (backupSettings.backupProvider === "restic") {
                 await this.setStage("backup", "Mandatory Restic backup in progress", "backing-up");
-                log.info("self-update", `Étape 2/8 — backup Restic minimal démarré — id=${plan.id} data=${DATA_DIR} recovery=${recoveryPath}`);
+                log.info("self-update", `Step 2/8 — minimal Restic backup started — id=${plan.id} data=${DATA_DIR} recovery=${recoveryPath}`);
                 let backup;
                 try {
                     backup = await BackupManager.getInstance().runBackup({
@@ -508,14 +508,14 @@ export class SelfUpdateManager {
                     return this.failCurrentOperation(`Backup failed: ${error instanceof Error ? error.message : String(error)}`);
                 }
                 if (!backup.success) {
-                    log.error("self-update", `Backup Restic échoué — id=${plan.id} error=${backup.error ?? "unknown error"}`);
+                    log.error("self-update", `Restic backup failed — id=${plan.id} error=${backup.error ?? "unknown error"}`);
                     return this.failCurrentOperation(`Backup failed: ${backup.error ?? "unknown error"}`);
                 }
 
-                log.info("self-update", `Backup Restic terminé — id=${plan.id} duration=${Date.now() - startedMs}ms`);
+                log.info("self-update", `Restic backup completed — id=${plan.id} duration=${Date.now() - startedMs}ms`);
                 this.progress = null;
                 await this.setStage("verify-backup", "Self-update snapshot verification in progress", "verifying-backup");
-                log.info("self-update", `Étape 3/8 — validation ciblée du snapshot Restic — id=${plan.id}`);
+                log.info("self-update", `Step 3/8 — targeted Restic snapshot validation — id=${plan.id}`);
                 try {
                     const verification = await BackupManager.getInstance().verifyFreshBackup(
                         backup,
@@ -535,7 +535,7 @@ export class SelfUpdateManager {
                 this.progress = null;
 
                 await this.setStage("prune-backup", "Pruning old self-update Restic snapshots", "verifying-backup");
-                log.info("self-update", `Étape 4/8 — rétention Restic self-update — id=${plan.id}`);
+                log.info("self-update", `Step 4/8 — self-update Restic retention — id=${plan.id}`);
                 const retentionResults = await BackupManager.getInstance().pruneSelfUpdateSnapshots(
                     backup,
                     selfUpdateRetentionTag,
@@ -549,7 +549,7 @@ export class SelfUpdateManager {
                     if (retention.error) {
                         log.warn(
                             "self-update",
-                    `Nettoyage des anciens snapshots reporté — label=${retention.label} error=${retention.error}`,
+                    `Old snapshot cleanup deferred — label=${retention.label} error=${retention.error}`,
                         );
                     }
                 }
@@ -575,7 +575,7 @@ export class SelfUpdateManager {
             }
 
             await this.setStage("prepare-updater", "Preparing isolated self-update sidecar", "verifying-backup");
-            log.info("self-update", `Étape 5/8 — préparation du sidecar isolé — id=${plan.id}`);
+            log.info("self-update", `Step 5/8 — isolated sidecar preparation — id=${plan.id}`);
             const stateMount = (inspected.Mounts ?? []).find((mount) => mount.Destination === DATA_DIR);
             if (!stateMount?.Source) {
                 throw new Error(`The ${DATA_DIR} volume is required for self-update state`);
@@ -594,7 +594,7 @@ export class SelfUpdateManager {
             const sidecarImage = process.env.DOCKGE_SELF_UPDATE_SIDECAR_IMAGE?.trim()
             || `ghcr.io/${plan.allowedRepository}-updater:latest`;
 
-            log.info("self-update", `Téléchargement du sidecar — id=${plan.id} image=${sidecarImage}`);
+            log.info("self-update", `Downloading sidecar — id=${plan.id} image=${sidecarImage}`);
             try {
                 await docker([ "image", "pull", sidecarImage ], 10 * 60_000);
             } catch (error) {
@@ -661,7 +661,7 @@ export class SelfUpdateManager {
                 message: "Updater sidecar launching",
             };
             await this.saveOperation();
-            log.info("self-update", `Étape 5/8 — lancement sidecar — id=${plan.id} image=${sidecarImage}`);
+            log.info("self-update", `Step 5/8 — starting sidecar — id=${plan.id} image=${sidecarImage}`);
             try {
                 await docker(args, 10 * 60_000);
                 if (tcpNetworkPlan) {
@@ -682,7 +682,7 @@ export class SelfUpdateManager {
             } catch (error) {
                 return this.failCurrentOperation(`Updater sidecar launch failed: ${error instanceof Error ? error.message : String(error)}`);
             }
-            log.info("self-update", `Sidecar lancé — id=${plan.id} container=dockge-enhanced-updater-${plan.id}`);
+            log.info("self-update", `Sidecar started — id=${plan.id} container=dockge-enhanced-updater-${plan.id}`);
             // Do not write STATUS_PATH after the detached updater starts: it may already
             // have persisted a more precise pull/replace stage. Avoid clobbering it.
             return this.getOperation();
@@ -1176,7 +1176,7 @@ export class SelfUpdateManager {
         this.terminalStatusWatchDeadline = Date.now() + 15 * 60_000;
         log.info(
             "self-update",
-            `Surveillance autonome de l’état terminal démarrée — state=${this.operation.state} id=${this.operation.id || "indisponible"}`,
+            `Autonomous terminal-state monitoring started — state=${this.operation.state} id=${this.operation.id || "unavailable"}`,
         );
 
         const poll = async () => {
@@ -1195,14 +1195,14 @@ export class SelfUpdateManager {
                 if (Date.now() >= this.terminalStatusWatchDeadline) {
                     log.warn(
                         "self-update",
-                        `Surveillance autonome arrêtée après 15 min — state=${this.operation.state} id=${this.operation.id || "indisponible"}`,
+                        `Autonomous monitoring stopped after 15 minutes — state=${this.operation.state} id=${this.operation.id || "unavailable"}`,
                     );
                     this.stopTerminalStatusWatch();
                 }
             } catch (error) {
                 log.warn(
                     "self-update",
-                    `Lecture autonome de l’état terminal échouée — ${error instanceof Error ? error.message : String(error)}`,
+                    `Autonomous terminal-state read failed — ${error instanceof Error ? error.message : String(error)}`,
                 );
             } finally {
                 this.terminalStatusWatchInFlight = false;
@@ -1273,7 +1273,7 @@ export class SelfUpdateManager {
         }
         log.info(
             "self-update",
-            `Ancien état terminal effacé — state=${this.operation.state} target=${this.operation.targetImage || "indisponible"}`,
+            `Previous terminal state cleared — state=${this.operation.state} target=${this.operation.targetImage || "unavailable"}`,
         );
         this.operation = idle();
         this.progress = null;

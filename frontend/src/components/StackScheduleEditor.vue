@@ -90,7 +90,7 @@
                     v-if="lastFor(action)"
                     class="schedule-last"
                     :class="lastFor(action)?.success ? 'success' : 'failure'"
-                    :title="lastFor(action)?.error || formatFull(lastFor(action)?.timestamp || null)"
+                    :title="serverMessage(lastFor(action)?.error) || formatFull(lastFor(action)?.timestamp || null)"
                 >
                     <font-awesome-icon :icon="lastFor(action)?.success ? 'check-circle' : 'times-circle'" />
                     {{ $t("stackScheduler.last") }} {{ formatShort(lastFor(action)?.timestamp || null) }}
@@ -104,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import { localizeApiMessage as serverMessage } from "../server-message-browser";
 import { computed, ref, type PropType } from "vue";
 import { useToast } from "vue-toastification";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";

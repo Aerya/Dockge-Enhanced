@@ -95,7 +95,7 @@
                         <label>
                             <span class="small text-muted">{{ $t("dockerResources.cleanup.interval") }}</span>
                             <select v-model.number="cleanupSettings.intervalHours" class="form-select form-select-sm">
-                                <option :value="24">24 h</option><option :value="48">48 h</option><option :value="168">7 j</option>
+                                <option v-for="hours in [24, 48, 168]" :key="hours" :value="hours">{{ $t(`dockerResources.autoPrune.intervals.${hours}`) }}</option>
                             </select>
                         </label>
                         <label>
@@ -116,7 +116,7 @@
                             <span v-if="savingCleanupSettings" class="spinner-border spinner-border-sm me-1" />{{ $t("dockerResources.cleanup.save") }}
                         </button>
                         <span v-if="cleanupSettings.nextRun" class="text-muted small">{{ $t("dockerResources.cleanup.nextRun") }} {{ fmtDate(cleanupSettings.nextRun) }}</span>
-                        <span v-if="cleanupSettings.lastResult" class="text-muted small">{{ cleanupSettings.lastResult }}</span>
+                        <span v-if="cleanupSettings.lastResult" class="text-muted small">{{ cleanupResult(cleanupSettings.lastResult) }}</span>
                     </div>
                 </section>
 
@@ -154,7 +154,7 @@
                                 <span v-if="item.composeProject" class="small" :class="item.stackPresent ? 'text-success' : 'text-warning'">
                                     {{ $t(item.stackPresent ? "dockerResources.cleanup.stackPresent" : "dockerResources.cleanup.stackMissing") }}
                                 </span>
-                                <span class="text-muted small">{{ item.detail || item.size || '' }}</span>
+                                <span class="text-muted small">{{ item.detail ? serverMessage(item.detail) : item.size || '' }}</span>
                                 <span v-if="item.protected" class="badge bg-info text-dark">{{ $t("dockerResources.cleanup.protected") }}</span>
                                 <span v-if="item.excluded" class="badge bg-secondary">{{ $t("dockerResources.cleanup.excluded") }}</span>
                                 <span v-if="item.tooRecent && !item.protected && !item.excluded" class="badge bg-secondary">{{ $t("dockerResources.cleanup.tooRecent") }}</span>
@@ -188,7 +188,7 @@
                         <div class="cleanup-history__results">
                             <div v-for="category in entry.categories" :key="`${entry.id}-${category}`">
                                 <strong>{{ $t(`dockerResources.cleanup.category.${category}`) }}</strong>
-                                <pre>{{ entry.results[category] || '—' }}</pre>
+                                <pre>{{ cleanupResult(entry.results[category] || '—') }}</pre>
                             </div>
                         </div>
                     </details>
@@ -251,9 +251,9 @@
                                 <code>{{ item.id }}</code>
                                 <span class="ms-2">{{ item.references.join(", ") }}</span>
                                 <span class="badge bg-secondary ms-2">{{ $t(`dockerResources.images.pruneOutcome.${item.outcome}`) }}</span>
-                                <span v-if="item.detail" class="text-danger ms-2">{{ item.detail }}</span>
+                                <span v-if="item.detail" class="text-danger ms-2">{{ serverMessage(item.detail) }}</span>
                             </div>
-                            <div v-for="error in report.errors" :key="error" class="text-danger small">{{ error }}</div>
+                            <div v-for="error in report.errors" :key="error" class="text-danger small">{{ serverMessage(error) }}</div>
                         </div>
                     </details>
                 </section>
@@ -871,6 +871,7 @@
 </template>
 
 <script lang="ts" setup>
+import { localizeApiMessage as serverMessage } from "../server-message-browser";
 import { ref, computed, watch, onMounted } from "vue";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";
 
@@ -992,8 +993,10 @@ interface PruneVolumeEntry {
 // ─── State ────────────────────────────────────────────────────────
 
 import { localizeApiResponse } from "../server-message-browser";
+import { localizeCleanupResult } from "../server-message";
 
 const { t, te } = useI18n();
+const cleanupResult = (message: string) => localizeCleanupResult(message, (key, values) => t(key, values || {}));
 
 // Traduit une clé dynamique (statut/état), retombe sur la valeur brute si absente.
 function tr(key: string, fallback: string): string {

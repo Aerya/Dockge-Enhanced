@@ -78,6 +78,10 @@ jobs:
         if: steps.docs.outputs.docs_only != 'true'
         run: npx tsx --test backend/stack-file-history.test.ts common/env-form.test.ts frontend/src/configuration-tools-ui.test.js
 
+      - name: Tests des workflows de mise à jour manuelle
+        if: steps.docs.outputs.docs_only != 'true'
+        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts
+
       - name: Tests de l’aperçu des versions d’images
         if: steps.docs.outputs.docs_only != 'true'
         run: npx tsx --test backend/watchers/image-version-preview.test.ts backend/watchers/image-version-registry.test.ts backend/watchers/trivy-comparison.test.ts backend/watchers/trivy-comparison-runner.test.ts
@@ -92,7 +96,7 @@ jobs:
 
       - name: Tests des messages traduits de l’interface
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test frontend/src/server-message.test.ts
+        run: npx tsx --test frontend/src/server-message.test.ts backend/notification/apprise.test.ts backend/log-language.test.ts
 
       - name: Tests de récupération de la connexion Docker
         if: steps.docs.outputs.docs_only != 'true'

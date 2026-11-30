@@ -410,7 +410,7 @@
                                     <span
                                         v-if="s.error"
                                         class="badge bg-danger"
-                                        :title="s.error"
+                                        :title="serverMessage(s.error)"
                                     >
                                         <font-awesome-icon
                                             icon="exclamation-triangle"
@@ -710,10 +710,10 @@
                                     </span>
                                 </td>
                                 <td>
-                                    <span v-if="h.retirementDeferred" class="badge bg-warning text-dark" :title="h.error">{{ $t('serviceRollout.historyDeferred') }}</span>
+                                    <span v-if="h.retirementDeferred" class="badge bg-warning text-dark" :title="serverMessage(h.error)">{{ $t('serviceRollout.historyDeferred') }}</span>
                                     <span v-else-if="h.success && h.verification !== 'unverified'" class="badge bg-success">✓ OK</span>
-                                    <span v-else-if="h.verification === 'unverified'" class="badge bg-warning text-dark" :title="h.error">! {{ $t("watcher.updateHistory.unverified") }}</span>
-                                    <span v-else class="badge bg-danger" :title="h.error">✗ {{ $t("watcher.status.error") }}</span>
+                                    <span v-else-if="h.verification === 'unverified'" class="badge bg-warning text-dark" :title="serverMessage(h.error)">! {{ $t("watcher.updateHistory.unverified") }}</span>
+                                    <span v-else class="badge bg-danger" :title="serverMessage(h.error)">✗ {{ $t("watcher.status.error") }}</span>
                                 </td>
                             </tr>
                             <tr
@@ -731,7 +731,7 @@
                                             </code>
                                         </div>
                                         <div v-if="h.error" class="text-danger small mt-1">
-                                            {{ h.error }}
+                                            {{ serverMessage(h.error) }}
                                         </div>
                                     </div>
                                 </td>
@@ -757,6 +757,7 @@
 </template>
 
 <script setup lang="ts">
+import { localizeApiMessage as serverMessage } from "../../server-message-browser";
 import ImageVersionPreview from "./ImageVersionPreview.vue";
 import ImageBatchUpdate from "./ImageBatchUpdate.vue";
 import SchedulingTimezoneNotice from "../SchedulingTimezoneNotice.vue";

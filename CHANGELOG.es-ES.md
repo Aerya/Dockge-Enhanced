@@ -1,5 +1,9 @@
 # Changelog de Dockge Enhanced
 
+**2026-11-30 — Apprise y diagnósticos traducidos** — Los canales Apprise vacíos permanecen desactivados; las copias usan sus URLs de destino guardadas. Los registros del servidor están en inglés; los errores WebUI conocidos, resultados de limpieza y etiquetas siguen el idioma elegido. Guarde y pruebe los destinatarios de copias por separado. [→](docs/apprise-notifications.es.md).
+
+**2026-11-29 — Flujos de actualización manual** — Con `x-dockge-update`, Update ejecuta hooks en contenedores, recrea los servicios en orden y comprueba su disponibilidad con imágenes oficiales. Los hooks de éxito no se ejecutan tras un requisito fallido; los diarios fallidos/interrumpidos requieren inspección de recuperación. Las actualizaciones por servicio, ImageWatcher y API/webhook no pueden eludir el flujo. Las acciones de ciclo de vida conservan su significado; coordine las copias externas. [→](docs/update-workflows.es.md).
+
 > **Instalación de componentes del host** — Instalar componentes del host desde Dockge: estado explícito, instalación/reparación y permisos en la interfaz, primer inventario inmediato. Sin comandos ni cambios Compose por parte del usuario.
 
 

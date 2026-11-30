@@ -64,6 +64,10 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 November 2026
 
+**Apprise and translated diagnostics :** Empty Apprise channels stay disabled; backups use their saved destination URLs. Server logs are in English; known WebUI errors, cleanup results and labels follow the selected language. Save and test backup recipients separately. [→](docs/apprise-notifications.md).
+
+**Manual update workflows :** Opt in with `x-dockge-update` to make stack Update run container hooks, ordered service recreation and readiness checks with the official images. Success hooks never run after a failed prerequisite; interrupted/failed journals require recovery inspection. Single-service, ImageWatcher and API/webhook update paths refuse to bypass configured workflows. Explicit lifecycle actions keep their normal meanings; external backups still need coordination. [→](docs/update-workflows.md).
+
 **Host component installation :** Install host components from Dockge: explicit status, installation/repair and permission choices in the UI, with the first inventory started immediately. No user commands or Compose changes required. [→](docs/host-management.md).
 
 **Self-update protected from ImageWatcher :** ImageWatcher keeps monitoring Dockge-Enhanced but excludes its image from automatic and manual recreation, including network namespace dependents. Use the dedicated self-update mechanism with its recovery sidecar. Existing pending image updates are cleared for this image; the failed-digest retry safeguard remains in place. [→](docs/self-update-recovery.md).
@@ -663,6 +667,8 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Updates & ImageWatcher
 
+- Optional manual stack update workflows: container hooks, ordered service groups, readiness and failure journals. [→](docs/update-workflows.md).
+
 - **Compare image vulnerabilities** — Before deployment, compare the running image with the current target of its configured tag: CVEs no longer detected, new and persistent. Administrator-only, on demand with confirmation; both scans use the same databases. Temporary scanner, disk space and downloads required. No deployment or change to automatic updates; a missing CVE does not guarantee a fix. Linked instances must also be updated.
 
 - Digest and version preview before image updates, including linked instances.
@@ -758,7 +764,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Enhanced features translated in English, French, German, Spanish and Simplified Chinese; other interface languages fall back to English for them
 
 ### Notifications & access
-- Discord and Apprise notifications, localized in EN / FR / ES / zh-CN
+- Discord and Apprise notifications, localized in EN / FR / ES / zh-CN [→](docs/apprise-notifications.md).
 - Instance name in notifications and `DOCKGE_PUBLIC_URL` links
 - Remote operational announcements and a persistent unread release-news journal
 - Optional anonymous installation-count reports three evenings a week via a GitHub Actions Discord webhook
