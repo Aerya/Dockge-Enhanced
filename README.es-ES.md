@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Noviembre de 2026
 
+- **Supervisión de hosts más clara** — El panel de componentes se pliega tras la instalación; la supervisión y las actualizaciones programadas tienen estados separados. Se distingue la falta de inventario de los datos conservados. Se explica el alcance de las actualizaciones APT y se seleccionan franjas horarias con su equivalente local y UTC, con un aviso sobre el cambio de hora.
+
 **Apprise y diagnósticos traducidos :** Los canales Apprise vacíos permanecen desactivados; las copias usan sus URLs de destino guardadas. Los registros del servidor están en inglés; los errores WebUI conocidos, resultados de limpieza y etiquetas siguen el idioma elegido. Guarde y pruebe los destinatarios de copias por separado. [→](docs/apprise-notifications.es.md).
 
 **Flujos de actualización manual :** Con `x-dockge-update`, Update ejecuta hooks en contenedores, recrea los servicios en orden y comprueba su disponibilidad con imágenes oficiales. Los hooks de éxito no se ejecutan tras un requisito fallido; los diarios fallidos/interrumpidos requieren inspección de recuperación. Las actualizaciones por servicio, ImageWatcher y API/webhook no pueden eludir el flujo. Las acciones de ciclo de vida conservan su significado; coordine las copias externas. [→](docs/update-workflows.es.md).

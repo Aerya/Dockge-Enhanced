@@ -7,9 +7,13 @@
             <button v-for="item in sections" :key="item" class="btn btn-sm" :class="section === item ? 'btn-primary' : 'btn-outline-secondary'" @click="section = item">{{ $t('hosts.' + item) }}</button>
         </div>
         <template v-if="snapshot">
-            <div v-if="setup && (section === 'configuration' || !snapshot.report || setup.state === 'installing' || setup.state === 'failed')" class="border rounded p-3 mb-3">
-                <h3>{{ $t('hosts.setupTitle') }}</h3>
-                <p role="status">{{ $t('hosts.setupState.' + setup.state) }}</p>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-3" role="status">
+                <span class="badge" :class="snapshot.settings.enabled ? 'bg-success' : 'bg-secondary'">{{ $t(snapshot.settings.enabled ? 'hosts.monitoringActive' : 'hosts.state.disabled') }}</span>
+                <span>{{ $t(snapshot.operations.schedule?.enabled ? 'hosts.scheduleActive' : 'hosts.scheduleInactive') }}</span>
+            </div>
+            <details v-if="setup" :key="setup.state" :open="['installing', 'failed'].includes(setup.state) || (setup.state !== 'ready' && !snapshot.report)" class="border rounded p-3 mb-3">
+                <summary>{{ $t(setup.state === 'ready' ? 'hosts.setupManage' : 'hosts.setupTitle') }}</summary>
+                <p class="mt-3" role="status">{{ $t('hosts.setupState.' + setup.state) }}</p>
                 <template v-if="setup.state !== 'unsupported' && setup.state !== 'installing'">
                     <p>{{ $t('hosts.setupHelp') }}</p>
                     <label for="host-setup-mode">{{ $t('hosts.setupMode') }}</label>
@@ -19,21 +23,27 @@
                     <template v-if="setupOptions.mode !== 'monitor'">
                         <p>{{ $t('hosts.setupPolicyHelp') }}</p>
                         <label v-for="item in ['all', 'security', 'conservative', 'security-conservative']" :key="item" class="d-block"><input v-model="setupOptions.scopes" type="checkbox" :value="item"> {{ $t('hosts.scope.' + item) }}</label>
-                        <label for="host-setup-hours">{{ $t('hosts.setupHours') }}</label>
-                        <input id="host-setup-hours" v-model="setupHours" class="form-control mb-2" placeholder="2,3">
+                        <p>{{ $t('hosts.scopeHelp') }}</p>
+                        <fieldset class="my-3">
+                            <legend class="fs-6">{{ $t('hosts.setupHours') }}</legend>
+                            <p class="text-muted">{{ $t('hosts.hoursHelp', { zone: timeZone }) }}</p>
+                            <div class="d-flex flex-wrap gap-2">
+                                <label v-for="hour in 24" :key="hour" class="border rounded px-2 py-1"><input v-model="setupOptions.hours" type="checkbox" :value="hour - 1"> {{ localHour(hour - 1) }} <small class="text-muted">({{ hour - 1 }}:00 UTC)</small></label>
+                            </div>
+                        </fieldset>
                         <label for="host-setup-packages">{{ $t('hosts.setupPackages') }}</label>
                         <input id="host-setup-packages" v-model="setupPackages" class="form-control mb-2">
                         <label class="d-block"><input v-model="setupOptions.refreshMetadata" type="checkbox"> {{ $t('hosts.setupRefresh') }}</label>
                     </template>
                     <label class="d-block my-3"><input v-model="setupApproved" type="checkbox"> {{ $t('hosts.setupApproval') }}</label>
-                    <button class="btn btn-primary" :disabled="busy || !setupApproved" @click="installHostComponents">{{ $t(setup.state === 'ready' ? 'hosts.setupRepair' : 'hosts.setupInstall') }}</button>
+                    <button class="btn btn-primary" :disabled="busy || !setupApproved || (setupOptions.mode !== 'monitor' && (!setupOptions.hours.length || !setupOptions.scopes.length))" @click="installHostComponents">{{ $t(setup.state === 'ready' ? 'hosts.setupRepair' : 'hosts.setupInstall') }}</button>
                 </template>
-            </div>
+            </details>
             <p v-if="snapshot.report?.rolling || snapshot.report?.provider === 'pacman' || ['opensuse-tumbleweed', 'manjaro', 'endeavouros', 'garuda', 'arch'].includes(snapshot.report?.os)" class="alert alert-warning">{{ $t('hosts.rollingWarning') }}</p>
-            <p class="alert alert-info">{{ $t('hosts.riskWarning') }}</p>
-            <div class="alert" :class="snapshot.state === 'fresh' ? 'alert-info' : 'alert-warning'">{{ $t('hosts.state.' + snapshot.state) }}</div>
-            <template v-if="!snapshot.settings.enabled || section === 'configuration'">
-                <p>{{ $t('hosts.prerequisites') }}</p>
+            <p v-if="snapshot.operations.manual || snapshot.operations.automatic || setupOptions.mode !== 'monitor'" class="small text-muted">{{ $t('hosts.riskWarning') }}</p>
+            <p v-if="snapshot.settings.enabled" :class="snapshot.state === 'fresh' ? 'text-muted' : 'alert alert-warning'" role="status">{{ $t(inventoryStatus) }}</p>
+            <template v-if="section === 'configuration' || (!snapshot.settings.enabled && setup?.state === 'ready')">
+                <p>{{ $t('hosts.monitoringHelp') }}</p>
                 <div class="form-check mb-3">
                     <input id="host-enabled" v-model="settings.enabled" :disabled="snapshot.operations.schedule?.enabled" type="checkbox" class="form-check-input">
                     <label for="host-enabled" class="form-check-label">{{ $t('hosts.enable') }}</label>
@@ -60,6 +70,7 @@
                     <select id="host-schedule-scope" v-model="schedule.scope" class="form-select"><option v-for="item in snapshot.operations.scopes" :key="item" :value="item">{{ $t('hosts.scope.' + item) }}</option></select>
                     <div class="d-flex flex-wrap gap-3 my-2"><label v-for="day in 7" :key="day"><input v-model="schedule.days" type="checkbox" :value="day - 1"> {{ $t('hosts.day.' + (day - 1)) }}</label></div>
                     <label for="host-schedule-hour">{{ $t('hosts.scheduleHour') }}</label>
+                    <p class="small text-muted">{{ $t('hosts.scheduleLocal', { time: localHour(schedule.hour, schedule.minute), zone: timeZone }) }}</p>
                     <input id="host-schedule-hour" v-model.number="schedule.hour" class="form-control" type="number" min="0" max="23">
                     <label for="host-schedule-minute">{{ $t('hosts.scheduleMinute') }}</label>
                     <input id="host-schedule-minute" v-model.number="schedule.minute" class="form-control" type="number" min="0" max="59">
@@ -82,10 +93,12 @@
             </template>
             <template v-else-if="section === 'history'">
                 <h3>{{ $t('hosts.operationHistory') }}</h3>
-                <div class="table-responsive"><table class="table">
-                    <thead><tr><th>{{ $t('hosts.collectedAt') }}</th><th>{{ $t('hosts.scope') }}</th><th>{{ $t('hosts.execution') }}</th><th>{{ $t('hosts.packages') }}</th><th>{{ $t('hosts.result') }}</th></tr></thead>
-                    <tbody><tr v-for="event in snapshot.operationHistory" :key="event.id + event.state"><td>{{ date(event.at * 1000) }}</td><td>{{ $t('hosts.scope.' + event.scope) }}</td><td>{{ $t(event.automatic ? 'hosts.automatic' : 'hosts.manual') }}</td><td>{{ event.count }}</td><td>{{ $t('hosts.operation.' + event.state) }}</td></tr></tbody>
-                </table></div>
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>{{ $t('hosts.collectedAt') }}</th><th>{{ $t('hosts.scope') }}</th><th>{{ $t('hosts.execution') }}</th><th>{{ $t('hosts.packages') }}</th><th>{{ $t('hosts.result') }}</th></tr></thead>
+                        <tbody><tr v-for="event in snapshot.operationHistory" :key="event.id + event.state"><td>{{ date(event.at * 1000) }}</td><td>{{ $t('hosts.scope.' + event.scope) }}</td><td>{{ $t(event.automatic ? 'hosts.automatic' : 'hosts.manual') }}</td><td>{{ event.count }}</td><td>{{ $t('hosts.operation.' + event.state) }}</td></tr></tbody>
+                    </table>
+                </div>
                 <div class="table-responsive">
                     <table class="table">
                         <thead><tr><th>{{ $t('hosts.collectedAt') }}</th><th>{{ $t('hosts.packages') }}</th><th>{{ $t('hosts.updates') }}</th></tr></thead>
@@ -116,6 +129,7 @@
                         <p>{{ $t('hosts.manualWarning') }}</p>
                         <label for="host-scope">{{ $t('hosts.scope') }}</label>
                         <select id="host-scope" v-model="scope" class="form-select mb-3" @change="approved = false"><option v-for="item in snapshot.operations.scopes" :key="item" :value="item">{{ $t('hosts.scope.' + item) }}</option></select>
+                        <p v-if="scope === 'all'">{{ $t('hosts.scopeHelp') }}</p>
                         <p v-if="scope.includes('conservative')">{{ $t('hosts.conservativeHelp') }}</p>
                         <button class="btn btn-outline-primary" :disabled="!snapshot.operations.manual || snapshot.state !== 'fresh' || busy || pending || !snapshot.operations.scopes.includes(scope) || snapshot.operations.result?.state === 'running'" @click="operate('simulate')">{{ $t('hosts.simulate') }}</button>
                         <p v-if="pending">{{ $t('hosts.pending') }}</p>
@@ -148,10 +162,10 @@ export default {
         return { snapshot: null,
             setup: null,
             setupApproved: false,
-            setupHours: "2,3",
             setupPackages: "",
             setupOptions: { mode: "monitor",
-                scopes: ["security", "conservative", "security-conservative"],
+                hours: [ 2, 3 ],
+                scopes: [ "security", "conservative", "security-conservative" ],
                 refreshMetadata: false },
             connectionNonce: null,
             historyChanges: null,
@@ -178,6 +192,18 @@ export default {
             sections: [ "overview", "host", "packages", "security", "history", "configuration" ] };
     },
     computed: {
+        timeZone() {
+            return Intl.DateTimeFormat().resolvedOptions().timeZone;
+        },
+        inventoryStatus() {
+            if (!this.snapshot.report) {
+                if (this.setup?.state === "installing") {
+                    return "hosts.inventoryInstalling";
+                }
+                return this.setup?.state === "required" ? "hosts.inventorySetupRequired" : "hosts.inventoryMissing";
+            }
+            return "hosts.state." + this.snapshot.state;
+        },
         packages() {
             return this.packageRows;
         },
@@ -210,11 +236,19 @@ export default {
         this.packageGeneration++;
     },
     methods: {
+        localHour(hour, minute = 0) {
+            const date = new Date();
+            date.setUTCHours(hour, minute, 0, 0);
+            return date.toLocaleTimeString([], { hour: "2-digit",
+                minute: "2-digit",
+                hourCycle: "h23" });
+        },
         async installHostComponents() {
             this.busy = true;
             this.error = "";
             const options = { ...this.setupOptions,
-                hours: this.setupHours.split(",").map(v => Number(v.trim())),
+                hours: this.setupOptions.mode === "monitor" && !this.setupOptions.hours.length ? [ 2, 3 ] : [ ...this.setupOptions.hours ],
+                scopes: this.setupOptions.mode === "monitor" && !this.setupOptions.scopes.length ? [ "security" ] : [ ...this.setupOptions.scopes ],
                 packages: this.setupPackages.split(/[\s,]+/).filter(Boolean) };
             const response = await this.request("hosts:setup", { options,
                 approved: this.setupApproved,
@@ -339,7 +373,7 @@ export default {
             if (this.setup?.options) {
                 this.setupOptions = { ...this.setup.options,
                     scopes: [ ...this.setup.options.scopes ] };
-                this.setupHours = this.setup.options.hours.join(",");
+                this.setupOptions.hours = [ ...this.setup.options.hours ];
                 this.setupPackages = this.setup.options.packages.join(",");
             }
             const snapshot = await this.request("hosts:get", {});
