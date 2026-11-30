@@ -63,9 +63,9 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 2026 年 11 月
 
-- **Dockge 自动更新后的更新标记** — 按摘要自动更新后，堆栈更新标记检查实际运行的镜像，即使本地 latest 标签已过时或不存在。仍运行旧镜像的副本会保留更新标记；无法验证的镜像保持未知状态。支持 Docker 和 Podman 的镜像 ID 格式。[#724](https://github.com/Aerya/Dockge-Enhanced/issues/724)。
+**Dockge 自动更新后的更新标记 :** 按摘要自动更新后，堆栈更新标记检查实际运行的镜像，即使本地 latest 标签已过时或不存在。仍运行旧镜像的副本会保留更新标记；无法验证的镜像保持未知状态。支持 Docker 和 Podman 的镜像 ID 格式。[#724](https://github.com/Aerya/Dockge-Enhanced/issues/724)。
 
-- **更清晰的主机监控** — 安装完成后组件面板默认折叠；监控和计划更新分别显示状态。区分未收到清单与保留的历史数据。说明 APT 更新范围，并提供可选择的每小时时间段，显示本地时间与 UTC，以及夏令时提示。
+**更清晰的主机监控 :** 安装完成后组件面板默认折叠；监控和计划更新分别显示状态。区分未收到清单与保留的历史数据。说明 APT 更新范围，并提供可选择的每小时时间段，显示本地时间与 UTC，以及夏令时提示。
 
 **Apprise 与诊断翻译 :** 空 Apprise 通道保持禁用；备份使用已保存的目标 URLs。服务器日志为英语；已知 WebUI 错误、清理结果和标签遵循所选语言。请单独保存并测试备份目标。 [→](docs/apprise-notifications.zh-CN.md).
 

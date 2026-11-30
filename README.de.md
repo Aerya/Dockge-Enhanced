@@ -64,9 +64,9 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 November 2026
 
-- **Dockge-Update-Badge nach Selbstaktualisierung** — Das Update-Badge der Stack prüft nach einer Selbstaktualisierung per Digest das tatsächlich laufende Image, auch wenn das lokale latest-Tag veraltet ist oder fehlt. Eine tatsächlich veraltete laufende Replik behält das Badge; ein nicht prüfbares Image bleibt unbekannt. Docker- und Podman-Image-ID-Formate werden unterstützt. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
+**Dockge-Update-Badge nach Selbstaktualisierung :** Das Update-Badge der Stack prüft nach einer Selbstaktualisierung per Digest das tatsächlich laufende Image, auch wenn das lokale latest-Tag veraltet ist oder fehlt. Eine tatsächlich veraltete laufende Replik behält das Badge; ein nicht prüfbares Image bleibt unbekannt. Docker- und Podman-Image-ID-Formate werden unterstützt. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
 
-- **Verständlichere Host-Überwachung** — Das Komponentenpanel wird nach der Installation eingeklappt; Überwachung und geplante Updates haben getrennte Statusanzeigen. Fehlendes Inventar wird von gespeicherten Daten unterschieden. Der Umfang der APT-Updates wird erklärt; auswählbare Stundenfenster zeigen Ortszeit und UTC mit einem Hinweis zur Zeitumstellung.
+**Verständlichere Host-Überwachung :** Das Komponentenpanel wird nach der Installation eingeklappt; Überwachung und geplante Updates haben getrennte Statusanzeigen. Fehlendes Inventar wird von gespeicherten Daten unterschieden. Der Umfang der APT-Updates wird erklärt; auswählbare Stundenfenster zeigen Ortszeit und UTC mit einem Hinweis zur Zeitumstellung.
 
 **Apprise und übersetzte Diagnosen :** Leere Apprise-Kanäle bleiben deaktiviert; Backups verwenden ihre gespeicherten Ziel-URLs. Serverlogs sind auf Englisch; bekannte WebUI-Fehler, Bereinigungsergebnisse und Beschriftungen folgen der gewählten Sprache. Backup-Empfänger separat speichern und testen. [→](docs/apprise-notifications.de.md).
 
