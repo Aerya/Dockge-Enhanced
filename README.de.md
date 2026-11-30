@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 November 2026
 
+**Apprise und übersetzte Diagnosen :** Leere Apprise-Kanäle bleiben deaktiviert; Backups verwenden ihre gespeicherten Ziel-URLs. Serverlogs sind auf Englisch; bekannte WebUI-Fehler, Bereinigungsergebnisse und Beschriftungen folgen der gewählten Sprache. Backup-Empfänger separat speichern und testen. [→](docs/apprise-notifications.de.md).
+
 **Manuelle Update-Workflows :** Mit `x-dockge-update` führt Stack-Update Container-Hooks, geordnete Neuerstellung und Bereitschaftsprüfungen mit offiziellen Images aus. Keine Erfolgs-Hooks nach fehlgeschlagenen Voraussetzungen; unterbrochene/fehlgeschlagene Journale verlangen Wiederherstellungsprüfung. Dienst-, ImageWatcher- und API/Webhook-Updates dürfen den Workflow nicht umgehen. Explizite Lebenszyklusaktionen behalten ihre Bedeutung; externe Backups müssen koordiniert werden. [→](docs/update-workflows.de.md).
 
 **Host-Komponenten installieren :** Host-Komponenten direkt aus Dockge installieren: klarer Status, Installation/Reparatur und Berechtigungen in der Oberfläche, erstes Inventar startet sofort. Keine Benutzerbefehle oder Compose-Änderungen nötig. [→](docs/host-management.de.md).
@@ -665,7 +667,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Updates & ImageWatcher
 
-- Optionale manuelle Stack-Workflows: Container-Hooks, geordnete Dienste, Bereitschaft und Fehlerjournale. [→](docs/update-workflows.de.md). <!-- docs-scope: update-workflows -->
+- Optionale manuelle Stack-Workflows: Container-Hooks, geordnete Dienste, Bereitschaft und Fehlerjournale. [→](docs/update-workflows.de.md).
 
 - **Schwachstellen von Images vergleichen** — Vor der Bereitstellung das laufende Image mit dem aktuellen Ziel seines Tags vergleichen: nicht mehr, neu und weiterhin erkannte CVEs. Nur für Administratoren, auf Anfrage mit Bestätigung; beide Analysen verwenden dieselben Datenbanken. Temporärer Scanner, Speicherplatz und Downloads erforderlich. Keine Bereitstellung oder Änderung automatischer Updates; fehlende CVEs garantieren keine Behebung. Verknüpfte Instanzen ebenfalls aktualisieren.
 
@@ -762,7 +764,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch und vereinfachtem Chinesisch; andere Oberflächensprachen verwenden dafür Englisch
 
 ### Benachrichtigungen & Zugriff
-- Discord- und Apprise-Benachrichtigungen, lokalisiert in EN / FR / ES / zh-CN
+- Discord- und Apprise-Benachrichtigungen, lokalisiert in EN / FR / ES / zh-CN [→](docs/apprise-notifications.de.md).
 - Instanzname in Benachrichtigungen und Links über `DOCKGE_PUBLIC_URL`
 - Remote-Betriebsankündigungen und persistentes Journal ungelesener Neuigkeiten
 - Optionale Berichte zur anonymen Installationszählung an drei Abenden pro Woche über einen Discord-Webhook in GitHub Actions

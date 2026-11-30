@@ -55,7 +55,7 @@ export class DiscordNotifier {
     private async sendEmbedToUrl(url: string, options: EmbedOptions): Promise<boolean> {
         const webhookPath = discordWebhookPath(url);
         if (!webhookPath) {
-            console.error("[DiscordNotifier] URL non-Discord ou invalide ignorée");
+            console.error("[DiscordNotifier] Invalid or non-Discord URL skipped");
             return false;
         }
 
@@ -92,25 +92,25 @@ export class DiscordNotifier {
                     // Rate limit — attend retry-after puis réessaie
                     if (status === 429 && attempt < MAX_RETRIES) {
                         const retryAfter = Number(e.response?.headers?.["retry-after"] ?? 1) * 1000;
-                        console.warn(`[DiscordNotifier] Rate limit (429), retry dans ${retryAfter}ms (${attempt + 1}/${MAX_RETRIES})`);
+                        console.warn(`[DiscordNotifier] Rate limit (429), retry in ${retryAfter}ms (${attempt + 1}/${MAX_RETRIES})`);
                         await new Promise(r => setTimeout(r, retryAfter));
                         continue;
                     }
                     // Erreur serveur transitoire — backoff exponentiel
                     if (status && status >= 500 && attempt < MAX_RETRIES) {
                         const delay = 1000 * (attempt + 1);
-                        console.warn(`[DiscordNotifier] Erreur ${status}, retry dans ${delay}ms`);
+                        console.warn(`[DiscordNotifier] Error ${status}, retry in ${delay}ms`);
                         await new Promise(r => setTimeout(r, delay));
                         continue;
                     }
-                    console.error("[DiscordNotifier] Erreur HTTP:", status, e.response?.data);
+                    console.error("[DiscordNotifier] HTTP error:", status, e.response?.data);
                 } else {
                     // Erreur réseau — backoff et retry
                     if (attempt < MAX_RETRIES) {
                         await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
                         continue;
                     }
-                    console.error("[DiscordNotifier] Erreur réseau:", e);
+                    console.error("[DiscordNotifier] Network error:", e);
                 }
                 return false;
             }
@@ -121,14 +121,14 @@ export class DiscordNotifier {
     /** Envoie l'embed sur tous les webhooks configurés en parallèle */
     async sendEmbed(options: EmbedOptions): Promise<boolean> {
         if (this.urls.length === 0) {
-            console.warn("[DiscordNotifier] Aucun webhook configuré, notification ignorée.");
+            console.warn("[DiscordNotifier] No webhook configured, notification skipped.");
             return false;
         }
         const results = await Promise.all(this.urls.map(url => this.sendEmbedToUrl(url, options)));
         const sent = results.filter(Boolean).length;
         const failed = this.urls.length - sent;
-        if (sent > 0) log.info("discord", `Notification envoyée — success=${sent}/${this.urls.length} title=${options.title}`);
-        if (failed > 0 && sent === 0) console.error(`[DiscordNotifier] Échec total — aucun webhook n'a reçu : ${options.title}`);
+        if (sent > 0) log.info("discord", `Notification sent — success=${sent}/${this.urls.length} title=${options.title}`);
+        if (failed > 0 && sent === 0) console.error(`[DiscordNotifier] Delivery failed for all webhooks : ${options.title}`);
         return failed === 0;
     }
 
@@ -138,11 +138,11 @@ export class DiscordNotifier {
         await Promise.all(this.urls.map(async url => {
             const webhookPath = discordWebhookPath(url);
             if (!webhookPath) {
-                console.error("[DiscordNotifier] URL non-Discord ou invalide ignorée");
+                console.error("[DiscordNotifier] Invalid or non-Discord URL skipped");
                 return;
             }
             await discordApi.post(webhookPath, { username: "Dockge Enhanced", content }, { timeout: 10000 })
-                .catch(e => console.error("[DiscordNotifier] Erreur envoi message:", e));
+                .catch(e => console.error("[DiscordNotifier] Message delivery failed:", e));
         }));
     }
 

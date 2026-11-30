@@ -173,6 +173,7 @@ test("ImageWatcher keeps scheduled announcements quiet, retries Apprise and repo
         const watcher = new ImageWatcher(path.dirname(file));
         watcher.settings.discordWebhooks = [ "https://discord.com/api/webhooks/123/fake" ];
         watcher.settings.appriseServerUrl = "http://apprise.invalid";
+        watcher.settings.appriseUrls = [ "ntfy://example.test/images" ];
         watcher.settings.pendingAutoUpdates = [ `${update.stack}::${update.image}` ];
         watcher.settings.autoUpdateConfig = { [`${update.stack}::${update.image}`]: { mode: "scheduled",
             time: "02:32" } };
@@ -182,6 +183,11 @@ test("ImageWatcher keeps scheduled announcements quiet, retries Apprise and repo
         (watcher as unknown as { notify: (updates: ImageStatus[], total: number, applied: ImageStatus[], cfg: ImageWatcher["settings"]["autoUpdateConfig"]) => Promise<void> })
             .notify(updates, 50, applied, watcher.settings.autoUpdateConfig);
     let watcher = makeWatcher();
+    watcher.settings.appriseUrls = [];
+    watcher.settings.discordWebhooks = [];
+    await notify(watcher, [ update ]);
+    assert.equal(appriseMessages.length, 0, "empty image channel must not dispatch or retry Apprise");
+    watcher = makeWatcher();
     await notify(watcher, [ update ]);
     watcher = makeWatcher();
     await notify(watcher, [ update ]);

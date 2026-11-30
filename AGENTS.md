@@ -43,3 +43,9 @@ Ces règles s’appliquent à toute modification de Dockge-Enhanced qui touche u
 - format, ordre chronologique et absence d’entrée « Unreleased » dans les CHANGELOG, et même nombre d’entrées par date dans les cinq langues.
 
 Le script ne vérifie pas l’exactitude technique ni la qualité des traductions : les règles 1, 2 et 8 restent indispensables.
+
+## Langue des journaux serveur
+
+- Écrire en anglais tous les messages de diagnostic serveur (`log.*`, `console.*`, scripts et agents), indépendamment de la langue de l’interface. Les textes destinés à l’interface et les notifications restent traduits.
+- Conserver les sorties Docker/Restic et les données utilisateur telles quelles ; ne pas les traduire par remplacement de sous-chaînes.
+- Ne jamais journaliser de secrets, URLs de notification contenant des identifiants, ni réponses de fournisseurs susceptibles de les reproduire.

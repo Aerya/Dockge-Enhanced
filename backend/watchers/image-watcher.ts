@@ -214,7 +214,7 @@ async function automaticImageUpdateWindowPolicy(now = new Date()): Promise<{
             open: automaticImageUpdatesMayRun(settings, now),
         };
     } catch (error) {
-        console.warn("[ImageWatcher] Impossible de lire le créneau global de maintenance:", error);
+        console.warn("[ImageWatcher] Unable to read global maintenance window:", error);
         return { window: null,
             open: true };
     }
@@ -1191,7 +1191,7 @@ function extractImagesFromComposeYaml(composePath: string): string[] {
         return extractWatchableImagesFromComposeModel(doc);
     } catch (err) {
         console.warn(
-      `[ImageWatcher] extractImagesFromCompose: erreur lecture ${composePath}:`,
+      `[ImageWatcher] extractImagesFromCompose: read error ${composePath}:`,
       err,
         );
         return [];
@@ -1254,7 +1254,7 @@ async function extractImagesFromCompose(composePath: string, project?: string, c
         return extractWatchableImagesFromComposeModel(JSON.parse(stdout) as { services?: unknown });
     } catch (err) {
         console.warn(
-      `[ImageWatcher] docker compose config --images a échoué pour ${composePath}, lecture YAML de repli:`,
+      `[ImageWatcher] docker compose config --images failed for ${composePath}, falling back to YAML:`,
       err,
         );
         return extractImagesFromComposeYaml(composePath);
@@ -1333,7 +1333,7 @@ export async function collectWatchedComposeStacks(
                 workingDir: verified.workingDir,
                 envFiles: verified.envFiles });
         } catch (error) {
-            console.warn(`[ImageWatcher] Stack externe ${registration.name} ignorée: ${error instanceof Error ? error.message : String(error)}`);
+            console.warn(`[ImageWatcher] External stack ${registration.name} skipped: ${error instanceof Error ? error.message : String(error)}`);
         }
     }
     return watched;
@@ -1857,7 +1857,7 @@ export class ImageWatcher {
         this.settings.intervalHours = intervalHours;
         const expr = `0 */${intervalHours} * * *`;
         console.log(
-      `[ImageWatcher] Démarrage — vérification toutes les ${intervalHours}h`,
+      `[ImageWatcher] Starting — check every ${intervalHours}h`,
         );
         this.cronJob = scheduleInTimezone(expr, () => this.runCheck());
         // Contrôle ciblé indépendant du scan global ; un intervalle nul le désactive.
@@ -1912,7 +1912,7 @@ export class ImageWatcher {
         try {
             watchedStacks = await collectWatchedComposeStacks(STACKS_DIR, this.externalStacks);
         } catch (error) {
-            console.warn("[ImageWatcher] Réconciliation des contrôles ciblés reportée:", error);
+            console.warn("[ImageWatcher] Targeted check reconciliation deferred:", error);
             return;
         }
 
@@ -1920,7 +1920,7 @@ export class ImageWatcher {
         try {
             registeredExternalStacks = new Set((await this.externalStacks.list()).map((registration) => registration.name));
         } catch (error) {
-            console.warn("[ImageWatcher] Réconciliation des contrôles ciblés reportée:", error);
+            console.warn("[ImageWatcher] Targeted check reconciliation deferred:", error);
             return;
         }
 
@@ -1949,7 +1949,7 @@ export class ImageWatcher {
         this.settings.ignoredDigests = ignoredDigests;
         this.settings.pendingAutoUpdates = (this.settings.pendingAutoUpdates ?? []).filter((key) => !staleKeys.has(key));
         await this.persistToFile();
-        console.info(`[ImageWatcher] ${stale.length} contrôle(s) ciblé(s) obsolète(s) retiré(s).`);
+        console.info(`[ImageWatcher] ${stale.length} stale targeted check(s) removed.`);
     }
 
     /** Avoid overlapping a targeted cycle with a full scan or manual updates. */
@@ -1987,16 +1987,16 @@ export class ImageWatcher {
                     }
                 } catch (error) {
                     failures++;
-                    console.warn(`[ImageWatcher] Contrôle ciblé ${key} impossible:`, error);
+                    console.warn(`[ImageWatcher] Targeted check ${key} failed:`, error);
                 }
             }
         } finally {
             const uniqueManifests = this.immediateRemoteCache?.size ?? 0;
             const durationSeconds = ((Date.now() - startedAt) / 1000).toFixed(1);
             console.log(
-                `[ImageWatcher] Contrôle ciblé (${this.settings.immediateCheckMinutes} min) : ${checked}/${keys.length} service(s), ` +
-                `${uniqueManifests} manifest(s) unique(s), ${updated} mise(s) à jour, ` +
-                `${pending} en attente, ${failures} erreur(s), ${durationSeconds} s`,
+                `[ImageWatcher] Targeted check (${this.settings.immediateCheckMinutes} min) : ${checked}/${keys.length} service(s), ` +
+                `${uniqueManifests} unique manifest(s), ${updated} update(s), ` +
+                `${pending} pending, ${failures} error(s), ${durationSeconds} s`,
             );
             this.immediateRemoteCache = null;
             this._immediateCycleRunning = false;
@@ -2076,18 +2076,18 @@ export class ImageWatcher {
     /* eslint-enable @stylistic/indent */
     async runCheck(): Promise<ImageStatus[]> {
         if (this._checkRunning || this._immediateCycleRunning || this.manualBatch.running) {
-            console.log("[ImageWatcher] Check déjà en cours, ignoré.");
+            console.log("[ImageWatcher] Check already running, skipped.");
             return [];
         }
         this._checkRunning = true;
-        log.info("image-watcher", "Vérification des images démarrée");
+        log.info("image-watcher", "Image check started");
         const results: ImageStatus[] = [];
 
         let watchedStacks: Map<string, WatchedComposeStack>;
         try {
             watchedStacks = await collectWatchedComposeStacks(STACKS_DIR, this.externalStacks);
         } catch {
-            console.error(`[ImageWatcher] Impossible de lire ${STACKS_DIR}`);
+            console.error(`[ImageWatcher] Unable to read ${STACKS_DIR}`);
             this._checkRunning = false;
             return [];
         }
@@ -2105,7 +2105,7 @@ export class ImageWatcher {
                 const images = await extractImagesFromCompose(composePath, watched.project, watched.configFiles, watched.workingDir, watched.envFiles);
                 if (images.length === 0) {
                     console.log(
-            `[ImageWatcher] ${stack}: aucune image trouvée dans ${composePath}`,
+            `[ImageWatcher] ${stack}: no image found in ${composePath}`,
                     );
                 }
                 for (const image of images) {
@@ -2142,7 +2142,7 @@ export class ImageWatcher {
                 }
             } catch (err) {
                 console.error(
-          `[ImageWatcher] Erreur lors du traitement de la stack "${stack}":`,
+          `[ImageWatcher] Error processing stack "${stack}":`,
           err,
                 );
             }
@@ -2197,7 +2197,7 @@ export class ImageWatcher {
             this.settings.pendingAutoUpdates = merged;
             await this.persistToFile();
             console.log(
-        `[ImageWatcher] ${newlyPending.length} image(s) mise(s) en attente de màj planifiée`,
+        `[ImageWatcher] ${newlyPending.length} image(s) queued for scheduled update`,
             );
         }
 
@@ -2233,13 +2233,13 @@ export class ImageWatcher {
         }
 
         console.log(
-      `[ImageWatcher] ${results.length} image(s) vérifiée(s), ` +
-        `${updates.length} mise(s) à jour disponible(s)` +
+      `[ImageWatcher] ${results.length} image(s) checked, ` +
+        `${updates.length} update(s) available` +
         (autoUpdated.length
-            ? `, ${autoUpdated.length} immédiate(s) effectuée(s)`
+            ? `, ${autoUpdated.length} immediate update(s) completed`
             : "") +
         (newlyPending.length
-            ? `, ${newlyPending.length} planifiée(s) en attente`
+            ? `, ${newlyPending.length} scheduled update(s) pending`
             : ""),
         );
         this._checkRunning = false;
@@ -2332,7 +2332,7 @@ export class ImageWatcher {
         await this.persistToFile();
 
         console.log(
-      `[ImageWatcher] Màj planifiée à ${currentTime} : ${toApply.length} image(s)`,
+      `[ImageWatcher] Scheduled update at ${currentTime} : ${toApply.length} image(s)`,
         );
 
         const applied: ImageStatus[] = [];
@@ -2486,14 +2486,14 @@ export class ImageWatcher {
         const reservation = this.reserveImageMutation(key);
         if (!reservation) {
             onDeferred?.();
-            console.log(`[ImageWatcher] Auto-update ${key} reportée : une autre opération Docker de mise à jour est en cours.`);
+            console.log(`[ImageWatcher] Auto-update ${key} deferred: another Docker update is running.`);
             return false;
         }
         const oldDigest = status.localDigest ?? "";
         try {
             if (await isSelfUpdateBlockingImageMutations(this.dataDir)) {
                 onDeferred?.();
-                console.log(`[ImageWatcher] Auto-update ${key} reportée : une mise à jour de Dockge-Enhanced est en cours.`);
+                console.log(`[ImageWatcher] Auto-update ${key} deferred: a Dockge-Enhanced update is running.`);
                 return false;
             }
 /* eslint-disable @stylistic/indent -- this legacy watcher uses two-space indentation */
@@ -2551,10 +2551,10 @@ export class ImageWatcher {
                     const stdout = await docker([ "image", "inspect", "--format", "{{.Id}}", ref ], { timeout: 10000 });
                     oldImageId = stdout.trim();
                 } else {
-                    console.warn("[ImageWatcher] Rollback non disponible : %s exécute plusieurs versions d'image", key);
+                    console.warn("[ImageWatcher] Rollback unavailable: %s is running multiple image versions", key);
                 }
             } catch (error) {
-                console.warn("[ImageWatcher] Impossible de capturer l'image avant MàJ pour %s :", key, error);
+                console.warn("[ImageWatcher] Unable to capture pre-update image for %s :", key, error);
             }
 
             // Rolling services have their own replica/health/draining verification.
@@ -2637,7 +2637,7 @@ export class ImageWatcher {
                     name: status.stack }, true);
             }
             console.log(
-        `[ImageWatcher] Auto-update ${retirementDeferred ? "en attente de drainage" : "terminée"}: ${status.stack}/${status.image}`,
+        `[ImageWatcher] Auto-update ${retirementDeferred ? "waiting for drain" : "completed"}: ${status.stack}/${status.image}`,
             );
             await this._recordUpdateHistory({
                 timestamp: new Date().toISOString(),
@@ -2656,7 +2656,7 @@ export class ImageWatcher {
         } catch (e) {
             const errMsg = e instanceof Error ? e.message : String(e);
             console.error(
-                "[ImageWatcher] Échec de l’auto-update:",
+                "[ImageWatcher] Auto-update failed:",
                 status.stack,
                 status.image,
                 e,
@@ -2866,7 +2866,7 @@ export class ImageWatcher {
                 rollbackStore.set(e.key, e);
             }
             console.log(
-        `[ImageWatcher] Registre rollback chargé — ${rollbackStore.size} entrée(s) active(s)`,
+        `[ImageWatcher] Rollback registry loaded — ${rollbackStore.size} entry/entries active`,
             );
         } catch {
             /* première utilisation */
@@ -2900,24 +2900,24 @@ export class ImageWatcher {
         }
         const exp = new Date(entry.expiresAt).toLocaleString("fr-FR");
         console.log(
-      `[ImageWatcher] Rollback disponible pour ${entry.key} jusqu'au ${exp}`,
+      `[ImageWatcher] Rollback available for ${entry.key} until ${exp}`,
         );
     }
 
     async cleanExpiredRollbacks(): Promise<void> {
         if (!tryStartDockerCleanup()) {
-            console.log("[ImageWatcher] Expiration rollback reportée — nettoyage Docker déjà en cours");
+            console.log("[ImageWatcher] Rollback expiry deferred — Docker cleanup already running");
             return;
         }
         const reservation = tryReserveDockerUpdate("image-update");
         if (!reservation) {
             finishDockerCleanup();
-            console.log("[ImageWatcher] Expiration rollback reportée — une opération Docker de mise à jour est en cours");
+            console.log("[ImageWatcher] Rollback expiry deferred — a Docker update is running");
             return;
         }
         try {
             if (await isSelfUpdateBlockingImageMutations(this.dataDir)) {
-                console.log("[ImageWatcher] Expiration rollback reportée — une mise à jour de Dockge-Enhanced est en cours");
+                console.log("[ImageWatcher] Rollback expiry deferred — a Dockge-Enhanced update is running");
                 return;
             }
             const now = new Date();
@@ -2933,7 +2933,7 @@ export class ImageWatcher {
             }
             const retired = await reconcileRollbackKeepTags(this.dataDir, now.getTime());
             if (retired.length) {
-                console.log(`[ImageWatcher] ${retired.length} tag(s) keep expiré(s)/orphelin(s) retiré(s)`);
+                console.log(`[ImageWatcher] ${retired.length} expired/orphaned keep tag(s) removed`);
             }
         } finally {
             reservation.release();
@@ -3020,7 +3020,7 @@ export class ImageWatcher {
             const newStatus = await this.checkOneImage(entry.image, entry.stack);
             imageStatusStore.set(`${entry.stack}::${entry.image}`, newStatus);
             console.log(
-                `[ImageWatcher] Rollback terminé: ${entry.stack}/${entry.image}`,
+                `[ImageWatcher] Rollback completed: ${entry.stack}/${entry.image}`,
             );
         } finally {
             this._updatingImages.delete(key);
@@ -3183,14 +3183,14 @@ export class ImageWatcher {
         for (const webhook of new Set(this.settings.discordWebhooks)) {
             await this.updateNotifications.dispatch([ "discord", webhook ], updates, autoUpdated, selected =>
                 this.sendUpdateNotification(selected, totalChecked, autoUpdated, cfg, globalWindow, webhook))
-                .catch(() => console.error("[ImageWatcher] Notification Discord ou enregistrement de son reçu impossible ; nouvelle tentative au prochain contrôle."));
+                .catch(() => console.error("[ImageWatcher] Discord delivery or receipt persistence failed; retrying on the next check."));
         }
-        if (this.settings.appriseServerUrl) {
+        if (new AppriseNotifier(this.settings.appriseServerUrl, this.settings.appriseUrls).isConfigured) {
             await this.updateNotifications.dispatch(
                 [ "apprise", this.settings.appriseServerUrl, ...[ ...this.settings.appriseUrls ].sort() ],
                 updates, autoUpdated, selected =>
                     this.sendUpdateNotification(selected, totalChecked, autoUpdated, cfg, globalWindow),
-            ).catch(() => console.error("[ImageWatcher] Notification Apprise ou enregistrement de son reçu impossible ; nouvelle tentative au prochain contrôle."));
+            ).catch(() => console.error("[ImageWatcher] Apprise delivery or receipt persistence failed; retrying on the next check."));
         }
     }
 

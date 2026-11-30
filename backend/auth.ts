@@ -194,7 +194,7 @@ async function bootstrapUserIfConfigured(): Promise<User | null> {
 
     const user = await createUser(username, password);
     await markSetupCompleted();
-    log.info("auth", `Compte administrateur initial créé : ${username}`);
+    log.info("auth", `Initial administrator account created : ${username}`);
     return user;
 }
 
@@ -217,16 +217,16 @@ export async function initializeAuthentication(): Promise<boolean> {
     const oidc = validateOidcConfiguration();
     if (oidc) {
         if (mode === "local") {
-            log.info("auth", `Connexion OIDC activée : ${oidc.issuer.href}` +
-                (oidc.disableLocalLogin ? " (connexion locale désactivée)" : ""));
+            log.info("auth", `OIDC login enabled : ${oidc.issuer.href}` +
+                (oidc.disableLocalLogin ? " (local login disabled)" : ""));
         } else {
-            log.warn("auth", `Configuration OIDC ignorée en mode ${mode}`);
+            log.warn("auth", `OIDC configuration ignored in mode ${mode}`);
         }
     }
     const userCount = Number(
         (await R.knex("user").count("id as count").first()).count,
     );
-    log.info("auth", `Mode d’authentification : ${mode}`);
+    log.info("auth", `Authentication mode : ${mode}`);
 
     if (userCount > 0) {
         if (!await Settings.get(SETUP_COMPLETED_KEY)) {
@@ -237,7 +237,7 @@ export async function initializeAuthentication(): Promise<boolean> {
             process.env.DOCKGE_BOOTSTRAP_PASSWORD ||
             process.env.DOCKGE_BOOTSTRAP_PASSWORD_FILE
         ) {
-            log.info("auth", "Bootstrap ignoré : un utilisateur existe déjà");
+            log.info("auth", "Bootstrap skipped: a user already exists");
         }
         if (mode === "trusted-proxy") {
             validateTrustedProxyConfiguration();
@@ -258,15 +258,15 @@ export async function initializeAuthentication(): Promise<boolean> {
     if (mode === "disabled") {
         await createUser("admin", generatedInternalPassword());
         await markSetupCompleted();
-        log.info("auth", "Compte interne généré pour le mode disabled");
+        log.info("auth", "Internal account generated for disabled mode");
         return false;
     }
 
     if (await Settings.get(SETUP_COMPLETED_KEY)) {
         log.error(
             "auth",
-            "Installation déjà initialisée mais aucun utilisateur actif. " +
-            "Utilisez le bootstrap pour créer un compte de récupération.",
+            "Installation already initialized but no active user. " +
+            "Use bootstrap to create a recovery account.",
         );
         return false;
     }
@@ -302,7 +302,7 @@ async function findOrCreateTrustedProxyUser(username: string): Promise<User> {
     try {
         const user = await createUser(username, generatedInternalPassword(), proxyRoleForNewUser(username, hasUsers));
         await markSetupCompleted();
-        log.info("auth", `Utilisateur proxy créé : ${username} (${user.role ?? "admin"})`);
+        log.info("auth", `Proxy user created : ${username} (${user.role ?? "admin"})`);
         return user;
     } catch (error) {
         // Another request may have created the same identity concurrently.

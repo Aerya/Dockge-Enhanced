@@ -9,7 +9,7 @@
  *
  * Mode stateless : passer les URLs Apprise directement dans la requête
  * (ntfy://ntfy.sh/topic, tgram://token/chatid, slack://..., etc.)
- * Si aucune URL n'est fournie, Apprise utilise ses services par défaut.
+ * Empty URL lists disable this stateless notification channel.
  */
 
 import axios from "axios";
@@ -54,12 +54,12 @@ export class AppriseNotifier {
      */
     constructor(serverUrl: string, urls: string[] = []) {
         this.serverUrl = serverUrl.trim();
-        this.urls      = urls.filter(Boolean);
+        this.urls      = urls.filter((url): url is string => typeof url === "string").map(url => url.trim()).filter(Boolean);
     }
 
-    /** Renvoie true si le notifier est configuré (URL serveur renseignée) */
+    /** Stateless delivery requires both a server and explicit channel destinations. */
     get isConfigured(): boolean {
-        return this.serverUrl.length > 0;
+        return this.serverUrl.length > 0 && this.urls.length > 0;
     }
 
     /** Envoie une notification via l'API Apprise */
@@ -90,10 +90,10 @@ export class AppriseNotifier {
                 });
                 // Apprise renvoie 200 pour succès, 204 si aucun plugin configuré
                 if (res.status === 200 || res.status === 204) {
-                    log.info("apprise", `Notification envoyée — title=${options.title}`);
+                    log.info("apprise", "Notification sent");
                     return true;
                 }
-                console.warn(`[AppriseNotifier] Réponse inattendue : HTTP ${res.status}`);
+                console.warn(`[AppriseNotifier] Unexpected response: HTTP ${res.status}`);
                 return false;
             } catch (e: unknown) {
                 if (axios.isAxiosError(e)) {
@@ -103,13 +103,14 @@ export class AppriseNotifier {
                         await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
                         continue;
                     }
-                    console.error(`[AppriseNotifier] Erreur HTTP ${status}:`, e.response?.data ?? e.message);
+                    // Apprise errors may echo destination URLs containing credentials.
+                    console.error(`[AppriseNotifier] HTTP error: ${status ?? "unavailable"}`);
                 } else {
                     if (attempt < MAX_RETRIES) {
                         await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
                         continue;
                     }
-                    console.error("[AppriseNotifier] Erreur réseau :", e);
+                    console.error("[AppriseNotifier] Network error");
                 }
                 return false;
             }

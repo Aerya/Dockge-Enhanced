@@ -1,6 +1,8 @@
 # Dockge Enhanced Changelog
 
-**2026-11-29 — Manual update workflows** — Opt in with `x-dockge-update` to make stack Update run container hooks, ordered service recreation and readiness checks with the official images. Success hooks never run after a failed prerequisite; interrupted/failed journals require recovery inspection. Single-service, ImageWatcher and API/webhook update paths refuse to bypass configured workflows. Explicit lifecycle actions keep their normal meanings; external backups still need coordination. [→](docs/update-workflows.md). <!-- docs-scope: update-workflows -->
+**2026-11-30 — Apprise and translated diagnostics** — Empty Apprise channels stay disabled; backups use their saved destination URLs. Server logs are in English; known WebUI errors, cleanup results and labels follow the selected language. Save and test backup recipients separately. [→](docs/apprise-notifications.md).
+
+**2026-11-29 — Manual update workflows** — Opt in with `x-dockge-update` to make stack Update run container hooks, ordered service recreation and readiness checks with the official images. Success hooks never run after a failed prerequisite; interrupted/failed journals require recovery inspection. Single-service, ImageWatcher and API/webhook update paths refuse to bypass configured workflows. Explicit lifecycle actions keep their normal meanings; external backups still need coordination. [→](docs/update-workflows.md).
 
 > **Host component installation** — Install host components from Dockge: explicit status, installation/repair and permission choices in the UI, with the first inventory started immediately. No user commands or Compose changes required.
 

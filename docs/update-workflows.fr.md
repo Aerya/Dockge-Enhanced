@@ -1,6 +1,6 @@
 # Workflows de mise à jour manuelle
 
-[English](update-workflows.md) · [Français](update-workflows.fr.md) · [Deutsch](update-workflows.de.md)
+[English](update-workflows.md) · [Français](update-workflows.fr.md) · [Deutsch](update-workflows.de.md) · [Español](update-workflows.es.md) · [简体中文](update-workflows.zh-CN.md)
 
 Un administrateur ajoute l’extension Compose de premier niveau `x-dockge-update` pour que **Update** et **Pull & Recreate** exécutent un workflow ordonné. Sans extension, le comportement habituel reste inchangé. Les images officielles sont conservées ; les scripts sont montés en lecture seule, sans socket Docker dans l’application.
 

@@ -28,7 +28,7 @@ for (const lang of [ "fr", "en", "de", "es", "zh-CN" ]) {
             assert.equal(response.message, message, "do not mutate persisted/API data");
         }
         assert.equal(localizeServerMessage("Réseau utilisé par 3 conteneur(s)", translate), translate("serverMessage.networkUsed", { count: 3 }));
-        const conjunction = lang === "en" ? "and" : "et";
+        const conjunction = translate("serverMessage.and");
         assert.equal(localizeServerMessage("key et digest requis", translate), translate("serverMessage.required", { fields: `key ${conjunction} digest`,
             detail: "" }));
         for (const raw of [ "Error response from daemon: network abc not found", "/backup/Chemin invalide", "Fichier utilisateur : Chemin invalide", "" ]) {

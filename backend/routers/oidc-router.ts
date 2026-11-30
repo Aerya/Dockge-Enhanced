@@ -116,7 +116,7 @@ export class OidcRouter extends Router {
             let username: string | undefined;
             try {
                 if (typeof req.query.error === "string") {
-                    log.warn("auth", `Connexion OIDC refusée par le fournisseur : ${req.query.error.slice(0, 100)}`);
+                    log.warn("auth", `OIDC login rejected by provider : ${req.query.error.slice(0, 100)}`);
                     throw new OidcLoginError("oidc.providerError");
                 }
                 // The state cookie binds the callback to the browser that started
@@ -182,13 +182,13 @@ export class OidcRouter extends Router {
                         previousRole: result.previousRole ?? null,
                     },
                 });
-                log.info("auth", `Connexion OIDC : ${user.username} (${user.role})` +
-                    (result.created ? ", compte créé" : "") + (result.linked ? ", compte lié" : ""));
+                log.info("auth", `OIDC login : ${user.username} (${user.role})` +
+                    (result.created ? ", account created" : "") + (result.linked ? ", account linked" : ""));
                 redirectToUi(res, "oidc", issueLoginCode(user.id));
             } catch (error) {
                 const key = error instanceof OidcLoginError ? error.message : "oidc.failed";
                 if (!(error instanceof OidcLoginError)) {
-                    log.error("auth", `Échec de la connexion OIDC : ${error}`);
+                    log.error("auth", `OIDC login failed : ${error}`);
                 }
                 await AuditLogger.getInstance().log({
                     username: username ?? null,

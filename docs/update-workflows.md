@@ -1,6 +1,6 @@
 # Manual update workflows
 
-[English](update-workflows.md) · [Français](update-workflows.fr.md) · [Deutsch](update-workflows.de.md)
+[English](update-workflows.md) · [Français](update-workflows.fr.md) · [Deutsch](update-workflows.de.md) · [Español](update-workflows.es.md) · [简体中文](update-workflows.zh-CN.md)
 
 An administrator can add a top-level `x-dockge-update` extension in the Compose editor to make **Update** (and **Pull & Recreate**) run an ordered application workflow. No extension means the existing behaviour. Official application images can be used with read-only bind-mounted hook scripts; no custom image or application Docker socket is needed.
 

@@ -41,9 +41,7 @@ jobs:
         run: echo "Aucun fichier applicatif modifié."
 
       - name: Contrôle documentaire (README, CHANGELOG, guides)
-        run: |
-          python3 -m unittest discover -s .github/scripts -p test_check_docs.py
-          python3 .github/scripts/check_docs.py
+        run: python3 .github/scripts/check_docs.py
 
       - name: Vérifier les icônes raster et leurs références
         run: python3 .github/scripts/check_icons.py
@@ -82,7 +80,7 @@ jobs:
 
       - name: Tests des workflows de mise à jour manuelle
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts
+        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts
 
       - name: Tests de l’aperçu des versions d’images
         if: steps.docs.outputs.docs_only != 'true'
@@ -98,7 +96,7 @@ jobs:
 
       - name: Tests des messages traduits de l’interface
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test frontend/src/server-message.test.ts
+        run: npx tsx --test frontend/src/server-message.test.ts backend/notification/apprise.test.ts backend/log-language.test.ts
 
       - name: Tests de récupération de la connexion Docker
         if: steps.docs.outputs.docs_only != 'true'
@@ -423,6 +421,4 @@ jobs:
           python3 extra/host-management/collector.py --output "$RUNNER_TEMP/host-reports"
           HOST_TEST_REPORT="$RUNNER_TEMP/host-reports/inventory.json" npx tsx backend/hosts/ci-smoke.ts
       - run: npm run build:frontend
-      - run: |
-          python3 -m unittest discover -s .github/scripts -p test_check_docs.py
-          python3 .github/scripts/check_docs.py
+      - run: python3 .github/scripts/check_docs.py

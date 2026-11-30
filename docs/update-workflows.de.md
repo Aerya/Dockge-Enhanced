@@ -1,6 +1,6 @@
 # Manuelle Update-Workflows
 
-[English](update-workflows.md) · [Français](update-workflows.fr.md) · [Deutsch](update-workflows.de.md)
+[English](update-workflows.md) · [Français](update-workflows.fr.md) · [Deutsch](update-workflows.de.md) · [Español](update-workflows.es.md) · [简体中文](update-workflows.zh-CN.md)
 
 Administratoren können die Compose-Erweiterung `x-dockge-update` auf oberster Ebene ergänzen. **Update** und **Pull & Recreate** führen dann einen geordneten Workflow aus; ohne Erweiterung bleibt das bisherige Verhalten. Offizielle Images bleiben nutzbar: Hook-Skripte werden schreibgeschützt eingebunden, ohne Docker-Socket im Anwendungscontainer.
 

@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.appriseChannelSafety": "Empty Apprise channels stay disabled; backups use their saved destination URLs. Server logs are in English; known WebUI errors, cleanup results and labels follow the selected language. Save and test backup recipients separately.",
     "hosts.setupTitle": "Host component installation",
     "hosts.setupState.required": "Managed installation is not configured. Set it up here to receive inventories.",
     "hosts.setupState.installing": "Installing on the host. You can return to this page; do not stop the installer.",

@@ -341,7 +341,7 @@ export async function resolveOidcAccount(config: OidcConfig, identity: OidcIdent
             } catch (error) {
                 // A concurrent callback may have created the same identity.
                 if (!await findByIdentity(identity)) {
-                    log.warn("auth", `Création du compte OIDC impossible : ${error}`);
+                    log.warn("auth", `Unable to create OIDC account : ${error}`);
                     throw new OidcLoginError("oidc.accountConflict");
                 }
             }
