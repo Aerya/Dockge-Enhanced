@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-11-30 — Indicador de Dockge tras la autoactualización** — El indicador de actualización de la stack comprueba la imagen realmente ejecutada tras una autoactualización por digest, aunque la etiqueta local latest sea antigua o no exista. Una réplica que aún ejecuta una imagen antigua conserva el indicador; una imagen no verificable permanece en estado desconocido. Se admiten los formatos de identificador de Docker y Podman. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
+
 **2026-11-30 — Supervisión de hosts más clara** — El panel de componentes se pliega tras la instalación; la supervisión y las actualizaciones programadas tienen estados separados. Se distingue la falta de inventario de los datos conservados. Se explica el alcance de las actualizaciones APT y se seleccionan franjas horarias con su equivalente local y UTC, con un aviso sobre el cambio de hora.
 
 **2026-11-30 — Apprise y diagnósticos traducidos** — Los canales Apprise vacíos permanecen desactivados; las copias usan sus URLs de destino guardadas. Los registros del servidor están en inglés; los errores WebUI conocidos, resultados de limpieza y etiquetas siguen el idioma elegido. Guarde y pruebe los destinatarios de copias por separado. [→](docs/apprise-notifications.es.md).

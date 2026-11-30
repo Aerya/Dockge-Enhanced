@@ -1110,7 +1110,7 @@ function sanitizeIntervalHours(value: unknown, fallback = 6): number {
 /** Informations sur l'image actuellement présente localement */
 async function getLocalImageInfo(image: string, reference = image): Promise<LocalImageInfo> {
     try {
-        const ref = withExplicitTag(reference);
+        const ref = /^(?:sha256:)?[a-f0-9]{64}$/i.test(reference) ? reference : withExplicitTag(reference);
         const stdout = await docker([ "image", "inspect", "--format", "{{json .}}", ref ], { timeout: 15000 });
         const data = JSON.parse(stdout.trim());
         const repoDigests = findRepoDigestsForImage(image, data?.RepoDigests);
@@ -3107,6 +3107,28 @@ export class ImageWatcher {
             }
 
             status.remoteDigest = remoteInfo.platformDigest || remoteInfo.digest;
+
+            // Self-update pulls an immutable digest and can leave the Compose tag
+            // pointing at the previous image. The badge must follow the running
+            // service, not that stale tag (also when the tag no longer exists).
+            if (watched && isDockgeEnhancedImage(image)) {
+                const runningIds = [ ...new Set(await runningComposeImageIds(image, watched)) ];
+                if (runningIds.length) {
+                    const runningImages: LocalImageInfo[] = [];
+                    for (const id of runningIds) {
+                        const info = await getLocalImageInfo(image, id);
+                        if (!info.comparable) {
+                            throw new Error("Unable to verify the running Dockge image digest");
+                        }
+                        runningImages.push(info);
+                    }
+                    const outdated = runningImages.find(info => !info.repoDigests.some(digest =>
+                        digestEquals(digest, remoteInfo.platformDigest) || digestEquals(digest, remoteInfo.indexDigest)));
+                    status.hasUpdate = !!outdated;
+                    status.localDigest = (outdated ?? runningImages[0]).digest;
+                    return status;
+                }
+            }
 
             const comparableLocalDigests =
                 localInfo.repoDigests.length > 0
