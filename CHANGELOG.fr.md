@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-11-30 — Surveillance des hôtes plus claire** — Le panneau des composants se replie après installation ; surveillance et mises à jour programmées ont des états distincts. L’absence d’inventaire est distinguée des données conservées. La portée des mises à jour APT est expliquée et les créneaux horaires se sélectionnent avec leur équivalent local et UTC, avec une précision sur le changement d’heure.
+
 **2026-11-30 — Apprise et diagnostics traduits** — Les canaux Apprise vides restent désactivés ; les sauvegardes utilisent leurs URLs destinataires enregistrées. Les logs serveur sont en anglais ; les erreurs WebUI connues, résultats de nettoyage et libellés suivent la langue choisie. Enregistrez et testez les destinataires des sauvegardes séparément. [→](docs/apprise-notifications.fr.md).
 
 **2026-11-29 — Workflows de mise à jour manuelle** — Activez `x-dockge-update` pour que Update exécute des hooks dans les conteneurs, recrée les services dans l’ordre et vérifie leur disponibilité avec les images officielles. Aucun hook de succès après un prérequis échoué ; les journaux interrompus/échoués exigent une inspection de récupération. Les mises à jour par service, ImageWatcher et API/webhook refusent de contourner le workflow. Les actions de cycle de vie explicites gardent leur sens ; coordonnez les sauvegardes externes. [→](docs/update-workflows.fr.md).

@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-11-30 — Host monitoring clarity** — Component installation folds away once complete; monitoring and scheduled updates have separate statuses. Missing inventory is distinguished from retained data. APT update scope is explained, and selectable hourly windows show local equivalents alongside UTC, with a daylight-saving notice.
+
 **2026-11-30 — Apprise and translated diagnostics** — Empty Apprise channels stay disabled; backups use their saved destination URLs. Server logs are in English; known WebUI errors, cleanup results and labels follow the selected language. Save and test backup recipients separately. [→](docs/apprise-notifications.md).
 
 **2026-11-29 — Manual update workflows** — Opt in with `x-dockge-update` to make stack Update run container hooks, ordered service recreation and readiness checks with the official images. Success hooks never run after a failed prerequisite; interrupted/failed journals require recovery inspection. Single-service, ImageWatcher and API/webhook update paths refuse to bypass configured workflows. Explicit lifecycle actions keep their normal meanings; external backups still need coordination. [→](docs/update-workflows.md).
