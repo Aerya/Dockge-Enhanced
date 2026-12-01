@@ -18,7 +18,7 @@
         "reset-2fa": "tsx ./extra/reset-two-factor.ts"
     },
     "dependencies": {
-        "@1password/sdk": "0.0.0-credential-broker-dev-preview.4",
+        "@1password/sdk": "0.5.0",
         "@codemirror/language-data": "^6.5.2",
         "@homebridge/node-pty-prebuilt-multiarch": "0.14.1",
         "@inventage/envsubst": "^0.17.0",
@@ -104,8 +104,8 @@
         "codemirror": "^6.0.1",
         "concurrently": "^10.0.7",
         "cross-env": "~10.1.0",
-        "eslint": "~10.15.0",
-        "eslint-plugin-jsdoc": "~65.5.6",
+        "eslint": "~10.16.0",
+        "eslint-plugin-jsdoc": "~65.5.7",
         "eslint-plugin-vue": "~10.12.1",
         "globals": "~17.14.0",
         "sass": "~1.108.2",
