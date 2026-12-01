@@ -1,5 +1,9 @@
 export const RELEASE_NEWS = [
     {
+        id: "2026-12-01-desktop-header",
+        items: [ "releaseNews.item.desktopHeader" ],
+    },
+    {
         id: "2026-11-30-apprise-channel-safety",
         items: [ "releaseNews.item.appriseChannelSafety" ],
     },

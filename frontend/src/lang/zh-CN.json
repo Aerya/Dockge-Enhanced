@@ -8,6 +8,7 @@
     "hosts.hoursHelp": "选择一个或多个一小时的时间段。按今天的时差显示 {zone} 的本地时间。权限以 UTC（全球参考时间）保存，夏令时切换会改变对应的本地时间。这不会启用计划任务。",
     "hosts.scopeHelp": "所有更新配置使用当前发行版的 APT 更新，不删除软件包或升级发行版版本。可能包含内核和服务，仍可能需要重启或中断服务。排除规则仍然生效。",
     "hosts.setupManage": "组件已安装 — 管理或修复",
+    "releaseNews.item.desktopHeader": "服务链接和应用程序各有独立的导航项。标题保持单行，徽章保留所需空间；空间不足时导航自动换行，并保持垂直居中。",
     "releaseNews.item.appriseChannelSafety": "空 Apprise 通道保持禁用；备份使用已保存的目标 URLs。服务器日志为英语；已知 WebUI 错误、清理结果和标签遵循所选语言。请单独保存并测试备份目标。",
     "Mot de passe Restic non configuré": "未配置 Restic 密码",
     "Chemin du dépôt manquant": "缺少仓库路径",

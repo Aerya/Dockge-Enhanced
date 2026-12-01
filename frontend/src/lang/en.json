@@ -8,6 +8,7 @@
     "hosts.hoursHelp": "Select one or more one-hour windows. Local times are shown for {zone}, using today’s offset. Permissions are stored in UTC (the global reference time): local equivalents shift with daylight saving time. This does not enable a schedule.",
     "hosts.scopeHelp": "The All profile uses APT updates for the current distribution, without removing packages or upgrading the distribution release. This can include the kernel and services: restarts or interruptions remain possible. Exclusions still apply.",
     "hosts.setupManage": "Components installed — manage or repair",
+    "releaseNews.item.desktopHeader": "Service links and Applications have separate navigation items. The title stays on one line, badges keep their space, and navigation wraps and stays vertically centered when space is limited.",
     "releaseNews.item.appriseChannelSafety": "Empty Apprise channels stay disabled; backups use their saved destination URLs. Server logs are in English; known WebUI errors, cleanup results and labels follow the selected language. Save and test backup recipients separately.",
     "hosts.setupTitle": "Host component installation",
     "hosts.setupState.required": "Monitoring components are not configured for this instance. Choose a mode, approve installation, then click Install components. Selecting a mode alone does not activate it.",

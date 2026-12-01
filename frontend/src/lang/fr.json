@@ -8,6 +8,7 @@
     "hosts.hoursHelp": "Cochez une ou plusieurs plages d’une heure. Heure locale affichée pour {zone}, selon le décalage d’aujourd’hui. Les autorisations sont enregistrées en UTC (heure de référence mondiale) : leur équivalent local se décale au changement d’heure. Cela n’active pas de programmation.",
     "hosts.scopeHelp": "Le profil « Toutes » utilise les mises à jour APT de la distribution actuelle, sans suppression de paquets ni changement de version de distribution. Il peut inclure le noyau et des services : un redémarrage ou une interruption reste possible. Les exclusions restent appliquées.",
     "hosts.setupManage": "Composants installés — gérer ou réparer",
+    "releaseNews.item.desktopHeader": "Les liens vers les services et les applications ont chacun leur entrée. Le titre reste sur une ligne, les badges conservent leur place et la navigation revient à la ligne en restant centrée verticalement lorsque l’espace manque.",
     "releaseNews.item.appriseChannelSafety": "Les canaux Apprise vides restent désactivés ; les sauvegardes utilisent leurs URLs destinataires enregistrées. Les logs serveur sont en anglais ; les erreurs WebUI connues, résultats de nettoyage et libellés suivent la langue choisie. Enregistrez et testez les destinataires des sauvegardes séparément.",
     "Mot de passe Restic non configuré": "Mot de passe Restic non configuré",
     "Chemin du dépôt manquant": "Chemin du dépôt manquant",

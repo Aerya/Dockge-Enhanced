@@ -8,6 +8,7 @@
     "hosts.hoursHelp": "Wählen Sie ein oder mehrere einstündige Zeitfenster. Ortszeiten für {zone} mit dem heutigen Zeitversatz. Berechtigungen werden in UTC (weltweite Referenzzeit) gespeichert: Die Ortszeit verschiebt sich bei der Zeitumstellung. Dies aktiviert keinen Zeitplan.",
     "hosts.scopeHelp": "Das Profil Alle verwendet APT-Updates der aktuellen Distribution ohne Paketentfernung oder Wechsel der Distributionsversion. Kernel und Dienste können enthalten sein; Neustarts oder Unterbrechungen bleiben möglich. Ausschlüsse gelten weiterhin.",
     "hosts.setupManage": "Komponenten installiert — verwalten oder reparieren",
+    "releaseNews.item.desktopHeader": "Dienstlinks und Anwendungen haben getrennte Navigationseinträge. Der Titel bleibt einzeilig, Badges behalten ihren Platz und die Navigation bricht bei Platzmangel um und bleibt vertikal zentriert.",
     "releaseNews.item.appriseChannelSafety": "Leere Apprise-Kanäle bleiben deaktiviert; Backups verwenden ihre gespeicherten Ziel-URLs. Serverlogs sind auf Englisch; bekannte WebUI-Fehler, Bereinigungsergebnisse und Beschriftungen folgen der gewählten Sprache. Backup-Empfänger separat speichern und testen.",
     "Mot de passe Restic non configuré": "Restic-Passwort nicht konfiguriert",
     "Chemin du dépôt manquant": "Repository-Pfad fehlt",

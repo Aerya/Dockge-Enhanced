@@ -63,6 +63,10 @@ Dockge Enhanced est un fork de [Dockge](https://github.com/louislam/dockge) pour
 
 Les évolutions majeures récentes sont regroupées ici afin de comprendre rapidement ce qui vient d'arriver dans Dockge-Enhanced.
 
+### 🆕 Décembre 2026
+
+**En-tête ordinateur sans chevauchement :** Les liens vers les services et les applications ont chacun leur entrée. Le titre reste sur une ligne, les badges conservent leur place et la navigation revient à la ligne en restant centrée verticalement lorsque l’espace manque.
+
 ### 🆕 Novembre 2026
 
 **Badge Dockge après auto-mise à jour :** Le badge de mise à jour de la stack vérifie l’image réellement exécutée après une auto-mise à jour par digest, même si le tag local latest est ancien ou absent. Une réplique exécutant encore une ancienne image conserve le badge ; une image non vérifiable reste dans un état inconnu. Les formats d’identifiant Docker et Podman sont pris en charge. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
@@ -761,7 +765,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Home Assistant
 
 ### Apparence & langues
-- Liens de navigation au choix, enregistrés par compte ; Accueil et Enhanced toujours visibles.
+- Liens de navigation au choix, enregistrés par compte ; Accueil et Enhanced toujours visibles. Navigation ordinateur sur plusieurs lignes sans chevaucher la marque.
 - **Liens des services** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Palettes jour et nuit distinctes, y compris les thèmes d’origine de Dockge-Enhanced
 - Options Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night et Rosé Pine

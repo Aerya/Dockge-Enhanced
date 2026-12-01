@@ -61,6 +61,10 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 本节汇总近期最重要的变化，方便快速了解 Dockge-Enhanced 最近新增了什么。
 
+### 🆕 十二月 2026
+
+**桌面页眉不再重叠 :** 服务链接和应用程序各有独立的导航项。标题保持单行，徽章保留所需空间；空间不足时导航自动换行，并保持垂直居中。
+
 ### 🆕 2026 年 11 月
 
 **Dockge 自动更新后的更新标记 :** 按摘要自动更新后，堆栈更新标记检查实际运行的镜像，即使本地 latest 标签已过时或不存在。仍运行旧镜像的副本会保留更新标记；无法验证的镜像保持未知状态。支持 Docker 和 Podman 的镜像 ID 格式。[#724](https://github.com/Aerya/Dockge-Enhanced/issues/724)。
@@ -761,7 +765,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - Home Assistant
 
 ### 外观与语言
-- 按账户保存可选导航链接；首页和 Enhanced 始终可见。
+- 按账户保存可选导航链接；首页和 Enhanced 始终可见。桌面导航自动换行，不再与品牌标识重叠。
 - **服务链接** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - 独立的日间和夜间配色，包括 Dockge-Enhanced 原有主题
 - Catppuccin、Nord、Solarized、Dracula、Gruvbox、Tokyo Night 和 Rosé Pine 选项
