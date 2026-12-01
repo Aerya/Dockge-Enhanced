@@ -95,7 +95,7 @@
         <!-- Desktop header -->
         <header v-if="! $root.isMobile" class="desktop-header py-3 mb-3 border-bottom" :class="{ 'has-stats': showHeaderStats, 'has-update': selfUpdateBannerVisible || hasNewVersion }">
             <div class="desktop-brand d-flex align-items-center">
-                <router-link to="/" class="d-flex align-items-center text-dark text-decoration-none">
+                <router-link to="/" class="desktop-brand-link d-flex align-items-center text-dark text-decoration-none">
                     <img class="bi me-2 ms-4" width="40" height="40" src="/icon.svg" alt="" />
                     <span class="fs-4 title">Dockge-Enhanced</span>
                 </router-link>
@@ -158,9 +158,11 @@
                         <font-awesome-icon icon="home" /> {{ $t("home") }}
                     </router-link>
                 </li>
-                <li v-if="$root.loggedIn && $root.userAccess?.role !== 'restricted' && ($root.navigationVisible('services') || ($root.userAccess?.role === 'admin' && $root.navigationVisible('apps')))" class="nav-item me-2">
-                    <router-link v-if="$root.navigationVisible('services')" to="/service-links" class="nav-link">{{ $t("serviceLinks.title") }}</router-link>
-                    <router-link v-if="$root.userAccess?.role === 'admin' && $root.navigationVisible('apps')" to="/apps" class="nav-link">{{ $t('appCatalog.title') }} <small>BETA</small></router-link>
+                <li v-if="$root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('services')" class="nav-item me-2">
+                    <router-link to="/service-links" class="nav-link">{{ $t("serviceLinks.title") }}</router-link>
+                </li>
+                <li v-if="$root.loggedIn && $root.userAccess?.role === 'admin' && $root.navigationVisible('apps')" class="nav-item me-2">
+                    <router-link to="/apps" class="nav-link">{{ $t('appCatalog.title') }} <small>BETA</small></router-link>
                 </li>
                 <li v-if="$root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('topology')" class="nav-item me-2">
                     <router-link v-if="$root.navigationVisible('topology')" to="/topology" class="nav-link">{{ $t('topology.title') }}</router-link>
@@ -803,7 +805,8 @@ export default {
 
 .desktop-header {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    // Keep the brand intrinsic width; navigation wraps within the remaining space.
+    grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
         "brand navigation";
     align-items: center;
@@ -830,6 +833,7 @@ export default {
     }
 
     @media (max-width: 1500px) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
         grid-template-areas:
             "brand brand"
             "navigation navigation";
@@ -863,6 +867,10 @@ export default {
     min-width: 0;
 }
 
+.desktop-brand-link {
+    flex-shrink: 0;
+}
+
 .desktop-update-area {
     grid-area: updates;
     display: flex;
@@ -877,10 +885,22 @@ export default {
 .desktop-nav {
     grid-area: navigation;
     justify-self: end;
+    min-width: 0;
+    max-width: 100%;
+    align-items: center;
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+
+    > .nav-item {
+        flex-shrink: 0;
+    }
+
+    .nav-link {
+        white-space: nowrap;
+    }
 
     @media (max-width: 1500px) {
         justify-self: start;
-        flex-wrap: wrap;
     }
 }
 
@@ -1121,9 +1141,11 @@ main {
 
 .title {
     font-weight: bold;
+    white-space: nowrap;
 }
 
 .brand-badges {
+    flex-shrink: 0;
     font-size: var(--fs-xs);
 }
 

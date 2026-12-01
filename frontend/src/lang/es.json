@@ -8,6 +8,7 @@
     "hosts.hoursHelp": "Seleccione una o varias franjas de una hora. Se muestra la hora local de {zone} con el desfase de hoy. Los permisos se guardan en UTC (hora de referencia mundial): el equivalente local cambia con el horario de verano. Esto no activa una programación.",
     "hosts.scopeHelp": "El perfil Todas usa las actualizaciones APT de la distribución actual, sin eliminar paquetes ni cambiar la versión de la distribución. Puede incluir el núcleo y servicios: aún pueden producirse reinicios o interrupciones. Se mantienen las exclusiones.",
     "hosts.setupManage": "Componentes instalados — gestionar o reparar",
+    "releaseNews.item.desktopHeader": "Los enlaces a servicios y aplicaciones tienen entradas separadas. El título permanece en una línea, las insignias conservan su espacio y la navegación se distribuye en varias filas y permanece centrada verticalmente cuando falta espacio.",
     "releaseNews.item.appriseChannelSafety": "Los canales Apprise vacíos permanecen desactivados; las copias usan sus URLs de destino guardadas. Los registros del servidor están en inglés; los errores WebUI conocidos, resultados de limpieza y etiquetas siguen el idioma elegido. Guarde y pruebe los destinatarios de copias por separado.",
     "Mot de passe Restic non configuré": "Contraseña de Restic no configurada",
     "Chemin du dépôt manquant": "Falta la ruta del repositorio",

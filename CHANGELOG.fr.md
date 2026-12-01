@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-01 — En-tête ordinateur sans chevauchement** — Les liens vers les services et les applications ont chacun leur entrée. Le titre reste sur une ligne, les badges conservent leur place et la navigation revient à la ligne en restant centrée verticalement lorsque l’espace manque. [#732](https://github.com/Aerya/Dockge-Enhanced/issues/732).
+
 **2026-11-30 — Badge Dockge après auto-mise à jour** — Le badge de mise à jour de la stack vérifie l’image réellement exécutée après une auto-mise à jour par digest, même si le tag local latest est ancien ou absent. Une réplique exécutant encore une ancienne image conserve le badge ; une image non vérifiable reste dans un état inconnu. Les formats d’identifiant Docker et Podman sont pris en charge. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
 
 **2026-11-30 — Surveillance des hôtes plus claire** — Le panneau des composants se replie après installation ; surveillance et mises à jour programmées ont des états distincts. L’absence d’inventaire est distinguée des données conservées. La portée des mises à jour APT est expliquée et les créneaux horaires se sélectionnent avec leur équivalent local et UTC, avec une précision sur le changement d’heure.

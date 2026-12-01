@@ -62,6 +62,10 @@ Dockge Enhanced ist ein Fork von [Dockge](https://github.com/louislam/dockge) zu
 
 Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell sehen können, was sich in Dockge-Enhanced geändert hat.
 
+### 🆕 Dezember 2026
+
+**Desktop-Kopfzeile ohne Überlappungen :** Dienstlinks und Anwendungen haben getrennte Navigationseinträge. Der Titel bleibt einzeilig, Badges behalten ihren Platz und die Navigation bricht bei Platzmangel um und bleibt vertikal zentriert.
+
 ### 🆕 November 2026
 
 **Dockge-Update-Badge nach Selbstaktualisierung :** Das Update-Badge der Stack prüft nach einer Selbstaktualisierung per Digest das tatsächlich laufende Image, auch wenn das lokale latest-Tag veraltet ist oder fehlt. Eine tatsächlich veraltete laufende Replik behält das Badge; ein nicht prüfbares Image bleibt unbekannt. Docker- und Podman-Image-ID-Formate werden unterstützt. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
@@ -760,7 +764,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Home Assistant
 
 ### Darstellung & Sprachen
-- Optionale Navigationslinks pro Konto; Startseite und Enhanced bleiben sichtbar.
+- Optionale Navigationslinks pro Konto; Startseite und Enhanced bleiben sichtbar. Desktop-Navigation mit Zeilenumbruch ohne Überlappung des Logos.
 - **Dienstlinks** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Getrennte Tag- und Nachtpaletten, einschließlich der ursprünglichen Dockge-Enhanced-Themes
 - Optionen Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night und Rosé Pine
