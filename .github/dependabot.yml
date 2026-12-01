@@ -19,10 +19,11 @@ updates:
     # publiée de TypeScript-ESLint (contrainte actuelle : TypeScript < 6.1).
     # Les versions mineures et correctives restent suivies automatiquement.
     ignore:
-      # 0.5.0 ne fournit pas environments.listSecrets utilisé par le fournisseur.
+      # 0.4.1 et 0.5.0 échouent sur environments.listSecrets ; éviter le repli
+      # de Dependabot vers une version stable encore plus ancienne.
       # Conserver la preview compatible ; réévaluer les versions suivantes.
       - dependency-name: "@1password/sdk"
-        versions: ["0.5.0"]
+        versions: ["<=0.5.0"]
       # 0.15.0 échoue dans les images Alpine (précompilés glibc et ancien
       # node-gyp dépendant de distutils). Conserver 0.14.1 ; retester la suivante.
       - dependency-name: "@homebridge/node-pty-prebuilt-multiarch"
