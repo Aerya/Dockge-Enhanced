@@ -80,7 +80,7 @@ jobs:
 
       - name: Tests des workflows de mise à jour manuelle
         if: steps.docs.outputs.docs_only != 'true'
-        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts
+        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts backend/manual-update-queue.test.ts backend/manual-update-queue-integration.test.ts
 
       - name: Tests de l’aperçu des versions d’images
         if: steps.docs.outputs.docs_only != 'true'

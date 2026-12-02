@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Queued manual updates :** Manual stack and service updates run in arrival order on each instance, including different services in the same stack. The terminal reports waiting; duplicate requests are rejected and a failure releases the next request. Session and permissions are rechecked before a deferred request. The queue is held in memory: a restart clears it and a disconnected session cancels its waiting requests. Existing safety blockers remain active.
+
 **Desktop header without overlaps :** Service links and Applications have separate navigation items. The title stays on one line, badges keep their space, and navigation wraps and stays vertically centered when space is limited.
 
 ### 🆕 November 2026
@@ -675,6 +677,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Updates & ImageWatcher
 
+- Per-instance manual update queue with terminal progress, duplicate rejection and existing protections preserved.
 - Optional manual stack update workflows: container hooks, ordered service groups, readiness and failure journals. [→](docs/update-workflows.md).
 
 - **Compare image vulnerabilities** — Before deployment, compare the running image with the current target of its configured tag: CVEs no longer detected, new and persistent. Administrator-only, on demand with confirmation; both scans use the same databases. Temporary scanner, disk space and downloads required. No deployment or change to automatic updates; a missing CVE does not guarantee a fix. Linked instances must also be updated.

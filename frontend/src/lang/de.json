@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.manualUpdateQueue": "Manuelle Stack- und Dienstupdates werden mit einem Hinweis im Terminal eingereiht. Fehler blockieren Folgeanfragen nicht; doppelte Anfragen werden abgewiesen und Berechtigungen erneut geprüft. Ein Neustart leert die Warteschlange; wartende Anfragen getrennter Sitzungen werden storniert. Bestehende Schutzmaßnahmen bleiben aktiv.",
     "hosts.inventoryMissing": "Kein Inventar empfangen. Nach einer gerade abgeschlossenen Installation auf den ersten Bericht warten; andernfalls das Komponentenpanel zur Reparatur öffnen.",
     "hosts.inventorySetupRequired": "Überwachung aktiviert, aber kein Inventar empfangen. Schließen Sie oben die Komponenteninstallation ab.",
     "hosts.inventoryInstalling": "Installation läuft: Das erste Inventar ist verfügbar, sobald die Komponenten bereit sind.",

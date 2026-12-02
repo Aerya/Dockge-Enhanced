@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Actualizaciones manuales en cola :** Las actualizaciones manuales de stacks y servicios se ejecutan por orden de llegada en cada instancia, incluso para distintos servicios del mismo stack. El terminal indica la espera; se rechazan duplicados y un fallo libera el siguiente turno. La sesión y los permisos se vuelven a comprobar antes de una solicitud diferida. La cola reside en memoria: un reinicio la vacía y una sesión desconectada cancela sus solicitudes pendientes. Los bloqueos de seguridad existentes siguen activos.
+
 **Cabecera de escritorio sin solapamientos :** Los enlaces a servicios y aplicaciones tienen entradas separadas. El título permanece en una línea, las insignias conservan su espacio y la navegación se distribuye en varias filas y permanece centrada verticalmente cuando falta espacio.
 
 ### 🆕 Noviembre de 2026
@@ -678,6 +680,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Actualizaciones e ImageWatcher
 
+- Cola de actualizaciones manuales por instancia, con mensajes en el terminal, rechazo de duplicados y protecciones conservadas.
 - Flujos de actualización manual：hooks de contenedor, grupos ordenados de servicios, comprobaciones de disponibilidad y diarios de fallos。[→](docs/update-workflows.es.md).
 
 - **Comparar vulnerabilidades de imágenes** — Antes del despliegue, compare la imagen en ejecución con el destino actual de su tag: CVE ya no detectadas, nuevas y persistentes. Solo para administradores, bajo demanda y con confirmación; ambos análisis usan las mismas bases. Requiere escáner temporal, disco y descargas. No despliega ni cambia las actualizaciones automáticas; una CVE ausente no garantiza una corrección. Actualice también las instancias vinculadas.

@@ -1,5 +1,9 @@
 export const RELEASE_NEWS = [
     {
+        id: "2026-12-02-manual-update-queue",
+        items: [ "releaseNews.item.manualUpdateQueue" ],
+    },
+    {
         id: "2026-12-01-desktop-header",
         items: [ "releaseNews.item.desktopHeader" ],
     },

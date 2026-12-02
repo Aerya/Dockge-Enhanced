@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.manualUpdateQueue": "Manual stack and service updates are queued, with a waiting message in the terminal. Failures do not block later requests; duplicates are rejected and permissions rechecked. Restarting clears the queue; waiting requests from disconnected sessions are cancelled. Existing safety protections remain active.",
     "hosts.inventoryMissing": "No inventory received. If installation just finished, wait for the first report; otherwise, open the components panel to repair them.",
     "hosts.inventorySetupRequired": "Monitoring enabled, but no inventory received. Complete the component installation above.",
     "hosts.inventoryInstalling": "Installation in progress: the first inventory will be available once components are ready.",

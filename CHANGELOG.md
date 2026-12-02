@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-02 — Queued manual updates** — Manual stack and service updates run in arrival order on each instance, including different services in the same stack. The terminal reports waiting; duplicate requests are rejected and a failure releases the next request. Session and permissions are rechecked before a deferred request. The queue is held in memory: a restart clears it and a disconnected session cancels its waiting requests. Existing safety blockers remain active. [#735](https://github.com/Aerya/Dockge-Enhanced/issues/735).
+
 **2026-12-01 — Desktop header without overlaps** — Service links and Applications have separate navigation items. The title stays on one line, badges keep their space, and navigation wraps and stays vertically centered when space is limited. [#732](https://github.com/Aerya/Dockge-Enhanced/issues/732).
 
 **2026-11-30 — Dockge update badge after self-update** — The stack update badge checks the image actually running after a digest-pinned self-update, even if the local latest tag is old or absent. A genuinely outdated running replica still triggers the badge; an unverifiable image remains unknown. Docker and Podman image ID formats are supported. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
