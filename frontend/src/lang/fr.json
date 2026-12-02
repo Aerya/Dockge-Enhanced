@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.manualUpdateQueue": "Les mises à jour manuelles des stacks et services passent en file d’attente, avec un message dans le terminal. Un échec ne bloque pas la suite ; les doublons sont refusés et les droits revérifiés. La file est vidée au redémarrage ; les demandes en attente d’une session déconnectée sont annulées. Les protections existantes restent actives.",
     "hosts.inventoryMissing": "Aucun inventaire reçu. Si l’installation vient de se terminer, attendez le premier relevé ; sinon, ouvrez le panneau des composants pour les réparer.",
     "hosts.inventorySetupRequired": "Surveillance activée, mais aucun inventaire reçu. Terminez l’installation des composants ci-dessus.",
     "hosts.inventoryInstalling": "Installation en cours : le premier inventaire sera disponible une fois les composants prêts.",

@@ -36,7 +36,11 @@ COPY . .
 RUN npm run build:frontend
 
 # Suppression des devDependencies — les modules natifs restent compilés
-RUN npm prune --omit=dev
+# tar 8 changes the extraction API used by native build tools. Keep their
+# compatible tar during installation, then remove build-only tools from runtime.
+RUN npm prune --omit=dev \
+    && rm -rf node_modules/tar node_modules/node-gyp \
+    && node -e "require('@louislam/sqlite3')"
 
 # ─── Stage 2 : image de production ───────────────────────────────
 FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runtime
@@ -57,7 +61,7 @@ ENV NODE_ENV=production
 
 # Docker CLI + Compose plugin (nécessaires pour gérer les stacks)
 # Trivy n'est pas installé ici — le scanner utilise aquasec/trivy:latest via Docker
-RUN apk upgrade --no-cache libcrypto3 libssl3 \
+RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client \
     && apk add --no-cache bash util-linux docker-cli docker-cli-compose docker-cli-buildx git openssh-client sshpass rsync unzip \
     && docker buildx version
 

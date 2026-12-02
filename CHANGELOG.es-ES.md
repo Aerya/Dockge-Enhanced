@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-12-02 — Actualizaciones manuales en cola** — Las actualizaciones manuales de stacks y servicios se ejecutan por orden de llegada en cada instancia, incluso para distintos servicios del mismo stack. El terminal indica la espera; se rechazan duplicados y un fallo libera el siguiente turno. La sesión y los permisos se vuelven a comprobar antes de una solicitud diferida. La cola reside en memoria: un reinicio la vacía y una sesión desconectada cancela sus solicitudes pendientes. Los bloqueos de seguridad existentes siguen activos. [#735](https://github.com/Aerya/Dockge-Enhanced/issues/735).
+
 **2026-12-01 — Cabecera de escritorio sin solapamientos** — Los enlaces a servicios y aplicaciones tienen entradas separadas. El título permanece en una línea, las insignias conservan su espacio y la navegación se distribuye en varias filas y permanece centrada verticalmente cuando falta espacio. [#732](https://github.com/Aerya/Dockge-Enhanced/issues/732).
 
 **2026-11-30 — Indicador de Dockge tras la autoactualización** — El indicador de actualización de la stack comprueba la imagen realmente ejecutada tras una autoactualización por digest, aunque la etiqueta local latest sea antigua o no exista. Una réplica que aún ejecuta una imagen antigua conserva el indicador; una imagen no verificable permanece en estado desconocido. Se admiten los formatos de identificador de Docker y Podman. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).

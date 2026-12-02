@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Mises à jour manuelles en file d’attente :** Les mises à jour manuelles des stacks et services s’exécutent dans l’ordre d’arrivée sur chaque instance, y compris pour plusieurs services d’une même stack. Le terminal indique l’attente ; les doublons sont refusés et un échec libère la place suivante. La session et les droits sont revérifiés avant une demande différée. La file reste en mémoire : un redémarrage la vide et une session déconnectée annule ses demandes en attente. Les blocages de sécurité existants restent actifs.
+
 **En-tête ordinateur sans chevauchement :** Les liens vers les services et les applications ont chacun leur entrée. Le titre reste sur une ligne, les badges conservent leur place et la navigation revient à la ligne en restant centrée verticalement lorsque l’espace manque.
 
 ### 🆕 Novembre 2026
@@ -676,6 +678,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Mises à jour & ImageWatcher
 
+- File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées.
 - Workflows manuels facultatifs : hooks conteneurs, groupes ordonnés, disponibilité et journaux d’échec. [→](docs/update-workflows.fr.md).
 
 - **Comparer les vulnérabilités des images** — Avant déploiement, comparez l’image exécutée à la cible actuelle de son tag : CVE non détectées dans la cible, nouvelles et persistantes. Réservé aux administrateurs, à la demande avec confirmation ; les deux scans utilisent les mêmes bases. Scanner temporaire, espace disque et téléchargements nécessaires. Aucun déploiement ni changement des mises à jour automatiques ; une CVE absente ne garantit pas un correctif. Mettez aussi les instances liées à jour.

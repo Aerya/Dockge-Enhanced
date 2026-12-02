@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.manualUpdateQueue": "堆栈和服务的手动更新进入队列，终端显示等待提示。失败不会阻塞后续请求；重复请求被拒绝，权限会重新检查。重启会清空队列，已断开会话的等待请求会被取消。现有安全保护保持有效。",
     "hosts.inventoryMissing": "尚未收到清单。如果刚完成安装，请等待首份报告；否则请打开组件面板进行修复。",
     "hosts.inventorySetupRequired": "监控已启用，但尚未收到清单。请完成上方的组件安装。",
     "hosts.inventoryInstalling": "正在安装：组件就绪后将提供首份清单。",

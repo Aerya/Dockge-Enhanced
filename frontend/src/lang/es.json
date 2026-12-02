@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.manualUpdateQueue": "Las actualizaciones manuales de stacks y servicios se ponen en cola, con un mensaje en el terminal. Un fallo no bloquea las siguientes; se rechazan duplicados y se revisan los permisos. Un reinicio vacía la cola; se cancelan las solicitudes pendientes de sesiones desconectadas. Las protecciones existentes siguen activas.",
     "hosts.inventoryMissing": "No se ha recibido ningún inventario. Si la instalación acaba de terminar, espere el primer informe; de lo contrario, abra el panel de componentes para repararlos.",
     "hosts.inventorySetupRequired": "Supervisión activada, pero no se ha recibido ningún inventario. Complete la instalación de componentes arriba.",
     "hosts.inventoryInstalling": "Instalación en curso: el primer inventario estará disponible cuando los componentes estén listos.",

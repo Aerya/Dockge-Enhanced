@@ -52,6 +52,8 @@ import { stackMutation } from "./stack-mutation";
 import { tryReserveDockerUpdate } from "./self-update/operation-coordinator";
 import { assertNoUpdateWorkflow, parseUpdateWorkflow, runUpdateWorkflow, workflowJournalPath, type WorkflowModel } from "./update-workflow";
 import { AuditLogger } from "./audit-log";
+import { manualUpdateQueue } from "./manual-update-queue";
+import { loadUserAccess } from "./user-access";
 
 // ─── Cache court de getServiceStatusList (point #9 : éviter `docker inspect`
 // de TOUS les containers à chaque refresh / chaque onglet ouvert). TTL piloté
@@ -1681,8 +1683,16 @@ export class Stack {
         serviceStatusCache.delete(this.name);
     }
 
-    @stackMutation
     async serviceAction(socket: DockgeSocket, serviceName: string, action: "start" | "stop" | "restart" | "update" | "recreate" | "pull-recreate", authorizeTargets?: (targets: string[], managedRelays?: string[]) => Promise<void>): Promise<string[]> {
+        const execute = () => this.executeServiceAction(socket, serviceName, action, authorizeTargets);
+        if (action === "update" || action === "pull-recreate") {
+            return this.queueManualUpdate(socket, `service:${serviceName}`, execute, !!authorizeTargets);
+        }
+        return execute();
+    }
+
+    @stackMutation
+    private async executeServiceAction(socket: DockgeSocket, serviceName: string, action: "start" | "stop" | "restart" | "update" | "recreate" | "pull-recreate", authorizeTargets?: (targets: string[], managedRelays?: string[]) => Promise<void>): Promise<string[]> {
         if (action !== "stop") {
             await this.assertStartGuard();
         }
@@ -1877,8 +1887,33 @@ export class Stack {
         return true;
     }
 
-    @stackMutation
+    /** Enqueue before acquiring the stack lock, including different services of one stack. */
+    private queueManualUpdate<T>(socket: DockgeSocket, target: string, action: () => Promise<T>, scoped = false): Promise<T> {
+        requireLocalRuntime();
+        const userID = socket.userID;
+        const terminal = getComposeTerminalName(socket.endpoint, this.name);
+        return manualUpdateQueue.run(`${this.operationProject}:${target}`, async queued => {
+            if (queued) {
+                // Permissions and session identity may have changed during the wait.
+                if (socket.connected === false || !userID || socket.userID !== userID) {
+                    throw new Error("Queued update cancelled: session disconnected or changed");
+                }
+                const access = await loadUserAccess(userID);
+                if (!scoped && access.role !== "admin") {
+                    throw new Error("access.denied");
+                }
+                socket.emitAgent("terminalWrite", terminal, "[Dockge] Starting queued manual update.\r\n");
+            }
+            return action();
+        }, () => socket.emitAgent("terminalWrite", terminal, "[Dockge] Manual update queued; waiting for the previous manual update to finish.\r\n"));
+    }
+
     async pullAndRecreate(socket: DockgeSocket) : Promise<number> {
+        return this.queueManualUpdate(socket, "stack", () => this.executePullAndRecreate(socket));
+    }
+
+    @stackMutation
+    private async executePullAndRecreate(socket: DockgeSocket) : Promise<number> {
         await this.assertStartGuard();
         if (await this.manualUpdateWorkflow(socket)) {
             return 0;

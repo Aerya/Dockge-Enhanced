@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-02 — Mises à jour manuelles en file d’attente** — Les mises à jour manuelles des stacks et services s’exécutent dans l’ordre d’arrivée sur chaque instance, y compris pour plusieurs services d’une même stack. Le terminal indique l’attente ; les doublons sont refusés et un échec libère la place suivante. La session et les droits sont revérifiés avant une demande différée. La file reste en mémoire : un redémarrage la vide et une session déconnectée annule ses demandes en attente. Les blocages de sécurité existants restent actifs. [#735](https://github.com/Aerya/Dockge-Enhanced/issues/735).
+
 **2026-12-01 — En-tête ordinateur sans chevauchement** — Les liens vers les services et les applications ont chacun leur entrée. Le titre reste sur une ligne, les badges conservent leur place et la navigation revient à la ligne en restant centrée verticalement lorsque l’espace manque. [#732](https://github.com/Aerya/Dockge-Enhanced/issues/732).
 
 **2026-11-30 — Badge Dockge après auto-mise à jour** — Le badge de mise à jour de la stack vérifie l’image réellement exécutée après une auto-mise à jour par digest, même si le tag local latest est ancien ou absent. Une réplique exécutant encore une ancienne image conserve le badge ; une image non vérifiable reste dans un état inconnu. Les formats d’identifiant Docker et Podman sont pris en charge. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
