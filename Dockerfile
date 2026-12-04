@@ -36,10 +36,11 @@ COPY . .
 RUN npm run build:frontend
 
 # Suppression des devDependencies — les modules natifs restent compilés
-# tar 8 changes the extraction API used by native build tools. Keep their
-# compatible tar during installation, then remove build-only tools from runtime.
+# tar 8 changes the extraction API used by native build tools. The source
+# exception expires on 2026-12-18; runtime images must never contain tar.
 RUN npm prune --omit=dev \
     && rm -rf node_modules/tar node_modules/node-gyp \
+    && test -z "$(find node_modules -path '*/tar/package.json' -print -quit)" \
     && node -e "require('@louislam/sqlite3')"
 
 # ─── Stage 2 : image de production ───────────────────────────────
