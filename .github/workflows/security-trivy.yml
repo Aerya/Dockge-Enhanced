@@ -78,14 +78,12 @@ jobs:
         if: github.event_name == 'pull_request' && steps.docs.outputs.docs_only != 'true'
         run: python3 .github/scripts/trivy_compare.py trivy-base.json trivy-head.json
 
+      - name: Tester les exceptions temporaires de compilation
+        run: python3 -m unittest discover -s .github/scripts -p build_security_gate_test.py
+
       - name: Refuser le passif HIGH/CRITICAL sur main
         if: github.event_name != 'pull_request'
-        run: |
-          docker run --rm -v "$PWD:/work" -v "$PWD/.trivyignore.yaml:/trivyignore.yaml:ro" -v trivy-cache:/root/.cache/ "$TRIVY_IMAGE" fs \
-            --db-repository ghcr.io/aquasecurity/trivy-db:2 \
-            --ignorefile /trivyignore.yaml \
-            --scanners vuln,secret,misconfig --severity HIGH,CRITICAL \
-            --ignore-unfixed --exit-code 1 /work
+        run: python3 .github/scripts/build_security_gate.py trivy trivy-head.json
 
       - name: Publier le rapport SARIF
         if: always() && steps.docs.outputs.docs_only != 'true' && hashFiles('trivy-head.sarif') != ''

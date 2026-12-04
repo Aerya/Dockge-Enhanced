@@ -63,10 +63,19 @@ jobs:
       - name: Valider le verrou corrigé
         run: |
           npm ci
-          npm audit --audit-level=high
+          python3 .github/scripts/build_security_gate.py npm "$RUNNER_TEMP/npm-audit-validated.json"
           npm run check-ts
           npx tsx --test backend/auth.test.ts
           npm run build:frontend
+
+      - name: Conserver les audits npm bruts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: npm-audit-remediation-${{ github.sha }}
+          path: ${{ runner.temp }}/npm-audit-*.json
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Créer ou actualiser la PR de correction
         id: pull-request

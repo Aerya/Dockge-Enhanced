@@ -393,7 +393,7 @@ jobs:
 
       - name: Audit npm HIGH/CRITICAL (exécution manuelle)
         if: steps.docs.outputs.docs_only != 'true' && github.event_name != 'pull_request'
-        run: npm audit --audit-level=high
+        run: python3 .github/scripts/build_security_gate.py npm "$RUNNER_TEMP/npm-audit-validated.json"
 
       - name: Conserver les rapports d'audit npm
         if: always() && github.event_name == 'pull_request' && steps.docs.outputs.docs_only != 'true'
