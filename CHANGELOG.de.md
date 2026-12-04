@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-04 — Automatische Image-Bereinigung wiederhergestellt** — Die geplante Bereinigung verwaister und ungenutzter Images blockiert sich nicht mehr durch ihre eigene Docker-Reservierung. Gleichzeitige Updates und andere Sicherheitsprüfungen verschieben die Bereinigung weiterhin. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
+
 **2026-12-02 — Warteschlange für manuelle Updates** — Manuelle Stack- und Dienstupdates werden pro Instanz in Eingangsreihenfolge ausgeführt, auch für verschiedene Dienste desselben Stacks. Das Terminal zeigt die Wartezeit an; doppelte Anfragen werden abgewiesen und ein Fehler gibt den nächsten Platz frei. Sitzung und Berechtigungen werden vor einer verzögerten Anfrage erneut geprüft. Die Warteschlange liegt im Speicher: Ein Neustart leert sie, und eine getrennte Sitzung storniert ihre wartenden Anfragen. Bestehende Sicherheitssperren bleiben aktiv. [#735](https://github.com/Aerya/Dockge-Enhanced/issues/735).
 
 **2026-12-01 — Desktop-Kopfzeile ohne Überlappungen** — Dienstlinks und Anwendungen haben getrennte Navigationseinträge. Der Titel bleibt einzeilig, Badges behalten ihren Platz und die Navigation bricht bei Platzmangel um und bleibt vertikal zentriert. [#732](https://github.com/Aerya/Dockge-Enhanced/issues/732).

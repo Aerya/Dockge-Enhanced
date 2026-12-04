@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-04 — Automatic image cleanup restored** — Scheduled dangling and unused image cleanup no longer blocks on its own Docker reservation. Concurrent updates and other safety checks still defer cleanup. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
+
 **2026-12-02 — Queued manual updates** — Manual stack and service updates run in arrival order on each instance, including different services in the same stack. The terminal reports waiting; duplicate requests are rejected and a failure releases the next request. Session and permissions are rechecked before a deferred request. The queue is held in memory: a restart clears it and a disconnected session cancels its waiting requests. Existing safety blockers remain active. [#735](https://github.com/Aerya/Dockge-Enhanced/issues/735).
 
 **2026-12-01 — Desktop header without overlaps** — Service links and Applications have separate navigation items. The title stays on one line, badges keep their space, and navigation wraps and stays vertically centered when space is limited. [#732](https://github.com/Aerya/Dockge-Enhanced/issues/732).
