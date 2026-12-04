@@ -641,7 +641,7 @@ export class AutoPruneManager {
             }
             const blocker = isDockerBuildActive()
                 ? "un build Docker est en cours"
-                : (await getSelfUpdateBlocker())?.message;
+                : (await getSelfUpdateBlocker({ ownsImageReservation: true }))?.message;
             await executeDueAutoPruneTasks(this.settings, now, blocker, async task => {
                 if (task === "dangling") {
                     await this.runDanglingPrune(true, undefined, [], true, "automatic");
