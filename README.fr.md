@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+- **Purge automatique des images rétablie** — La purge planifiée des images orphelines et inutilisées ne se bloque plus sur sa propre réservation Docker. Les mises à jour concurrentes et les autres contrôles de sécurité continuent de reporter le nettoyage. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
+
 **Mises à jour manuelles en file d’attente :** Les mises à jour manuelles des stacks et services s’exécutent dans l’ordre d’arrivée sur chaque instance, y compris pour plusieurs services d’une même stack. Le terminal indique l’attente ; les doublons sont refusés et un échec libère la place suivante. La session et les droits sont revérifiés avant une demande différée. La file reste en mémoire : un redémarrage la vide et une session déconnectée annule ses demandes en attente. Les blocages de sécurité existants restent actifs.
 
 **En-tête ordinateur sans chevauchement :** Les liens vers les services et les applications ont chacun leur entrée. Le titre reste sur une ligne, les badges conservent leur place et la navigation revient à la ligne en restant centrée verticalement lorsque l’espace manque.
