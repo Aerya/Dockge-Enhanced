@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+- **Eliminación de imágenes de rollback y limpieza de Enhanced** — Eliminar un rollback ahora borra la imagen anterior tras la confirmación y verifica su ausencia. Un rechazo o error de Docker se muestra y conserva la entrada de rollback. Las imágenes utilizadas por contenedores, retenidas por otro servicio, reservadas para recuperación o excluidas siguen protegidas. La limpieza diaria de imágenes antiguas de Enhanced permanece activa con la limpieza unificada, independientemente de su retención general, con una antigüedad mínima de 48 horas y las mismas exclusiones.
+
 - **Limpieza automática de imágenes restablecida** — La limpieza programada de imágenes huérfanas y sin usar ya no se bloquea por su propia reserva de Docker. Las actualizaciones simultáneas y las demás comprobaciones de seguridad siguen aplazando la limpieza. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
 
 **Actualizaciones manuales en cola :** Las actualizaciones manuales de stacks y servicios se ejecutan por orden de llegada en cada instancia, incluso para distintos servicios del mismo stack. El terminal indica la espera; se rechazan duplicados y un fallo libera el siguiente turno. La sesión y los permisos se vuelven a comprobar antes de una solicitud diferida. La cola reside en memoria: un reinicio la vacía y una sesión desconectada cancela sus solicitudes pendientes. Los bloqueos de seguridad existentes siguen activos.

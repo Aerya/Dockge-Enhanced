@@ -1,4 +1,6 @@
 {
+    "watcher.rollback.deleteConfirm": "删除 {stack} 中 {image} 的旧镜像？此操作将移除此回滚选项。镜像的其他保护规则仍然有效。",
+    "releaseNews.item.rollbackImageCleanup": "删除回滚时会在确认后真正删除旧镜像，并显示拒绝操作或错误。启用统一清理后，超过 48 小时的 Enhanced 镜像仍会每日清理。正在使用的镜像、其他回滚、恢复镜像和排除项仍受保护。",
     "releaseNews.item.manualUpdateQueue": "堆栈和服务的手动更新进入队列，终端显示等待提示。失败不会阻塞后续请求；重复请求被拒绝，权限会重新检查。重启会清空队列，已断开会话的等待请求会被取消。现有安全保护保持有效。",
     "hosts.inventoryMissing": "尚未收到清单。如果刚完成安装，请等待首份报告；否则请打开组件面板进行修复。",
     "hosts.inventorySetupRequired": "监控已启用，但尚未收到清单。请完成上方的组件安装。",

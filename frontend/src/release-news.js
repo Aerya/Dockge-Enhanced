@@ -661,6 +661,7 @@ export const RELEASE_NEWS = [
         items: [ "releaseNews.item.onePasswordListSecrets" ],
     },
     { id: "2026-11-27-host-management-beta", items: [ "releaseNews.item.hostManagement" ] },
+    { id: "2026-12-04-rollback-image-cleanup", items: [ "releaseNews.item.rollbackImageCleanup" ] },
 ];
 
 function currentReleaseNewsIds() {

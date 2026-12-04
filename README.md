@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+- **Rollback image deletion and Enhanced cleanup** — Deleting a rollback now removes the old image after confirmation and verifies its absence. A refusal or Docker error is displayed and keeps the rollback entry. Images used by containers, retained by another service, reserved for recovery or excluded remain protected. Daily cleanup of old Enhanced images remains active with unified cleanup, independently of its general retention period, with a minimum age of 48 hours and the same exclusions.
+
 - **Automatic image cleanup restored** — Scheduled dangling and unused image cleanup no longer blocks on its own Docker reservation. Concurrent updates and other safety checks still defer cleanup. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
 
 **Queued manual updates :** Manual stack and service updates run in arrival order on each instance, including different services in the same stack. The terminal reports waiting; duplicate requests are rejected and a failure releases the next request. Session and permissions are rechecked before a deferred request. The queue is held in memory: a restart clears it and a disconnected session cancels its waiting requests. Existing safety blockers remain active.

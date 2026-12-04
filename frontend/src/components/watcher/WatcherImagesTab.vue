@@ -1097,11 +1097,17 @@ async function doRollback(s: RollbackEntry) {
 }
 
 async function dismissRollback(s: RollbackEntry) {
+    if (!confirm(t("watcher.rollback.deleteConfirm", { image: s.image,
+        stack: s.stack }))) {
+        return;
+    }
     const key = s.key;
     const res = await watcherApi("DELETE", `/image/rollback/${encodeURIComponent(key)}`);
     if (res.ok) {
         rollbackEntries.value = rollbackEntries.value.filter((r) => r.key !== key);
         showToast(t("watcher.rollback.dismissed"));
+    } else {
+        showToast(`❌ ${res.message}`, false);
     }
 }
 

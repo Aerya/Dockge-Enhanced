@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-04 — Suppression des images de rollback et nettoyage d’Enhanced** — La suppression d’un rollback retire désormais l’ancienne image après confirmation et vérifie son absence. Un refus ou une erreur Docker est affiché et conserve l’entrée de rollback. Les images utilisées par des conteneurs, conservées par un autre service, réservées à la récupération ou exclues restent protégées. Le nettoyage quotidien des anciennes images d’Enhanced reste actif avec le nettoyage unifié, indépendamment de son délai général, avec un âge minimal de 48 heures et les mêmes exclusions.
+
 **2026-12-04 — Purge automatique des images rétablie** — La purge planifiée des images orphelines et inutilisées ne se bloque plus sur sa propre réservation Docker. Les mises à jour concurrentes et les autres contrôles de sécurité continuent de reporter le nettoyage. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
 
 **2026-12-02 — Mises à jour manuelles en file d’attente** — Les mises à jour manuelles des stacks et services s’exécutent dans l’ordre d’arrivée sur chaque instance, y compris pour plusieurs services d’une même stack. Le terminal indique l’attente ; les doublons sont refusés et un échec libère la place suivante. La session et les droits sont revérifiés avant une demande différée. La file reste en mémoire : un redémarrage la vide et une session déconnectée annule ses demandes en attente. Les blocages de sécurité existants restent actifs. [#735](https://github.com/Aerya/Dockge-Enhanced/issues/735).

@@ -107,8 +107,8 @@ test("toutes les suppressions d'images du moteur revalident la protection juste 
     assert.equal((source.slice(source.indexOf("async removeImageSafely"), source.indexOf("async removePhysicalImageSafely"))
         .match(/execFileAsync\("docker", \[ "rmi"/g) ?? []).length, 1);
     const physicalRemoval = source.slice(source.indexOf("async removePhysicalImageSafely"), source.indexOf("private async reconcileFinalImageState"));
-    assert.match(physicalRemoval, /assertImageRemovalAllowed\(imageId\)[\s\S]*execFileAsync\("docker", \[ "rmi", target \]/);
-    assert.match(physicalRemoval, /assertImageRemovalAllowed\(imageId\)[\s\S]*execFileAsync\("docker", \[ "rmi", imageId \]/);
+    assert.match(physicalRemoval, /assertImageRemovalAllowed\(imageId, released\)[\s\S]*execFileAsync\("docker", \[ "rmi", target \]/);
+    assert.match(physicalRemoval, /assertImageRemovalAllowed\(imageId, released\)[\s\S]*execFileAsync\("docker", \[ "rmi", imageId \]/);
     assert.doesNotMatch(physicalRemoval, /--force/);
     assert.match(source, /runDanglingPrune[\s\S]*removeImageSafely\(id\)/);
     assert.match(source, /runUnusedPrune[\s\S]*removePhysicalImageSafely\(inspected, references, exclusions\)/);

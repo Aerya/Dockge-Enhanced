@@ -1,4 +1,6 @@
 {
+    "watcher.rollback.deleteConfirm": "Altes Image für {image} in {stack} löschen? Dadurch entfällt diese Rollback-Option. Unabhängige Schutzregeln für das Image gelten weiterhin.",
+    "releaseNews.item.rollbackImageCleanup": "Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image. Ablehnungen und Fehler bleiben sichtbar. Die tägliche Bereinigung von Enhanced-Images ab 48 Stunden funktioniert auch mit vereinheitlichter Bereinigung. Verwendete Images, andere Rollbacks, Wiederherstellungsimages und Ausschlüsse bleiben geschützt.",
     "releaseNews.item.manualUpdateQueue": "Manuelle Stack- und Dienstupdates werden mit einem Hinweis im Terminal eingereiht. Fehler blockieren Folgeanfragen nicht; doppelte Anfragen werden abgewiesen und Berechtigungen erneut geprüft. Ein Neustart leert die Warteschlange; wartende Anfragen getrennter Sitzungen werden storniert. Bestehende Schutzmaßnahmen bleiben aktiv.",
     "hosts.inventoryMissing": "Kein Inventar empfangen. Nach einer gerade abgeschlossenen Installation auf den ersten Bericht warten; andernfalls das Komponentenpanel zur Reparatur öffnen.",
     "hosts.inventorySetupRequired": "Überwachung aktiviert, aber kein Inventar empfangen. Schließen Sie oben die Komponenteninstallation ab.",

@@ -21,13 +21,22 @@ export interface CleanupResult {
     reason?: string;
 }
 
-export function retainedPostUpdateImageIds(dataDir: string, now = Date.now()): string[] {
+export interface ReleasedRollback {
+    key: string;
+    imageId: string;
+    stack: string;
+    services: string[];
+}
+
+export function retainedPostUpdateImageIds(dataDir: string, now = Date.now(), released?: ReleasedRollback): string[] {
     try {
         const entries: unknown = JSON.parse(fs.readFileSync(path.join(dataDir, "post-update-cleanup.json"), "utf8"));
         if (!Array.isArray(entries) || !entries.every(validEntry)) {
             throw new Error("Invalid post-update cleanup registry");
         }
-        return entries.filter(entry => entry.dueAt > now).map(entry => entry.imageId);
+        return entries.filter(entry => entry.dueAt > now
+            && !(released && entry.imageId === released.imageId && entry.stack === released.stack
+                && released.services.includes(entry.service))).map(entry => entry.imageId);
     } catch (error) {
         if ((error as NodeJS.ErrnoException).code === "ENOENT") {
             return [];
