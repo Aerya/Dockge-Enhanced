@@ -15,7 +15,7 @@ RUN wget -qO- "https://github.com/restic/restic/archive/refs/tags/v${RESTIC_VERS
     && go run build.go
 
 # ─── Stage 2 : build de l'application ─────────────────────────────────
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS builder
+FROM node:26.14.0-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS builder
 
 # eMudhra: refresh both the CA sources and the generated bundle.
 RUN apk add --no-cache --upgrade ca-certificates ca-certificates-bundle \
@@ -43,7 +43,7 @@ RUN npm prune --omit=dev \
     && node -e "require('@louislam/sqlite3')"
 
 # ─── Stage 2 : image de production ───────────────────────────────
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5 AS runtime
+FROM node:26.14.0-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS runtime
 
 # eMudhra: refresh both the CA sources and the generated bundle.
 RUN apk add --no-cache --upgrade ca-certificates ca-certificates-bundle \
