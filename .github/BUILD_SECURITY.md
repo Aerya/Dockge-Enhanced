@@ -6,6 +6,8 @@ Cette exception accepte un risque pendant la compilation, elle ne corrige pas le
 
 Les rapports npm et Trivy restent bruts et les avis acceptés sont affichés explicitement dans les journaux. Une nouvelle alerte, une sévérité CRITICAL, un autre paquet/emplacement/version ou un rapport invalide reste bloquant. L’expiration remet les avis connus en échec.
 
+Les avis Dependabot correspondant exactement à cette liste sont classés « risque accepté » avec l’échéance et un lien vers la PR #740, sans être déclarés corrigés. Ils restent consultables parmi les alertes acceptées. Aucune règle `ignore` ne bloque les futures propositions de mise à jour. GitHub ne réouvre pas automatiquement ces avis : à l’échéance, le contrôle CI redevient bloquant indépendamment de leur état Dependabot ; rouvrir également les avis lors de la réévaluation.
+
 Les scans des images n’utilisent jamais cette politique. Le Dockerfile supprime `tar` et `node-gyp` après compilation et vérifie l’absence de tout `tar/package.json` dans les dépendances finales. Les contrôles Trivy des images de production restent inchangés.
 
 Validation : `python3 -m unittest discover -s .github/scripts -p build_security_gate_test.py`.
