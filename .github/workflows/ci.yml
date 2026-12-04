@@ -10,17 +10,22 @@ on:
         type: boolean
         default: false
 
+permissions:
+  contents: read
+
 jobs:
   build-check:
     if: ${{ inputs.hosts_only != true }}
     name: TypeScript + Frontend build
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Détecter une PR documentaire
         if: github.event_name == 'pull_request'
