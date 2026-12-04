@@ -579,3 +579,55 @@ test("inherited updates never pull or recreate stopped services", async () => {
     assert.equal(await w.performAutoUpdate(status("a"), watched("a"), "immediate"), false);
     assert.equal((await commands()).some(args => args.includes("pull") || args.includes("up")), false);
 });
+
+test("a notification failure does not permanently block later full or targeted scans", async t => {
+    const w = watcher() as Harness & { notify(): Promise<void>;
+        isBusy(): boolean };
+    w.settings.autoUpdateConfig = {};
+    w.settings.discordWebhooks = [ "https://example.invalid/fixture" ];
+    w.checkOneImage = async (_image, stack) => status(stack);
+    const notification = t.mock.method(w, "notify", async () => {
+        throw new Error("fixture notification failure");
+    });
+    await assert.rejects(w.runCheck(), /fixture notification failure/);
+    assert.equal(w.isBusy(), false);
+    notification.mock.restore();
+    w.settings.discordWebhooks = [];
+    assert.equal((await w.runCheck()).length, 2);
+});
+
+test("a settings write failure releases the full scan guard", async t => {
+    const w = watcher() as Harness & { persistToFile(): Promise<void>;
+        isBusy(): boolean };
+    w.settings.autoUpdateConfig = { [key("a")]: { mode: "scheduled",
+        time: "03:00" } };
+    w.checkOneImage = async (_image, stack) => status(stack);
+    const persist = t.mock.method(w, "persistToFile", async () => {
+        throw new Error("fixture disk failure");
+    });
+    await assert.rejects(w.runCheck(), /fixture disk failure/);
+    assert.equal(w.isBusy(), false);
+    persist.mock.restore();
+    assert.equal((await w.runCheck()).length, 2);
+});
+
+test("unreadable maintenance settings block all automatic update paths until repaired", async () => {
+    const directory = path.join(root, "data", "self-update");
+    const file = path.join(directory, "settings.json");
+    await fs.mkdir(directory, { recursive: true });
+    await fs.writeFile(file, "{broken");
+    const w = watcher();
+    w.checkOneImage = async (_image, stack) => status(stack);
+    w.settings.pendingAutoUpdates = [ key("a") ];
+    try {
+        await assert.rejects(w.runImmediateCheck(key("a")), SyntaxError);
+        await assert.rejects(w.runCheck(), SyntaxError);
+        await assert.rejects(w.applyPendingUpdates(), SyntaxError);
+        assert.deepEqual(w.settings.pendingAutoUpdates, [ key("a") ]);
+        assert.equal((await commands()).some(args => args.includes("pull") || args.includes("up")), false);
+    } finally {
+        await fs.rm(file, { force: true });
+    }
+    w.settings.autoUpdateConfig = {};
+    assert.equal((await w.runCheck()).length, 2);
+});
