@@ -215,8 +215,7 @@ async function automaticImageUpdateWindowPolicy(now = new Date()): Promise<{
         };
     } catch (error) {
         console.warn("[ImageWatcher] Unable to read global maintenance window:", error);
-        return { window: null,
-            open: true };
+        throw error;
     }
 }
 
@@ -2080,6 +2079,14 @@ export class ImageWatcher {
             return [];
         }
         this._checkRunning = true;
+        try {
+            return await this.runCheckCycle();
+        } finally {
+            this._checkRunning = false;
+        }
+    }
+
+    private async runCheckCycle(): Promise<ImageStatus[]> {
         log.info("image-watcher", "Image check started");
         const results: ImageStatus[] = [];
 
@@ -2088,7 +2095,6 @@ export class ImageWatcher {
             watchedStacks = await collectWatchedComposeStacks(STACKS_DIR, this.externalStacks);
         } catch {
             console.error(`[ImageWatcher] Unable to read ${STACKS_DIR}`);
-            this._checkRunning = false;
             return [];
         }
 
@@ -2242,7 +2248,6 @@ export class ImageWatcher {
             ? `, ${newlyPending.length} scheduled update(s) pending`
             : ""),
         );
-        this._checkRunning = false;
         return results;
     }
 
