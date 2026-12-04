@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Recuperación de las actualizaciones automáticas** — Un fallo de notificación o de escritura de ajustes ya no bloquea permanentemente las comprobaciones de imágenes. Si no se puede leer la ventana de mantenimiento, las actualizaciones automáticas se aplazan hasta recuperar su lectura; las manuales no cambian.
+
 - **Limpieza automática de imágenes restablecida** — La limpieza programada de imágenes huérfanas y sin usar ya no se bloquea por su propia reserva de Docker. Las actualizaciones simultáneas y las demás comprobaciones de seguridad siguen aplazando la limpieza. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
 
 **Actualizaciones manuales en cola :** Las actualizaciones manuales de stacks y servicios se ejecutan por orden de llegada en cada instancia, incluso para distintos servicios del mismo stack. El terminal indica la espera; se rechazan duplicados y un fallo libera el siguiente turno. La sesión y los permisos se vuelven a comprobar antes de una solicitud diferida. La cola reside en memoria: un reinicio la vacía y una sesión desconectada cancela sus solicitudes pendientes. Los bloqueos de seguridad existentes siguen activos.

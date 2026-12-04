@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Wiederaufnahme automatischer Updates** — Fehlgeschlagene Benachrichtigungen oder das Speichern von Einstellungen blockieren Image-Prüfungen nicht mehr dauerhaft. Unlesbare Wartungsfenster-Einstellungen verschieben automatische Updates, bis sie wieder lesbar sind; manuelle Updates bleiben unverändert.
+
 - **Automatische Image-Bereinigung wiederhergestellt** — Die geplante Bereinigung verwaister und ungenutzter Images blockiert sich nicht mehr durch ihre eigene Docker-Reservierung. Gleichzeitige Updates und andere Sicherheitsprüfungen verschieben die Bereinigung weiterhin. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
 
 **Warteschlange für manuelle Updates :** Manuelle Stack- und Dienstupdates werden pro Instanz in Eingangsreihenfolge ausgeführt, auch für verschiedene Dienste desselben Stacks. Das Terminal zeigt die Wartezeit an; doppelte Anfragen werden abgewiesen und ein Fehler gibt den nächsten Platz frei. Sitzung und Berechtigungen werden vor einer verzögerten Anfrage erneut geprüft. Die Warteschlange liegt im Speicher: Ein Neustart leert sie, und eine getrennte Sitzung storniert ihre wartenden Anfragen. Bestehende Sicherheitssperren bleiben aktiv.

@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Reprise des mises à jour automatiques** — Un échec de notification ou d’écriture des réglages ne laisse plus les contrôles d’images bloqués en cours. Un créneau de maintenance illisible reporte les mises à jour automatiques jusqu’au rétablissement de sa lecture ; les mises à jour manuelles restent inchangées.
+
 - **Purge automatique des images rétablie** — La purge planifiée des images orphelines et inutilisées ne se bloque plus sur sa propre réservation Docker. Les mises à jour concurrentes et les autres contrôles de sécurité continuent de reporter le nettoyage. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
 
 **Mises à jour manuelles en file d’attente :** Les mises à jour manuelles des stacks et services s’exécutent dans l’ordre d’arrivée sur chaque instance, y compris pour plusieurs services d’une même stack. Le terminal indique l’attente ; les doublons sont refusés et un échec libère la place suivante. La session et les droits sont revérifiés avant une demande différée. La file reste en mémoire : un redémarrage la vide et une session déconnectée annule ses demandes en attente. Les blocages de sécurité existants restent actifs.
