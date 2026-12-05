@@ -64,11 +64,13 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
-- **Rollback-Images löschen und Enhanced bereinigen** — Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image und prüft dessen Abwesenheit. Ablehnungen oder Docker-Fehler werden angezeigt; der Rollback-Eintrag bleibt erhalten. Von Containern verwendete, von anderen Diensten aufbewahrte, für die Wiederherstellung reservierte oder ausgeschlossene Images bleiben geschützt. Die tägliche Bereinigung alter Enhanced-Images bleibt bei vereinheitlichter Bereinigung unabhängig von deren allgemeiner Aufbewahrungsfrist aktiv, mit einem Mindestalter von 48 Stunden und denselben Ausschlüssen.
+**Image-Alter verständlicher :** Die Image-Liste bezeichnet das Alter seit dem Build ausdrücklich. Es entspricht weder dem Download noch der Bereitstellung oder dem Beginn der Rollback-Aufbewahrung.
+
+**Rollback-Images löschen und Enhanced bereinigen** — Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image und prüft dessen Abwesenheit. Ablehnungen oder Docker-Fehler werden angezeigt; der Rollback-Eintrag bleibt erhalten. Von Containern verwendete, von anderen Diensten aufbewahrte, für die Wiederherstellung reservierte oder ausgeschlossene Images bleiben geschützt. Die tägliche Bereinigung alter Enhanced-Images bleibt bei vereinheitlichter Bereinigung unabhängig von deren allgemeiner Aufbewahrungsfrist aktiv, mit einem Mindestalter von 48 Stunden und denselben Ausschlüssen.
 
 **Wiederaufnahme automatischer Updates** — Fehlgeschlagene Benachrichtigungen oder das Speichern von Einstellungen blockieren Image-Prüfungen nicht mehr dauerhaft. Unlesbare Wartungsfenster-Einstellungen verschieben automatische Updates, bis sie wieder lesbar sind; manuelle Updates bleiben unverändert.
 
-- **Automatische Image-Bereinigung wiederhergestellt** — Die geplante Bereinigung verwaister und ungenutzter Images blockiert sich nicht mehr durch ihre eigene Docker-Reservierung. Gleichzeitige Updates und andere Sicherheitsprüfungen verschieben die Bereinigung weiterhin. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
+**Automatische Image-Bereinigung wiederhergestellt** — Die geplante Bereinigung verwaister und ungenutzter Images blockiert sich nicht mehr durch ihre eigene Docker-Reservierung. Gleichzeitige Updates und andere Sicherheitsprüfungen verschieben die Bereinigung weiterhin. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
 
 **Warteschlange für manuelle Updates :** Manuelle Stack- und Dienstupdates werden pro Instanz in Eingangsreihenfolge ausgeführt, auch für verschiedene Dienste desselben Stacks. Das Terminal zeigt die Wartezeit an; doppelte Anfragen werden abgewiesen und ein Fehler gibt den nächsten Platz frei. Sitzung und Berechtigungen werden vor einer verzögerten Anfrage erneut geprüft. Die Warteschlange liegt im Speicher: Ein Neustart leert sie, und eine getrennte Sitzung storniert ihre wartenden Anfragen. Bestehende Sicherheitssperren bleiben aktiv.
 
@@ -739,7 +741,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Docker-Ressourcen
 - **Docker-Topologie** — `/topology` · TCP/UDP Optionale Erfassung je Instanz nur für Administratoren. Ungefähre Datenraten aus Docker-Zählern; gemeinsame und Host-Netzwerkräume nicht verfügbar. Bis zu 30 Messungen im Arbeitsspeicher. Hostdetails erfordern einen nachgewiesenen nativen Linux-Netzwerkraum und lokalen Docker-Socket; fehlende Werkzeuge oder Rechte bleiben erkennbar. Keine aktiven Prüfungen, zusätzlichen Rechte oder VPN-Änderungen. WireGuard-Schnittstellen belegen keine Tunnelgesundheit.
-- Images, Volumes, Netzwerke und nicht verwaltete Container, mit Suche
+- Images, Volumes, Netzwerke und nicht verwaltete Container, mit Suche — Alter seit dem Image-Build.
 - Verwaltung von `bridge`-, `macvlan`- und `ipvlan`-Netzwerken
 - Einheitliche manuelle und automatische Bereinigung für Images, Netzwerke, Volumes und Build-Cache, mit Vorschau, Ausschlüssen und Verlauf
 - Kompakte, übersetzte Discord/Apprise-Bereinigungsberichte mit Instanzname und vollständigen Details im Verlauf

@@ -1,4 +1,7 @@
 {
+    "releaseNews.item.imageBuildAge": "La lista de imágenes indica explícitamente la antigüedad desde el build. No corresponde a la descarga, al despliegue ni al inicio de la conservación para rollback.",
+    "dockerResources.images.cols.created": "Antigüedad desde el build",
+    "dockerResources.images.buildAgeHelp": "Tiempo desde la creación de la imagen, no desde su descarga, despliegue o conservación para rollback.",
     "watcher.rollback.deleteConfirm": "¿Eliminar la imagen anterior de {image} en {stack}? Se perderá esta opción de rollback. Las protecciones independientes de la imagen siguen aplicándose.",
     "releaseNews.item.rollbackImageCleanup": "Eliminar un rollback borra la imagen anterior tras confirmar. Los rechazos y errores permanecen visibles. La limpieza diaria de imágenes de Enhanced de más de 48 horas también funciona con la limpieza unificada. Se mantienen las protecciones de imágenes en uso, otros rollbacks, recuperación y exclusiones.",
     "releaseNews.item.manualUpdateQueue": "Las actualizaciones manuales de stacks y servicios se ponen en cola, con un mensaje en el terminal. Un fallo no bloquea las siguientes; se rechazan duplicados y se revisan los permisos. Un reinicio vacía la cola; se cancelan las solicitudes pendientes de sesiones desconectadas. Las protecciones existentes siguen activas.",

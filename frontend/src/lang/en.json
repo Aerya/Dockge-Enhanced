@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.imageBuildAge": "The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.",
     "watcher.rollback.deleteConfirm": "Delete the old image for {image} in {stack}? This removes this rollback option. Independent image protections still apply.",
     "releaseNews.item.rollbackImageCleanup": "Deleting a rollback now removes the old image after confirmation. Refusals and errors remain visible. Daily cleanup of Enhanced images older than 48 hours also runs with unified cleanup. Images in use, other rollbacks, recovery images and exclusions remain protected.",
     "releaseNews.item.manualUpdateQueue": "Manual stack and service updates are queued, with a waiting message in the terminal. Failures do not block later requests; duplicates are rejected and permissions rechecked. Restarting clears the queue; waiting requests from disconnected sessions are cancelled. Existing safety protections remain active.",
@@ -2433,7 +2434,8 @@
     "dockerResources.images.dangling": "dangling",
     "dockerResources.images.cols.image": "Image",
     "dockerResources.images.cols.size": "Size",
-    "dockerResources.images.cols.created": "Built",
+    "dockerResources.images.cols.created": "Image build age",
+    "dockerResources.images.buildAgeHelp": "Age since the image was built, not since it was downloaded, deployed or retained for rollback.",
     "dockerResources.images.cols.status": "Usage",
     "dockerResources.images.cols.purgeState": "Prune state",
     "dockerResources.images.cols.containers": "Containers",

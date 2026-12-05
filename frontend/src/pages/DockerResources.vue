@@ -388,6 +388,8 @@
                     </div>
                 </div>
 
+                <p class="small text-muted">{{ $t("dockerResources.images.buildAgeHelp") }}</p>
+
                 <!-- Loading / Error -->
                 <div v-if="loadingImages" class="text-center py-4 text-muted">
                     <span class="spinner-border spinner-border-sm me-2" />{{ $t("dockerResources.loading") }}
