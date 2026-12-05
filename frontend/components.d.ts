@@ -31,6 +31,7 @@ declare module 'vue' {
     ComposeDiagnostics: typeof import('./src/components/ComposeDiagnostics.vue')['default']
     ConfigurationTools: typeof import('./src/components/ConfigurationTools.vue')['default']
     Confirm: typeof import('./src/components/Confirm.vue')['default']
+    ConnectionTable: typeof import('./src/components/ConnectionTable.vue')['default']
     Container: typeof import('./src/components/Container.vue')['default']
     ContainerFiles: typeof import('./src/components/ContainerFiles.vue')['default']
     ContainerLogTabs: typeof import('./src/components/ContainerLogTabs.vue')['default']

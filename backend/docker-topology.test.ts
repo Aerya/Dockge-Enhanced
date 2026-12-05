@@ -180,12 +180,12 @@ test("topology endpoint rejects anonymous, restricted and revoked accounts befor
     const agent = new AgentSocket();
     const socket = { userID: 0 } as DockgeSocket;
     new TopologySocketHandler().create(socket, {} as DockgeServer, agent);
-    for (const event of [ "topology:get", "topology:connections" ]) {
+    for (const event of [ "topology:get", "topology:connections", "topology:connections:settings" ]) {
         role = "restricted";
         socket.userID = 0;
         const call = () => new Promise<{
             ok: boolean;
-        }>(resolve => event === "topology:connections" ? agent.call(event, { includeGluetun: true }, resolve) : agent.call(event, resolve));
+        }>(resolve => event.startsWith("topology:connections") ? agent.call(event, { includeGluetun: true }, resolve) : agent.call(event, resolve));
         assert.equal((await call()).ok, false);
         socket.userID = 1;
         assert.equal((await call()).ok, false);

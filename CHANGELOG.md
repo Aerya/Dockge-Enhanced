@@ -1,6 +1,6 @@
 # Dockge Enhanced Changelog
 
-**2026-12-05 — Stack connection mapping** — Optional connection mapping in Topology: managed Docker network namespaces, local GeoIP map and a paginated table. Gluetun networks require a separate opt-in and remain grouped without individual attribution. Passive socket sampling can miss brief connections and unconnected UDP destinations; it does not certify VPN routing. The collector requires sensitive host process access, remains disabled without explicit configuration and has no Docker socket. [Guide](extra/network-map/README.md).
+**2026-12-05 — Stack connection mapping** — Server-side collection, 24-hour local history capped at 10,000 connections, and durable opt-in independent of the browser. The map supports zoom, pan, country/city bubbles with stack counts, and keeps its view during refresh. Connections are grouped by stack and collapsed by default; the legacy inventory is also collapsed and grouped. Tables follow the light/dark theme. Gluetun remains a separate opt-in without individual attribution or VPN-routing guarantees. [Guide](extra/network-map/README.md).
 
 **2026-12-05 — Clearer image age** — The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.
 

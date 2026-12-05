@@ -1,7 +1,7 @@
 <template>
     <main class="topology-page">
         <div class="d-flex gap-3 align-items-center mb-3"><h2 class="me-auto">{{ $t('topology.title') }}</h2><button class="btn btn-normal" :disabled="busy" @click="load">{{ $t('refresh') }}</button></div>
-        <p class="small text-secondary">{{ $t('topology.hint') }}</p>
+        <p class="small text-secondary">{{ $t('networkMap.pageHint') }}</p>
         <div class="d-flex flex-wrap gap-3 align-items-end mb-3">
             <label>{{ $t('topology.view') }}<select v-model="view" class="form-select"><option value="map">{{ $t('topology.title') }}</option><option value="ports">{{ $t('topology.ports') }}</option></select></label>
             <label>{{ $t('topology.instance') }}<select v-model="instance" class="form-select"><option value="*">{{ $t('topology.all') }}</option><option v-for="ep in endpoints" :key="ep" :value="ep">{{ instanceLabel(ep) }}</option></select></label>
@@ -9,12 +9,10 @@
             <label>Stack<select v-model="stack" class="form-select"><option value="">{{ $t('topology.all') }}</option><option v-for="s in stackOptions" :key="s.key" :value="s.key">{{ s.label }}</option></select></label>
             <label><input v-model="stopped" type="checkbox"> {{ $t('topology.stopped') }}</label><label><input v-model="external" type="checkbox"> {{ $t('topology.external') }}</label>
         </div>
-        <label class="mb-3"><input v-model="observe" type="checkbox"> {{ $t("networkObservation.enable") }}</label>
-        <label class="mb-3 ms-3"><input v-model="connections" type="checkbox"> {{ $t("networkMap.enable") }}</label>
         <p v-if="busy" role="status">{{ $t('topology.loading') }}</p>
         <p v-if="groupsError" class="text-warning">{{ $t('topology.groupsUnavailable') }}</p>
         <p v-for="ep in failures" :key="ep" class="alert alert-warning">{{ instanceLabel(ep) }} — {{ $t('topology.unavailable') }}</p>
-        <TopologyInstance v-for="entry in entries" :key="entry.endpoint" :snapshot="entry.snapshot" :containers="entry.containers" :context-ids="entry.contextIds" :endpoint="entry.endpoint" :label="instanceLabel(entry.endpoint)" :view="view" :connections-enabled="connections" :network-enabled="observe" :observation="observations[entry.endpoint]" />
+        <TopologyInstance v-for="entry in entries" :key="entry.endpoint" :snapshot="entry.snapshot" :containers="entry.containers" :context-ids="entry.contextIds" :endpoint="entry.endpoint" :label="instanceLabel(entry.endpoint)" :view="view" :filter-active="!!stack || !!group" :connections-enabled="connections" :network-enabled="observe" :observation="observations[entry.endpoint]" />
         <p v-if="!busy && !entries.length">{{ $t('topology.empty') }}</p>
         <p class="small text-secondary">{{ $t('topology.webHint') }} {{ $t('topology.sharedHint') }}</p>
     </main>
@@ -25,7 +23,7 @@ import { topologyOwner } from "../../../common/docker-topology";
 import { stackIdentity } from "../../../common/stack-groups";
 export default {
     components: { TopologyInstance },
-    data: () => ({ connections: false,
+    data: () => ({ connections: true,
         observe: false,
         observations: {},
         observationTimer: null,
@@ -58,7 +56,7 @@ export default {
                     snapshot,
                     containers: [ ...selected, ...context ],
                     contextIds: context.map(c => c.id) };
-            }).filter(e => this.observe || e.containers.length || e.snapshot.unavailable);
+            }).filter(e => (this.connections && !this.group && !this.stack) || this.observe || e.containers.length || e.snapshot.unavailable);
         },
     },
     watch: {
@@ -88,8 +86,10 @@ export default {
                 this.instance = "*";
             }
         },
-        endpoints() {
-            this.load();
+        endpoints(next, previous) {
+            if (JSON.stringify(next) !== JSON.stringify(previous)) {
+                this.load();
+            }
         },
         "$root.username"() {
             this.invalidate();
@@ -164,7 +164,19 @@ export default {
             }
             const generation = ++this.generation;
             this.busy = true;
-            this.snapshots = {};
+            for (const ep of this.endpoints) {
+                if (!this.snapshots[ep]) {
+                    this.snapshots[ep] = { capturedAt: "",
+                        containers: [],
+                        networks: [],
+                        unavailable: 0 };
+                }
+            }
+            for (const ep of Object.keys(this.snapshots)) {
+                if (!this.endpoints.includes(ep)) {
+                    delete this.snapshots[ep];
+                }
+            }
             this.failures = [];
             const groups = this.loadGroups();
             const pending = [ ...this.endpoints ];

@@ -1,5 +1,11 @@
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
+ENV DOCKGE_NETWORK_MAP_OBSERVER_ONLY=1
+COPY common/network-map.ts /app/common/network-map.ts
+COPY backend/network-map-inventory.ts /app/backend/network-map-inventory.ts
+COPY backend/network-map-manager.ts /app/backend/network-map-manager.ts
+COPY backend/network-map-runtime.ts /app/backend/network-map-runtime.ts
+COPY backend/dockge-server.ts /app/backend/dockge-server.ts
 COPY backend/network-connections.ts /app/backend/network-connections.ts
 COPY backend/agent-socket-handlers/topology-socket-handler.ts /app/backend/agent-socket-handlers/topology-socket-handler.ts
 RUN rm -rf /app/frontend-dist

@@ -1,6 +1,6 @@
 # Dockge-Enhanced-Changelog
 
-**2026-12-05 — Verbindungskarte der Stacks** — Optionale Verbindungskarte in der Topologie: verwaltete Docker-Netzwerknamensräume, lokale GeoIP-Karte und Tabelle mit Seiten. Gluetun-Netzwerke benötigen eine separate Aktivierung und bleiben ohne individuelle Zuordnung gruppiert. Passive Socket-Abfragen können kurze Verbindungen und nicht verbundene UDP-Ziele verpassen; sie bestätigen keine VPN-Nutzung. Der Collector benötigt sensiblen Zugriff auf Hostprozesse, bleibt ohne explizite Konfiguration deaktiviert und hat keinen Docker-Socket. [Guide](extra/network-map/README.md).
+**2026-12-05 — Verbindungskarte der Stacks** — Serverseitige Erfassung und lokaler 24-Stunden-Verlauf mit maximal 10.000 Verbindungen, dauerhaft aktivierbar und unabhängig vom Browser. Die Karte bietet Zoom, Verschieben und Länder-/Stadtblasen mit Stack-Zahlen; die Ansicht bleibt beim Aktualisieren erhalten. Verbindungen sind standardmäßig nach Stack gruppiert und eingeklappt; das bisherige Inventar ebenfalls. Tabellen folgen dem hellen/dunklen Design. Gluetun bleibt separat aktivierbar, ohne individuelle Zuordnung oder VPN-Routing-Garantie. [Guide](extra/network-map/README.md).
 
 **2026-12-05 — Image-Alter verständlicher** — Die Image-Liste bezeichnet das Alter seit dem Build ausdrücklich. Es entspricht weder dem Download noch der Bereitstellung oder dem Beginn der Rollback-Aufbewahrung.
 

@@ -46,3 +46,16 @@ test('all supported locales provide every topology label', () => {
     const en = JSON.parse(readFileSync(new URL('./lang/en.json', import.meta.url), 'utf8'));
     for(const locale of ['fr','en','de','es','zh-CN']) { const entries=JSON.parse(readFileSync(new URL('./lang/'+locale+'.json',import.meta.url),'utf8')); for(const key of Object.keys(en).filter(k=>k.startsWith('topology.'))) assert.ok(entries[key]?.trim(),locale+':'+key); }
 });
+
+test('refresh preserves the displayed inventory while new replies are pending', async () => {
+    const c = context();
+    const old = { containers: [container('kept')], networks: [] };
+    c.snapshots = { '': old };
+    let release; const wait = new Promise(resolve => { release = resolve; });
+    c.request = async (ep, event) => { await wait; return event === 'stackGroups:get' ? {ok:true,config:{preferences:{groups:[]}}} : {ok:false}; };
+    const pending = c.load();
+    assert.equal(c.snapshots[''], old);
+    release(); await pending;
+    assert.equal(c.snapshots[''], old);
+    assert.ok(c.failures.includes(''));
+});

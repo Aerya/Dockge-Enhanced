@@ -1,6 +1,6 @@
 # Changelog Dockge Enhanced
 
-**2026-12-05 — Cartographie des connexions des stacks** — Cartographie optionnelle dans Topologie : espaces réseau Docker gérés, carte GeoIP locale et tableau paginé. Les réseaux Gluetun demandent une activation séparée et restent groupés sans attribution individuelle. La lecture passive des sockets peut manquer les connexions brèves et les destinations UDP non connectées ; elle ne certifie pas le passage par le VPN. Le collecteur demande un accès sensible aux processus hôtes, reste désactivé sans configuration explicite et ne monte aucun socket Docker. [Guide](extra/network-map/README.md).
+**2026-12-05 — Cartographie des connexions des stacks** — Collecte côté serveur et historique local sur 24 h limité à 10 000 connexions, avec activation conservée et indépendante du navigateur. La carte permet zoom, déplacement et bulles pays/villes détaillant les stacks et leurs comptes ; sa vue est conservée à l’actualisation. Les connexions sont groupées par stack et repliées par défaut ; l’ancien inventaire est également replié et groupé. Les tableaux suivent le thème clair/sombre. Gluetun garde une activation séparée, sans attribution individuelle ni garantie du passage par le VPN. [Guide](extra/network-map/README.md).
 
 **2026-12-05 — Âge des images clarifié** — La liste des images indique explicitement l’âge depuis le build. Cette durée ne correspond ni au téléchargement, ni au déploiement, ni au début de la conservation pour rollback.
 

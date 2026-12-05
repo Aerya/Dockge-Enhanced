@@ -51,7 +51,7 @@ export async function connectionTargets(snapshot: TopologySnapshot, run: Connect
 }
 
 /** Enabled only by explicit server configuration and requested by an authenticated administrator. */
-export async function collectConnections(snapshot: TopologySnapshot, includeGluetun: boolean) {
+export async function collectConnections(snapshot: TopologySnapshot, includeGluetun: boolean, inspectRun: ConnectionsRun = inspect) {
     const url = process.env.DOCKGE_NETWORK_MAP_URL;
     const tokenFile = process.env.DOCKGE_NETWORK_MAP_TOKEN_FILE;
     if (!url || !tokenFile) {
@@ -65,7 +65,7 @@ export async function collectConnections(snapshot: TopologySnapshot, includeGlue
     if (token.length < 32) {
         throw new Error("Invalid network map collector token");
     }
-    const containers = await connectionTargets(snapshot);
+    const containers = await connectionTargets(snapshot, inspectRun);
     const response = await fetch(new URL("/snapshot", endpoint), { method: "POST",
         headers: { "Authorization": `Bearer ${token}`,
             "Content-Type": "application/json" },

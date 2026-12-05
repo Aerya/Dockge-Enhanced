@@ -2,80 +2,96 @@
     <section class="network-map mt-3 mb-4">
         <header class="d-flex flex-wrap gap-3 align-items-center mb-3">
             <h4 class="h5 me-auto">{{ $t('networkMap.title') }}</h4>
-            <label><input v-model="includeGluetun" type="checkbox" @change="load" /> {{ $t('networkMap.gluetun') }}</label>
-            <label><input v-model="automatic" type="checkbox" /> {{ $t('networkMap.automatic') }}</label>
+            <label><input v-model="collectionEnabled" type="checkbox" :disabled="saving || enabled === false" @change="saveSettings" /> {{ $t('networkMap.collect') }}</label>
+            <label><input v-model="includeGluetun" type="checkbox" :disabled="saving || enabled === false" @change="saveSettings" /> {{ $t('networkMap.gluetun') }}</label>
             <button class="btn btn-sm btn-normal" :disabled="busy" @click="load">{{ $t('refresh') }}</button>
         </header>
         <p class="small text-secondary">{{ $t('networkMap.hint') }}</p>
         <p v-if="error" class="alert alert-warning" role="alert">{{ $t('networkMap.unavailable') }}</p>
-        <p v-else-if="enabled === false" class="alert alert-info">{{ $t('networkMap.disabled') }}</p>
+        <p v-if="enabled === false" class="alert alert-info">{{ $t('networkMap.disabled') }}</p>
+        <p v-else class="small" :class="collectionEnabled ? 'text-success' : 'text-secondary'">{{ $t(collectionEnabled ? 'networkMap.running' : 'networkMap.stopped') }}<span v-if="collecting"> · {{ $t('networkMap.sampling') }}</span></p>
+        <div v-if="enabled" class="d-flex flex-wrap gap-3 my-3 align-items-center">
+            <label>{{ $t('networkMap.period') }}<select v-model="period" class="form-select"><option value="live">{{ $t('networkMap.live') }}</option><option value="history">{{ $t('networkMap.history') }}</option></select></label>
+            <input v-model="search" class="form-control search" :placeholder="$t('networkMap.search')" :aria-label="$t('networkMap.search')" />
+            <select v-model="scope" class="form-select scope" :aria-label="$t('networkMap.scope')"><option value="">{{ $t('networkMap.allScopes') }}</option><option value="public">Internet</option><option value="lan">LAN</option><option value="local">Local</option></select>
+        </div>
         <template v-if="snapshot">
             <div class="d-flex flex-wrap gap-3 mb-3 align-items-center">
-                <span class="badge bg-secondary">{{ groups.length }} {{ $t('networkMap.namespaces') }}</span>
-                <span class="badge bg-secondary">{{ rows.length }} {{ $t('networkMap.connections') }}</span>
-                <span class="badge bg-secondary">{{ countries }} {{ $t('networkMap.countries') }}</span>
+                <span class="badge bg-secondary">{{ groups.length }} {{ $t('networkMap.namespaces') }}</span><span class="badge bg-secondary">{{ filtered.length }} {{ $t('networkMap.connections') }}</span><span class="badge bg-secondary">{{ countries }} {{ $t('networkMap.countries') }}</span>
                 <small class="text-secondary">{{ $t('networkMap.observedAt') }} {{ timestamp(snapshot.capturedAt) }}</small>
             </div>
-            <p v-if="snapshot.unavailable.length || groups.some(g => g.partial || g.status === 'unavailable')" class="text-warning">{{ $t('networkMap.partial') }}</p>
+            <p v-if="snapshot.unavailable.length || groups.some(g => g.partial || g.status === 'unavailable')" class="text-warning small">{{ $t('networkMap.partial') }}</p>
             <p v-if="!snapshot.geoAvailable" class="text-warning">{{ $t('networkMap.noGeo') }}</p>
-            <div v-if="points.length" class="world-map">
-                <svg viewBox="0 0 360 180" role="img" :aria-label="$t('networkMap.title')">
+            <div class="world-map">
+                <div class="d-flex gap-2 align-items-center mb-2">
+                    <button class="btn btn-sm btn-normal" :aria-label="$t('networkMap.zoomIn')" @click="changeZoom(1.5)">+</button><button class="btn btn-sm btn-normal" :aria-label="$t('networkMap.zoomOut')" @click="changeZoom(1 / 1.5)">−</button><button class="btn btn-sm btn-normal" @click="resetMap">{{ $t('networkMap.reset') }}</button><small>{{ $t('networkMap.mapHelp') }} · ×{{ map.zoom.toFixed(1) }}</small>
+                </div>
+                <svg ref="mapSvg" :viewBox="`${map.x} ${map.y} ${360 / map.zoom} ${180 / map.zoom}`" role="img" :aria-label="$t('networkMap.title')" @wheel.prevent="wheel" @pointerdown="panStart" @pointermove="panMove" @pointerup="panEnd" @pointercancel="panEnd">
                     <image href="/world-land.svg" width="360" height="180" />
                     <path v-for="lat in [30, 60, 90, 120, 150]" :key="'lat'+lat" :d="`M0 ${lat}H360`" class="graticule" />
-                    <circle v-for="p in points" :key="p.key" :cx="p.x" :cy="p.y" :r="1 + Math.min(3, Math.log2(p.count + 1) / 2)" tabindex="0">
-                        <title>{{ p.label }} · {{ p.count }} {{ $t('networkMap.connections') }}</title>
-                    </circle>
+                    <g v-for="p in points" :key="p.key" class="map-point" tabindex="0" role="button" :aria-label="pointTitle(p)" @pointerdown.stop @click.stop="selectedKey = p.key" @keydown.enter="selectedKey = p.key" @keydown.space.prevent="selectedKey = p.key">
+                        <title>{{ pointTitle(p) }}</title><circle :cx="p.x" :cy="p.y" :r="3.2 / map.zoom" /><text :x="p.x" :y="p.y" :font-size="2.5 / map.zoom" text-anchor="middle" dominant-baseline="central">{{ p.count }}</text><text v-if="map.zoom >= 3" class="city-label" :x="p.x + 4 / map.zoom" :y="p.y" :font-size="2.6 / map.zoom">{{ p.city || countryName(p.country) }}</text>
+                    </g>
                 </svg>
+                <div v-if="selectedPoint" class="map-tooltip mt-2" role="status">
+                    <button class="btn btn-sm btn-normal float-end" :aria-label="$t('close')" @click="selectedKey = ''">×</button><strong>{{ selectedPoint.city || countryName(selectedPoint.country) }} · {{ selectedPoint.count }} {{ $t('networkMap.connections') }}</strong>
+                    <ul><li v-for="[name, count] in selectedPoint.stacks" :key="name">{{ name }} · {{ count }}</li></ul>
+                </div>
                 <small class="text-secondary">{{ $t('networkMap.geoHint') }} · <a href="https://db-ip.com/db/lite.php" target="_blank" rel="noopener noreferrer">IP Geolocation by DB-IP</a> · Natural Earth</small>
             </div>
-            <div class="d-flex flex-wrap gap-3 my-3">
-                <input v-model="search" class="form-control search" :placeholder="$t('networkMap.search')" :aria-label="$t('networkMap.search')" />
-                <select v-model="scope" class="form-select scope" :aria-label="$t('networkMap.scope')">
-                    <option value="">{{ $t('networkMap.allScopes') }}</option><option value="public">Internet</option><option value="lan">LAN</option><option value="local">Local</option>
-                </select>
+            <p v-for="g in groups.filter(g => g.gluetun)" :key="g.key" class="small mt-3" :class="g.status === 'excluded' ? 'text-secondary' : 'text-info'">Gluetun · {{ g.containers.map(c => c.name).join(', ') }} · {{ $t(g.status === 'excluded' ? 'networkMap.excluded' : 'networkMap.shared') }}</p>
+            <label class="my-3"><input v-model="grouped" type="checkbox" /> {{ $t('networkMap.groupByStack') }}</label>
+            <div v-if="grouped" class="stack-groups">
+                <details v-for="bucket in buckets" :key="bucket.key" :open="!!expanded[bucket.key]" @toggle="expanded[bucket.key] = $event.target.open">
+                    <summary><strong>{{ bucket.key }}</strong><span>{{ bucket.rows.length }} {{ $t('networkMap.connections') }} · {{ bucket.countries.size }} {{ $t('networkMap.countries') }}</span></summary>
+                    <ConnectionTable v-if="expanded[bucket.key]" :rows="bucket.rows" />
+                </details>
             </div>
-            <p v-for="g in groups.filter(g => g.gluetun)" :key="g.key" class="small" :class="g.status === 'excluded' ? 'text-secondary' : 'text-info'">
-                Gluetun · {{ g.containers.map(c => c.name).join(', ') }} · {{ $t(g.status === 'excluded' ? 'networkMap.excluded' : 'networkMap.shared') }}
-            </p>
-            <div class="table-responsive">
-                <table class="table table-sm align-middle">
-                    <thead><tr><th>Stack / {{ $t('networkMap.container') }}</th><th>{{ $t('networkMap.destination') }}</th><th>{{ $t('networkMap.country') }}</th><th>{{ $t('networkMap.protocol') }}</th><th>{{ $t('networkMap.state') }}</th><th>{{ $t('networkMap.firstSeen') }}</th></tr></thead>
-                    <tbody>
-                        <tr v-for="r in pageRows" :key="r.key">
-                            <td><strong>{{ r.group.containers.map(c => c.stack).filter((s, i, a) => a.indexOf(s) === i).join(', ') }}</strong><small class="d-block text-secondary">{{ r.group.containers.map(c => c.name).join(', ') }}</small><small v-if="r.group.containers.length > 1" class="text-info">{{ $t('networkMap.shared') }}</small></td>
-                            <td><code>{{ endpointAddress(r.remoteAddress, r.remotePort) }}</code><small class="d-block text-secondary">{{ endpointAddress(r.localAddress, r.localPort) }} → {{ r.scope }}</small></td>
-                            <td>{{ r.geo?.country || '—' }}<small class="d-block text-secondary">{{ r.geo?.city }}</small></td>
-                            <td>{{ r.protocol.toUpperCase() }} · IPv{{ r.family }}</td><td>{{ r.state }}</td><td>{{ timestamp(r.firstSeen) }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <p v-if="!rows.length" class="text-secondary">{{ $t('networkMap.empty') }}</p>
-            <div class="d-flex gap-3 align-items-center"><button class="btn btn-sm btn-normal" :disabled="page <= 1" @click="page--">←</button><span>{{ page }} / {{ pages }} · {{ filtered.length }}</span><button class="btn btn-sm btn-normal" :disabled="page >= pages" @click="page++">→</button></div>
+            <ConnectionTable v-else :rows="filtered" />
+            <p v-if="!filtered.length" class="text-secondary">{{ $t('networkMap.empty') }}</p>
         </template>
     </section>
 </template>
 <script>
+import ConnectionTable from "./ConnectionTable.vue";
+import { connectionPoints, groupConnections, zoomMap } from "../network-map";
 export default {
+    components: { ConnectionTable },
     props: { endpoint: { type: String,
         default: "" },
     containers: { type: Array,
-        required: true } },
-    data: () => ({ snapshot: null,
+        required: true },
+    filterActive: Boolean },
+    data: () => ({ current: null,
+        historySnapshot: null,
         enabled: null,
+        lastSettings: { enabled: false,
+            includeGluetun: false },
         error: false,
         busy: false,
+        saving: false,
+        collectionEnabled: false,
         includeGluetun: false,
-        automatic: true,
+        collecting: false,
         timer: null,
         generation: 0,
         search: "",
         scope: "",
-        page: 1 }),
+        grouped: true,
+        expanded: {},
+        period: "live",
+        map: { x: 0,
+            y: 0,
+            zoom: 1 },
+        pan: null,
+        selectedKey: "" }),
     computed: {
+        snapshot() {
+            return this.period === "history" ? this.historySnapshot : this.current;
+        },
         groups() {
-            const ids = new Set(this.containers.map(c => c.id));
-            return (this.snapshot?.groups || []).filter(g => g.containers.some(c => ids.has(c.id)));
+            const stacks = new Set(this.containers.map(c => c.stack));
+            return (this.snapshot?.groups || []).filter(g => !this.filterActive || g.containers.some(c => stacks.has(c.stack)));
         },
         rows() {
             return this.groups.flatMap(g => g.connections.map(r => ({ ...r,
@@ -86,93 +102,153 @@ export default {
             const q = this.search.toLowerCase();
             return this.rows.filter(r => (!this.scope || r.scope === this.scope) && (!q || [ r.remoteAddress, r.remotePort, r.geo?.country, r.geo?.city, ...r.group.containers.flatMap(c => [ c.stack, c.name ]) ].join(" ").toLowerCase().includes(q))).sort((a, b) => a.group.containers[0].stack.localeCompare(b.group.containers[0].stack) || a.remoteAddress.localeCompare(b.remoteAddress) || a.remotePort - b.remotePort);
         },
-        pageRows() {
-            return this.filtered.slice((this.page - 1) * 50, this.page * 50);
-        },
-        pages() {
-            return Math.max(1, Math.ceil(this.filtered.length / 50));
+        buckets() {
+            return groupConnections(this.filtered);
         },
         countries() {
-            return new Set(this.rows.map(r => r.geo?.country).filter(Boolean)).size;
+            return new Set(this.filtered.map(r => r.geo?.country).filter(Boolean)).size;
         },
         points() {
-            const points = new Map();
-            for (const r of this.filtered) {
-                const g = r.geo;
-                if (!g || !Number.isFinite(g.latitude) || !Number.isFinite(g.longitude)) {
-                    continue;
-                }
-                const key = `${g.longitude.toFixed(1)}|${g.latitude.toFixed(1)}`;
-                const p = points.get(key) || { key,
-                    x: g.longitude + 180,
-                    y: 90 - g.latitude,
-                    count: 0,
-                    label: `${g.country} ${g.city}` };
-                p.count++;
-                points.set(key, p);
-            }
-            return [ ...points.values() ];
+            return connectionPoints(this.filtered, this.map.zoom < 2.5);
+        },
+        selectedPoint() {
+            return this.points.find(p => p.key === this.selectedKey);
         },
     },
     watch: {
-        search() {
-            this.page = 1;
-        },
-        scope() {
-            this.page = 1;
-        },
-        pages() {
-            this.page = Math.min(this.page, this.pages);
-        },
         endpoint() {
-            this.snapshot = null;
+            this.current = null;
+            this.historySnapshot = null;
             this.load();
         },
         "$root.username"() {
             this.generation++;
-            this.snapshot = null;
+            this.current = null;
+            this.historySnapshot = null;
         },
     },
     mounted() {
         this.load();
         this.timer = setInterval(() => {
-            if (this.automatic && !document.hidden && !this.busy && this.enabled !== false) {
+            if (!document.hidden && !this.busy && !this.saving) {
                 this.load();
             }
-        }, 15000);
+        }, 10000);
     },
     beforeUnmount() {
         clearInterval(this.timer);
         this.generation++;
     },
     methods: {
-        endpointAddress(address, port) {
-            return (address.includes(":") ? `[${address}]` : address) + ":" + port;
-        },
         timestamp(value) {
-            return new Date(value * 1000).toLocaleTimeString();
+            return new Date(value * 1000).toLocaleString();
+        },
+        countryName(code) {
+            try {
+                return new Intl.DisplayNames([ this.$i18n.locale ], { type: "region" }).of(code);
+            } catch {
+                return code;
+            }
+        },
+        pointTitle(p) {
+            return `${p.city || this.countryName(p.country)} · ${p.count} ${this.$t("networkMap.connections")}\n` + p.stacks.map(([ name, count ]) => `${name}: ${count}`).join("\n");
+        },
+        resetMap() {
+            this.map = { x: 0,
+                y: 0,
+                zoom: 1 };
+            this.selectedKey = "";
+        },
+        changeZoom(factor, anchor) {
+            this.map = zoomMap(this.map, factor, anchor);
+        },
+        eventPoint(event) {
+            const matrix = this.$refs.mapSvg.getScreenCTM();
+            return new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse());
+        },
+        wheel(event) {
+            const point = this.eventPoint(event);
+            this.changeZoom(event.deltaY < 0 ? 1.3 : 1 / 1.3, { x: (point.x - this.map.x) / (360 / this.map.zoom),
+                y: (point.y - this.map.y) / (180 / this.map.zoom) });
+        },
+        panStart(event) {
+            if (event.button !== 0) {
+                return;
+            }
+            const point = this.eventPoint(event);
+            this.pan = { point,
+                x: this.map.x,
+                y: this.map.y,
+                matrix: this.$refs.mapSvg.getScreenCTM().inverse() };
+            event.currentTarget.setPointerCapture(event.pointerId);
+        },
+        panMove(event) {
+            if (!this.pan) {
+                return;
+            }
+            const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(this.pan.matrix);
+            this.map = { ...this.map,
+                x: Math.max(0, Math.min(360 - 360 / this.map.zoom, this.pan.x - point.x + this.pan.point.x)),
+                y: Math.max(0, Math.min(180 - 180 / this.map.zoom, this.pan.y - point.y + this.pan.point.y)) };
+        },
+        panEnd() {
+            this.pan = null;
+        },
+        request(event, options = {}) {
+            return new Promise(resolve => {
+                const timeout = setTimeout(() => resolve({ ok: false }), 35000);
+                this.$root.emitAgent(this.endpoint, event, options, result => {
+                    clearTimeout(timeout);
+                    resolve(result || { ok: false });
+                });
+            });
+        },
+        apply(result) {
+            this.error = !result.ok || !!result.lastError;
+            if (!result.ok) {
+                return;
+            }
+            this.lastSettings = { ...result.settings };
+            this.enabled = result.enabled;
+            this.collectionEnabled = result.settings.enabled;
+            this.includeGluetun = result.settings.includeGluetun;
+            this.collecting = result.collecting;
+            if (result.snapshot) {
+                this.current = result.snapshot;
+            }
+            if (result.historySnapshot) {
+                this.historySnapshot = result.historySnapshot;
+            }
+        },
+        async saveSettings() {
+            this.saving = true;
+            const generation = ++this.generation;
+            try {
+                const result = await this.request("topology:connections:settings", { enabled: this.collectionEnabled,
+                    includeGluetun: this.includeGluetun });
+                if (generation === this.generation) {
+                    this.apply(result);
+                    if (!result.ok) {
+                        this.collectionEnabled = this.lastSettings.enabled;
+                        this.includeGluetun = this.lastSettings.includeGluetun;
+                    }
+                }
+            } finally {
+                this.saving = false;
+                this.busy = false;
+            }
         },
         async load() {
             const generation = ++this.generation;
             this.busy = true;
             try {
-                const result = await new Promise(resolve => {
-                    const timeout = setTimeout(() => resolve({ ok: false }), 35000);
-                    this.$root.emitAgent(this.endpoint, "topology:connections", { includeGluetun: this.includeGluetun }, result => {
-                        clearTimeout(timeout);
-                        resolve(result || { ok: false });
-                    });
-                });
-                if (generation !== this.generation) {
-                    return;
+                const result = await this.request("topology:connections");
+                if (generation === this.generation) {
+                    this.apply(result);
                 }
-                this.error = !result.ok;
-                this.enabled = result.ok ? result.enabled : null;
-                this.snapshot = result.ok && result.enabled ? result.snapshot : null;
             } catch {
                 if (generation === this.generation) {
                     this.error = true;
-                    this.snapshot = null;
                 }
             } finally {
                 if (generation === this.generation) {
@@ -184,11 +260,14 @@ export default {
 };
 </script>
 <style scoped>
-.network-map { border: 1px solid #53627a; border-radius: 12px; padding: 1rem; }
-.world-map { background: #101e30; border: 1px solid #34445a; border-radius: 10px; padding: .8rem; }
-.world-map svg { width: 100%; max-height: 420px; }
-.graticule { stroke: #33475e; stroke-width: .2; fill: none; }
-circle { fill: #57d8b5; stroke: #0e2330; stroke-width: .3; opacity: .85; }
-.search { max-width: 32rem; } .scope { max-width: 12rem; }
-td { max-width: 28rem; overflow-wrap: anywhere; } small { font-size: .75rem; }
+.network-map { border: 1px solid var(--border-strong); border-radius: 12px; padding: 1rem; color: var(--text-color); }
+.world-map { background: var(--bg-raised); border: 1px solid var(--border-strong); border-radius: 10px; padding: .8rem; }
+.world-map svg { width: 100%; height: auto; aspect-ratio: 2; max-height: 540px; background: #101e30; border-radius: 8px; touch-action: none; cursor: grab; }
+.world-map svg:active { cursor: grabbing; }.graticule { stroke: #33475e; stroke-width: .2; fill: none; }
+.map-point { cursor: pointer; } circle { fill: #57d8b5; stroke: #0e2330; stroke-width: .15; opacity: .9; } .map-point text { fill: #0b2532; font-weight: bold; pointer-events: none; } .map-point .city-label { fill: white; stroke: #101e30; stroke-width: .12; paint-order: stroke; }
+.map-tooltip { background: var(--bg-surface); border: 1px solid var(--border-strong); padding: .8rem; border-radius: 8px; max-height: 14rem; overflow: auto; }
+.search { max-width: 28rem; } .scope { max-width: 12rem; }
+.stack-groups details { border: 1px solid var(--border-color); border-radius: 8px; margin: .4rem 0; background: var(--bg-surface); }
+.stack-groups summary { cursor: pointer; padding: .7rem; display: flex; gap: .8rem; align-items: center; flex-wrap: wrap; }.stack-groups summary::before { content: '▸'; } .stack-groups details[open] > summary::before { content: '▾'; }.stack-groups summary span { color: var(--text-muted); margin-left: auto; font-size: .85rem; }
+small { font-size: .78rem; }
 </style>
