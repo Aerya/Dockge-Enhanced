@@ -10,10 +10,11 @@
             <label><input v-model="stopped" type="checkbox"> {{ $t('topology.stopped') }}</label><label><input v-model="external" type="checkbox"> {{ $t('topology.external') }}</label>
         </div>
         <label class="mb-3"><input v-model="observe" type="checkbox"> {{ $t("networkObservation.enable") }}</label>
+        <label class="mb-3 ms-3"><input v-model="connections" type="checkbox"> {{ $t("networkMap.enable") }}</label>
         <p v-if="busy" role="status">{{ $t('topology.loading') }}</p>
         <p v-if="groupsError" class="text-warning">{{ $t('topology.groupsUnavailable') }}</p>
         <p v-for="ep in failures" :key="ep" class="alert alert-warning">{{ instanceLabel(ep) }} — {{ $t('topology.unavailable') }}</p>
-        <TopologyInstance v-for="entry in entries" :key="entry.endpoint" :snapshot="entry.snapshot" :containers="entry.containers" :context-ids="entry.contextIds" :endpoint="entry.endpoint" :label="instanceLabel(entry.endpoint)" :view="view" :network-enabled="observe" :observation="observations[entry.endpoint]" />
+        <TopologyInstance v-for="entry in entries" :key="entry.endpoint" :snapshot="entry.snapshot" :containers="entry.containers" :context-ids="entry.contextIds" :endpoint="entry.endpoint" :label="instanceLabel(entry.endpoint)" :view="view" :connections-enabled="connections" :network-enabled="observe" :observation="observations[entry.endpoint]" />
         <p v-if="!busy && !entries.length">{{ $t('topology.empty') }}</p>
         <p class="small text-secondary">{{ $t('topology.webHint') }} {{ $t('topology.sharedHint') }}</p>
     </main>
@@ -24,7 +25,8 @@ import { topologyOwner } from "../../../common/docker-topology";
 import { stackIdentity } from "../../../common/stack-groups";
 export default {
     components: { TopologyInstance },
-    data: () => ({ observe: false,
+    data: () => ({ connections: false,
+        observe: false,
         observations: {},
         observationTimer: null,
         view: "map",
@@ -60,6 +62,11 @@ export default {
         },
     },
     watch: {
+        connections() {
+            if (this.connections) {
+                this.stack = "";
+            }
+        },
         observe() {
             clearInterval(this.observationTimer);
             this.observations = {};
@@ -185,7 +192,7 @@ export default {
             await Promise.all([ worker(), worker(), groups ]);
             if (generation === this.generation) {
                 this.busy = false;
-                if (!this.stack && !this.group && this.view === "map") {
+                if (!this.stack && !this.group && this.view === "map" && !this.connections) {
                     this.stack = this.stackOptions[0]?.key || "";
                 }
             }

@@ -7,6 +7,7 @@ import { collectTopology, topologyStackNames, TopologyCache } from "../docker-to
 import { Settings } from "../settings";
 import { validateServiceLinks } from "../../common/service-links";
 import { TopologyObservation } from "../topology-observation";
+import { collectConnections } from "../network-connections";
 export class TopologySocketHandler extends AgentSocketHandler {
     private observation = new TopologyObservation();
     private cache?: TopologyCache;
@@ -24,6 +25,21 @@ export class TopologySocketHandler extends AgentSocketHandler {
                 snapshot.webLinks = [];
             }
             return snapshot;
+        });
+        agent.on("topology:connections", async (options: unknown, callback) => {
+            if (typeof callback !== "function") {
+                return;
+            }
+            try {
+                await authorizeServiceLinks(socket);
+                const result = await collectConnections(await this.cache!.get(), typeof options === "object" && options !== null && "includeGluetun" in options && options.includeGluetun === true);
+                await authorizeServiceLinks(socket);
+                callback({ ok: true,
+                    ...result });
+            } catch {
+                callback({ ok: false,
+                    msg: "networkMap.unavailable" });
+            }
         });
         agent.on("topology:observe", async (callback) => {
             if (typeof callback !== "function") {

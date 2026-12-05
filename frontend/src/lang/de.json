@@ -129,7 +129,6 @@
     "hosts.setupUnsupported": "Integrierte Einrichtung nicht verfügbar: Ein unterstützter Linux-Host mit systemd und Root-Docker ist erforderlich.",
     "hosts.setupFailed": "Installation fehlgeschlagen. Host-Kompatibilität prüfen und erneut versuchen; vertrauliche Details werden nicht angezeigt.",
     "hosts.setupBusy": "Installation auf dem Host läuft. Sie können zurückkehren; den Installer nicht stoppen.",
-
     "hosts.severity.CRITICAL": "Kritisch",
     "hosts.severity.HIGH": "Hoch",
     "hosts.severity.MEDIUM": "Mittel",
@@ -3262,5 +3261,33 @@
     "hosts.origin.official": "Offizielle Quelle",
     "hosts.originUnverified": "Herkunft ungeprüft; möglicher Treffer",
     "hosts.changes": "{count} Paketänderungen (maximal 500 angezeigt)",
-    "hosts.noBaseline": "Kein vorheriges Inventar gespeichert"
+    "hosts.noBaseline": "Kein vorheriges Inventar gespeichert",
+    "networkMap": {
+        "title": "Stack-Verbindungen",
+        "enable": "Verbindungen kartieren",
+        "gluetun": "Gluetun einschließen",
+        "automatic": "Alle 15 s aktualisieren",
+        "hint": "Verbindungen werden bei Bedarf erfasst. Kurze Verbindungen und nicht verbundene UDP-Ziele können fehlen. Begrenzter Verlauf im Speicher, beim Neustart gelöscht; keine Inhaltsaufzeichnung.",
+        "unavailable": "Collector nicht erreichbar oder Zugriff verweigert.",
+        "disabled": "Optionalen Collector auf diesem Server konfigurieren, um diese Ansicht zu aktivieren.",
+        "namespaces": "Netzwerknamensräume",
+        "connections": "Verbindungen",
+        "countries": "Länder",
+        "observedAt": "Beobachtet um",
+        "partial": "Teilweise Erfassung: Container oder Protokolle nicht zugänglich oder Grenze erreicht.",
+        "noGeo": "GeoIP-Datenbank fehlt: Verbindungen sind weiter in der Tabelle verfügbar.",
+        "geoHint": "Ungefähre Zielorte, keine Netzwerkroute oder Bestätigung der VPN-Nutzung.",
+        "search": "Stack, Container, IP oder Land suchen",
+        "scope": "Bereich",
+        "allScopes": "Alle Netzwerke",
+        "excluded": "Gluetun ausgeschlossen",
+        "shared": "Gemeinsames Netzwerk: individuelle Zuordnung nicht verfügbar",
+        "container": "Container",
+        "destination": "Ziel",
+        "country": "Land",
+        "protocol": "Protokoll",
+        "state": "Status",
+        "firstSeen": "Zuerst beobachtet",
+        "empty": "Keine entfernten Verbindungen für diese Auswahl beobachtet."
+    }
 }

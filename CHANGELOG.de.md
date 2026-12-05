@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-05 — Verbindungskarte der Stacks** — Optionale Verbindungskarte in der Topologie: verwaltete Docker-Netzwerknamensräume, lokale GeoIP-Karte und Tabelle mit Seiten. Gluetun-Netzwerke benötigen eine separate Aktivierung und bleiben ohne individuelle Zuordnung gruppiert. Passive Socket-Abfragen können kurze Verbindungen und nicht verbundene UDP-Ziele verpassen; sie bestätigen keine VPN-Nutzung. Der Collector benötigt sensiblen Zugriff auf Hostprozesse, bleibt ohne explizite Konfiguration deaktiviert und hat keinen Docker-Socket. [Guide](extra/network-map/README.md).
+
 **2026-12-05 — Image-Alter verständlicher** — Die Image-Liste bezeichnet das Alter seit dem Build ausdrücklich. Es entspricht weder dem Download noch der Bereitstellung oder dem Beginn der Rollback-Aufbewahrung.
 
 **2026-12-05 — Rollback-Images löschen und Enhanced bereinigen** — Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image und prüft dessen Abwesenheit. Ablehnungen oder Docker-Fehler werden angezeigt; der Rollback-Eintrag bleibt erhalten. Von Containern verwendete, von anderen Diensten aufbewahrte, für die Wiederherstellung reservierte oder ausgeschlossene Images bleiben geschützt. Die tägliche Bereinigung alter Enhanced-Images bleibt bei vereinheitlichter Bereinigung unabhängig von deren allgemeiner Aufbewahrungsfrist aktiv, mit einem Mindestalter von 48 Stunden und denselben Ausschlüssen.

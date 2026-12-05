@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-05 — Stack connection mapping** — Optional connection mapping in Topology: managed Docker network namespaces, local GeoIP map and a paginated table. Gluetun networks require a separate opt-in and remain grouped without individual attribution. Passive socket sampling can miss brief connections and unconnected UDP destinations; it does not certify VPN routing. The collector requires sensitive host process access, remains disabled without explicit configuration and has no Docker socket. [Guide](extra/network-map/README.md).
+
 **2026-12-05 — Clearer image age** — The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.
 
 **2026-12-05 — Rollback image deletion and Enhanced cleanup** — Deleting a rollback now removes the old image after confirmation and verifies its absence. A refusal or Docker error is displayed and keeps the rollback entry. Images used by containers, retained by another service, reserved for recovery or excluded remain protected. Daily cleanup of old Enhanced images remains active with unified cleanup, independently of its general retention period, with a minimum age of 48 hours and the same exclusions.

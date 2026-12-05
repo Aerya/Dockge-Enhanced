@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+
+- **Stack connection mapping** — Optional connection mapping in Topology: managed Docker network namespaces, local GeoIP map and a paginated table. Gluetun networks require a separate opt-in and remain grouped without individual attribution. Passive socket sampling can miss brief connections and unconnected UDP destinations; it does not certify VPN routing. The collector requires sensitive host process access, remains disabled without explicit configuration and has no Docker socket. [Guide](extra/network-map/README.md).
 **Clearer image age :** The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.
 
 **Rollback image deletion and Enhanced cleanup** — Deleting a rollback now removes the old image after confirmation and verifies its absence. A refusal or Docker error is displayed and keeps the rollback entry. Images used by containers, retained by another service, reserved for recovery or excluded remain protected. Daily cleanup of old Enhanced images remains active with unified cleanup, independently of its general retention period, with a minimum age of 48 hours and the same exclusions.
@@ -729,6 +731,8 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Monitoring
 
+- **Stack connection mapping** — Optional connection mapping in Topology: managed Docker network namespaces, local GeoIP map and a paginated table. Gluetun networks require a separate opt-in and remain grouped without individual attribution. Passive socket sampling can miss brief connections and unconnected UDP destinations; it does not certify VPN routing. The collector requires sensitive host process access, remains disabled without explicit configuration and has no Docker socket. [Guide](extra/network-map/README.md).
+
 - **Host Updates (Beta)** — Optional and disabled by default, under `/watcher/hosts`: Debian/Ubuntu and Arch/Garuda inventory and update detection, Debian/Ubuntu CVE analysis, manual or scheduled APT updates after local installation and authorization. Profiles: all permitted updates, security only, conservative, security and conservative. Configurable detection and operation notifications. Read-only reports and existing federation transport. Arch/Garuda remain monitoring-only; AUR, RPM/APK/Zypper, fleet operations and complete CVE coverage remain unavailable. [→](docs/host-management.md). The Host Updates tab is always visible; only monitoring is disabled by default.
 - **Docker connection recovery** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
 - System, stack and container CPU, RAM and disk statistics, with a configurable status bar
@@ -749,6 +753,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Protection of running and stopped containers, rollback and recovery images, and recent Dockge-Enhanced images
 
 ### Search & files
+
 
 - Read-only container file explorer with replica selection and bounded downloads.
 - Global multi-instance search (`Ctrl+K`) across stacks, Compose/`.env` files, Docker resources and recent Restic snapshots

@@ -131,7 +131,6 @@
     "hosts.setupUnsupported": "Instalación integrada no disponible: se requiere un host Linux compatible con systemd y Docker con privilegios de root.",
     "hosts.setupFailed": "La instalación falló. Compruebe la compatibilidad y reintente; no se muestran detalles sensibles.",
     "hosts.setupBusy": "Instalación en curso en el host. Puede volver a esta página; no detenga el instalador.",
-
     "hosts.severity.CRITICAL": "Crítica",
     "hosts.severity.HIGH": "Alta",
     "hosts.severity.MEDIUM": "Media",
@@ -2193,5 +2192,33 @@
     "hosts.origin.official": "Repositorio oficial",
     "hosts.originUnverified": "Origen no verificado; coincidencia potencial",
     "hosts.changes": "{count} cambios de paquetes (máximo 500 mostrados)",
-    "hosts.noBaseline": "No se conserva un inventario anterior"
+    "hosts.noBaseline": "No se conserva un inventario anterior",
+    "networkMap": {
+        "title": "Conexiones de stacks",
+        "enable": "Mapear conexiones",
+        "gluetun": "Incluir Gluetun",
+        "automatic": "Actualizar cada 15 s",
+        "hint": "Conexiones observadas bajo demanda. Pueden faltar conexiones breves y destinos UDP no conectados. Historial limitado en memoria, borrado al reiniciar; sin capturar contenido.",
+        "unavailable": "Colector no disponible o acceso denegado.",
+        "disabled": "Configure el colector opcional en este servidor para activar esta vista.",
+        "namespaces": "espacios de red",
+        "connections": "conexiones",
+        "countries": "países",
+        "observedAt": "Observado a las",
+        "partial": "Recopilación parcial: contenedores o protocolos inaccesibles, o límite alcanzado.",
+        "noGeo": "Falta la base GeoIP: las conexiones siguen disponibles en la tabla.",
+        "geoHint": "Ubicaciones aproximadas, no una ruta de red ni prueba de uso de VPN.",
+        "search": "Buscar stack, contenedor, IP o país",
+        "scope": "Ámbito",
+        "allScopes": "Todas las redes",
+        "excluded": "Gluetun excluido",
+        "shared": "Red compartida: atribución individual no disponible",
+        "container": "Contenedor",
+        "destination": "Destino",
+        "country": "País",
+        "protocol": "Protocolo",
+        "state": "Estado",
+        "firstSeen": "Primera observación",
+        "empty": "No se observaron conexiones remotas para esta selección."
+    }
 }

@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+
+- **堆栈连接映射** — 拓扑中的可选连接映射：托管 Docker 网络命名空间、本地 GeoIP 地图和分页表。Gluetun 网络需单独启用，保持分组且不做单独归属。被动读取套接字可能遗漏短连接和未连接的 UDP 目标，不能证明流量经过 VPN。采集器需要敏感的主机进程访问权限，未显式配置时保持禁用，且不挂载 Docker 套接字。 [Guide](extra/network-map/README.md).
 **明确镜像时间含义 :** 镜像列表明确显示构建距今的时间，而非下载、部署或开始保留以供回滚以来的时间。
 
 **删除回滚镜像与 Enhanced 清理** — 删除回滚时，现在会在确认后删除旧镜像并验证其已不存在。拒绝操作或 Docker 错误会显示出来，并保留回滚条目。容器正在使用的镜像、其他服务仍在保留的镜像、用于恢复的镜像以及排除的镜像仍受保护。启用统一清理后，旧 Enhanced 镜像的每日清理仍会运行，不受通用保留期限影响；镜像至少保留 48 小时，并遵守相同的排除设置。
@@ -730,6 +732,8 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### 监控
 
+- **堆栈连接映射** — 拓扑中的可选连接映射：托管 Docker 网络命名空间、本地 GeoIP 地图和分页表。Gluetun 网络需单独启用，保持分组且不做单独归属。被动读取套接字可能遗漏短连接和未连接的 UDP 目标，不能证明流量经过 VPN。采集器需要敏感的主机进程访问权限，未显式配置时保持禁用，且不挂载 Docker 套接字。 [Guide](extra/network-map/README.md).
+
 - **主机更新（测试版）** — 位于 `/watcher/hosts`，可选且默认关闭：Debian/Ubuntu 和 Arch/Garuda 清单与更新检测、Debian/Ubuntu CVE 分析，以及需要本地安装和授权的手动或计划 APT 更新。提供全部已授权更新、仅安全、审慎、安全且审慎四种策略，可配置检测和操作通知。报告只读，使用现有联合通信。Arch/Garuda 仅支持监控；不支持 AUR、RPM/APK/Zypper、主机群操作或完整 CVE 覆盖。 [→](docs/host-management.zh-CN.md). 主机更新标签页始终可见；默认仅禁用监控功能。
 - **Docker 连接恢复** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
 - 系统、Stack 和容器的 CPU、RAM 和磁盘统计，以及可配置的状态栏
@@ -750,6 +754,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - 保护运行中和已停止容器、回滚和恢复镜像以及较新的 Dockge-Enhanced 镜像
 
 ### 搜索与文件
+
 
 - 只读容器文件浏览器，支持副本选择和有大小限制的下载。
 - 跨实例全局搜索（`Ctrl+K`），覆盖 Stack、Compose/`.env` 文件、Docker 资源和最近的 Restic 快照

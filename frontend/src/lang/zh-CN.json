@@ -129,7 +129,6 @@
     "hosts.setupUnsupported": "集成安装不可用：需要受支持的 Linux 主机、systemd 和以 root 运行的 Docker。",
     "hosts.setupFailed": "安装失败。请检查主机兼容性后重试；不会显示敏感详情。",
     "hosts.setupBusy": "正在主机上安装。可以稍后返回此页面；请勿停止安装程序。",
-
     "hosts.severity.CRITICAL": "严重",
     "hosts.severity.HIGH": "高",
     "hosts.severity.MEDIUM": "中",
@@ -3199,5 +3198,33 @@
     "hosts.origin.official": "官方仓库",
     "hosts.originUnverified": "来源未核实；潜在匹配",
     "hosts.changes": "软件包变更 {count} 项（最多显示 500 项）",
-    "hosts.noBaseline": "未保留之前的基准清单"
+    "hosts.noBaseline": "未保留之前的基准清单",
+    "networkMap": {
+        "title": "堆栈连接",
+        "enable": "映射连接",
+        "gluetun": "包含 Gluetun",
+        "automatic": "每 15 秒刷新",
+        "hint": "按需采样连接。可能遗漏短连接和未连接的 UDP 目标。内存历史记录有上限，重启时清除；不捕获内容。",
+        "unavailable": "采集器不可用或访问被拒绝。",
+        "disabled": "在此服务器配置可选采集器以启用此视图。",
+        "namespaces": "网络命名空间",
+        "connections": "连接",
+        "countries": "国家",
+        "observedAt": "观察时间",
+        "partial": "采集不完整：部分容器或协议不可访问，或已达到限制。",
+        "noGeo": "缺少 GeoIP 数据库：仍可在表中查看连接。",
+        "geoHint": "目标位置仅为近似值，不代表网络路径或 VPN 路由证明。",
+        "search": "搜索堆栈、容器、IP 或国家",
+        "scope": "范围",
+        "allScopes": "全部网络",
+        "excluded": "已排除 Gluetun",
+        "shared": "共享网络：无法单独归属",
+        "container": "容器",
+        "destination": "目标",
+        "country": "国家",
+        "protocol": "协议",
+        "state": "状态",
+        "firstSeen": "首次观察",
+        "empty": "此选择未观察到远程连接。"
+    }
 }

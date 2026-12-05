@@ -1,0 +1,6 @@
+ARG BASE_IMAGE
+FROM ${BASE_IMAGE}
+COPY backend/network-connections.ts /app/backend/network-connections.ts
+COPY backend/agent-socket-handlers/topology-socket-handler.ts /app/backend/agent-socket-handlers/topology-socket-handler.ts
+RUN rm -rf /app/frontend-dist
+COPY frontend-dist/ /app/frontend-dist/

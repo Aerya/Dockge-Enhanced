@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+
+- **Verbindungskarte der Stacks** — Optionale Verbindungskarte in der Topologie: verwaltete Docker-Netzwerknamensräume, lokale GeoIP-Karte und Tabelle mit Seiten. Gluetun-Netzwerke benötigen eine separate Aktivierung und bleiben ohne individuelle Zuordnung gruppiert. Passive Socket-Abfragen können kurze Verbindungen und nicht verbundene UDP-Ziele verpassen; sie bestätigen keine VPN-Nutzung. Der Collector benötigt sensiblen Zugriff auf Hostprozesse, bleibt ohne explizite Konfiguration deaktiviert und hat keinen Docker-Socket. [Guide](extra/network-map/README.md).
 **Image-Alter verständlicher :** Die Image-Liste bezeichnet das Alter seit dem Build ausdrücklich. Es entspricht weder dem Download noch der Bereitstellung oder dem Beginn der Rollback-Aufbewahrung.
 
 **Rollback-Images löschen und Enhanced bereinigen** — Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image und prüft dessen Abwesenheit. Ablehnungen oder Docker-Fehler werden angezeigt; der Rollback-Eintrag bleibt erhalten. Von Containern verwendete, von anderen Diensten aufbewahrte, für die Wiederherstellung reservierte oder ausgeschlossene Images bleiben geschützt. Die tägliche Bereinigung alter Enhanced-Images bleibt bei vereinheitlichter Bereinigung unabhängig von deren allgemeiner Aufbewahrungsfrist aktiv, mit einem Mindestalter von 48 Stunden und denselben Ausschlüssen.
@@ -729,6 +731,8 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Monitoring
 
+- **Verbindungskarte der Stacks** — Optionale Verbindungskarte in der Topologie: verwaltete Docker-Netzwerknamensräume, lokale GeoIP-Karte und Tabelle mit Seiten. Gluetun-Netzwerke benötigen eine separate Aktivierung und bleiben ohne individuelle Zuordnung gruppiert. Passive Socket-Abfragen können kurze Verbindungen und nicht verbundene UDP-Ziele verpassen; sie bestätigen keine VPN-Nutzung. Der Collector benötigt sensiblen Zugriff auf Hostprozesse, bleibt ohne explizite Konfiguration deaktiviert und hat keinen Docker-Socket. [Guide](extra/network-map/README.md).
+
 - **Host-Updates (Beta)** — Optional und standardmäßig deaktiviert unter `/watcher/hosts`: Inventar und Update-Erkennung für Debian/Ubuntu und Arch/Garuda, CVE-Analyse für Debian/Ubuntu sowie manuelle oder geplante APT-Updates nach lokaler Installation und Freigabe. Profile: alle erlaubten Updates, nur Sicherheit, vorsichtig, Sicherheit und vorsichtig. Konfigurierbare Benachrichtigungen für Erkennungen und Vorgänge. Schreibgeschützte Berichte und bestehende Föderation. Arch/Garuda bleiben auf Überwachung beschränkt; AUR, RPM/APK/Zypper, Flottenaktionen und vollständige CVE-Abdeckung fehlen weiterhin. [→](docs/host-management.de.md). Der Tab Host-Updates bleibt immer sichtbar; nur die Überwachung ist standardmäßig deaktiviert.
 - **Docker-Verbindung wiederherstellen** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
 - CPU-, RAM- und Datenträgerstatistiken für System, Stacks und Container, mit konfigurierbarer Statusleiste
@@ -749,6 +753,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Schutz laufender und gestoppter Container, von Rollback- und Wiederherstellungs-Images sowie aktueller Dockge-Enhanced-Images
 
 ### Suche & Dateien
+
 
 - Schreibgeschützter Container-Dateiexplorer mit Replikatauswahl und begrenzten Downloads.
 - Globale instanzübergreifende Suche (`Ctrl+K`) in Stacks, Compose-/`.env`-Dateien, Docker-Ressourcen und aktuellen Restic-Snapshots

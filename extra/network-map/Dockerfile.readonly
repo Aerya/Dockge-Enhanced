@@ -1,0 +1,4 @@
+FROM python:3.13-alpine
+WORKDIR /app
+COPY readonly_docker_proxy.py .
+CMD ["python", "-u", "readonly_docker_proxy.py"]

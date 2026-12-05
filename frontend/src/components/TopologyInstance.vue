@@ -2,6 +2,7 @@
     <section class="shadow-box p-3 mb-3 topology-instance">
         <h3 class="h5">{{ label }}</h3>
         <p class="small text-secondary">{{ $t('topology.snapshot') }} {{ snapshot.capturedAt }} · {{ snapshot.containers.length }} {{ $t('topology.containers') }}</p>
+        <NetworkConnections v-if="connectionsEnabled" :endpoint="endpoint" :containers="containers" />
         <p v-if="networkEnabled && !observation" class="text-warning">{{ $t("networkObservation.unavailable") }}</p>
         <TopologyObservation v-if="networkEnabled && observation" :observation="observation" :containers="containers" />
         <p v-if="snapshot.unavailable" class="text-warning">{{ $t('topology.partial', { count: snapshot.unavailable }) }}</p>
@@ -45,28 +46,31 @@
     </section>
 </template>
 <script>
+import NetworkConnections from "./NetworkConnections.vue";
 import TopologyObservation from "./TopologyObservation.vue";
 import { topologyOwner } from "../../../common/docker-topology";
 import { safeServiceUrl } from "../../../common/service-links";
 import { topologyPortUrl, topologyRoute } from "../topology";
 export default {
-    components: { TopologyObservation },
-    props: { networkEnabled: { type: Boolean,
-        default: false },
-    observation: { type: Object,
-        default: null },
-    snapshot: { type: Object,
-        required: true },
-    containers: { type: Array,
-        required: true },
-    contextIds: { type: Array,
-        default: () => [] },
-    endpoint: { type: String,
-        default: "" },
-    label: { type: String,
-        required: true },
-    view: { type: String,
-        default: "map" } },
+    components: { NetworkConnections,
+        TopologyObservation },
+    props: { connectionsEnabled: Boolean,
+        networkEnabled: { type: Boolean,
+            default: false },
+        observation: { type: Object,
+            default: null },
+        snapshot: { type: Object,
+            required: true },
+        containers: { type: Array,
+            required: true },
+        contextIds: { type: Array,
+            default: () => [] },
+        endpoint: { type: String,
+            default: "" },
+        label: { type: String,
+            required: true },
+        view: { type: String,
+            default: "map" } },
     data: () => ({ paths: [],
         descending: false,
         selected: "",

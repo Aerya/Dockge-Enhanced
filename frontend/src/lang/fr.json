@@ -129,7 +129,6 @@
     "hosts.setupUnsupported": "Installation intégrée indisponible : un hôte Linux pris en charge avec systemd et Docker rootful est nécessaire.",
     "hosts.setupFailed": "L’installation a échoué. Vérifiez la compatibilité de l’hôte et réessayez ; aucun détail sensible n’est affiché.",
     "hosts.setupBusy": "Installation en cours sur l’hôte. Vous pouvez revenir sur cette page ; ne stoppez pas le processus d’installation.",
-
     "hosts.severity.CRITICAL": "Critique",
     "hosts.severity.HIGH": "Importante",
     "hosts.severity.MEDIUM": "Modérée",
@@ -3258,5 +3257,33 @@
     "hosts.origin.official": "Dépôt officiel",
     "hosts.originUnverified": "Origine non vérifiée ; correspondance potentielle",
     "hosts.changes": "{count} modifications de paquets (500 affichées au maximum)",
-    "hosts.noBaseline": "Aucun inventaire de référence conservé"
+    "hosts.noBaseline": "Aucun inventaire de référence conservé",
+    "networkMap": {
+        "title": "Connexions des stacks",
+        "enable": "Cartographier les connexions",
+        "gluetun": "Inclure Gluetun",
+        "automatic": "Actualisation toutes les 15 s",
+        "hint": "Connexions observées à la demande. Les connexions brèves et les destinations UDP non connectées peuvent manquer. Historique limité en mémoire, effacé au redémarrage ; aucune capture de contenu.",
+        "unavailable": "Collecteur indisponible ou accès refusé.",
+        "disabled": "Configurer le collecteur optionnel sur ce serveur pour activer cette vue.",
+        "namespaces": "espaces réseau",
+        "connections": "connexions",
+        "countries": "pays",
+        "observedAt": "Observation à",
+        "partial": "Collecte partielle : certains conteneurs ou protocoles sont inaccessibles ou la limite est atteinte.",
+        "noGeo": "Base GeoIP absente : les connexions restent disponibles dans le tableau.",
+        "geoHint": "Localisation approximative des destinations, pas un trajet réseau ni une preuve de passage par le VPN.",
+        "search": "Rechercher une stack, un conteneur, une IP ou un pays",
+        "scope": "Périmètre",
+        "allScopes": "Tous les réseaux",
+        "excluded": "Gluetun exclu",
+        "shared": "Réseau partagé : attribution individuelle indisponible",
+        "container": "Conteneur",
+        "destination": "Destination",
+        "country": "Pays",
+        "protocol": "Protocole",
+        "state": "État",
+        "firstSeen": "Première observation",
+        "empty": "Aucune connexion distante observée pour cette sélection."
+    }
 }

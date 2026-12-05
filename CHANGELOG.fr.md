@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-05 — Cartographie des connexions des stacks** — Cartographie optionnelle dans Topologie : espaces réseau Docker gérés, carte GeoIP locale et tableau paginé. Les réseaux Gluetun demandent une activation séparée et restent groupés sans attribution individuelle. La lecture passive des sockets peut manquer les connexions brèves et les destinations UDP non connectées ; elle ne certifie pas le passage par le VPN. Le collecteur demande un accès sensible aux processus hôtes, reste désactivé sans configuration explicite et ne monte aucun socket Docker. [Guide](extra/network-map/README.md).
+
 **2026-12-05 — Âge des images clarifié** — La liste des images indique explicitement l’âge depuis le build. Cette durée ne correspond ni au téléchargement, ni au déploiement, ni au début de la conservation pour rollback.
 
 **2026-12-05 — Suppression des images de rollback et nettoyage d’Enhanced** — La suppression d’un rollback retire désormais l’ancienne image après confirmation et vérifie son absence. Un refus ou une erreur Docker est affiché et conserve l’entrée de rollback. Les images utilisées par des conteneurs, conservées par un autre service, réservées à la récupération ou exclues restent protégées. Le nettoyage quotidien des anciennes images d’Enhanced reste actif avec le nettoyage unifié, indépendamment de son délai général, avec un âge minimal de 48 heures et les mêmes exclusions.
