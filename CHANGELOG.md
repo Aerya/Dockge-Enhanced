@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-05 — Self-update recovery after interrupted Compose replacement** — Self-update removes only never-started temporary Compose replacements belonging to the exact Dockge service before recreation. Snapshot rollback accepts Docker HTTP 304 when the container is already stopped. Running containers and volumes are preserved.
+
 **2026-12-05 — Stack connection mapping** — Server-side collection, 24-hour local history capped at 10,000 connections, and durable opt-in independent of the browser. The map supports zoom, pan, country/city bubbles with stack counts, and keeps its view during refresh. Connections are grouped by stack and collapsed by default; the legacy inventory is also collapsed and grouped. Tables follow the light/dark theme. Gluetun remains a separate opt-in without individual attribution or VPN-routing guarantees. Aligned filters and blue-to-red bubbles with a fixed legend: 1–9, 10–49, 50–99, 100–499, 500+ connections. [Guide](extra/network-map/README.md).
 
 **2026-12-05 — Clearer image age** — The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.

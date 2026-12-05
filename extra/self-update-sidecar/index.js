@@ -153,6 +153,29 @@ function waitReady(name, options = {}) {
     }
     return false;
 }
+function removePendingComposeReplacements(plan, deps = {}) {
+    const command = deps.docker || docker;
+    const ids = command([ "container", "ls", "--all", "--quiet", "--no-trunc",
+        "--filter", `label=com.docker.compose.project=${plan.compose.project}`,
+        "--filter", `label=com.docker.compose.service=${plan.compose.service}`,
+        "--filter", "status=created" ], { timeout: 30_000 }).trim().split(/\s+/).filter(Boolean);
+    for (const id of ids) {
+        const candidate = inspect(id, deps);
+        const labels = candidate.Config?.Labels || {};
+        const name = String(candidate.Name || "").replace(/^\//, "");
+        // Only unfinished Compose replacements of this exact service are eligible.
+        // Keep the authorized container, canonical name, running containers and volumes.
+        if (candidate.Id !== id || id === plan.targetContainerId || candidate.State?.Status !== "created" || candidate.State?.Running
+            || !/^[a-f0-9]{12}_/.test(name) || name.slice(13) !== plan.targetContainerName
+            || labels["com.docker.compose.project"] !== plan.compose.project
+            || labels["com.docker.compose.service"] !== plan.compose.service
+            || labels["com.docker.compose.replace"] !== plan.targetContainerName
+            || labels["com.docker.compose.oneoff"] !== "False") continue;
+        console.log(`[SelfUpdateUpdater] Removing unfinished Compose replacement — container=${id}`);
+        // No force: a container started concurrently must not be killed.
+        command([ "container", "rm", id ], { timeout: 30_000 });
+    }
+}
 function composeUpdate(plan, image, deps = {}) {
     validateCompose(plan.compose);
     // Docker Compose writes every -f path into permanent container labels. The file
@@ -173,6 +196,7 @@ function composeUpdate(plan, image, deps = {}) {
         (deps.docker || docker)([ ...base, "pull", plan.compose.service ], { timeout: 600_000 });
     }
     deps.onStage?.("replace-container");
+    removePendingComposeReplacements(plan, deps);
     (deps.docker || docker)([ ...base, "up", "-d", "--no-deps", plan.compose.service ], { timeout: 180_000 });
     return override;
 }
@@ -200,6 +224,7 @@ function dockerApi(method, requestPath, body, options = {}) {
             res.on("end", () => {
                 if (res.statusCode >= 200 && res.statusCode < 300) return resolve(raw);
                 if (options.allow404 && res.statusCode === 404) return resolve("");
+                if (options.allow304 && res.statusCode === 304) return resolve("");
                 reject(new Error(`Docker API ${method} ${requestPath}: ${res.statusCode} ${raw.slice(0, 500)}`));
             });
         });
@@ -212,7 +237,7 @@ async function snapshotCreate(recovery, currentId, image, deps = {}) {
     const api = deps.dockerApi || dockerApi;
     const stopAndRemove = async identifier => {
         if (!identifier) return;
-        await api("POST", `/containers/${encodeURIComponent(identifier)}/stop?t=30`, undefined, { allow404: true });
+        await api("POST", `/containers/${encodeURIComponent(identifier)}/stop?t=30`, undefined, { allow404: true, allow304: true });
         await api("DELETE", `/containers/${encodeURIComponent(identifier)}?force=1`, undefined, { allow404: true });
     };
     // Remove whichever incarnation exists. During a failed Compose replace the
@@ -300,5 +325,5 @@ async function run(deps = {}) {
     // Stale overrides can be pruned separately after checking container labels.
     finally { if (claimed) fs.rmSync(claimed, { force: true }); }
 }
-module.exports = { applicationReady, atomicWriteJson, composeUpdate, dockerApi, ensureTargetImage, imageRepository, inside, readAndClaimPlan, run, snapshotCreate, validateCompose, waitForStart, waitReady, writeStatus };
+module.exports = { applicationReady, atomicWriteJson, composeUpdate, dockerApi, ensureTargetImage, imageRepository, inside, readAndClaimPlan, removePendingComposeReplacements, run, snapshotCreate, validateCompose, waitForStart, waitReady, writeStatus };
 if (require.main === module) run().then(result => { if ([ "failed", "rollback-failed" ].includes(result)) process.exitCode = 1; }).catch(error => { console.error(error); process.exitCode = 1; });

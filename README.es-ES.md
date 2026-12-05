@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Recuperación tras un reemplazo Compose interrumpido** — Antes de recrear el servicio, la actualización automática elimina únicamente los contenedores temporales de reemplazo Compose nunca iniciados del servicio Dockge correspondiente. La restauración desde snapshot acepta HTTP 304 de Docker cuando el contenedor ya está detenido. Se conservan los contenedores en ejecución y los volúmenes.
+
 
 - **Mapa de conexiones de stacks** — Recopilación en el servidor e historial local de 24 h limitado a 10.000 conexiones, con activación persistente independiente del navegador. El mapa permite zoom, desplazamiento y burbujas de países/ciudades con recuentos por stack; conserva la vista al actualizar. Las conexiones se agrupan por stack y se contraen por defecto; el inventario anterior también. Las tablas siguen el tema claro/oscuro. Gluetun mantiene activación independiente, sin atribución individual ni garantía de ruta VPN. Filtros alineados y burbujas de azul a rojo con umbrales fijos y leyenda: 1–9, 10–49, 50–99, 100–499, 500+ conexiones. [Guide](extra/network-map/README.md).
 **Antigüedad de las imágenes aclarada :** La lista de imágenes indica explícitamente la antigüedad desde el build. No corresponde a la descarga, al despliegue ni al inicio de la conservación para rollback.
