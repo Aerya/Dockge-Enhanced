@@ -1,4 +1,6 @@
 {
+    "watcher.rollback.deleteConfirm": "Altes Image für {image} in {stack} löschen? Dadurch entfällt diese Rollback-Option. Unabhängige Schutzregeln für das Image gelten weiterhin.",
+    "releaseNews.item.rollbackImageCleanup": "Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image. Ablehnungen und Fehler bleiben sichtbar. Die tägliche Bereinigung von Enhanced-Images ab 48 Stunden funktioniert auch mit vereinheitlichter Bereinigung. Verwendete Images, andere Rollbacks, Wiederherstellungsimages und Ausschlüsse bleiben geschützt.",
     "releaseNews.item.manualUpdateQueue": "Manuelle Stack- und Dienstupdates werden mit einem Hinweis im Terminal eingereiht. Fehler blockieren Folgeanfragen nicht; doppelte Anfragen werden abgewiesen und Berechtigungen erneut geprüft. Ein Neustart leert die Warteschlange; wartende Anfragen getrennter Sitzungen werden storniert. Bestehende Schutzmaßnahmen bleiben aktiv.",
     "hosts.inventoryMissing": "Kein Inventar empfangen. Nach einer gerade abgeschlossenen Installation auf den ersten Bericht warten; andernfalls das Komponentenpanel zur Reparatur öffnen.",
     "hosts.inventorySetupRequired": "Überwachung aktiviert, aber kein Inventar empfangen. Schließen Sie oben die Komponenteninstallation ab.",
@@ -541,6 +543,7 @@
     "Clé image invalide": "Ungültiger Image-Schlüssel",
     "Aucune entrée de rollback pour cette image": "Kein Rollback-Eintrag für dieses Image",
     "Fenêtre de rollback expirée (24h dépassées)": "Rollback-Zeitfenster abgelaufen (über 24 Stunden)",
+    "Une autre opération Docker est en cours": "Ein anderer Docker-Vorgang läuft",
     "Une autre opération Docker de mise à jour est en cours": "Ein anderer Docker-Update-Vorgang läuft",
     "Une mise à jour de Dockge-Enhanced est en cours": "Ein Dockge-Enhanced-Update läuft",
     "Aucune catégorie de purge valide sélectionnée": "Keine gültige Bereinigungskategorie ausgewählt",

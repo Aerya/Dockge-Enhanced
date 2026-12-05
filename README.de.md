@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+- **Rollback-Images löschen und Enhanced bereinigen** — Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image und prüft dessen Abwesenheit. Ablehnungen oder Docker-Fehler werden angezeigt; der Rollback-Eintrag bleibt erhalten. Von Containern verwendete, von anderen Diensten aufbewahrte, für die Wiederherstellung reservierte oder ausgeschlossene Images bleiben geschützt. Die tägliche Bereinigung alter Enhanced-Images bleibt bei vereinheitlichter Bereinigung unabhängig von deren allgemeiner Aufbewahrungsfrist aktiv, mit einem Mindestalter von 48 Stunden und denselben Ausschlüssen.
+
 **Wiederaufnahme automatischer Updates** — Fehlgeschlagene Benachrichtigungen oder das Speichern von Einstellungen blockieren Image-Prüfungen nicht mehr dauerhaft. Unlesbare Wartungsfenster-Einstellungen verschieben automatische Updates, bis sie wieder lesbar sind; manuelle Updates bleiben unverändert.
 
 - **Automatische Image-Bereinigung wiederhergestellt** — Die geplante Bereinigung verwaister und ungenutzter Images blockiert sich nicht mehr durch ihre eigene Docker-Reservierung. Gleichzeitige Updates und andere Sicherheitsprüfungen verschieben die Bereinigung weiterhin. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).

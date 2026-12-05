@@ -59,6 +59,37 @@ test("scheduled image cleanup ignores its own reservation but retains other bloc
     assert.equal(isDockerCleanupActive(), false);
     scan.mock.restore();
 
+    // Unified cleanup must suspend legacy schedules, never Enhanced maintenance.
+    const { DockerCleanupManager } = await import("./docker-prune-service");
+    const unified = DockerCleanupManager.getInstance();
+    const unifiedSettings = unified.getSettings();
+    t.mock.method(unified, "getSettings", () => ({ ...unifiedSettings,
+        exclusions: { images: [ "fixture/excluded:latest" ] } }));
+    await fs.mkdir(path.join(directory, "self-update"), { recursive: true });
+    await fs.writeFile(path.join(directory, "self-update/status.json"), JSON.stringify({ state: "succeeded" }));
+    Object.assign(manager, { schedulingSuspended: true });
+    calls.length = 0;
+    t.mock.method(manager, "runUnusedPrune", async (...args: Parameters<typeof manager.runUnusedPrune>) => {
+        assert.deepEqual(args, [ false, 48, [ "fixture/excluded:latest" ], true, "automatic", false, true ]);
+        (calls as string[]).push("self-only");
+        return { errors: [],
+            removed: [],
+            skipped: [],
+            protected: [],
+            excluded: [],
+            tooRecent: [],
+            alreadyAbsent: [],
+            examined: [],
+            summary: "fixture" };
+    });
+    await manager.heartbeat(now, true);
+    assert.deepEqual(calls, [ "self-only" ]);
+    calls.length = 0;
+    await manager.heartbeat(now + 3_600_000, true);
+    assert.deepEqual(calls, []);
+    assert.equal(manager.getSettings().lastSelfImageRun, new Date(now).toISOString());
+    Object.assign(manager, { schedulingSuspended: false });
+
     t.mock.method(manager, "runDanglingPrune", async () => {
         throw new Error("fixture failure");
     });

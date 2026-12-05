@@ -1,4 +1,6 @@
 {
+    "watcher.rollback.deleteConfirm": "¿Eliminar la imagen anterior de {image} en {stack}? Se perderá esta opción de rollback. Las protecciones independientes de la imagen siguen aplicándose.",
+    "releaseNews.item.rollbackImageCleanup": "Eliminar un rollback borra la imagen anterior tras confirmar. Los rechazos y errores permanecen visibles. La limpieza diaria de imágenes de Enhanced de más de 48 horas también funciona con la limpieza unificada. Se mantienen las protecciones de imágenes en uso, otros rollbacks, recuperación y exclusiones.",
     "releaseNews.item.manualUpdateQueue": "Las actualizaciones manuales de stacks y servicios se ponen en cola, con un mensaje en el terminal. Un fallo no bloquea las siguientes; se rechazan duplicados y se revisan los permisos. Un reinicio vacía la cola; se cancelan las solicitudes pendientes de sesiones desconectadas. Las protecciones existentes siguen activas.",
     "hosts.inventoryMissing": "No se ha recibido ningún inventario. Si la instalación acaba de terminar, espere el primer informe; de lo contrario, abra el panel de componentes para repararlos.",
     "hosts.inventorySetupRequired": "Supervisión activada, pero no se ha recibido ningún inventario. Complete la instalación de componentes arriba.",
@@ -551,6 +553,7 @@
     "Clé image invalide": "Clave de imagen no válida",
     "Aucune entrée de rollback pour cette image": "No hay entrada de reversión para esta imagen",
     "Fenêtre de rollback expirée (24h dépassées)": "Ventana de reversión caducada (más de 24 horas)",
+    "Une autre opération Docker est en cours": "Hay otra operación Docker en curso",
     "Une autre opération Docker de mise à jour est en cours": "Hay otra actualización Docker en curso",
     "Une mise à jour de Dockge-Enhanced est en cours": "Hay una actualización de Dockge-Enhanced en curso",
     "Aucune catégorie de purge valide sélectionnée": "No se ha seleccionado una categoría de limpieza válida",

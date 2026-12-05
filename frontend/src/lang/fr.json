@@ -1,4 +1,6 @@
 {
+    "watcher.rollback.deleteConfirm": "Supprimer l’ancienne image de {image} dans {stack} ? Cette action retire cette possibilité de rollback. Les protections indépendantes de l’image restent appliquées.",
+    "releaseNews.item.rollbackImageCleanup": "Le bouton de suppression du rollback efface réellement l’ancienne image après confirmation. Les refus et erreurs restent visibles. Le nettoyage quotidien des images d’Enhanced de plus de 48 h fonctionne aussi avec le nettoyage unifié. Les images utilisées, les autres rollbacks, la récupération et les exclusions restent protégés.",
     "releaseNews.item.manualUpdateQueue": "Les mises à jour manuelles des stacks et services passent en file d’attente, avec un message dans le terminal. Un échec ne bloque pas la suite ; les doublons sont refusés et les droits revérifiés. La file est vidée au redémarrage ; les demandes en attente d’une session déconnectée sont annulées. Les protections existantes restent actives.",
     "hosts.inventoryMissing": "Aucun inventaire reçu. Si l’installation vient de se terminer, attendez le premier relevé ; sinon, ouvrez le panneau des composants pour les réparer.",
     "hosts.inventorySetupRequired": "Surveillance activée, mais aucun inventaire reçu. Terminez l’installation des composants ci-dessus.",
@@ -541,6 +543,7 @@
     "Clé image invalide": "Clé image invalide",
     "Aucune entrée de rollback pour cette image": "Aucune entrée de rollback pour cette image",
     "Fenêtre de rollback expirée (24h dépassées)": "Fenêtre de rollback expirée (24h dépassées)",
+    "Une autre opération Docker est en cours": "Une autre opération Docker est en cours",
     "Une autre opération Docker de mise à jour est en cours": "Une autre opération Docker de mise à jour est en cours",
     "Une mise à jour de Dockge-Enhanced est en cours": "Une mise à jour de Dockge-Enhanced est en cours",
     "Aucune catégorie de purge valide sélectionnée": "Aucune catégorie de purge valide sélectionnée",

@@ -11,7 +11,7 @@
  */
 
 import path from "path";
-import { retainedPostUpdateImageIds } from "../post-update-cleanup";
+import { retainedPostUpdateImageIds, type ReleasedRollback } from "../post-update-cleanup";
 import { isPendingPullProtected } from "./pending-image-pulls";
 import * as fs from "node:fs";
 import { execFile } from "../buffered-process";
@@ -383,16 +383,17 @@ export function recoveryImageIds(stateDir = SELF_UPDATE_DIR): Set<string> {
     return ids;
 }
 
-export function activeRollbackImageIds(dataDir = DATA_DIR, now = Date.now()): Set<string> {
-    const ids = new Set<string>(retainedPostUpdateImageIds(dataDir, now).map(normalizeImageId));
+export function activeRollbackImageIds(dataDir = DATA_DIR, now = Date.now(), released?: ReleasedRollback): Set<string> {
+    const ids = new Set<string>(retainedPostUpdateImageIds(dataDir, now, released).map(normalizeImageId));
     try {
         const entries = JSON.parse(fs.readFileSync(path.join(dataDir, "rollback-registry.json"), "utf8")) as Array<{
+            key?: string;
             oldImageId?: string;
             expiresAt?: string;
         }>;
         for (const entry of entries) {
             const expiresAt = Date.parse(entry.expiresAt ?? "");
-            if (Number.isFinite(expiresAt) && expiresAt > now
+            if ((!released || entry.key !== released.key) && Number.isFinite(expiresAt) && expiresAt > now
                 && /^sha256:[a-f0-9]{64}$/i.test(entry.oldImageId ?? "")) {
                 ids.add(normalizeImageId(entry.oldImageId!));
             }
@@ -408,7 +409,7 @@ export function rollbackTagFromKey(key: string): string {
     return `dockge-rollback-${safe}:keep`;
 }
 
-export function activeRollbackTags(dataDir = DATA_DIR, now = Date.now()): Set<string> {
+export function activeRollbackTags(dataDir = DATA_DIR, now = Date.now(), released?: ReleasedRollback): Set<string> {
     const tags = new Set<string>();
     try {
         const entries = JSON.parse(fs.readFileSync(path.join(dataDir, "rollback-registry.json"), "utf8")) as Array<{
@@ -419,7 +420,7 @@ export function activeRollbackTags(dataDir = DATA_DIR, now = Date.now()): Set<st
             return tags;
         }
         for (const entry of entries) {
-            if (entry.key && Date.parse(entry.expiresAt ?? "") > now) {
+            if (entry.key && entry.key !== released?.key && Date.parse(entry.expiresAt ?? "") > now) {
                 tags.add(rollbackTagFromKey(entry.key));
             }
         }
@@ -588,9 +589,8 @@ export class AutoPruneManager {
         }
         this.heartbeatTimer = null;
         this.startupTimer = null;
-        if (this.schedulingSuspended) {
-            return;
-        }
+        // Unified cleanup suspends only the legacy general schedules.
+        // Enhanced image maintenance must keep its own heartbeat.
         this.scheduleStartupCheck();
         this.heartbeatTimer = setInterval(() => this.heartbeat().catch(error => {
             log.error("AutoPruneManager", `Heartbeat : ${String(error)}`);
@@ -601,9 +601,6 @@ export class AutoPruneManager {
 
     private scheduleStartupCheck(delay = 5_000): void {
         this.startupTimer = setTimeout(async () => {
-            if (this.schedulingSuspended) {
-                return;
-            }
             if (!await dockerDaemonAvailable()) {
                 log.info("AutoPruneManager", "Docker unavailable, retrying initial check in 30 seconds");
                 this.scheduleStartupCheck(DOCKER_STARTUP_RETRY_MS);
@@ -619,8 +616,8 @@ export class AutoPruneManager {
 
     async heartbeat(now = Date.now(), dockerReady = false): Promise<void> {
         const selfImageDue = isPruneDue(this.settings.lastSelfImageRun, 24, now);
-        if (this.schedulingSuspended || this.heartbeatRunning
-            || (dueAutoPruneTasks(this.settings, now).length === 0 && !selfImageDue)) {
+        if (this.heartbeatRunning
+            || ((this.schedulingSuspended || dueAutoPruneTasks(this.settings, now).length === 0) && !selfImageDue)) {
             return;
         }
         if (!dockerReady && !await dockerDaemonAvailable()) {
@@ -642,13 +639,15 @@ export class AutoPruneManager {
             const blocker = isDockerBuildActive()
                 ? "un build Docker est en cours"
                 : (await getSelfUpdateBlocker({ ownsImageReservation: true }))?.message;
-            await executeDueAutoPruneTasks(this.settings, now, blocker, async task => {
-                if (task === "dangling") {
-                    await this.runDanglingPrune(true, undefined, [], true, "automatic");
-                } else {
-                    await this.runUnusedPrune(true, undefined, [], true, "automatic");
-                }
-            });
+            if (!this.schedulingSuspended) {
+                await executeDueAutoPruneTasks(this.settings, now, blocker, async task => {
+                    if (task === "dangling") {
+                        await this.runDanglingPrune(true, undefined, [], true, "automatic");
+                    } else {
+                        await this.runUnusedPrune(true, undefined, [], true, "automatic");
+                    }
+                });
+            }
             if (selfImageDue && !blocker) {
                 // This is deliberately independent of the user's general image
                 // auto-prune setting: it only handles old Enhanced digest images.
@@ -657,7 +656,9 @@ export class AutoPruneManager {
                     status = JSON.parse(fs.readFileSync(path.join(SELF_UPDATE_DIR, "status.json"), "utf8")) as { state?: string };
                 } catch { /* No successful self-update to maintain yet. */ }
                 if (status.state === "succeeded") {
-                    const result = await this.runUnusedPrune(false, SELF_IMAGE_GRACE_HOURS, [], true, "automatic", false, true);
+                    const { DockerCleanupManager } = await import("../docker-prune-service");
+                    const exclusions = DockerCleanupManager.getInstance().getSettings().exclusions.images ?? [];
+                    const result = await this.runUnusedPrune(false, SELF_IMAGE_GRACE_HOURS, exclusions, true, "automatic", false, true);
                     if (result.errors.length === 0) {
                         this.settings.lastSelfImageRun = new Date(now).toISOString();
                         this.saveSettings();
@@ -681,7 +682,7 @@ export class AutoPruneManager {
         };
     }
 
-    async assertImageRemovalAllowed(target: string): Promise<InspectedImage | null> {
+    async assertImageRemovalAllowed(target: string, released?: ReleasedRollback): Promise<InspectedImage | null> {
         let inspected: InspectedImage;
         try {
             const { stdout } = await execFileAsync("docker", [ "image", "inspect", target ], {
@@ -711,11 +712,12 @@ export class AutoPruneManager {
             throw new ImageRemovalProtectedError(active ? "active" : "used", "Cette image est utilisée par un conteneur");
         }
 
-        if ((inspected.RepoTags ?? []).some(tag => activeRollbackTags().has(tag))) {
+        const release = released && sameImageId(released.imageId, imageId) ? released : undefined;
+        if ((inspected.RepoTags ?? []).some(tag => activeRollbackTags(DATA_DIR, Date.now(), release).has(tag))) {
             throw new ImageRemovalProtectedError("rollback", "Cette image est protégée pour un rollback");
         }
 
-        if (setHasImageId(activeRollbackImageIds(), imageId)) {
+        if (setHasImageId(activeRollbackImageIds(DATA_DIR, Date.now(), release), imageId)) {
             throw new ImageRemovalProtectedError("rollback", "Cette image est protégée pour un rollback");
         }
 
@@ -770,6 +772,7 @@ export class AutoPruneManager {
         initial: InspectedImage,
         displayReferences: string[] = [],
         exclusions: string[] = [],
+        released?: ReleasedRollback,
     ): Promise<boolean> {
         const imageId = normalizeImageId(initial.Id);
         if (!/^sha256:[a-f0-9]{64}$/.test(imageId)) {
@@ -786,7 +789,7 @@ export class AutoPruneManager {
             }
             const target = currentReferences.find(reference => !attempted.has(reference));
             if (!target) {
-                const allowed = await this.assertImageRemovalAllowed(imageId);
+                const allowed = await this.assertImageRemovalAllowed(imageId, released);
                 if (!allowed) {
                     return false;
                 }
@@ -829,7 +832,7 @@ export class AutoPruneManager {
             if (!sameImageId(targetPresence.image.Id, imageId)) {
                 throw new Error(`La référence ${target} ne correspond plus à l’image ${imageId}`);
             }
-            const allowed = await this.assertImageRemovalAllowed(imageId);
+            const allowed = await this.assertImageRemovalAllowed(imageId, released);
             if (!allowed) {
                 return false;
             }

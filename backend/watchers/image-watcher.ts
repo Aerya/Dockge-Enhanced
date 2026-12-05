@@ -3038,26 +3038,42 @@ export class ImageWatcher {
         if (!entry) {
             return;
         }
-        const reservation = this.reserveImageMutation(key);
-        if (!reservation) {
-            throw new Error("Une autre opération Docker de mise à jour est en cours");
+        if (!tryStartDockerCleanup()) {
+            throw new Error("Une autre opération Docker est en cours");
         }
+        const reservation = tryReserveDockerUpdate("image-update");
         try {
-            if (await isSelfUpdateBlockingImageMutations(this.dataDir)) {
+            if (!reservation || await isSelfUpdateBlockingImageMutations(this.dataDir)) {
                 throw new Error("Une mise à jour de Dockge-Enhanced est en cours");
             }
-            // Dismissing rollback does not bypass cleanup exclusions or opt-out.
-            try {
-                await docker([ "tag", entry.oldImageId, `dockge-retained-${entry.oldImageId.replace(/^sha256:/, "")}:keep` ], { timeout: 10000 });
-                await docker([ "rmi", rollbackTag(key) ], { timeout: 30000 });
-            } catch {
-                /* déjà supprimée */
+            const { getSelfUpdateBlocker } = await import("../self-update/operation-guard");
+            const { hasActiveStackMutations } = await import("../stack-mutation");
+            const { isDockerBuildActive } = await import("../docker-operation-state");
+            if (isDockerBuildActive() || hasActiveStackMutations() || await getSelfUpdateBlocker({ ownsImageReservation: true })) {
+                throw new Error("Une autre opération Docker est en cours");
+            }
+            this._updatingImages.add(key);
+            const { AutoPruneManager } = await import("./auto-prune-manager");
+            const { DockerCleanupManager } = await import("../docker-prune-service");
+            const manager = AutoPruneManager.getInstance();
+            const exclusions = [ ...manager.getSettings().unusedExclusions,
+                ...(DockerCleanupManager.getInstance().getSettings().exclusions.images ?? []) ];
+            // Release only this rollback's retention, without editing its durable
+            // registry first. Other services, containers and recovery stay protected.
+            const released = { key,
+                imageId: entry.oldImageId,
+                stack: entry.stack,
+                services: entry.services ?? (entry.service ? [ entry.service ] : []) };
+            const inspected = await manager.assertImageRemovalAllowed(entry.oldImageId, released);
+            if (inspected) {
+                await manager.removePhysicalImageSafely(inspected, [ entry.image ], exclusions, released);
             }
             rollbackStore.delete(key);
             await this.saveRollbackRegistry();
         } finally {
             this._updatingImages.delete(key);
-            reservation.release();
+            reservation?.release();
+            finishDockerCleanup();
         }
     }
 
