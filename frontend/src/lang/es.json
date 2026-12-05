@@ -553,6 +553,7 @@
     "Clé image invalide": "Clave de imagen no válida",
     "Aucune entrée de rollback pour cette image": "No hay entrada de reversión para esta imagen",
     "Fenêtre de rollback expirée (24h dépassées)": "Ventana de reversión caducada (más de 24 horas)",
+    "Une autre opération Docker est en cours": "Hay otra operación Docker en curso",
     "Une autre opération Docker de mise à jour est en cours": "Hay otra actualización Docker en curso",
     "Une mise à jour de Dockge-Enhanced est en cours": "Hay una actualización de Dockge-Enhanced en curso",
     "Aucune catégorie de purge valide sélectionnée": "No se ha seleccionado una categoría de limpieza válida",

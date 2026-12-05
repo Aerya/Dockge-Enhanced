@@ -543,6 +543,7 @@
     "Clé image invalide": "Ungültiger Image-Schlüssel",
     "Aucune entrée de rollback pour cette image": "Kein Rollback-Eintrag für dieses Image",
     "Fenêtre de rollback expirée (24h dépassées)": "Rollback-Zeitfenster abgelaufen (über 24 Stunden)",
+    "Une autre opération Docker est en cours": "Ein anderer Docker-Vorgang läuft",
     "Une autre opération Docker de mise à jour est en cours": "Ein anderer Docker-Update-Vorgang läuft",
     "Une mise à jour de Dockge-Enhanced est en cours": "Ein Dockge-Enhanced-Update läuft",
     "Aucune catégorie de purge valide sélectionnée": "Keine gültige Bereinigungskategorie ausgewählt",

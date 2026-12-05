@@ -545,6 +545,7 @@
     "Clé image invalide": "镜像键无效",
     "Aucune entrée de rollback pour cette image": "此镜像没有回滚记录",
     "Fenêtre de rollback expirée (24h dépassées)": "回滚期限已过（超过 24 小时）",
+    "Une autre opération Docker est en cours": "另一个 Docker 操作正在进行",
     "Une autre opération Docker de mise à jour est en cours": "另一个 Docker 更新操作正在进行",
     "Une mise à jour de Dockge-Enhanced est en cours": "Dockge-Enhanced 正在更新",
     "Aucune catégorie de purge valide sélectionnée": "未选择有效的清理类别",

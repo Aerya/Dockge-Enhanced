@@ -543,6 +543,7 @@
     "Clé image invalide": "Clé image invalide",
     "Aucune entrée de rollback pour cette image": "Aucune entrée de rollback pour cette image",
     "Fenêtre de rollback expirée (24h dépassées)": "Fenêtre de rollback expirée (24h dépassées)",
+    "Une autre opération Docker est en cours": "Une autre opération Docker est en cours",
     "Une autre opération Docker de mise à jour est en cours": "Une autre opération Docker de mise à jour est en cours",
     "Une mise à jour de Dockge-Enhanced est en cours": "Une mise à jour de Dockge-Enhanced est en cours",
     "Aucune catégorie de purge valide sélectionnée": "Aucune catégorie de purge valide sélectionnée",
