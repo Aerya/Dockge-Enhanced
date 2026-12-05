@@ -63,3 +63,12 @@ misconfigurations:
   - id: AVD-DS-0002
     paths: ["Dockerfile"]
     statement: Le GID du socket Docker varie selon l’hôte; un USER statique casserait certains déploiements.
+  - id: AVD-DS-0002
+    paths: ["extra/network-map/Dockerfile"]
+    statement: Le collecteur optionnel lit les tables des processus Docker via un montage /proc en lecture seule et SYS_PTRACE ; UID 0 est requis pour ces processus. Aucun socket Docker, NET_ADMIN ou mode privilégié.
+  - id: AVD-DS-0002
+    paths: ["extra/network-map/Dockerfile.readonly"]
+    statement: Le proxy de test doit ouvrir le socket Docker dont le GID dépend du NAS ; ses endpoints sont limités à GET/HEAD par allowlist et il ne publie aucun port.
+  - id: AVD-DS-0002
+    paths: ["extra/network-map/Dockerfile.dockge-test"]
+    statement: Cette image de test hérite de Dockge et conserve son UID pour ses fichiers de données ; elle utilise le proxy Docker à lecture limitée et des stacks montées en lecture seule, sans socket Docker direct.
