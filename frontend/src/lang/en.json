@@ -3263,6 +3263,8 @@
     "hosts.changes": "{count} package changes (up to 500 shown)",
     "hosts.noBaseline": "No retained baseline for this inventory",
     "networkMap": {
+        "searchLabel": "Search",
+        "heatLegend": "Connections per bubble",
         "title": "Stack connections",
         "enable": "Map connections",
         "gluetun": "Include Gluetun",

@@ -2194,6 +2194,8 @@
     "hosts.changes": "{count} cambios de paquetes (máximo 500 mostrados)",
     "hosts.noBaseline": "No se conserva un inventario anterior",
     "networkMap": {
+        "searchLabel": "Buscar",
+        "heatLegend": "Conexiones por burbuja",
         "title": "Conexiones de stacks",
         "enable": "Mapear conexiones",
         "gluetun": "Incluir Gluetun",

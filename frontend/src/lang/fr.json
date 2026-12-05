@@ -3259,6 +3259,8 @@
     "hosts.changes": "{count} modifications de paquets (500 affichées au maximum)",
     "hosts.noBaseline": "Aucun inventaire de référence conservé",
     "networkMap": {
+        "searchLabel": "Recherche",
+        "heatLegend": "Connexions par bulle",
         "title": "Connexions des stacks",
         "enable": "Cartographier les connexions",
         "gluetun": "Inclure Gluetun",

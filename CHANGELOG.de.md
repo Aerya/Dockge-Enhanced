@@ -1,6 +1,6 @@
 # Dockge-Enhanced-Changelog
 
-**2026-12-05 — Verbindungskarte der Stacks** — Serverseitige Erfassung und lokaler 24-Stunden-Verlauf mit maximal 10.000 Verbindungen, dauerhaft aktivierbar und unabhängig vom Browser. Die Karte bietet Zoom, Verschieben und Länder-/Stadtblasen mit Stack-Zahlen; die Ansicht bleibt beim Aktualisieren erhalten. Verbindungen sind standardmäßig nach Stack gruppiert und eingeklappt; das bisherige Inventar ebenfalls. Tabellen folgen dem hellen/dunklen Design. Gluetun bleibt separat aktivierbar, ohne individuelle Zuordnung oder VPN-Routing-Garantie. [Guide](extra/network-map/README.md).
+**2026-12-05 — Verbindungskarte der Stacks** — Serverseitige Erfassung und lokaler 24-Stunden-Verlauf mit maximal 10.000 Verbindungen, dauerhaft aktivierbar und unabhängig vom Browser. Die Karte bietet Zoom, Verschieben und Länder-/Stadtblasen mit Stack-Zahlen; die Ansicht bleibt beim Aktualisieren erhalten. Verbindungen sind standardmäßig nach Stack gruppiert und eingeklappt; das bisherige Inventar ebenfalls. Tabellen folgen dem hellen/dunklen Design. Gluetun bleibt separat aktivierbar, ohne individuelle Zuordnung oder VPN-Routing-Garantie. Ausgerichtete Filter und blaue bis rote Blasen mit festen Schwellen und Legende: 1–9, 10–49, 50–99, 100–499, 500+ Verbindungen. [Guide](extra/network-map/README.md).
 
 **2026-12-05 — Image-Alter verständlicher** — Die Image-Liste bezeichnet das Alter seit dem Build ausdrücklich. Es entspricht weder dem Download noch der Bereitstellung oder dem Beginn der Rollback-Aufbewahrung.
 

@@ -3263,6 +3263,8 @@
     "hosts.changes": "{count} Paketänderungen (maximal 500 angezeigt)",
     "hosts.noBaseline": "Kein vorheriges Inventar gespeichert",
     "networkMap": {
+        "searchLabel": "Suche",
+        "heatLegend": "Verbindungen pro Blase",
         "title": "Stack-Verbindungen",
         "enable": "Verbindungen kartieren",
         "gluetun": "Gluetun einschließen",

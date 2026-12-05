@@ -3200,6 +3200,8 @@
     "hosts.changes": "软件包变更 {count} 项（最多显示 500 项）",
     "hosts.noBaseline": "未保留之前的基准清单",
     "networkMap": {
+        "searchLabel": "搜索",
+        "heatLegend": "每个气泡的连接数",
         "title": "堆栈连接",
         "enable": "映射连接",
         "gluetun": "包含 Gluetun",
