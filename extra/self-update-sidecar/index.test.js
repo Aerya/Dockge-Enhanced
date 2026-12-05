@@ -289,3 +289,89 @@ test("Compose override points to a durable host-visible path", () => {
     assert.ok(args.includes(path.join(root, `${id}.override.yaml`)));
     assert.equal(fs.existsSync(override), true);
 });
+
+test("Compose removes only matching unfinished replacements before recreation", () => {
+    const work = path.join(root, "pending-replacement");
+    fs.mkdirSync(work, { recursive: true });
+    const composeFile = path.join(work, "compose.yaml");
+    fs.writeFileSync(composeFile, "services:\n  dockge:\n    image: example:test\n");
+    process.env.SELF_UPDATE_COMPOSE_DIR = work;
+    const plan = { id: "e".repeat(32), targetContainerId: "original", targetContainerName: "dockge-test",
+        compose: { workingDir: work, configFiles: [ composeFile ], project: "test", service: "dockge" } };
+    const candidate = (id, changes = {}) => ({ Id: id, Name: "/123456abcdef_dockge-test",
+        State: { Status: "created", Running: false }, Config: { Labels: {
+            "com.docker.compose.project": "test", "com.docker.compose.service": "dockge",
+            "com.docker.compose.replace": "dockge-test", "com.docker.compose.oneoff": "False",
+        } }, ...changes });
+    const containers = {
+        stale: candidate("stale"),
+        original: candidate("original"),
+        canonical: candidate("canonical", { Name: "/dockge-test" }),
+        running: candidate("running", { State: { Status: "running", Running: true } }),
+        stopped: candidate("stopped", { State: { Status: "exited", Running: false } }),
+        foreignName: candidate("foreignName", { Name: "/123456abcdef_other" }),
+        unrelated: candidate("unrelated", { Config: { Labels: {} } }),
+        foreignProject: candidate("foreignProject"),
+        foreignService: candidate("foreignService"),
+        foreignReplacement: candidate("foreignReplacement"),
+        oneoff: candidate("oneoff"),
+    };
+    containers.foreignProject.Config.Labels["com.docker.compose.project"] = "other";
+    containers.foreignService.Config.Labels["com.docker.compose.service"] = "other";
+    containers.foreignReplacement.Config.Labels["com.docker.compose.replace"] = "other";
+    containers.oneoff.Config.Labels["com.docker.compose.oneoff"] = "True";
+    const calls = [];
+    sidecar.composeUpdate(plan, "dockge-enhanced:test-v2", { docker: args => {
+        calls.push(args);
+        if (args[1] === "ls") return Object.keys(containers).join("\n");
+        if (args[1] === "inspect") return JSON.stringify(containers[args[2]]);
+        if (args.includes("up")) assert.ok(calls.some(call => call[1] === "rm"));
+        return "";
+    } });
+    assert.deepEqual(calls.filter(args => args[1] === "rm"), [[ "container", "rm", "stale" ]]);
+});
+
+test("failure to remove a pending replacement aborts Compose recreation", () => {
+    const plan = { targetContainerId: "original", targetContainerName: "dockge-test", compose: { project: "test", service: "dockge" } };
+    assert.throws(() => sidecar.removePendingComposeReplacements(plan, { docker: args => {
+        if (args[1] === "ls") return "stale";
+        if (args[1] === "inspect") return JSON.stringify({ Id: "stale", Name: "/123456abcdef_dockge-test", State: { Status: "created" }, Config: { Labels: {
+            "com.docker.compose.project": "test", "com.docker.compose.service": "dockge", "com.docker.compose.replace": "dockge-test", "com.docker.compose.oneoff": "False",
+        } } });
+        throw new Error("container is now running");
+    } }), /now running/);
+});
+
+test("snapshot recovery accepts Docker HTTP 304 only for an already stopped container", async () => {
+    const http = require("node:http");
+    const previousHost = process.env.DOCKER_HOST;
+    const previousTls = process.env.DOCKER_TLS_VERIFY;
+    const requests = [];
+    let stopStatus = 304;
+    const server = http.createServer((req, res) => {
+        requests.push(`${req.method} ${req.url}`);
+        req.resume();
+        req.on("end", () => {
+            if (req.url.includes("/stop?")) { res.writeHead(stopStatus); res.end(); }
+            else if (req.url.startsWith("/containers/create")) { res.writeHead(201); res.end(JSON.stringify({ Id: "restored" })); }
+            else { res.writeHead(204); res.end(); }
+        });
+    });
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+    process.env.DOCKER_HOST = `tcp://127.0.0.1:${server.address().port}`;
+    delete process.env.DOCKER_TLS_VERIFY;
+    try {
+        const recovery = { targetContainerName: "dockge-test", config: {}, hostConfig: {} };
+        await sidecar.snapshotCreate(recovery, null, "sha256:previous");
+        assert.deepEqual(requests, [ "POST /containers/dockge-test/stop?t=30", "DELETE /containers/dockge-test?force=1", "POST /containers/create?name=dockge-test", "POST /containers/restored/start" ]);
+        await assert.rejects(sidecar.dockerApi("POST", "/containers/dockge-test/stop?t=30"), /304/);
+        stopStatus = 500;
+        requests.length = 0;
+        await assert.rejects(sidecar.snapshotCreate(recovery, null, "sha256:previous"), /500/);
+        assert.equal(requests.length, 1);
+    } finally {
+        if (previousHost === undefined) delete process.env.DOCKER_HOST; else process.env.DOCKER_HOST = previousHost;
+        if (previousTls === undefined) delete process.env.DOCKER_TLS_VERIFY; else process.env.DOCKER_TLS_VERIFY = previousTls;
+        await new Promise(resolve => server.close(resolve));
+    }
+});

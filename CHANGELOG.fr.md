@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-05 — Récupération après remplacement Compose interrompu** — L’auto-mise à jour retire avant recréation uniquement les conteneurs temporaires Compose jamais démarrés du service Dockge concerné. Le retour arrière par snapshot accepte le HTTP 304 de Docker lorsque le conteneur est déjà arrêté. Les conteneurs en cours d’exécution et les volumes sont préservés.
+
 **2026-12-05 — Cartographie des connexions des stacks** — Collecte côté serveur et historique local sur 24 h limité à 10 000 connexions, avec activation conservée et indépendante du navigateur. La carte permet zoom, déplacement et bulles pays/villes détaillant les stacks et leurs comptes ; sa vue est conservée à l’actualisation. Les connexions sont groupées par stack et repliées par défaut ; l’ancien inventaire est également replié et groupé. Les tableaux suivent le thème clair/sombre. Gluetun garde une activation séparée, sans attribution individuelle ni garantie du passage par le VPN. Filtres alignés et bulles colorées du bleu au rouge selon des seuils fixes, avec légende : 1–9, 10–49, 50–99, 100–499, 500+ connexions. [Guide](extra/network-map/README.md).
 
 **2026-12-05 — Âge des images clarifié** — La liste des images indique explicitement l’âge depuis le build. Cette durée ne correspond ni au téléchargement, ni au déploiement, ni au début de la conservation pour rollback.
