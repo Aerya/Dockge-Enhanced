@@ -191,7 +191,9 @@ jobs:
 
       - name: Tests de la cartographie Docker et des liens de ports
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/topology-observation.test.ts backend/docker-topology.test.ts frontend/src/topology.test.ts frontend/src/topology-ui.test.js
+        run: |
+          npx tsx --test backend/network-map-manager.test.ts backend/network-map-inventory.test.ts frontend/src/network-map.test.ts backend/network-connections.test.ts backend/topology-observation.test.ts backend/docker-topology.test.ts frontend/src/topology.test.ts frontend/src/topology-ui.test.js
+          python3 -m unittest discover -s extra/network-map -p 'test_*.py'
 
       - name: Tests des comptes locaux et des permissions par stack
         if: steps.docs.outputs.docs_only != 'true'

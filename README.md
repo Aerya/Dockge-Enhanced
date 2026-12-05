@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+
+- **Stack connection mapping** — Server-side collection, 24-hour local history capped at 10,000 connections, and durable opt-in independent of the browser. The map supports zoom, pan, country/city bubbles with stack counts, and keeps its view during refresh. Connections are grouped by stack and collapsed by default; the legacy inventory is also collapsed and grouped. Tables follow the light/dark theme. Gluetun remains a separate opt-in without individual attribution or VPN-routing guarantees. Aligned filters and blue-to-red bubbles with a fixed legend: 1–9, 10–49, 50–99, 100–499, 500+ connections. [Guide](extra/network-map/README.md).
 **Clearer image age :** The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.
 
 **Rollback image deletion and Enhanced cleanup** — Deleting a rollback now removes the old image after confirmation and verifies its absence. A refusal or Docker error is displayed and keeps the rollback entry. Images used by containers, retained by another service, reserved for recovery or excluded remain protected. Daily cleanup of old Enhanced images remains active with unified cleanup, independently of its general retention period, with a minimum age of 48 hours and the same exclusions.
@@ -729,6 +731,8 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Monitoring
 
+- **Stack connection mapping** — Server-side collection, 24-hour local history capped at 10,000 connections, and durable opt-in independent of the browser. The map supports zoom, pan, country/city bubbles with stack counts, and keeps its view during refresh. Connections are grouped by stack and collapsed by default; the legacy inventory is also collapsed and grouped. Tables follow the light/dark theme. Gluetun remains a separate opt-in without individual attribution or VPN-routing guarantees. Aligned filters and blue-to-red bubbles with a fixed legend: 1–9, 10–49, 50–99, 100–499, 500+ connections. [Guide](extra/network-map/README.md).
+
 - **Host Updates (Beta)** — Optional and disabled by default, under `/watcher/hosts`: Debian/Ubuntu and Arch/Garuda inventory and update detection, Debian/Ubuntu CVE analysis, manual or scheduled APT updates after local installation and authorization. Profiles: all permitted updates, security only, conservative, security and conservative. Configurable detection and operation notifications. Read-only reports and existing federation transport. Arch/Garuda remain monitoring-only; AUR, RPM/APK/Zypper, fleet operations and complete CVE coverage remain unavailable. [→](docs/host-management.md). The Host Updates tab is always visible; only monitoring is disabled by default.
 - **Docker connection recovery** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
 - System, stack and container CPU, RAM and disk statistics, with a configurable status bar
@@ -749,6 +753,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Protection of running and stopped containers, rollback and recovery images, and recent Dockge-Enhanced images
 
 ### Search & files
+
 
 - Read-only container file explorer with replica selection and bounded downloads.
 - Global multi-instance search (`Ctrl+K`) across stacks, Compose/`.env` files, Docker resources and recent Restic snapshots
@@ -1221,6 +1226,7 @@ Commercial third-party clients are allowed by the license, but must not imply of
 - [**Kula**](https://github.com/c0m4r/kula) by c0m4r — lightweight system monitor (AGPLv3)
 - [**Lorwell/dockge**](https://github.com/Lorwell/dockge) by Lorwell — inspiration for the restricted host file manager and real-container view adapted for Enhanced (MIT licence)
 - [**PlugNPiN**](https://github.com/DeepSpace2/PlugNPiN) by DeepSpace2 — optional DNS and Nginx Proxy Manager automation (GPLv3)
+- [**TapMap**](https://github.com/olalie/tapmap) — inspiration for local geographical network connection visualization.
 - [**PowerWatch**](https://github.com/Aerya/PowerWatch) — Linux power monitoring and aggregation Hub, optionally integrated with Enhanced
 - [**Restic**](https://restic.net/) — encrypted backup tool
 - [**Trivy**](https://github.com/aquasecurity/trivy) — vulnerability scanner

@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-05 — Stack connection mapping** — Server-side collection, 24-hour local history capped at 10,000 connections, and durable opt-in independent of the browser. The map supports zoom, pan, country/city bubbles with stack counts, and keeps its view during refresh. Connections are grouped by stack and collapsed by default; the legacy inventory is also collapsed and grouped. Tables follow the light/dark theme. Gluetun remains a separate opt-in without individual attribution or VPN-routing guarantees. Aligned filters and blue-to-red bubbles with a fixed legend: 1–9, 10–49, 50–99, 100–499, 500+ connections. [Guide](extra/network-map/README.md).
+
 **2026-12-05 — Clearer image age** — The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.
 
 **2026-12-05 — Rollback image deletion and Enhanced cleanup** — Deleting a rollback now removes the old image after confirmation and verifies its absence. A refusal or Docker error is displayed and keeps the rollback entry. Images used by containers, retained by another service, reserved for recovery or excluded remain protected. Daily cleanup of old Enhanced images remains active with unified cleanup, independently of its general retention period, with a minimum age of 48 hours and the same exclusions.

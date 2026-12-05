@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+
+- **Cartographie des connexions des stacks** — Collecte côté serveur et historique local sur 24 h limité à 10 000 connexions, avec activation conservée et indépendante du navigateur. La carte permet zoom, déplacement et bulles pays/villes détaillant les stacks et leurs comptes ; sa vue est conservée à l’actualisation. Les connexions sont groupées par stack et repliées par défaut ; l’ancien inventaire est également replié et groupé. Les tableaux suivent le thème clair/sombre. Gluetun garde une activation séparée, sans attribution individuelle ni garantie du passage par le VPN. Filtres alignés et bulles colorées du bleu au rouge selon des seuils fixes, avec légende : 1–9, 10–49, 50–99, 100–499, 500+ connexions. [Guide](extra/network-map/README.md).
 **Âge des images clarifié :** La liste des images indique explicitement l’âge depuis le build. Cette durée ne correspond ni au téléchargement, ni au déploiement, ni au début de la conservation pour rollback.
 
 **Suppression des images de rollback et nettoyage d’Enhanced** — La suppression d’un rollback retire désormais l’ancienne image après confirmation et vérifie son absence. Un refus ou une erreur Docker est affiché et conserve l’entrée de rollback. Les images utilisées par des conteneurs, conservées par un autre service, réservées à la récupération ou exclues restent protégées. Le nettoyage quotidien des anciennes images d’Enhanced reste actif avec le nettoyage unifié, indépendamment de son délai général, avec un âge minimal de 48 heures et les mêmes exclusions.
@@ -730,6 +732,8 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Supervision
 
+- **Cartographie des connexions des stacks** — Collecte côté serveur et historique local sur 24 h limité à 10 000 connexions, avec activation conservée et indépendante du navigateur. La carte permet zoom, déplacement et bulles pays/villes détaillant les stacks et leurs comptes ; sa vue est conservée à l’actualisation. Les connexions sont groupées par stack et repliées par défaut ; l’ancien inventaire est également replié et groupé. Les tableaux suivent le thème clair/sombre. Gluetun garde une activation séparée, sans attribution individuelle ni garantie du passage par le VPN. Filtres alignés et bulles colorées du bleu au rouge selon des seuils fixes, avec légende : 1–9, 10–49, 50–99, 100–499, 500+ connexions. [Guide](extra/network-map/README.md).
+
 - **Mises à jour des hôtes (Bêta)** — Optionnel et désactivé par défaut, dans `/watcher/hosts` : inventaire et détection des mises à jour Debian/Ubuntu et Arch/Garuda, analyse CVE Debian/Ubuntu, mises à jour APT manuelles ou programmées après installation et autorisation locales. Profils : toutes les mises à jour autorisées, sécurité uniquement, prudent, sécurité et prudent. Notifications configurables pour les détections et les opérations. Rapports en lecture seule, transport par la fédération existante. Arch/Garuda restent en surveillance seule ; AUR, RPM/APK/Zypper, opérations de parc et couverture CVE complète restent indisponibles. [→](docs/host-management.fr.md). L’onglet Mises à jour des hôtes reste toujours visible ; seule la surveillance est désactivée par défaut.
 - **Récupération de la connexion Docker** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
 - Statistiques CPU, RAM et disque du système, des stacks et des conteneurs, avec barre d’état configurable
@@ -750,6 +754,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Protection des conteneurs actifs et arrêtés, des images de rollback et de récupération et des images récentes de Dockge-Enhanced
 
 ### Recherche & fichiers
+
 
 - Explorateur des fichiers des conteneurs en lecture seule, choix du réplica et téléchargements bornés.
 - Recherche globale multi-instance (`Ctrl+K`) dans les stacks, fichiers Compose/`.env`, ressources Docker et snapshots Restic récents
@@ -1222,6 +1227,7 @@ Les clients tiers commerciaux sont autorisés par la licence, mais ne doivent pa
 - [**Kula**](https://github.com/c0m4r/kula) par c0m4r — monitoring système léger (AGPLv3)
 - [**Lorwell/dockge**](https://github.com/Lorwell/dockge) par Lorwell — inspiration pour le gestionnaire de fichiers hôte restreint et la vue par conteneur réel adaptés à Enhanced (licence MIT)
 - [**PlugNPiN**](https://github.com/DeepSpace2/PlugNPiN) par DeepSpace2 — automatisation optionnelle du DNS et de Nginx Proxy Manager (GPLv3)
+- [**TapMap**](https://github.com/olalie/tapmap) — inspiration pour la visualisation géographique locale des connexions réseau.
 - [**PowerWatch**](https://github.com/Aerya/PowerWatch) — projet de monitoring électrique Linux et Hub d’agrégation, intégrés en option à Enhanced
 - [**Restic**](https://restic.net/) — outil de backup chiffré
 - [**Trivy**](https://github.com/aquasecurity/trivy) — scanner de vulnérabilités

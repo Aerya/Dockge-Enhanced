@@ -1,3 +1,4 @@
+import { networkMapFor } from "./network-map-runtime";
 import { configureSecrets } from "./secrets/store";
 import { installReverseHub, startReverseNode, stopReverseNode } from "./reverse-agent";
 import { agentOnly, requireAgentAuthentication } from "./agent-mode";
@@ -678,6 +679,15 @@ export class DockgeServer {
                 log.info( "server", `Listening on ${this.config.hostname}:${this.config.port}`);
             } else {
                 log.info("server", `Listening on ${this.config.port}`);
+            }
+
+            if (!hubOnly()) {
+                networkMapFor(this).start().catch(() => log.error("network-map", "Failed to initialize network collection"));
+            }
+
+            if (process.env.DOCKGE_NETWORK_MAP_OBSERVER_ONLY === "1") {
+                log.info("network-map", "Observer-only test instance: unrelated background jobs are disabled");
+                return;
             }
 
             // Run every 10 seconds
