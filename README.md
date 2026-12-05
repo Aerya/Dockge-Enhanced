@@ -64,11 +64,13 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
-- **Rollback image deletion and Enhanced cleanup** — Deleting a rollback now removes the old image after confirmation and verifies its absence. A refusal or Docker error is displayed and keeps the rollback entry. Images used by containers, retained by another service, reserved for recovery or excluded remain protected. Daily cleanup of old Enhanced images remains active with unified cleanup, independently of its general retention period, with a minimum age of 48 hours and the same exclusions.
+**Clearer image age :** The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.
+
+**Rollback image deletion and Enhanced cleanup** — Deleting a rollback now removes the old image after confirmation and verifies its absence. A refusal or Docker error is displayed and keeps the rollback entry. Images used by containers, retained by another service, reserved for recovery or excluded remain protected. Daily cleanup of old Enhanced images remains active with unified cleanup, independently of its general retention period, with a minimum age of 48 hours and the same exclusions.
 
 **Automatic update recovery** — A failed notification or settings write no longer leaves image checks permanently busy. Unreadable maintenance-window settings defer automatic updates until the settings can be read again; manual updates are unchanged.
 
-- **Automatic image cleanup restored** — Scheduled dangling and unused image cleanup no longer blocks on its own Docker reservation. Concurrent updates and other safety checks still defer cleanup. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
+**Automatic image cleanup restored** — Scheduled dangling and unused image cleanup no longer blocks on its own Docker reservation. Concurrent updates and other safety checks still defer cleanup. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
 
 **Queued manual updates :** Manual stack and service updates run in arrival order on each instance, including different services in the same stack. The terminal reports waiting; duplicate requests are rejected and a failure releases the next request. Session and permissions are rechecked before a deferred request. The queue is held in memory: a restart clears it and a disconnected session cancels its waiting requests. Existing safety blockers remain active.
 
@@ -739,7 +741,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Docker resources
 - **Docker topology** — `/topology` · TCP/UDP Opt-in, administrator-only collection per instance. Rates are approximate Docker counter differences; shared/host namespaces are unavailable. History holds up to 30 samples in memory. Host details require a proven native Linux namespace and local Docker socket; missing tools or permissions remain unavailable. No active probes, privilege changes or VPN configuration. WireGuard interfaces do not establish tunnel health.
-- Images, volumes, networks and unmanaged containers, with search
+- Images, volumes, networks and unmanaged containers, with search — Image build age.
 - `bridge`, `macvlan` and `ipvlan` network management
 - Unified manual and automatic cleanup for images, networks, volumes and build cache, with previews, exclusions and history
 - Compact, translated Discord/Apprise cleanup reports with instance name and full details retained in history

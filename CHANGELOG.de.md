@@ -1,6 +1,8 @@
 # Dockge-Enhanced-Changelog
 
-**2026-12-04 — Rollback-Images löschen und Enhanced bereinigen** — Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image und prüft dessen Abwesenheit. Ablehnungen oder Docker-Fehler werden angezeigt; der Rollback-Eintrag bleibt erhalten. Von Containern verwendete, von anderen Diensten aufbewahrte, für die Wiederherstellung reservierte oder ausgeschlossene Images bleiben geschützt. Die tägliche Bereinigung alter Enhanced-Images bleibt bei vereinheitlichter Bereinigung unabhängig von deren allgemeiner Aufbewahrungsfrist aktiv, mit einem Mindestalter von 48 Stunden und denselben Ausschlüssen.
+**2026-12-05 — Image-Alter verständlicher** — Die Image-Liste bezeichnet das Alter seit dem Build ausdrücklich. Es entspricht weder dem Download noch der Bereitstellung oder dem Beginn der Rollback-Aufbewahrung.
+
+**2026-12-05 — Rollback-Images löschen und Enhanced bereinigen** — Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image und prüft dessen Abwesenheit. Ablehnungen oder Docker-Fehler werden angezeigt; der Rollback-Eintrag bleibt erhalten. Von Containern verwendete, von anderen Diensten aufbewahrte, für die Wiederherstellung reservierte oder ausgeschlossene Images bleiben geschützt. Die tägliche Bereinigung alter Enhanced-Images bleibt bei vereinheitlichter Bereinigung unabhängig von deren allgemeiner Aufbewahrungsfrist aktiv, mit einem Mindestalter von 48 Stunden und denselben Ausschlüssen.
 
 **2026-12-04 — Wiederaufnahme automatischer Updates** — Fehlgeschlagene Benachrichtigungen oder das Speichern von Einstellungen blockieren Image-Prüfungen nicht mehr dauerhaft. Unlesbare Wartungsfenster-Einstellungen verschieben automatische Updates, bis sie wieder lesbar sind; manuelle Updates bleiben unverändert.
 

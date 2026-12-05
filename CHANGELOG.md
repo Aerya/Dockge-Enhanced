@@ -1,6 +1,8 @@
 # Dockge Enhanced Changelog
 
-**2026-12-04 — Rollback image deletion and Enhanced cleanup** — Deleting a rollback now removes the old image after confirmation and verifies its absence. A refusal or Docker error is displayed and keeps the rollback entry. Images used by containers, retained by another service, reserved for recovery or excluded remain protected. Daily cleanup of old Enhanced images remains active with unified cleanup, independently of its general retention period, with a minimum age of 48 hours and the same exclusions.
+**2026-12-05 — Clearer image age** — The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.
+
+**2026-12-05 — Rollback image deletion and Enhanced cleanup** — Deleting a rollback now removes the old image after confirmation and verifies its absence. A refusal or Docker error is displayed and keeps the rollback entry. Images used by containers, retained by another service, reserved for recovery or excluded remain protected. Daily cleanup of old Enhanced images remains active with unified cleanup, independently of its general retention period, with a minimum age of 48 hours and the same exclusions.
 
 **2026-12-04 — Automatic update recovery** — A failed notification or settings write no longer leaves image checks permanently busy. Unreadable maintenance-window settings defer automatic updates until the settings can be read again; manual updates are unchanged.
 

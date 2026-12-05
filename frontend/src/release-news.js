@@ -662,6 +662,7 @@ export const RELEASE_NEWS = [
     },
     { id: "2026-11-27-host-management-beta", items: [ "releaseNews.item.hostManagement" ] },
     { id: "2026-12-04-rollback-image-cleanup", items: [ "releaseNews.item.rollbackImageCleanup" ] },
+    { id: "2026-12-05-image-build-age", items: [ "releaseNews.item.imageBuildAge" ] },
 ];
 
 function currentReleaseNewsIds() {

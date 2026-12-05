@@ -1,6 +1,8 @@
 # Changelog Dockge Enhanced
 
-**2026-12-04 — Suppression des images de rollback et nettoyage d’Enhanced** — La suppression d’un rollback retire désormais l’ancienne image après confirmation et vérifie son absence. Un refus ou une erreur Docker est affiché et conserve l’entrée de rollback. Les images utilisées par des conteneurs, conservées par un autre service, réservées à la récupération ou exclues restent protégées. Le nettoyage quotidien des anciennes images d’Enhanced reste actif avec le nettoyage unifié, indépendamment de son délai général, avec un âge minimal de 48 heures et les mêmes exclusions.
+**2026-12-05 — Âge des images clarifié** — La liste des images indique explicitement l’âge depuis le build. Cette durée ne correspond ni au téléchargement, ni au déploiement, ni au début de la conservation pour rollback.
+
+**2026-12-05 — Suppression des images de rollback et nettoyage d’Enhanced** — La suppression d’un rollback retire désormais l’ancienne image après confirmation et vérifie son absence. Un refus ou une erreur Docker est affiché et conserve l’entrée de rollback. Les images utilisées par des conteneurs, conservées par un autre service, réservées à la récupération ou exclues restent protégées. Le nettoyage quotidien des anciennes images d’Enhanced reste actif avec le nettoyage unifié, indépendamment de son délai général, avec un âge minimal de 48 heures et les mêmes exclusions.
 
 **2026-12-04 — Reprise des mises à jour automatiques** — Un échec de notification ou d’écriture des réglages ne laisse plus les contrôles d’images bloqués en cours. Un créneau de maintenance illisible reporte les mises à jour automatiques jusqu’au rétablissement de sa lecture ; les mises à jour manuelles restent inchangées.
 

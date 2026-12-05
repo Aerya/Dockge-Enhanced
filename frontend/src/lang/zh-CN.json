@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.imageBuildAge": "镜像列表明确显示构建距今的时间，而非下载、部署或开始保留以供回滚以来的时间。",
     "watcher.rollback.deleteConfirm": "删除 {stack} 中 {image} 的旧镜像？此操作将移除此回滚选项。镜像的其他保护规则仍然有效。",
     "releaseNews.item.rollbackImageCleanup": "删除回滚时会在确认后真正删除旧镜像，并显示拒绝操作或错误。启用统一清理后，超过 48 小时的 Enhanced 镜像仍会每日清理。正在使用的镜像、其他回滚、恢复镜像和排除项仍受保护。",
     "releaseNews.item.manualUpdateQueue": "堆栈和服务的手动更新进入队列，终端显示等待提示。失败不会阻塞后续请求；重复请求被拒绝，权限会重新检查。重启会清空队列，已断开会话的等待请求会被取消。现有安全保护保持有效。",
@@ -2374,7 +2375,8 @@
     "dockerResources.images.dangling": "悬空",
     "dockerResources.images.cols.image": "镜像",
     "dockerResources.images.cols.size": "大小",
-    "dockerResources.images.cols.created": "构建时间",
+    "dockerResources.images.cols.created": "镜像构建距今",
+    "dockerResources.images.buildAgeHelp": "自镜像构建以来的时间，并非下载、部署或开始保留以供回滚以来的时间。",
     "dockerResources.images.cols.status": "使用情况",
     "dockerResources.images.cols.purgeState": "清理状态",
     "dockerResources.images.cols.containers": "容器",

@@ -65,11 +65,13 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
-- **Suppression des images de rollback et nettoyage d’Enhanced** — La suppression d’un rollback retire désormais l’ancienne image après confirmation et vérifie son absence. Un refus ou une erreur Docker est affiché et conserve l’entrée de rollback. Les images utilisées par des conteneurs, conservées par un autre service, réservées à la récupération ou exclues restent protégées. Le nettoyage quotidien des anciennes images d’Enhanced reste actif avec le nettoyage unifié, indépendamment de son délai général, avec un âge minimal de 48 heures et les mêmes exclusions.
+**Âge des images clarifié :** La liste des images indique explicitement l’âge depuis le build. Cette durée ne correspond ni au téléchargement, ni au déploiement, ni au début de la conservation pour rollback.
+
+**Suppression des images de rollback et nettoyage d’Enhanced** — La suppression d’un rollback retire désormais l’ancienne image après confirmation et vérifie son absence. Un refus ou une erreur Docker est affiché et conserve l’entrée de rollback. Les images utilisées par des conteneurs, conservées par un autre service, réservées à la récupération ou exclues restent protégées. Le nettoyage quotidien des anciennes images d’Enhanced reste actif avec le nettoyage unifié, indépendamment de son délai général, avec un âge minimal de 48 heures et les mêmes exclusions.
 
 **Reprise des mises à jour automatiques** — Un échec de notification ou d’écriture des réglages ne laisse plus les contrôles d’images bloqués en cours. Un créneau de maintenance illisible reporte les mises à jour automatiques jusqu’au rétablissement de sa lecture ; les mises à jour manuelles restent inchangées.
 
-- **Purge automatique des images rétablie** — La purge planifiée des images orphelines et inutilisées ne se bloque plus sur sa propre réservation Docker. Les mises à jour concurrentes et les autres contrôles de sécurité continuent de reporter le nettoyage. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
+**Purge automatique des images rétablie** — La purge planifiée des images orphelines et inutilisées ne se bloque plus sur sa propre réservation Docker. Les mises à jour concurrentes et les autres contrôles de sécurité continuent de reporter le nettoyage. [#742](https://github.com/Aerya/Dockge-Enhanced/issues/742).
 
 **Mises à jour manuelles en file d’attente :** Les mises à jour manuelles des stacks et services s’exécutent dans l’ordre d’arrivée sur chaque instance, y compris pour plusieurs services d’une même stack. Le terminal indique l’attente ; les doublons sont refusés et un échec libère la place suivante. La session et les droits sont revérifiés avant une demande différée. La file reste en mémoire : un redémarrage la vide et une session déconnectée annule ses demandes en attente. Les blocages de sécurité existants restent actifs.
 
@@ -740,7 +742,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Ressources Docker
 - **Cartographie Docker** — `/topology` · TCP/UDP Collecte facultative par instance, réservée aux administrateurs. Débits approximatifs calculés depuis les compteurs Docker ; espaces réseau partagés/host indisponibles. Historique limité à 30 échantillons en mémoire. Les détails hôte nécessitent un espace réseau Linux natif identifié et un socket Docker local ; outils ou permissions manquants restent signalés. Aucun test actif, changement de privilèges ou configuration VPN. Les interfaces WireGuard ne prouvent pas la santé des tunnels.
-- Images, volumes, réseaux et conteneurs non gérés, avec recherche
+- Images, volumes, réseaux et conteneurs non gérés, avec recherche — Âge depuis le build.
 - Gestion des réseaux `bridge`, `macvlan` et `ipvlan`
 - Nettoyage manuel et automatique unifié des images, réseaux, volumes et caches de build, avec aperçus, exclusions et historique
 - Bilans de nettoyage Discord/Apprise compacts et traduits, avec nom d’instance et détails complets conservés dans l’historique

@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.imageBuildAge": "Die Image-Liste bezeichnet das Alter seit dem Build ausdrücklich. Es entspricht weder dem Download noch der Bereitstellung oder dem Beginn der Rollback-Aufbewahrung.",
     "watcher.rollback.deleteConfirm": "Altes Image für {image} in {stack} löschen? Dadurch entfällt diese Rollback-Option. Unabhängige Schutzregeln für das Image gelten weiterhin.",
     "releaseNews.item.rollbackImageCleanup": "Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image. Ablehnungen und Fehler bleiben sichtbar. Die tägliche Bereinigung von Enhanced-Images ab 48 Stunden funktioniert auch mit vereinheitlichter Bereinigung. Verwendete Images, andere Rollbacks, Wiederherstellungsimages und Ausschlüsse bleiben geschützt.",
     "releaseNews.item.manualUpdateQueue": "Manuelle Stack- und Dienstupdates werden mit einem Hinweis im Terminal eingereiht. Fehler blockieren Folgeanfragen nicht; doppelte Anfragen werden abgewiesen und Berechtigungen erneut geprüft. Ein Neustart leert die Warteschlange; wartende Anfragen getrennter Sitzungen werden storniert. Bestehende Schutzmaßnahmen bleiben aktiv.",
@@ -2460,7 +2461,8 @@
     "dockerResources.images.dangling": "dangling",
     "dockerResources.images.cols.image": "Image",
     "dockerResources.images.cols.size": "Größe",
-    "dockerResources.images.cols.created": "Erstellt",
+    "dockerResources.images.cols.created": "Alter seit dem Image-Build",
+    "dockerResources.images.buildAgeHelp": "Alter seit dem Erstellen des Images, nicht seit Download, Bereitstellung oder Aufbewahrung für Rollback.",
     "dockerResources.images.cols.status": "Nutzung",
     "dockerResources.images.cols.purgeState": "Bereinigungsstatus",
     "dockerResources.images.cols.containers": "Container",
