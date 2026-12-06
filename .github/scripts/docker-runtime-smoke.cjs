@@ -17,6 +17,10 @@ async function main() {
     if (process.argv.includes("--runtime-only")) return;
 
     const requireApp = createRequire("/app/package.json");
+    for (const name of [ "tar", "tar-v8", "node-gyp" ]) {
+        assert.throws(() => requireApp.resolve(name), { code: "MODULE_NOT_FOUND" });
+    }
+    console.log("Native archive build dependencies: absent from runtime");
     const sdk = requireApp("@1password/sdk");
     assert.equal(typeof sdk.createClient, "function");
     const fixtureSecrets = [{ name: "SMOKE_SECRET", value: "fixture-value", concealed: false }];

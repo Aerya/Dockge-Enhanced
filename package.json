@@ -55,13 +55,14 @@
         "ts-command-line-args": "~2.5.1",
         "tsx": "~4.23.15",
         "type-fest": "~6.0.3",
-        "yaml": "~2.9.1"
+        "yaml": "~2.9.1",
+        "tar": "file:extra/tar-stream-compat"
     },
     "overrides": {
         "form-data": "^4.0.4",
         "lodash": "^4.18.1",
         "proxy-addr": "^2.0.8",
-        "tar": "^7.5.21",
+        "tar": "$tar",
         "@tootallnate/once": "^2.0.1",
         "minimatch@^10.0.0": "^11.0.1",
         "redbean-node": {
@@ -70,7 +71,11 @@
         "unplugin-vue-components": {
             "minimatch": "^11.0.1"
         },
-        "ws": "^8.23.1"
+        "ws": "^8.23.1",
+        "@louislam/sqlite3": {
+            "@mapbox/node-pre-gyp": "^2.0.3",
+            "node-gyp": "^12.4.0"
+        }
     },
     "devDependencies": {
         "@actions/github": "^9.1.1",

@@ -78,7 +78,7 @@ jobs:
         if: github.event_name == 'pull_request' && steps.docs.outputs.docs_only != 'true'
         run: python3 .github/scripts/trivy_compare.py trivy-base.json trivy-head.json
 
-      - name: Tester les exceptions temporaires de compilation
+      - name: Tester le contrôle strict de sécurité
         run: python3 -m unittest discover -s .github/scripts -p build_security_gate_test.py
 
       - name: Refuser le passif HIGH/CRITICAL sur main
