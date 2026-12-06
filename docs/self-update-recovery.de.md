@@ -54,3 +54,13 @@ Löschen Sie `recovery-image.yaml` anschließend nicht: Docker speichert den Pfa
 
 Ohne Compose-Metadaten (etwa Unraid-Template oder anderes Verwaltungswerkzeug) aktualisieren Sie mit dem ursprünglichen Werkzeug auf das offizielle Image `:latest`. Behalten Sie alle Einstellungen, Ports, Netzwerke und Einbindungen. Wenden Sie diese Compose-Befehle nicht auf andere Installationsarten an. Erstellen Sie bei Bedarf ein Issue mit Fehler und Installationsart, ohne Geheimnisse. Eigene Images müssen #607 enthalten; die Zielauswahl dieser Meldung erfasst sie nicht automatisch.
 
+
+## Synology-Kompatibilitätsmodus
+
+Verwendet json-file mit Rotation (3 Dateien mit je 10 MB) für Dockge-Enhanced und seinen Updater bei folgenden Updates und Wiederherstellungen. Unabhängig vom Energiesparmodus der Überwachung. Ändert weder den Docker-Daemon noch andere Stacks.
+
+Der aktuelle Treiber ändert sich nicht sofort: Der Container muss neu erstellt werden. Beim ersten Stoppen wird noch der alte Treiber verwendet; bei blockiertem Docker kann eine manuelle Wiederherstellung nötig sein. Beim Deaktivieren bleibt der aktuelle Container unverändert; das nächste Update verwendet die Protokollkonfiguration der ursprünglichen Compose-Datei. Protokolle bleiben in Dockge verfügbar; die Anzeige in Container Manager kann abweichen.
+
+Docker-Aufrufe des Updaters haben Zeitlimits, einschließlich Inspektionen und API-Wiederherstellung. Dies entsperrt keinen bereits blockierten Daemon und schützt nicht vor anderen Containern mit db. Standardmäßig deaktiviert; die Aktivierung ersetzt bei der nächsten Neuerstellung auch einen benutzerdefinierten Dockge-Protokolltreiber.
+
+[Docker: json-file](https://docs.docker.com/engine/logging/drivers/json-file/)

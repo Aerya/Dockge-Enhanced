@@ -66,6 +66,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 **Native build dependency security** — SQLite uses updated native installers, removing `glob` 7. A local stream adapter lets these installers use `tar` 8.1.3, which retains responsibility for archive parsing and security checks. The temporary `tar` 7 build exception is removed; the adapter link, archive engine and `node-gyp` are removed from runtime dependencies after compilation.
 
+**Synology compatibility mode** — Uses json-file with rotation (3 files of 10 MB) for Dockge-Enhanced and its updater on subsequent updates and recoveries. Independent of monitoring low-power mode. Does not change the Docker daemon or other stacks. Updater Docker calls have deadlines, including inspections and API recovery. This protection cannot unlock an already frozen daemon or protect against other containers still using db. The setting is off by default; enabling it also replaces any custom Dockge logging driver on the next recreation.
+
 **Network map control availability** — Collection checkboxes stay disabled until both the connection and collector configuration are confirmed. A disconnect or failed request locks them; a late response cannot unlock them. Messages distinguish a disconnected instance, an availability check and an unconfigured collector. A collector runs locally on each host and its installation remains separate from updating Dockge; monitoring can then be controlled from a linked instance.
 
 **Clearer operation conflicts** — Stack conflict messages follow the interface language and identify the active operation and elapsed time. Queue, cleanup and recovery blockers are also translated.
@@ -697,6 +699,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Updates & ImageWatcher
 
+- Synology compatibility mode : json-file (3 × 10 MB). [Synology compatibility mode](docs/self-update-recovery.md)
 - Per-instance manual update queue with terminal progress, duplicate rejection and existing protections preserved.
 - Optional manual stack update workflows: container hooks, ordered service groups, readiness and failure journals. [→](docs/update-workflows.md).
 

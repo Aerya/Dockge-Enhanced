@@ -375,3 +375,60 @@ test("snapshot recovery accepts Docker HTTP 304 only for an already stopped cont
         await new Promise(resolve => server.close(resolve));
     }
 });
+
+test("Synology Compose updates and rollbacks replace the complete logging mapping", () => {
+    const work = path.join(root, "synology"); fs.mkdirSync(work, { recursive: true });
+    const file = path.join(work, "compose.yml"); fs.writeFileSync(file, "services: {}\n");
+    process.env.SELF_UPDATE_COMPOSE_DIR = work;
+    const plan = { id: "e".repeat(32), synologyCompatibility: true, compose: { workingDir: work, configFiles: [file], project: "test", service: "dockge" } };
+    for (const image of [ "dockge-enhanced:test-v2", `sha256:${"a".repeat(64)}` ]) {
+        const override = sidecar.composeUpdate(plan, image, { docker: () => "" });
+        const text = fs.readFileSync(override, "utf8");
+        assert.match(text, /logging: !override\n      driver: json-file/);
+        assert.match(text, /max-size: "10m"/);
+        assert.match(text, /max-file: "3"/);
+        assert.ok(text.includes(JSON.stringify(image)));
+    }
+});
+
+test("Synology snapshot recovery changes only logging and never mutates the snapshot", async () => {
+    const recovery = { targetContainerName: "dockge", config: { Env: ["TEST=yes"] }, hostConfig: { LogConfig: { Type: "db", Config: { custom: "old" } }, Binds: ["/host:/data"], Memory: 123 }, endpointsConfig: { test: {} } };
+    for (const enabled of [false, true]) {
+        let create;
+        await sidecar.snapshotCreate(recovery, null, "sha256:old", { synologyCompatibility: enabled, dockerApi: async (method, url, body) => {
+            if (url.startsWith("/containers/create")) { create = JSON.parse(body); return JSON.stringify({ Id: "new" }); }
+            return "";
+        } });
+        assert.deepEqual(create.HostConfig.LogConfig, enabled ? { Type: "json-file", Config: { "max-size": "10m", "max-file": "3" } } : recovery.hostConfig.LogConfig);
+        assert.deepEqual(create.HostConfig.Binds, recovery.hostConfig.Binds);
+        assert.equal(create.HostConfig.Memory, 123);
+        assert.deepEqual(create.NetworkingConfig.EndpointsConfig, recovery.endpointsConfig);
+        assert.equal(recovery.hostConfig.LogConfig.Type, "db");
+    }
+});
+
+test("Docker API deadline aborts a daemon that never completes its response", async () => {
+    const http = require("node:http");
+    const oldHost = process.env.DOCKER_HOST;
+    const oldTls = process.env.DOCKER_TLS_VERIFY;
+    const server = http.createServer((req, res) => { res.writeHead(200); res.write("partial"); });
+    await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+    process.env.DOCKER_HOST = `tcp://127.0.0.1:${server.address().port}`;
+    delete process.env.DOCKER_TLS_VERIFY;
+    try {
+        await assert.rejects(sidecar.dockerApi("GET", "/blocked", undefined, { timeoutMs: 40 }), /timed out|aborted/);
+    } finally {
+        if (oldHost === undefined) delete process.env.DOCKER_HOST; else process.env.DOCKER_HOST = oldHost;
+        if (oldTls === undefined) delete process.env.DOCKER_TLS_VERIFY; else process.env.DOCKER_TLS_VERIFY = oldTls;
+        server.closeAllConnections();
+        await new Promise(resolve => server.close(resolve));
+    }
+});
+
+test("readiness inspection never exceeds its remaining deadline", () => {
+    const time = clock();
+    assert.equal(sidecar.waitReady("dockge", { ...time, timeoutMs: 100, pollMs: 100, docker: (args, options) => {
+        assert.equal(options.timeout, 100);
+        throw new Error("daemon blocked");
+    } }), false);
+});

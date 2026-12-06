@@ -83,3 +83,10 @@ test("manual or immediate self-update settings do not delay automatic images", (
     assert.equal(automaticImageUpdatesMayRun(manual, new Date("2026-08-31T06:00:00")), true);
     assert.equal(automaticImageUpdatesMayRun(immediate, new Date("2026-08-31T06:00:00")), true);
 });
+
+test("Synology compatibility is opt-in and accepts only a boolean", () => {
+    for (const value of [ undefined, false, "true", 1, {}]) {
+        assert.equal(normalizeSelfUpdateSettings({ synologyCompatibility: value }).synologyCompatibility, false);
+    }
+    assert.equal(normalizeSelfUpdateSettings({ synologyCompatibility: true }).synologyCompatibility, true);
+});

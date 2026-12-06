@@ -3347,5 +3347,9 @@
     "Another Docker update is active; retry later": "Another Docker update is active; retry later",
     "Self-update is active; retry later": "Dockge-Enhanced self-update is active; retry later",
     "Another operation is already running, please try again later.": "Another terminal operation is already running; retry when it finishes",
-    "releaseNews.item.stackOperationFeedback": "Stack conflict messages follow the interface language and identify the active operation and elapsed time. Queue, cleanup and recovery blockers are also translated."
+    "releaseNews.item.stackOperationFeedback": "Stack conflict messages follow the interface language and identify the active operation and elapsed time. Queue, cleanup and recovery blockers are also translated.",
+    "updates.self.synologyCompatibility": "Synology compatibility mode",
+    "updates.self.synologyCompatibilityHelp": "Uses json-file with rotation (3 files of 10 MB) for Dockge-Enhanced and its updater on subsequent updates and recoveries. Independent of monitoring low-power mode. Does not change the Docker daemon or other stacks.",
+    "updates.self.synologyCompatibilityWarning": "The current driver does not change immediately: the container must be recreated. Its first stop still uses the old driver and may require manual recovery if Docker is already stuck. Disabling this option leaves the current container unchanged; the next update uses the original Compose logging configuration. Logs remain accessible in Dockge; their display in Container Manager may differ.",
+    "releaseNews.item.synologyCompatibility": "Synology compatibility mode : Uses json-file with rotation (3 files of 10 MB) for Dockge-Enhanced and its updater on subsequent updates and recoveries. Independent of monitoring low-power mode. Does not change the Docker daemon or other stacks."
 }

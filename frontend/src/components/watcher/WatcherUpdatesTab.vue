@@ -13,6 +13,13 @@
                 <option value="sidecar">{{ $t("updates.self.sidecar") }}</option>
             </select>
 
+            <div class="form-check form-switch mt-3">
+                <input id="self-update-synology" v-model="settings.synologyCompatibility" class="form-check-input" type="checkbox" :disabled="operationExecuting" aria-describedby="self-update-synology-help" @change="save">
+                <label class="form-check-label" for="self-update-synology">{{ $t("updates.self.synologyCompatibility") }}</label>
+            </div>
+            <p id="self-update-synology-help" class="form-text">{{ $t("updates.self.synologyCompatibilityHelp") }}</p>
+            <p v-if="settings.synologyCompatibility" class="alert alert-warning py-2">{{ $t("updates.self.synologyCompatibilityWarning") }}</p>
+
             <label class="form-label mt-3" for="self-update-backup">{{ $t("updates.self.backupPolicy") }}</label>
             <select id="self-update-backup" v-model="settings.backupProvider" class="form-select" :disabled="operationExecuting" @change="changeBackupProvider">
                 <option value="restic">{{ $t("updates.self.backupRestic") }}</option>
@@ -223,6 +230,7 @@ interface HostStats {
 
 const { t } = useI18n();
 const settings = ref({ mode: "manual",
+    synologyCompatibility: false,
     backupProvider: "restic",
     zerobyteJobId: "",
     zerobyteDataPath: "",

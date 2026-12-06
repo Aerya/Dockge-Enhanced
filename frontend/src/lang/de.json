@@ -3347,5 +3347,9 @@
     "Another Docker update is active; retry later": "Auf dieser Instanz läuft ein anderes Docker-Update. Bitte danach erneut versuchen.",
     "Self-update is active; retry later": "Dockge-Enhanced aktualisiert sich gerade. Bitte danach erneut versuchen.",
     "Another operation is already running, please try again later.": "In diesem Terminal läuft bereits ein Vorgang. Bitte danach erneut versuchen.",
-    "releaseNews.item.stackOperationFeedback": "Konfliktmeldungen folgen der Oberflächensprache und zeigen den aktiven Stack-Vorgang samt Laufzeit. Warteschlangen-, Bereinigungs- und Wiederherstellungsblockaden sind ebenfalls übersetzt."
+    "releaseNews.item.stackOperationFeedback": "Konfliktmeldungen folgen der Oberflächensprache und zeigen den aktiven Stack-Vorgang samt Laufzeit. Warteschlangen-, Bereinigungs- und Wiederherstellungsblockaden sind ebenfalls übersetzt.",
+    "updates.self.synologyCompatibility": "Synology-Kompatibilitätsmodus",
+    "updates.self.synologyCompatibilityHelp": "Verwendet json-file mit Rotation (3 Dateien mit je 10 MB) für Dockge-Enhanced und seinen Updater bei folgenden Updates und Wiederherstellungen. Unabhängig vom Energiesparmodus der Überwachung. Ändert weder den Docker-Daemon noch andere Stacks.",
+    "updates.self.synologyCompatibilityWarning": "Der aktuelle Treiber ändert sich nicht sofort: Der Container muss neu erstellt werden. Beim ersten Stoppen wird noch der alte Treiber verwendet; bei blockiertem Docker kann eine manuelle Wiederherstellung nötig sein. Beim Deaktivieren bleibt der aktuelle Container unverändert; das nächste Update verwendet die Protokollkonfiguration der ursprünglichen Compose-Datei. Protokolle bleiben in Dockge verfügbar; die Anzeige in Container Manager kann abweichen.",
+    "releaseNews.item.synologyCompatibility": "Synology-Kompatibilitätsmodus : Verwendet json-file mit Rotation (3 Dateien mit je 10 MB) für Dockge-Enhanced und seinen Updater bei folgenden Updates und Wiederherstellungen. Unabhängig vom Energiesparmodus der Überwachung. Ändert weder den Docker-Daemon noch andere Stacks."
 }

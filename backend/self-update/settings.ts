@@ -13,6 +13,7 @@ export interface AutomaticImageUpdateWindow {
 
 export const DEFAULT_SELF_UPDATE_SETTINGS: SelfUpdateSettings = {
     mode: "manual",
+    synologyCompatibility: false,
     backupProvider: "restic",
     zerobyteJobId: "",
     zerobyteDataPath: "",
@@ -34,6 +35,7 @@ export function normalizeSelfUpdateSettings(value: unknown): SelfUpdateSettings 
     const days = selectedDays.length > 0 ? selectedDays : [ ...DEFAULT_SELF_UPDATE_SETTINGS.schedule.days ];
 
     return {
+        synologyCompatibility: raw.synologyCompatibility === true,
         mode: raw.mode === "sidecar" || raw.mode === "agent" ? raw.mode : "manual",
         backupProvider: raw.backupProvider === "zerobyte" || raw.backupProvider === "external" ? raw.backupProvider : "restic",
         zerobyteJobId: typeof raw.zerobyteJobId === "string" && /^[a-zA-Z0-9_-]{1,128}$/.test(raw.zerobyteJobId) ? raw.zerobyteJobId : "",
