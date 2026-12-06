@@ -65,6 +65,10 @@ jobs:
         if: steps.docs.outputs.docs_only != 'true'
         run: npm ci
 
+      - name: Tester l’adaptateur des archives de compilation
+        if: steps.docs.outputs.docs_only != 'true'
+        run: node --test extra/tar-stream-compat/index.test.cjs
+
       - name: Tests des gestionnaires de secrets
         if: steps.docs.outputs.docs_only != 'true'
         run: |

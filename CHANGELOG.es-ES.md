@@ -1,6 +1,6 @@
 # Changelog de Dockge Enhanced
 
-**2026-12-06 — Dependencias de compilación nativa** — SQLite utiliza instaladores nativos actualizados (`@mapbox/node-pre-gyp` 2 y `node-gyp` 12), eliminando la dependencia antigua `glob` 7. Esto no corrige las vulnerabilidades de `tar` 7 durante la compilación; `tar` sigue excluido de las imágenes de ejecución.
+**2026-12-06 — Seguridad de las dependencias de compilación nativa** — SQLite utiliza instaladores nativos actualizados que eliminan `glob` 7. Un adaptador local de flujos permite usar `tar` 8.1.3, que sigue encargándose de leer los archivos y aplicar los controles de seguridad. Se elimina la excepción temporal de compilación para `tar` 7; el enlace al adaptador, el motor de archivos y `node-gyp` se retiran de las dependencias de ejecución tras compilar.
 
 **2026-12-06 — Disponibilidad de los controles del mapa** — Las casillas de recopilación permanecen desactivadas hasta confirmar la conexión y la configuración del recopilador. Una desconexión o solicitud fallida las bloquea; una respuesta tardía no las reactiva. Los mensajes distinguen instancia desconectada, comprobación en curso y recopilador sin configurar. Cada host necesita un recopilador local, instalado por separado de la actualización de Dockge; el seguimiento puede controlarse después desde una instancia vinculada.
 

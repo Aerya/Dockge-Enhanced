@@ -64,7 +64,7 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
-**Abhängigkeiten für native Builds** — SQLite verwendet aktualisierte native Installer (`@mapbox/node-pre-gyp` 2 und `node-gyp` 12), wodurch die alte Abhängigkeit `glob` 7 entfällt. Dies behebt nicht die Schwachstellen von `tar` 7 während der Kompilierung; `tar` bleibt aus den Laufzeit-Images ausgeschlossen.
+**Sicherheit der nativen Build-Abhängigkeiten** — SQLite verwendet aktualisierte native Installer ohne `glob` 7. Ein lokaler Stream-Adapter ermöglicht diesen Installern die Nutzung von `tar` 8.1.3; das Lesen der Archive und die Sicherheitsprüfungen bleiben bei `tar`. Die temporäre Build-Ausnahme für `tar` 7 entfällt; der Adapter-Link, die Archivbibliothek und `node-gyp` werden nach der Kompilierung aus den Laufzeitabhängigkeiten entfernt.
 
 **Verfügbarkeit der Kartensteuerung** — Die Erfassung bleibt gesperrt, bis Verbindung und Collector-Konfiguration bestätigt sind. Eine Trennung oder fehlgeschlagene Anfrage sperrt die Kontrollkästchen; verspätete Antworten aktivieren sie nicht wieder. Meldungen unterscheiden getrennte Instanzen, laufende Prüfungen und nicht konfigurierte Collectors. Ein Collector läuft lokal auf jedem Host und wird getrennt vom Dockge-Update installiert; die Erfassung kann danach über eine verbundene Instanz gesteuert werden.
 

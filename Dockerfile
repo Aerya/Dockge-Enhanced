@@ -28,6 +28,7 @@ RUN apk add --no-cache python3 make g++
 
 # Toutes les dépendances (dev incluses pour le build frontend)
 COPY package*.json ./
+COPY extra/tar-stream-compat/ ./extra/tar-stream-compat/
 # Installation strictement reproductible depuis le verrou audité
 RUN npm ci
 
@@ -36,11 +37,11 @@ COPY . .
 RUN npm run build:frontend
 
 # Suppression des devDependencies — les modules natifs restent compilés
-# tar 8 changes the extraction API used by native build tools. The source
-# exception expires on 2026-12-18; runtime images must never contain tar.
+# Native installers use the local stream adapter backed by tar 8.
+# Neither the adapter link nor its archive engine belongs in runtime images.
 RUN npm prune --omit=dev \
-    && rm -rf node_modules/tar node_modules/node-gyp \
-    && test -z "$(find node_modules -path '*/tar/package.json' -print -quit)" \
+    && rm -rf node_modules/tar node_modules/tar-v8 node_modules/node-gyp \
+    && test -z "$(find node_modules \( -path '*/tar/package.json' -o -path '*/tar-v8/package.json' \) -print -quit)" \
     && node -e "require('@louislam/sqlite3')"
 
 # ─── Stage 2 : image de production ───────────────────────────────

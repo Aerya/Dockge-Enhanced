@@ -65,7 +65,7 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
-**Dépendances de compilation native** — SQLite utilise des installateurs natifs actualisés (`@mapbox/node-pre-gyp` 2 et `node-gyp` 12), ce qui retire la dépendance ancienne `glob` 7. Cela ne corrige pas les vulnérabilités de `tar` 7 pendant la compilation ; `tar` reste exclu des images exécutées.
+**Sécurité des dépendances de compilation native** — SQLite utilise des installateurs natifs actualisés, ce qui retire `glob` 7. Un adaptateur local de flux permet à ces installateurs d’utiliser `tar` 8.1.3, qui reste responsable de la lecture des archives et des contrôles de sécurité. L’exception temporaire de compilation pour `tar` 7 est supprimée ; le lien vers l’adaptateur, le moteur d’archives et `node-gyp` sont retirés des dépendances exécutées après compilation.
 
 **Disponibilité des commandes de cartographie** — Les cases de collecte restent désactivées tant que la connexion et la configuration du collecteur ne sont pas confirmées. Une déconnexion ou une requête échouée les verrouille ; une réponse tardive ne les réactive pas. Les messages distinguent instance déconnectée, vérification en cours et collecteur non configuré. Le collecteur est local à chaque hôte et son installation reste séparée de la mise à jour de Dockge ; l’activation peut ensuite être pilotée depuis une instance liée.
 
