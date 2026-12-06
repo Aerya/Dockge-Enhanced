@@ -134,3 +134,50 @@ test('collector availability messages exist in all supported locales', () => {
         for (const key of ['offline','checking','disabled']) assert.ok(entries.networkMap[key]?.trim(),locale+':'+key);
     }
 });
+
+test('installer requires an online supported administrator instance and explicit consent', async () => {
+    const c = connectionsContext();
+    c.apply(collectorState({ enabled: false, installation: { phase: 'idle' } }));
+    assert.equal(c.canInstall, true);
+    let calls = 0;
+    c.request = async (event, options) => {
+        calls++;
+        assert.equal(event, 'topology:connections:install');
+        assert.equal(options.confirmed, true);
+        assert.equal(c.endpoint, 'remote');
+        return {ok: true, installation: {phase:'preparing'}};
+    };
+    await c.installCollector(); assert.equal(calls, 0);
+    c.installAccepted = true;
+    c.$root.agentStatusList.remote = 'offline';
+    await c.installCollector(); assert.equal(calls, 0);
+    c.$root.agentStatusList.remote = 'online';
+    c.$root.userAccess.role = 'restricted';
+    await c.installCollector(); assert.equal(calls, 0);
+    c.$root.userAccess.role = 'admin';
+    await c.installCollector(); assert.equal(calls, 1);
+    assert.equal(c.canInstall, false);
+    assert.equal(c.canConfigure, false);
+    c.apply(collectorState({settings:{enabled:false,includeGluetun:false},installation:{phase:'ready'}}));
+    assert.equal(c.canConfigure, true);
+    assert.equal(c.collectionEnabled, false);
+});
+test('installer does not accept a reply from an instance disconnected during installation', async () => {
+    const c = connectionsContext();
+    c.apply(collectorState({enabled:false,installation:{phase:'idle'}}));
+    c.installAccepted = true;
+    let release;
+    c.request = () => new Promise(resolve => { release = resolve; });
+    const pending = c.installCollector();
+    c.invalidateAvailability();
+    release({ok:true,installation:{phase:'ready'}});
+    await pending;
+    assert.equal(c.installation, null);
+    assert.equal(c.canInstall, false);
+    assert.equal(c.canConfigure, false);
+});
+test('older agents never expose an unsupported installation action', () => {
+    const c = connectionsContext();
+    c.apply(collectorState({enabled:false}));
+    assert.equal(c.canInstall, false);
+});

@@ -180,7 +180,7 @@ test("topology endpoint rejects anonymous, restricted and revoked accounts befor
     const agent = new AgentSocket();
     const socket = { userID: 0 } as DockgeSocket;
     new TopologySocketHandler().create(socket, {} as DockgeServer, agent);
-    for (const event of [ "topology:get", "topology:connections", "topology:connections:settings" ]) {
+    for (const event of [ "topology:get", "topology:connections", "topology:connections:settings", "topology:connections:install" ]) {
         role = "restricted";
         socket.userID = 0;
         const call = () => new Promise<{
@@ -191,5 +191,16 @@ test("topology endpoint rejects anonymous, restricted and revoked accounts befor
         assert.equal((await call()).ok, false);
         role = "revoked";
         assert.equal((await call()).ok, false);
+    }
+});
+
+test("collector installation requires explicit confirmation even for a federated administrator", async (t) => {
+    t.mock.method(R, "findOne", async () => ({ role: "admin" }));
+    const agent = new AgentSocket();
+    new TopologySocketHandler().create({ userID: 1,
+        federationAuthenticated: true } as DockgeSocket, {} as DockgeServer, agent);
+    for (const options of [ undefined, {}, { confirmed: false }, { confirmed: "true" }]) {
+        const result = await new Promise<{ ok: boolean }>(resolve => agent.call("topology:connections:install", options, resolve));
+        assert.equal(result.ok, false);
     }
 });

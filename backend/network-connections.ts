@@ -1,3 +1,4 @@
+import { managedMapRequest } from "./network-map-transport";
 import { readFile } from "node:fs/promises";
 import { promisify } from "node:util";
 import { execFile } from "./buffered-process";
@@ -51,10 +52,16 @@ export async function connectionTargets(snapshot: TopologySnapshot, run: Connect
 }
 
 /** Enabled only by explicit server configuration and requested by an authenticated administrator. */
-export async function collectConnections(snapshot: TopologySnapshot, includeGluetun: boolean, inspectRun: ConnectionsRun = inspect) {
+export async function collectConnections(snapshot: TopologySnapshot, includeGluetun: boolean, inspectRun: ConnectionsRun = inspect, managedDataDir?: string) {
     const url = process.env.DOCKGE_NETWORK_MAP_URL;
     const tokenFile = process.env.DOCKGE_NETWORK_MAP_TOKEN_FILE;
     if (!url || !tokenFile) {
+        if (managedDataDir) {
+            const containers = await connectionTargets(snapshot, inspectRun);
+            return { enabled: true,
+                snapshot: await managedMapRequest(managedDataDir, { containers,
+                    includeGluetun }) };
+        }
         return { enabled: false };
     }
     const endpoint = new URL(url);
