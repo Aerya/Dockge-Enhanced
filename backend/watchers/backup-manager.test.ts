@@ -449,3 +449,34 @@ test("limite la rétention à l’identité stable de l’installation", () => {
         "--tag", "dockge-enhanced", "--prune",
     ]);
 });
+
+test("fresh recovery verification allows slow repositories but rejects invalid recovery data", async t => {
+    const manager = new BackupManager();
+    const dest = { label: "Local",
+        enabled: true,
+        type: "local" as const,
+        resticPassword: "fixture",
+        local: { path: "/fixture" } };
+    manager.settings.destinations = [ dest ];
+    const internals = manager as unknown as { resticDump: (...args: unknown[]) => Promise<string> };
+    let content = JSON.stringify({ id: "expected" });
+    const dump = t.mock.method(internals, "resticDump", async () => content);
+    const backup = { success: true,
+        duration: 0,
+        timestamp: new Date().toISOString(),
+        destinations: [{ label: "Local",
+            type: "local" as const,
+            success: true,
+            snapshotId: "a".repeat(64),
+            duration: 0 }] };
+    const verify = () => manager.verifyFreshBackup(backup, "/app/data/recovery.json", "expected");
+    assert.equal((await verify())[0].ok, true);
+    assert.equal(dump.mock.calls[0].arguments[3], 300_000);
+    for (content of [ "", "invalid json", JSON.stringify({ id: "wrong" }) ]) {
+        assert.equal((await verify())[0].ok, false);
+    }
+    dump.mock.mockImplementation(async () => {
+        throw new Error("Restic file verification timed out");
+    });
+    assert.equal((await verify())[0].ok, false);
+});

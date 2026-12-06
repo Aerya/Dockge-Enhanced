@@ -3242,7 +3242,7 @@ export class BackupManager {
             }
             try {
                 const safeId = assertSafeResticId(destResult.snapshotId);
-                const content = await this.resticDump(dest, safeId, expectedFilePath);
+                const content = await this.resticDump(dest, safeId, expectedFilePath, 5 * 60_000);
                 if (content.trim().length === 0) {
                     checks.push({ label: dest.label,
                         ok: false,
@@ -3298,6 +3298,11 @@ export class BackupManager {
                     ...repoEnv },
             });
             return stdout;
+        } catch (error) {
+            if ((error as { killed?: boolean }).killed) {
+                throw new Error(`Restic file verification timed out after ${timeoutMs / 1000} seconds; the snapshot could not be validated`, { cause: error });
+            }
+            throw error;
         } finally {
             if (tmpFile) {
                 await fs.unlink(tmpFile).catch(() => {});

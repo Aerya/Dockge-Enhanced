@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Restic verification on slow storage** — Recovery-file verification before a self-update allows up to five minutes instead of thirty seconds. A timeout is reported explicitly; an unreadable or invalid snapshot still blocks the update.
+
 **Central collector installation** — The "Install collector" button on each instance card creates and deploys the optional collector through Dockge, including on linked instances. Installation progress and failures are shown; collection can be enabled after the authenticated health check. Explicit confirmation covers read access to host /proc and SYS_PTRACE. No published port or Dockge recreation is needed. Automatic installation requires bind-mounted Dockge data; named volumes need manual setup. DB-IP Lite is downloaded locally; a failed download leaves the connection table usable without geolocation. [Guide](extra/network-map/README.md).
 
 **Native build dependency security** — SQLite uses updated native installers, removing `glob` 7. A local stream adapter lets these installers use `tar` 8.1.3, which retains responsibility for archive parsing and security checks. The temporary `tar` 7 build exception is removed; the adapter link, archive engine and `node-gyp` are removed from runtime dependencies after compilation.
