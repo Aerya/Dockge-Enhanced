@@ -72,6 +72,15 @@ function localizeMessage(message: string, translate: Translate, depth: number): 
 }
 
 function localizeKnownMessage(message: string, translate: Translate, depth: number): string {
+    const busy = /^Another operation is active on this stack; retry when it finishes \(operation: ([a-z-]+); elapsed: (\d+)s\)$/.exec(message);
+    if (busy) {
+        const key = `stackOperation.${busy[1]}`;
+        const label = translate(key);
+        return translate("stackOperation.busy", {
+            operation: label === key ? translate("stackOperation.other") : label,
+            seconds: Number(busy[2]),
+        });
+    }
     const exact = translate(message);
     if (exact !== message) {
         return exact;

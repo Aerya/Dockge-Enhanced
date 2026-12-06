@@ -44,7 +44,7 @@ export async function restartNetworkDependents(server: DockgeServer, stackName: 
         const stacks = await Promise.all([ ...new Set(preview.containers.map(row => row.stack!)) ].sort().map(name => dependencies.getStack(server, name)));
         const lock = async (index: number): Promise<string[]> => {
             if (index < stacks.length) {
-                return withStackMutation(stacks[index].operationProject, () => lock(index + 1));
+                return withStackMutation(stacks[index].operationProject, () => lock(index + 1), "network-restart");
             }
             const checked = await dependencies.preview(server, stackName);
             if (checked.token !== token) {

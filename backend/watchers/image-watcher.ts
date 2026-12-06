@@ -2459,7 +2459,7 @@ export class ImageWatcher {
         }
         try {
             return await withStackMutation(path.resolve(watched.workingDir ?? path.dirname(watched.composePath)),
-                () => this.performReservedAutoUpdate(status, watched, mode, respectPaused, onDeferred));
+                () => this.performReservedAutoUpdate(status, watched, mode, respectPaused, onDeferred), mode === "manual" ? "image-update" : "auto-update");
         } catch (error) {
             if (error instanceof Error && error.message.startsWith("Another operation is active on this stack")) {
                 onDeferred?.();
@@ -2954,7 +2954,7 @@ export class ImageWatcher {
         if (isDockgeEnhancedImage(entry.image)) {
             throw new Error(SELF_UPDATE_REQUIRED);
         }
-        return withStackMutation(path.resolve(entry.workingDir ?? path.dirname(entry.composePath)), () => this.performReservedRollback(key));
+        return withStackMutation(path.resolve(entry.workingDir ?? path.dirname(entry.composePath)), () => this.performReservedRollback(key), "rollback");
     }
 
     private async performReservedRollback(key: string): Promise<void> {

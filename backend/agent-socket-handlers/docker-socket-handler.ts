@@ -144,7 +144,7 @@ export class DockerSocketHandler extends AgentSocketHandler {
                         return true;
                     }
                     throw new Error("configTools.unavailable");
-                });
+                }, value.action === "restore" ? "restore" : "configuration");
                 callbackResult({ ok: true,
                     data }, callback);
             } catch (error) {

@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**更清晰的操作冲突提示** — 冲突消息使用界面语言，并显示堆栈当前操作及已运行时间。队列、清理和恢复的阻止消息也已翻译。
+
 **根据 Docker 限制显示 CPU/RAM 颜色** — Stack 和服务徽章使用 Docker 对运行中副本实际应用的硬限制之和：70% 为橙色，85% 为红色。CPU 数值仍以每核心 100% 显示，RAM 仍显示字节用量。如果任一运行中副本缺少已知限制，CPU 和 RAM 分别保留原有行为。旧版代理保持原有颜色，无需额外配置。 [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
 
 **Compose 替换中断后的恢复** — 自动更新在重新创建前仅清理属于目标 Dockge 服务且从未启动的 Compose 临时替换容器。快照回滚接受容器已停止时 Docker 返回的 HTTP 304。运行中的容器和数据卷保持不变。
@@ -790,7 +792,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - 独立的日间和夜间配色，包括 Dockge-Enhanced 原有主题
 - Catppuccin、Nord、Solarized、Dracula、Gruvbox、Tokyo Night 和 Rosé Pine 选项
 - 偏好保存在浏览器中，“自动”模式跟随系统
-- Enhanced 功能提供英语、法语、德语、西班牙语和简体中文版本；其他界面语言对这些功能回退为英语
+- Enhanced 功能提供英语、法语、德语、西班牙语和简体中文版本；其他界面语言对这些功能回退为英语；堆栈冲突显示当前操作及已运行时间
 
 ### 通知与访问
 - Discord 和 Apprise 通知，支持 EN / FR / ES / zh-CN

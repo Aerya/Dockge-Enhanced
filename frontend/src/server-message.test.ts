@@ -131,3 +131,41 @@ test("English covers fixed French errors and diagnostic fields from WebUI backen
     }
     assert.ok(checked > 50, "the audit must inspect real backend diagnostics");
 });
+
+for (const lang of [ "fr", "en", "de", "es", "zh-CN" ]) {
+    test(`${lang}: stack operation feedback translates the blocker and duration, including linked agents`, () => {
+        const dictionary = JSON.parse(readFileSync(new URL(`./lang/${lang}.json`, import.meta.url), "utf8"));
+        const i18n = createI18n({ legacy: false,
+            locale: lang,
+            messages: { [lang]: dictionary } });
+        const translate = (key: string, values: Record<string, string | number> = {}) => i18n.global.te(key) ? i18n.global.t(key, values) : key;
+        for (const key of Object.keys(dictionary).filter(key => key.startsWith("stackOperation.") && key !== "stackOperation.busy")) {
+            const code = key.slice("stackOperation.".length);
+            const message = `Another operation is active on this stack; retry when it finishes (operation: ${code}; elapsed: 42s)`;
+            const expected = translate("stackOperation.busy", { operation: translate(key),
+                seconds: 42 });
+            assert.equal(localizeServerMessage(message, translate), expected);
+            assert.equal(localizeServerResponse({ ok: false,
+                msg: message }, translate).msg, expected);
+            assert.equal(localizeServerMessage(`Error: ${message}`, translate), `Error: ${expected}`);
+        }
+        assert.equal(localizeServerMessage("Another operation is active on this stack; retry when it finishes (operation: future-action; elapsed: 0s)", translate),
+            translate("stackOperation.busy", { operation: translate("stackOperation.other"),
+                seconds: 0 }));
+        for (const message of [
+            "Another operation is active on this stack; retry when it finishes",
+            "Rolling update pending: waiting for connections or automatic recovery",
+            "Another operation is active or queued for this update; wait for it to finish",
+            "Manual update queue is full; retry later",
+            "Docker cleanup is active; retry later",
+            "Another Docker update is active; retry later",
+            "Self-update is active; retry later",
+            "Another operation is already running, please try again later.",
+        ]) {
+            assert.ok(dictionary[message]);
+            assert.equal(localizeServerMessage(message, translate), dictionary[message]);
+        }
+        const dockerOutput = "container log: Another operation is active on this stack; retry when it finishes (operation: update; elapsed: 42s)";
+        assert.equal(localizeServerMessage(dockerOutput, translate), dockerOutput);
+    });
+}

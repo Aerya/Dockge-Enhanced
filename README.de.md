@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Verständlichere Vorgangskonflikte** — Konfliktmeldungen folgen der Oberflächensprache und zeigen den aktiven Stack-Vorgang samt Laufzeit. Warteschlangen-, Bereinigungs- und Wiederherstellungsblockaden sind ebenfalls übersetzt.
+
 **CPU/RAM-Farben anhand der Docker-Limits** — Stack- und Dienst-Badges verwenden die Summe der von Docker angewendeten harten Limits laufender Replikate: Orange ab 70 %, Rot ab 85 %. CPU-Werte bleiben bei 100 % pro Kern, RAM in Bytes. CPU und RAM behalten unabhängig das bisherige Verhalten, wenn einem laufenden Replikat ein bekanntes Limit fehlt. Ältere Agenten behalten die bisherigen Farben. Keine zusätzliche Konfiguration. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
 
 **Wiederherstellung nach unterbrochenem Compose-Austausch** — Vor der Neuerstellung entfernt das Selbstupdate ausschließlich nie gestartete temporäre Compose-Ersatzcontainer des betroffenen Dockge-Dienstes. Die Snapshot-Wiederherstellung akzeptiert Docker HTTP 304, wenn der Container bereits gestoppt ist. Laufende Container und Volumes bleiben erhalten.
@@ -789,7 +791,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Getrennte Tag- und Nachtpaletten, einschließlich der ursprünglichen Dockge-Enhanced-Themes
 - Optionen Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night und Rosé Pine
 - Im Browser gespeicherte Einstellungen mit systemabhängigem Auto-Modus
-- Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch und vereinfachtem Chinesisch; andere Oberflächensprachen verwenden dafür Englisch
+- Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch und vereinfachtem Chinesisch; andere Oberflächensprachen verwenden dafür Englisch; Stack-Konflikte zeigen den aktiven Vorgang und seine Laufzeit
 
 ### Benachrichtigungen & Zugriff
 - Discord- und Apprise-Benachrichtigungen, lokalisiert in EN / FR / ES / zh-CN [→](docs/apprise-notifications.de.md).
