@@ -102,6 +102,9 @@ def check_readme(lang):
     months = [l for l in lat if l.startswith("### ")]
     if not months:
         err(path, "Latest updates has no month heading")
+    for line in lat:
+        if re.match(r"^[-*+] \*\*", line) or line.startswith("📌"):
+            err(path, "Latest updates entries must be bold paragraphs, not bullets or pins")
     # Feature catalogue: only category headings with bullet lists, nothing before the first category.
     cat = section(lines, catalogue)
     first = next((i for i, l in enumerate(cat) if l.startswith("### ")), None)
