@@ -2,6 +2,7 @@
     <div>
         <SchedulingTimezoneNotice />
         <BackupZerobyte />
+        <BackupPortabase />
         <BackupCoverage />
 
         <!-- ═══ DESTINATIONS ═══ -->
@@ -250,6 +251,7 @@ import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";
 import { initServerTz } from "../composables/useServerTz";
 import { BModal } from "bootstrap-vue-next";
 import BackupCoverage from "./backup/BackupCoverage.vue";
+import BackupPortabase from "./backup/BackupPortabase.vue";
 import BackupZerobyte from "./backup/BackupZerobyte.vue";
 import BackupDestinations from "./backup/BackupDestinations.vue";
 import BackupVolumes from "./backup/BackupVolumes.vue";

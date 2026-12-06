@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Datenbanksicherungen mit Portabase** — Optionale Verbindung zu einem vorhandenen Portabase-Server, ausdrückliche Zuordnung von Datenbanken zu Stacks, Sicherungsverlauf und manueller Start. Der optionale Update-Schutz wartet auf den Erfolg genau der neuen Sicherung vor Stack-, Service-, ImageWatcher- oder Automatisierungsupdates; Fehler, Zeitüberschreitung oder deaktivierte Verbindung blockieren das geschützte Update. Wiederherstellung erfolgt in Portabase. Jede Instanz separat konfigurieren. [Portabase](docs/portabase.de.md).
+
 **Schnellere Update-Prüfung und Aufbewahrung** — Die Docker-Speicherprüfung erlaubt fünf Minuten für langsame Engines, deaktiviert geerbte Protokollierung und Healthchecks und entfernt ihren eigenen Hilfscontainer bei Fehlern. Selbstupdates behalten die zwei neuesten geprüften Wiederherstellungs-Snapshots mit gezieltem Restic forget; das globale prune bleibt Teil der regulären Backup-Aufbewahrung, sodass nicht jedes Update das Repository neu packt.
 
 **Restic-Prüfung bei langsamem Speicher** — Die Prüfung der Wiederherstellungsdatei vor einem Selbstupdate hat fünf Minuten statt dreißig Sekunden Zeit. Eine Zeitüberschreitung wird ausdrücklich gemeldet; ein unlesbarer oder ungültiger Snapshot blockiert weiterhin das Update.
@@ -792,6 +794,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 - Unraid: [Installationsvorlage und Anleitung](extra/unraid/README.de.md), kein zusätzliches Compose-Plugin erforderlich.
 - Zerobyte: verwaltete Installation oder externe Verbindung
+- Portabase-Integration: Datenbanksicherungen, Stack-Zuordnung und optionaler Schutz vor Updates. [Portabase](docs/portabase.de.md).
 - PowerWatch und PowerWatch Hub: externe Beobachtung oder verwaltete Bereitstellung
 - PlugNPiN für Nginx Proxy Manager, Pi-hole und AdGuard Home
 - Dozzle
@@ -1250,6 +1253,7 @@ Kommerzielle Drittanbieter-Clients sind durch die Lizenz gestattet, dürfen jedo
 - [**Restic**](https://restic.net/) – verschlüsseltes Backup-Tool
 - [**Trivy**](https://github.com/aquasecurity/trivy) – Schwachstellenscanner
 - [**Zerobyte**](https://github.com/nicotsx/zerobyte) — Backup-Anwendung auf Basis von Restic, optional mit Enhanced verbunden oder von Enhanced bereitgestellt
+- [**Portabase**](https://github.com/Portabase/portabase) — Anwendung zur Datenbanksicherung und Wiederherstellung, optional mit Enhanced verbunden (Apache-2.0).
 
 ---
 

@@ -1,3 +1,4 @@
+import { createPortabaseRouter } from "../integrations/portabase-router";
 import { createZerobyteHookRouter } from "../integrations/zerobyte-workflows";
 import { createZerobyteRouter } from "../integrations/zerobyte-router";
 /**
@@ -72,6 +73,7 @@ export class WatcherRouter extends Router {
 
         // Optional integration, protected by the same HTTP authentication middleware.
         router.use("/zerobyte", createZerobyteRouter(server));
+        router.use("/portabase", createPortabaseRouter(server));
 
         // Isolated registry DNS fallback. Authenticated like all watcher routes.
 

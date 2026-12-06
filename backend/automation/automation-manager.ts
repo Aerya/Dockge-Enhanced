@@ -528,6 +528,7 @@ export class AutomationManager {
     private async runComposeAction(stack: Stack, action: Exclude<StackAutomationAction, "backup">): Promise<string> {
         if (action === "update" || action === "pull-recreate") {
             await stack.assertNoManualUpdateWorkflow();
+            await stack.preparePortabaseUpdate();
         }
         const outputs: string[] = [];
         const run = async (command: string, ...args: string[]) => {
