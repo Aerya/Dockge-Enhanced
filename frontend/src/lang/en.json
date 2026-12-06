@@ -2687,7 +2687,7 @@
     "updates.stage.verify-backup.title": "Verify snapshot",
     "updates.stage.verify-backup.description": "Reads the recovery file back from the freshly created snapshot.",
     "updates.stage.prune-backup.title": "Clean old update snapshots",
-    "updates.stage.prune-backup.description": "Keeps the 2 latest self-update snapshots and runs Restic forget/prune when needed.",
+    "updates.stage.prune-backup.description": "Keeps the 2 latest self-update snapshots with Restic forget. Repository-wide prune runs during regular backup retention.",
     "updates.stage.prepare-updater.title": "Prepare updater",
     "updates.stage.prepare-updater.description": "Signs the plan, prepares shared state, then downloads and launches the isolated updater sidecar.",
     "updates.stage.pull-target.title": "Download target image",

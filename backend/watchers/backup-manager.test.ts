@@ -480,3 +480,36 @@ test("fresh recovery verification allows slow repositories but rejects invalid r
     });
     assert.equal((await verify())[0].ok, false);
 });
+
+test("self-update retention forgets only expired snapshots without repository-wide prune", async () => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), "dockge-retention-"));
+    const manager = new BackupManager(undefined, directory);
+    manager.settings.destinations = [{ label: "Local",
+        enabled: true,
+        type: "local",
+        local: { path: directory },
+        resticPassword: "fixture" }];
+    const calls: string[][] = [];
+    const ids = [ "a", "b", "c" ].map(letter => letter.repeat(64));
+    Object.defineProperty(manager, "resticFor", { value: async (_destination: unknown, args: string[]) => {
+        calls.push(args);
+        if (args[0] === "snapshots") {
+            return JSON.stringify(ids.map((id, index) => ({ id,
+                time: `2026-12-0${3 - index}T00:00:00Z` })));
+        }
+        return "";
+    } });
+    try {
+        const backup = { destinations: [{ label: "Local",
+            success: true }] } as Parameters<BackupManager["pruneSelfUpdateSnapshots"]>[0];
+        const result = await manager.pruneSelfUpdateSnapshots(backup, `self-update-instance-${"a".repeat(16)}`, 2);
+        assert.deepEqual(result, [{ label: "Local",
+            removed: 1 }]);
+        assert.deepEqual(calls.find(args => args[0] === "forget"), [ "forget", ids[2] ]);
+        assert.ok(calls.every(args => !args.includes("--prune")));
+        assert.ok(buildRetentionArgs(manager.settings.retention, "fixture-host").includes("--prune"));
+    } finally {
+        await fs.rm(directory, { recursive: true,
+            force: true });
+    }
+});

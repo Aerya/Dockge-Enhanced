@@ -1704,7 +1704,7 @@
     "updates.stage.verify-backup.title": "驗證 Restic 快照",
     "updates.stage.verify-backup.description": "從剛建立的快照中讀回復原檔案進行定向驗證。",
     "updates.stage.prune-backup.title": "清理舊更新快照",
-    "updates.stage.prune-backup.description": "保留最近 2 個自動更新快照，必要時執行 Restic forget/prune。",
+    "updates.stage.prune-backup.description": "透過 Restic forget 保留最近 2 個自動更新快照。整個儲存庫的 prune 在一般備份保留流程中執行。",
     "updates.stage.prepare-updater.title": "準備更新器",
     "updates.stage.prepare-updater.description": "簽署計畫、準備共享狀態，然後下載並啟動隔離的更新 sidecar。",
     "updates.stage.pull-target.title": "下載目標映像",

@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-12-06 — Comprobación y retención de actualizaciones más ligeras** — La comprobación del almacenamiento Docker permite cinco minutos para motores lentos, desactiva los registros y controles de salud heredados y elimina su propio contenedor auxiliar si falla. Las actualizaciones conservan los dos últimos snapshots de recuperación verificados con Restic forget selectivo; el prune global sigue en la retención de las copias ordinarias, sin reempaquetar el repositorio en cada actualización.
+
 **2026-12-06 — Verificación Restic en almacenamiento lento** — La verificación del archivo de recuperación antes de una actualización dispone de cinco minutos en lugar de treinta segundos. El agotamiento del plazo se indica explícitamente; una instantánea ilegible o inválida sigue bloqueando la actualización.
 
 **2026-12-06 — Instalación centralizada del colector** — El botón "Instalar colector" de cada instancia crea y despliega el colector opcional mediante Dockge, también en instancias vinculadas. Se muestran el progreso y los errores; la recopilación puede activarse tras la comprobación autenticada. La confirmación explícita abarca la lectura de /proc del host y SYS_PTRACE. No requiere publicar puertos ni recrear Dockge. La instalación automática exige un montaje bind de los datos de Dockge; los volúmenes con nombre requieren configuración manual. DB-IP Lite se descarga localmente; si falla la descarga, la tabla de conexiones sigue disponible sin geolocalización.

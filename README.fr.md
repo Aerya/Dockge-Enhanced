@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Contrôles et rétention des mises à jour allégés** — La sonde du stockage Docker dispose de cinq minutes sur les moteurs lents, désactive les journaux et contrôles de santé hérités et nettoie son propre conteneur en cas d’échec. Les mises à jour conservent les deux derniers snapshots de récupération vérifiés avec un Restic forget ciblé ; le prune global reste dans la rétention des sauvegardes ordinaires, afin de ne plus recompacter le dépôt à chaque mise à jour.
+
 **Vérification Restic sur stockage lent** — La vérification du fichier de récupération avant une mise à jour dispose de cinq minutes au lieu de trente secondes. Un dépassement de délai est signalé explicitement ; un snapshot illisible ou invalide bloque toujours la mise à jour.
 
 **Installation centralisée du collecteur** — Le bouton "Installer le collecteur" de chaque fiche crée et déploie le collecteur optionnel via Dockge, y compris sur les instances liées. La progression et les échecs sont affichés ; la collecte peut être activée après vérification authentifiée. La confirmation explicite couvre la lecture de /proc de l’hôte et SYS_PTRACE. Aucun port publié ni recréation de Dockge. L’installation automatique exige un montage bind des données Dockge ; les volumes nommés nécessitent une installation manuelle. DB-IP Lite est téléchargée localement ; un échec laisse le tableau de connexions utilisable sans géolocalisation. [Guide](extra/network-map/README.md).

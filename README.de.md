@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Schnellere Update-Prüfung und Aufbewahrung** — Die Docker-Speicherprüfung erlaubt fünf Minuten für langsame Engines, deaktiviert geerbte Protokollierung und Healthchecks und entfernt ihren eigenen Hilfscontainer bei Fehlern. Selbstupdates behalten die zwei neuesten geprüften Wiederherstellungs-Snapshots mit gezieltem Restic forget; das globale prune bleibt Teil der regulären Backup-Aufbewahrung, sodass nicht jedes Update das Repository neu packt.
+
 **Restic-Prüfung bei langsamem Speicher** — Die Prüfung der Wiederherstellungsdatei vor einem Selbstupdate hat fünf Minuten statt dreißig Sekunden Zeit. Eine Zeitüberschreitung wird ausdrücklich gemeldet; ein unlesbarer oder ungültiger Snapshot blockiert weiterhin das Update.
 
 **Zentrale Installation des Kollektors** — Die Schaltfläche "Kollektor installieren" auf jeder Instanzkarte erstellt und startet den optionalen Kollektor über Dockge, auch auf verbundenen Instanzen. Fortschritt und Fehler werden angezeigt; nach der authentifizierten Prüfung kann die Erfassung aktiviert werden. Die ausdrückliche Bestätigung umfasst den Lesezugriff auf /proc des Hosts und SYS_PTRACE. Kein veröffentlichter Port und keine Neuerstellung von Dockge. Die automatische Installation erfordert einen Bind-Mount der Dockge-Daten; benannte Volumes benötigen eine manuelle Einrichtung. DB-IP Lite wird lokal heruntergeladen; bei einem Downloadfehler bleibt die Verbindungstabelle ohne Geolokalisierung nutzbar. [Guide](extra/network-map/README.md).
