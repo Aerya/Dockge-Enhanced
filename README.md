@@ -1226,34 +1226,31 @@ Commercial third-party clients are allowed by the license, but must not imply of
 
 ## Credits
 
-- [PatchMon](https://github.com/PatchMon/PatchMon) — System inventory, monitoring and update orchestration inspiration.
-- [PatchBase](https://github.com/patchbase/patchbase) — Package inventory, security advisory correlation and vulnerability detection inspiration.
-
-- Thanks to **yodadl**.
-
-- [**QFgood**](https://github.com/QFgood) / [**Dockge #1013**](https://github.com/louislam/dockge/pull/1013) — inspiration for the service links dashboard.
-
 - [**Apprise**](https://github.com/caronc/apprise-api) — multi-platform notification gateway
-- [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiration for port-conflict detection, Compose drift checks and the Home Assistant companion integration.
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — source of significant UI/UX, theming, internationalization and frontend architecture improvements adapted into this project
+- [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiration for port-conflict detection, Compose drift checks and the Home Assistant companion integration.
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — the original project (MIT licence)
 - [**Dozzle**](https://github.com/amir20/dozzle) by Amir Rajan — real-time Docker log viewer (MIT licence)
+- [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — inspiration for file history, merged Compose, the `.env` form and diagnostics. Compact layout.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) by hamphh — inspiration and compatible labels for per-service stack-status and image-update exclusions
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — inspiration for optional per-service CPU/RAM limits, adapted without changing restricted-account permissions
-- [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — Default Compose filename.
-- [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — Updates without service interruption.
-- [**NekoSuneProjectsForks/dockge**](https://github.com/NekoSuneProjectsForks/dockge) — inspiration for the application catalog, deployment progress and container file explorer.
-- [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — Application catalog (BETA).
-- [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — inspiration for file history, merged Compose, the `.env` form and diagnostics. Compact layout.
 - [**Kula**](https://github.com/c0m4r/kula) by c0m4r — lightweight system monitor (AGPLv3)
+- [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — Application catalog (BETA).
 - [**Lorwell/dockge**](https://github.com/Lorwell/dockge) by Lorwell — inspiration for the restricted host file manager and real-container view adapted for Enhanced (MIT licence)
+- [**NekoSuneProjectsForks/dockge**](https://github.com/NekoSuneProjectsForks/dockge) — inspiration for the application catalog, deployment progress and container file explorer.
+- [PatchBase](https://github.com/patchbase/patchbase) — Package inventory, security advisory correlation and vulnerability detection inspiration.
+- [PatchMon](https://github.com/PatchMon/PatchMon) — System inventory, monitoring and update orchestration inspiration.
 - [**PlugNPiN**](https://github.com/DeepSpace2/PlugNPiN) by DeepSpace2 — optional DNS and Nginx Proxy Manager automation (GPLv3)
-- [**TapMap**](https://github.com/olalie/tapmap) — inspiration for local geographical network connection visualization.
-- [**PowerWatch**](https://github.com/Aerya/PowerWatch) — Linux power monitoring and aggregation Hub, optionally integrated with Enhanced
-- [**Restic**](https://restic.net/) — encrypted backup tool
-- [**Trivy**](https://github.com/aquasecurity/trivy) — vulnerability scanner
-- [**Zerobyte**](https://github.com/nicotsx/zerobyte) — backup application based on Restic, optionally connected to or deployed by Enhanced
 - [**Portabase**](https://github.com/Portabase/portabase) — Database backup and restore application, optionally connected to Enhanced (Apache-2.0).
+- [**PowerWatch**](https://github.com/Aerya/PowerWatch) — Linux power monitoring and aggregation Hub, optionally integrated with Enhanced
+- [**QFgood**](https://github.com/QFgood) / [**Dockge #1013**](https://github.com/louislam/dockge/pull/1013) — inspiration for the service links dashboard.
+- [**Restic**](https://restic.net/) — encrypted backup tool
+- [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — Default Compose filename.
+- [**TapMap**](https://github.com/olalie/tapmap) — inspiration for local geographical network connection visualization.
+- [**Trivy**](https://github.com/aquasecurity/trivy) — vulnerability scanner
+- [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — Updates without service interruption.
+- Thanks to **yodadl**.
+- [**Zerobyte**](https://github.com/nicotsx/zerobyte) — backup application based on Restic, optionally connected to or deployed by Enhanced
 
 ---
 

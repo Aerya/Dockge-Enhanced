@@ -1228,34 +1228,31 @@ Los clientes de terceros comerciales están permitidos por la licencia, pero no 
 
 ## Créditos
 
-- [PatchMon](https://github.com/PatchMon/PatchMon) — Inspiración para inventario de sistemas, supervisión y orquestación de actualizaciones.
-- [PatchBase](https://github.com/patchbase/patchbase) — Inspiración para inventario de paquetes, correlación de avisos y detección de vulnerabilidades.
-
-- Gracias a **yodadl**.
-
-- [**QFgood**](https://github.com/QFgood) / [**Dockge #1013**](https://github.com/louislam/dockge/pull/1013) — inspiración para el panel de enlaces de servicios.
-
 - [**Apprise**](https://github.com/caronc/apprise-api) — gateway de notificación multiplataforma
-- [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiración para la detección de conflictos de puertos, diferencias Compose e integración Home Assistant.
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — fuente de mejoras importantes de UI/UX, temas, internacionalización y arquitectura frontend adaptadas en este proyecto
+- [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiración para la detección de conflictos de puertos, diferencias Compose e integración Home Assistant.
 - [**Dockge**](https://github.com/louislam/dockge) por louislam — el proyecto original (licencia MIT)
 - [**Dozzle**](https://github.com/amir20/dozzle) por Amir Rajan — visor de registros Docker en tiempo real (licencia MIT)
+- [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — inspiración para el historial, Compose combinado, formulario `.env` y diagnóstico. Interfaz compacta.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) por hamphh — inspiración y etiquetas compatibles para excluir por servicio el estado global y las actualizaciones de imágenes
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — inspiración para límites opcionales de CPU/RAM por servicio, sin modificar los permisos restringidos
-- [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — Nombre predeterminado del archivo Compose.
-- [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — Actualizaciones sin interrupción del servicio.
-- [**NekoSuneProjectsForks/dockge**](https://github.com/NekoSuneProjectsForks/dockge) — inspiración para el catálogo de aplicaciones, el seguimiento de despliegues y el explorador de contenedores.
-- [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — Catálogo de aplicaciones (BETA).
-- [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — inspiración para el historial, Compose combinado, formulario `.env` y diagnóstico. Interfaz compacta.
 - [**Kula**](https://github.com/c0m4r/kula) por c0m4r — monitor de sistema ligero (AGPLv3)
+- [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — Catálogo de aplicaciones (BETA).
 - [**Lorwell/dockge**](https://github.com/Lorwell/dockge) por Lorwell — inspiración para el gestor de archivos del host restringido y la vista por contenedor real adaptados a Enhanced (licencia MIT)
+- [**NekoSuneProjectsForks/dockge**](https://github.com/NekoSuneProjectsForks/dockge) — inspiración para el catálogo de aplicaciones, el seguimiento de despliegues y el explorador de contenedores.
+- [PatchBase](https://github.com/patchbase/patchbase) — Inspiración para inventario de paquetes, correlación de avisos y detección de vulnerabilidades.
+- [PatchMon](https://github.com/PatchMon/PatchMon) — Inspiración para inventario de sistemas, supervisión y orquestación de actualizaciones.
 - [**PlugNPiN**](https://github.com/DeepSpace2/PlugNPiN) por DeepSpace2 — automatización opcional de DNS y Nginx Proxy Manager (GPLv3)
-- [**TapMap**](https://github.com/olalie/tapmap) — inspiración para visualizar localmente la ubicación de las conexiones de red.
-- [**PowerWatch**](https://github.com/Aerya/PowerWatch) — monitorización eléctrica Linux y Hub de agregación, integrados opcionalmente en Enhanced
-- [**Restic**](https://restic.net/) — herramienta de copia de seguridad encriptada
-- [**Trivy**](https://github.com/aquasecurity/trivy) — escáner de vulnerabilidades
-- [**Zerobyte**](https://github.com/nicotsx/zerobyte) — aplicación de copias basada en Restic, conectada o desplegada opcionalmente por Enhanced
 - [**Portabase**](https://github.com/Portabase/portabase) — Aplicación de copia y restauración de bases de datos, conectable a Enhanced (Apache-2.0).
+- [**PowerWatch**](https://github.com/Aerya/PowerWatch) — monitorización eléctrica Linux y Hub de agregación, integrados opcionalmente en Enhanced
+- [**QFgood**](https://github.com/QFgood) / [**Dockge #1013**](https://github.com/louislam/dockge/pull/1013) — inspiración para el panel de enlaces de servicios.
+- [**Restic**](https://restic.net/) — herramienta de copia de seguridad encriptada
+- [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — Nombre predeterminado del archivo Compose.
+- [**TapMap**](https://github.com/olalie/tapmap) — inspiración para visualizar localmente la ubicación de las conexiones de red.
+- [**Trivy**](https://github.com/aquasecurity/trivy) — escáner de vulnerabilidades
+- [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — Actualizaciones sin interrupción del servicio.
+- Gracias a **yodadl**.
+- [**Zerobyte**](https://github.com/nicotsx/zerobyte) — aplicación de copias basada en Restic, conectada o desplegada opcionalmente por Enhanced
 
 ---
 
