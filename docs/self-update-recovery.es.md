@@ -54,3 +54,13 @@ No elimine `recovery-image.yaml`: Docker registra su ruta en los metadatos Compo
 
 Sin metadatos Compose (por ejemplo una plantilla Unraid u otra herramienta), actualice desde la herramienta original con la imagen oficial `:latest`, conservando ajustes, puertos, redes y montajes. No aplique estos comandos Compose a instalaciones que no lo usan. Si necesita ayuda, abra una issue con el error y método de instalación, sin secretos. Las imágenes personalizadas deben incluir #607; el filtro de esta alerta no las cubre automáticamente.
 
+
+## Modo de compatibilidad Synology
+
+Usa json-file con rotación (3 archivos de 10 MB) para Dockge-Enhanced y su actualizador en las siguientes actualizaciones y recuperaciones. Independiente del modo de bajo consumo de supervisión. No modifica el motor Docker ni otras stacks.
+
+El controlador actual no cambia inmediatamente: hay que recrear el contenedor. Su primera parada aún usa el controlador anterior y puede requerir recuperación manual si Docker ya está bloqueado. Desactivar esta opción no cambia el contenedor actual; la siguiente actualización usa la configuración de registros del Compose original. Los registros siguen disponibles en Dockge; su visualización en Container Manager puede variar.
+
+Las llamadas Docker del actualizador tienen plazos máximos, incluidas las inspecciones y la recuperación por API. Esta protección no desbloquea un motor bloqueado ni protege frente a otros contenedores que usan db. Desactivado por defecto; al activarlo también se sustituye cualquier controlador de registros personalizado de Dockge en la siguiente recreación.
+
+[Docker: json-file](https://docs.docker.com/engine/logging/drivers/json-file/)

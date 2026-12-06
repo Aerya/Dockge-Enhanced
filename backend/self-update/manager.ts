@@ -610,6 +610,7 @@ export class SelfUpdateManager {
                 "run", "--pull=always", "-d", "--rm",
                 "--name", `dockge-enhanced-updater-${plan.id}`,
                 "--label", "io.dockge-enhanced.self-update=true",
+                ...(plan.synologyCompatibility ? [ "--log-driver", "json-file", "--log-opt", "max-size=10m", "--log-opt", "max-file=3" ] : []),
                 // State files are intentionally 0600 in a 0700 directory. The updater
                 // therefore needs root inside its own container to read/write them.
                 // Drop every Linux capability and forbid privilege escalation: Docker
@@ -1087,6 +1088,7 @@ export class SelfUpdateManager {
             previousImageId: inspected.Image ?? "",
             allowedRepository: repository,
             recoveryFile: `${id}.json`,
+            synologyCompatibility: this.settings.synologyCompatibility,
             compose,
         };
     }

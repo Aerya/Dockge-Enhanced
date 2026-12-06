@@ -54,3 +54,13 @@ Do not delete `recovery-image.yaml` afterwards: Docker records its path in Compo
 
 Without Compose metadata (for example an Unraid template or another management tool), update through the original tool using the official `:latest` image, retaining all settings, ports, networks and mounts. Do not apply these Compose commands to a non-Compose installation. If needed, open an issue with the error and installation method, without secrets. Custom images must include #607; they are not automatically covered by this alert’s targeting.
 
+
+## Synology compatibility mode
+
+Uses json-file with rotation (3 files of 10 MB) for Dockge-Enhanced and its updater on subsequent updates and recoveries. Independent of monitoring low-power mode. Does not change the Docker daemon or other stacks.
+
+The current driver does not change immediately: the container must be recreated. Its first stop still uses the old driver and may require manual recovery if Docker is already stuck. Disabling this option leaves the current container unchanged; the next update uses the original Compose logging configuration. Logs remain accessible in Dockge; their display in Container Manager may differ.
+
+Updater Docker calls have deadlines, including inspections and API recovery. This protection cannot unlock an already frozen daemon or protect against other containers still using db. The setting is off by default; enabling it also replaces any custom Dockge logging driver on the next recreation.
+
+[Docker: json-file](https://docs.docker.com/engine/logging/drivers/json-file/)

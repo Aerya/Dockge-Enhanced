@@ -243,3 +243,24 @@ test("automatic self-update rechecks blockers before sidecar preparation and lau
     assert.ok(launchCheckPos > pullPos);
     assert.ok(argsPos > launchCheckPos);
 });
+
+test("Synology preference survives partial settings saves and enters the update plan", async () => {
+    const { SelfUpdateManager } = await import(`./manager.ts?synology=${Date.now()}`);
+    const manager = SelfUpdateManager.getInstance() as unknown as {
+        saveSettings(value: unknown): Promise<{ synologyCompatibility: boolean }>;
+        buildPlan(inspected: unknown, id: string, target: string, previous: string, repository: string): Promise<{ synologyCompatibility: boolean;
+            targetImage: string }>;
+    };
+    await manager.saveSettings({ synologyCompatibility: true });
+    const saved = await manager.saveSettings({ mode: "manual" });
+    assert.equal(saved.synologyCompatibility, true);
+    const inspected = { Id: "a".repeat(64),
+        Name: "/dockge",
+        Image: `sha256:${"b".repeat(64)}`,
+        Config: { Image: "ghcr.io/aerya/dockge-enhanced:latest" } };
+    const plan = await manager.buildPlan(inspected, "c".repeat(32), `ghcr.io/aerya/dockge-enhanced@sha256:${"d".repeat(64)}`, inspected.Config.Image, "aerya/dockge-enhanced");
+    assert.equal(plan.synologyCompatibility, true);
+    await manager.saveSettings({ synologyCompatibility: false });
+    const disabled = await manager.buildPlan(inspected, "c".repeat(32), plan.targetImage, inspected.Config.Image, "aerya/dockge-enhanced");
+    assert.equal(disabled.synologyCompatibility, false);
+});

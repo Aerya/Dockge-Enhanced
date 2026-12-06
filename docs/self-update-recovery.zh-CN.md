@@ -54,3 +54,13 @@ docker compose -p PROJECT -f BASE_COMPOSE -f recovery-image.yaml up -d --no-deps
 
 没有 Compose 元数据时（例如 Unraid 模板或其他管理工具），请使用原安装工具更新到官方 `:latest` 镜像，保留全部设置、端口、网络和挂载。不要对非 Compose 安装执行这些命令。如需帮助，请提交包含错误和安装方式的 issue，但不要提供机密。自定义镜像必须包含 #607；本通知的目标筛选不会自动涵盖它们。
 
+
+## Synology 兼容模式
+
+在后续更新和恢复中，为 Dockge-Enhanced 及其更新容器使用 json-file 日志轮转（3 个文件，每个 10 MB）。独立于监控的低功耗模式。不会修改 Docker 守护进程或其他堆栈。
+
+当前日志驱动不会立即改变：必须重建容器。首次停止仍使用旧驱动；若 Docker 已阻塞，可能需要手动恢复。关闭此选项不会改变当前容器；下次更新将使用原始 Compose 的日志配置。日志仍可在 Dockge 中查看；Container Manager 中的显示可能不同。
+
+更新容器的 Docker 调用设有超时，包括检查和 API 恢复。这不能解除已阻塞的守护进程，也无法防止其他仍使用 db 的容器造成阻塞。默认关闭；启用后，下次重建也会替换 Dockge 的自定义日志驱动。
+
+[Docker: json-file](https://docs.docker.com/engine/logging/drivers/json-file/)

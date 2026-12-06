@@ -1,5 +1,9 @@
 export const RELEASE_NEWS = [
     {
+        id: "2026-12-06-synology-compatibility",
+        items: [ "releaseNews.item.synologyCompatibility" ],
+    },
+    {
         id: "2026-12-06-stack-operation-feedback",
         items: [ "releaseNews.item.stackOperationFeedback" ],
     },

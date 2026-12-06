@@ -109,3 +109,19 @@ test("a rejected save keeps the draft and shows its error", async () => {
     assert.equal(h.settingsError.value, "fixture: write refused");
     assert.equal(h.settings.value.mode, "sidecar");
 });
+
+test("Synology toggle survives a stale poll and preserves the update mode", async () => {
+    const h = harness();
+    const loading = h.load();
+    h.settings.value.synologyCompatibility = true;
+    const saving = h.save();
+    assert.equal(h.writes[0].body.synologyCompatibility, true);
+    assert.equal(h.writes[0].body.mode, "manual");
+    h.writes[0].response.resolve({ ok: true });
+    await saving;
+    h.reads[0].resolve({ ok: true,
+        data: { mode: "manual",
+            synologyCompatibility: false } });
+    await loading;
+    assert.equal(h.settings.value.synologyCompatibility, true);
+});
