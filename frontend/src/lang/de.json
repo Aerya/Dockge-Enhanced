@@ -3264,6 +3264,8 @@
     "hosts.changes": "{count} Paketänderungen (maximal 500 angezeigt)",
     "hosts.noBaseline": "Kein vorheriges Inventar gespeichert",
     "networkMap": {
+        "offline": "Instanz getrennt oder Verbindung noch nicht hergestellt. Die Erfassungssteuerung ist deaktiviert; die letzten verfügbaren Beobachtungen bleiben lesbar.",
+        "checking": "Verfügbarkeit des Collectors wird geprüft…",
         "searchLabel": "Suche",
         "heatLegend": "Verbindungen pro Blase",
         "title": "Stack-Verbindungen",
@@ -3272,7 +3274,7 @@
         "automatic": "Anzeige aktualisieren",
         "hint": "Die aktivierte Erfassung läuft serverseitig auch bei geschlossener Seite. Lokaler 24-Stunden-Verlauf, maximal 10.000 Verbindungen. Kurze Verbindungen und nicht verbundene UDP-Ziele können fehlen; keine Inhaltsaufzeichnung.",
         "unavailable": "Collector nicht verfügbar oder Speichern fehlgeschlagen. Die letzte erfolgreiche Aufnahme bleibt sichtbar.",
-        "disabled": "Optionalen Collector auf diesem Server konfigurieren, um diese Ansicht zu aktivieren.",
+        "disabled": "Collector für diese Instanz nicht konfiguriert. Das Dockge-Update ergänzt die Oberfläche, installiert aber keinen lokalen Collector. Auf jedem überwachten Host muss ein Collector installiert und mit Dockge verbunden werden, bevor die Überwachung auf dieser Seite aktiviert werden kann.",
         "namespaces": "Netzwerknamensräume",
         "connections": "Verbindungen",
         "countries": "Länder",

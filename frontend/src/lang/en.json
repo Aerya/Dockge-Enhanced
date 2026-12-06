@@ -3264,6 +3264,8 @@
     "hosts.changes": "{count} package changes (up to 500 shown)",
     "hosts.noBaseline": "No retained baseline for this inventory",
     "networkMap": {
+        "offline": "Instance disconnected or connection not established. Collection controls are disabled; the last available observations remain readable.",
+        "checking": "Checking collector availability…",
         "searchLabel": "Search",
         "heatLegend": "Connections per bubble",
         "title": "Stack connections",
@@ -3272,7 +3274,7 @@
         "automatic": "Refresh display",
         "hint": "Enabled collection continues on the server when this page is closed. Local 24-hour history, limited to 10,000 connections. Short connections and unconnected UDP destinations may be missed; no payload capture.",
         "unavailable": "Collector unavailable or save failed. The last successful snapshot remains visible.",
-        "disabled": "Configure the optional collector on this server to enable this view.",
+        "disabled": "Collector not configured for this instance. Updating Dockge adds the interface but does not install the local collector. Install and connect a collector to Dockge on each monitored host before enabling monitoring from this page.",
         "namespaces": "network namespaces",
         "connections": "connections",
         "countries": "countries",

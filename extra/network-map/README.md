@@ -6,6 +6,12 @@ La carte est la vue principale de la page ; l’ancien inventaire est replié pa
 
 Le collecteur lit les tables TCP/UDP IPv4/IPv6 sous `/host/proc/<pid>/net`, après vérification de l’identité du conteneur dans son cgroup et de son espace réseau. Le backend lui transmet seulement les identifiants, PID et noms des conteneurs gérés en cours d’exécution. Les conteneurs non gérés, arrêtés ou utilisant directement ou indirectement le réseau hôte sont exclus. Le backend résout la chaîne de partage réseau avant de transmettre les PID ; le collecteur ne demande aucun accès au processus 1 de l’hôte. Le label `io.dockge.network-map.exclude: "true"` exclut explicitement un conteneur, notamment les composants d’observation eux-mêmes. Un espace réseau partagé est interrogé une seule fois.
 
+## Disponibilité dans la fédération
+
+Chaque hôte Docker surveillé a besoin de son propre collecteur local. La mise à jour de Dockge ne l’installe pas : une instance liée peut piloter l’activation et lire les relevés d’un collecteur déjà configuré sur l’hôte cible. L’installation automatique depuis l’interface centrale n’est pas incluse.
+
+Les cases restent désactivées avant confirmation de la connexion et de la configuration du collecteur, pendant la lecture ou la sauvegarde, puis lors d’une déconnexion ou d’une requête échouée. Une réponse arrivée après déconnexion est ignorée. L’interface distingue connexion non établie, vérification en cours et collecteur non configuré. Les derniers relevés disponibles restent consultables ; une erreur de collecte côté serveur n’empêche pas d’arrêter le worker lorsque l’instance répond encore.
+
 ## Gluetun
 
 L’image officielle `qmcgaw/gluetun` est détectée indépendamment du nom du conteneur. La case "Inclure Gluetun" active séparément l’observation des espaces réseau contenant une instance détectée. Toutes les applications d’un même espace sont affichées ensemble : les connexions ne sont pas attribuées individuellement à un service. Une destination observée n’est pas une preuve du chemin réellement suivi ; le module ne certifie pas l’absence de fuite VPN. Les autres systèmes VPN n’ont pas de traitement spécifique.

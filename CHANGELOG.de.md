@@ -2,6 +2,8 @@
 
 **2026-12-06 — Synology-Kompatibilitätsmodus** — Verwendet json-file mit Rotation (3 Dateien mit je 10 MB) für Dockge-Enhanced und seinen Updater bei folgenden Updates und Wiederherstellungen. Unabhängig vom Energiesparmodus der Überwachung. Ändert weder den Docker-Daemon noch andere Stacks. Docker-Aufrufe des Updaters haben Zeitlimits, einschließlich Inspektionen und API-Wiederherstellung. Dies entsperrt keinen bereits blockierten Daemon und schützt nicht vor anderen Containern mit db. Standardmäßig deaktiviert; die Aktivierung ersetzt bei der nächsten Neuerstellung auch einen benutzerdefinierten Dockge-Protokolltreiber.
 
+**2026-12-06 — Verfügbarkeit der Kartensteuerung** — Die Erfassung bleibt gesperrt, bis Verbindung und Collector-Konfiguration bestätigt sind. Eine Trennung oder fehlgeschlagene Anfrage sperrt die Kontrollkästchen; verspätete Antworten aktivieren sie nicht wieder. Meldungen unterscheiden getrennte Instanzen, laufende Prüfungen und nicht konfigurierte Collectors. Ein Collector läuft lokal auf jedem Host und wird getrennt vom Dockge-Update installiert; die Erfassung kann danach über eine verbundene Instanz gesteuert werden.
+
 **2026-12-06 — Verständlichere Vorgangskonflikte** — Konfliktmeldungen folgen der Oberflächensprache und zeigen den aktiven Stack-Vorgang samt Laufzeit. Warteschlangen-, Bereinigungs- und Wiederherstellungsblockaden sind ebenfalls übersetzt.
 
 **2026-12-05 — Wiederherstellung nach unterbrochenem Compose-Austausch** — Vor der Neuerstellung entfernt das Selbstupdate ausschließlich nie gestartete temporäre Compose-Ersatzcontainer des betroffenen Dockge-Dienstes. Die Snapshot-Wiederherstellung akzeptiert Docker HTTP 304, wenn der Container bereits gestoppt ist. Laufende Container und Volumes bleiben erhalten.
