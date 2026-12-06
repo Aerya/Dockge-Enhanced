@@ -406,7 +406,7 @@ export class MonitoringWatcher {
                 const restart = async () => {
                     await childProcessAsync.spawn("docker", [ "restart", containerId || containerName ], { encoding: "utf-8" });
                 };
-                await (projectDirectory ? withStackMutation(projectDirectory, restart) : restart());
+                await (projectDirectory ? withStackMutation(projectDirectory, restart, "auto-heal") : restart());
                 return { ok: true, message: "Container restarted" };
             }
 
@@ -414,7 +414,7 @@ export class MonitoringWatcher {
                 const restart = async () => {
                     await childProcessAsync.spawn("docker", [ "restart", containerId || containerName ], { encoding: "utf-8" });
                 };
-                await (projectDirectory ? withStackMutation(projectDirectory, restart) : restart());
+                await (projectDirectory ? withStackMutation(projectDirectory, restart, "auto-heal") : restart());
                 return { ok: true, message: "No managed compose service found, container restarted" };
             }
 

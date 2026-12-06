@@ -53,7 +53,7 @@ export function registerSecrets(socket: DockgeSocket, server: DockgeServer, agen
     });
     register("stackSecrets:bind", async request => {
         const stack = await Stack.getStack(server, request.name);
-        await withStackMutation(stack.operationProject, () => getSecretsStore()!.bind(stack.path, request.binding));
+        await withStackMutation(stack.operationProject, () => getSecretsStore()!.bind(stack.path, request.binding), "secrets");
         return null;
     });
     register("stackSecrets:test", async request => {

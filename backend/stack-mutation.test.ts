@@ -41,3 +41,44 @@ test("only the explicitly drained old replicas bypass healing, until cleanup", (
     release();
     assert.equal(isRolloutDraining("old"), false);
 });
+
+test("conflicts identify the owning operation without leaking project paths, and retain the outer operation", async () => {
+    let finish!: () => void;
+    const gate = new Promise<void>(resolve => {
+        finish = resolve;
+    });
+    const project = "/private/stacks/example";
+    const first = withStackMutation(project, () => withStackMutation(project, () => gate, "recreate"), "auto-update");
+    try {
+        await assert.rejects(withStackMutation(project, async () => {}, "stop"), (error: Error) => {
+            assert.match(error.message, /operation: auto-update; elapsed: \d+s\)/);
+            assert.ok(!error.message.includes(project));
+            return true;
+        });
+    } finally {
+        finish();
+        await first;
+    }
+    await withStackMutation(project, async () => {}, "stop");
+});
+
+test("decorated updates identify their action instead of exposing internal method names", async () => {
+    let finish!: () => void;
+    const gate = new Promise<void>(resolve => {
+        finish = resolve;
+    });
+    class Fixture {
+        operationProject = "decorated-update";
+        @stackMutation
+        async executePullAndRecreate() {
+            await gate;
+        }
+    }
+    const running = new Fixture().executePullAndRecreate();
+    try {
+        await assert.rejects(withStackMutation("decorated-update", async () => {}), /operation: update; elapsed: \d+s/);
+    } finally {
+        finish();
+        await running;
+    }
+});

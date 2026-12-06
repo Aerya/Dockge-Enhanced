@@ -2,7 +2,33 @@ import { withSecretOperation } from "./secrets/runtime";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { requireLocalRuntime } from "./hub-mode";
 
-const owners = new Map<string, symbol>();
+const owners = new Map<string, { token: symbol;
+    operation: string;
+    startedAt: number }>();
+
+// Only application-owned operation names cross the socket boundary; never paths or arguments.
+const methodOperations: Record<string, string> = {
+    save: "save",
+    deploy: "deploy",
+    delete: "delete",
+    start: "start",
+    stop: "stop",
+    setPaused: "pause",
+    startScheduled: "scheduled-start",
+    stopScheduled: "scheduled-stop",
+    recreateScheduled: "scheduled-recreate",
+    serviceScheduled: "scheduled-service",
+    restart: "restart",
+    restartService: "restart",
+    recreateServiceInBackground: "recreate",
+    executeServiceAction: "service",
+    recreate: "recreate",
+    recreateInBackground: "recreate",
+    down: "down",
+    executePullAndRecreate: "update",
+    buildAndRecreate: "build",
+    runContainerInstanceAction: "container",
+};
 const context = new AsyncLocalStorage<ReadonlyMap<string, symbol>>();
 const draining = new Map<string, number>();
 const pending = new Map<string, Set<string>>();
@@ -32,30 +58,33 @@ export function hasPendingRollout(project: string): boolean {
 }
 
 export function withRolloutRecovery<T>(project: string, action: () => Promise<T>): Promise<T> {
-    return recovery.run(project, () => withStackMutation(project, action));
+    return recovery.run(project, () => withStackMutation(project, action, "recovery"));
 }
 
 /** Synchronous reservation, reentrant only within the owning async operation. */
-export async function withStackMutation<T>(project: string, action: () => Promise<T>): Promise<T> {
+export async function withStackMutation<T>(project: string, action: () => Promise<T>, operation = "other"): Promise<T> {
     const current = context.getStore();
     const owner = owners.get(project);
     if (owner) {
-        if (current?.get(project) === owner) {
+        if (current?.get(project) === owner.token) {
             return action();
         }
-        throw new Error("Another operation is active on this stack; retry when it finishes");
+        const seconds = Math.max(0, Math.floor((performance.now() - owner.startedAt) / 1000));
+        throw new Error(`Another operation is active on this stack; retry when it finishes (operation: ${owner.operation}; elapsed: ${seconds}s)`);
     }
     if (hasPendingRollout(project) && recovery.getStore() !== project) {
         throw new Error("Rolling update pending: waiting for connections or automatic recovery");
     }
     const token = Symbol(project);
-    owners.set(project, token);
+    owners.set(project, { token,
+        operation,
+        startedAt: performance.now() });
     const next = new Map(current);
     next.set(project, token);
     try {
         return await context.run(next, () => withSecretOperation(action));
     } finally {
-        if (owners.get(project) === token) {
+        if (owners.get(project)?.token === token) {
             owners.delete(project);
         }
     }
@@ -67,7 +96,11 @@ export function stackMutation<This extends { operationProject: string }, Args ex
 ): (this: This, ...args: Args) => Promise<Result> {
     return function (...args: Args): Promise<Result> {
         requireLocalRuntime();
-        return withStackMutation(this.operationProject, () => method.apply(this, args));
+        let operation = methodOperations[String(_context.name)] ?? "other";
+        if (_context.name === "executeServiceAction" && [ "start", "stop", "restart", "update", "recreate", "pull-recreate" ].includes(String(args[2]))) {
+            operation = args[2] === "pull-recreate" ? "update" : String(args[2]);
+        }
+        return withStackMutation(this.operationProject, () => method.apply(this, args), operation);
     };
 }
 

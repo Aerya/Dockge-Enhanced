@@ -193,7 +193,7 @@ export class StackGitService {
             await this.run(cwd, [ "pull", "--ff-only" ]);
             await this.validateCompose(cwd);
             return await this.status(stackName);
-        });
+        }, "git-pull");
     }
 
     async push(stackName: string) {
@@ -207,7 +207,7 @@ export class StackGitService {
         return withStackMutation(stack.operationProject, async () => {
             await stack.fileHistory.capture(stack.configurationFiles, "restore");
             return this.restoreUnlocked(stackName, refInput);
-        });
+        }, "restore");
     }
 
     private async restoreUnlocked(stackName: string, refInput: unknown) {

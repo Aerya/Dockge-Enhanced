@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Conflits d’opérations plus explicites** — Les messages de conflit suivent la langue de l’interface et indiquent l’opération active sur la stack et sa durée écoulée. Les blocages de file, nettoyage et reprise sont également traduits.
+
 **Couleurs CPU/RAM selon les limites Docker** — Les badges des stacks et services utilisent la somme des limites strictes appliquées par Docker aux réplicas en cours : orange à 70 %, rouge à 85 %. Le CPU reste affiché avec 100 % par cœur et la RAM en octets. CPU et RAM conservent indépendamment leur comportement précédent si un réplica en cours n’a pas de limite connue. Les anciens agents gardent les couleurs précédentes. Aucun réglage supplémentaire. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
 
 **Récupération après remplacement Compose interrompu** — L’auto-mise à jour retire avant recréation uniquement les conteneurs temporaires Compose jamais démarrés du service Dockge concerné. Le retour arrière par snapshot accepte le HTTP 304 de Docker lorsque le conteneur est déjà arrêté. Les conteneurs en cours d’exécution et les volumes sont préservés.
@@ -790,7 +792,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Palettes jour et nuit distinctes, y compris les thèmes d’origine de Dockge-Enhanced
 - Options Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night et Rosé Pine
 - Préférences enregistrées dans le navigateur et mode Auto qui suit le système
-- Fonctionnalités d’Enhanced traduites en anglais, français, allemand, espagnol et chinois simplifié ; les autres langues de l’interface utilisent l’anglais pour ces ajouts
+- Fonctionnalités d’Enhanced traduites en anglais, français, allemand, espagnol et chinois simplifié ; les autres langues de l’interface utilisent l’anglais pour ces ajouts ; les conflits de stack indiquent l’opération active et sa durée écoulée
 
 ### Notifications & accès
 - Notifications Discord et Apprise, localisées en EN / FR / ES / zh-CN [→](docs/apprise-notifications.fr.md).

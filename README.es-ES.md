@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Conflictos de operaciones más claros** — Los mensajes de conflicto siguen el idioma de la interfaz e indican la operación activa y su duración. También se traducen los bloqueos de cola, limpieza y recuperación.
+
 **Colores CPU/RAM según los límites Docker** — Los indicadores de stacks y servicios usan la suma de los límites estrictos aplicados por Docker a las réplicas en ejecución: naranja al 70 %, rojo al 85 %. La CPU sigue mostrando 100 % por núcleo y la RAM en bytes. CPU y RAM conservan independientemente el comportamiento anterior si alguna réplica activa no tiene un límite conocido. Los agentes antiguos mantienen los colores anteriores. Sin configuración adicional. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
 
 **Recuperación tras un reemplazo Compose interrumpido** — Antes de recrear el servicio, la actualización automática elimina únicamente los contenedores temporales de reemplazo Compose nunca iniciados del servicio Dockge correspondiente. La restauración desde snapshot acepta HTTP 304 de Docker cuando el contenedor ya está detenido. Se conservan los contenedores en ejecución y los volúmenes.
@@ -791,7 +793,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Paletas de día y de noche separadas, incluidos los temas originales de Dockge-Enhanced
 - Opciones Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night y Rosé Pine
 - Preferencias guardadas en el navegador y modo Auto que sigue al sistema
-- Funciones de Enhanced traducidas al inglés, francés, alemán, español y chino simplificado; los demás idiomas de la interfaz usan el inglés para estas funciones, igual que las traducciones españolas aún pendientes
+- Funciones de Enhanced traducidas al inglés, francés, alemán, español y chino simplificado; los demás idiomas de la interfaz usan el inglés para estas funciones, igual que las traducciones españolas aún pendientes; los conflictos de stack indican la operación activa y su duración
 
 ### Notificaciones y acceso
 - Notificaciones de Discord y Apprise, localizadas en EN / FR / ES / zh-CN [→](docs/apprise-notifications.es.md).

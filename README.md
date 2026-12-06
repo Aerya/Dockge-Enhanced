@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Clearer operation conflicts** — Stack conflict messages follow the interface language and identify the active operation and elapsed time. Queue, cleanup and recovery blockers are also translated.
+
 **Resource-aware CPU/RAM colors** — Stack and service badges use the sum of hard limits applied by Docker to running replicas: orange at 70%, red at 85%. CPU values still use 100% per core; memory stays in bytes. CPU and RAM fall back independently if any running replica has no known limit. Older agents keep the previous colors. No extra configuration. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
 
 **Self-update recovery after interrupted Compose replacement** — Self-update removes only never-started temporary Compose replacements belonging to the exact Dockge service before recreation. Snapshot rollback accepts Docker HTTP 304 when the container is already stopped. Running containers and volumes are preserved.
@@ -789,7 +791,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Separate day and night palettes, including the original Dockge-Enhanced themes
 - Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night and Rosé Pine options
 - Browser-persisted preferences with a system-aware Auto mode
-- Enhanced features translated in English, French, German, Spanish and Simplified Chinese; other interface languages fall back to English for them
+- Enhanced features translated in English, French, German, Spanish and Simplified Chinese; other interface languages fall back to English for them; stack conflicts identify the active operation and elapsed time
 
 ### Notifications & access
 - Discord and Apprise notifications, localized in EN / FR / ES / zh-CN [→](docs/apprise-notifications.md).
