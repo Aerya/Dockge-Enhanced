@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import socket
+from socketserver import ThreadingUnixStreamServer
 import struct
 import threading
 import time
@@ -212,7 +213,13 @@ if __name__ == "__main__":
     if db.exists():
         import maxminddb
         geo = maxminddb.open_database(str(db))
-    server = ThreadingHTTPServer(("0.0.0.0", 8090), handler(Sampler(geo=geo), token))
+    unix_socket = os.environ.get("UNIX_SOCKET")
+    if unix_socket:
+        Path(unix_socket).unlink(missing_ok=True)
+        server = ThreadingUnixStreamServer(unix_socket, handler(Sampler(geo=geo), token))
+        os.chmod(unix_socket, 0o600)
+    else:
+        server = ThreadingHTTPServer(("0.0.0.0", 8090), handler(Sampler(geo=geo), token))
     server.timeout = 15
     print("Network map collector listening; passive socket sampling only", flush=True)
     server.serve_forever()

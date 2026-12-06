@@ -1,4 +1,5 @@
 import path from "node:path";
+import { mapConfigured } from "./network-map-transport";
 import type { DockgeServer } from "./dockge-server";
 import type { ConnectionSnapshot } from "../common/network-map";
 import { topologyStackNames } from "./docker-topology";
@@ -9,9 +10,9 @@ const managers = new WeakMap<DockgeServer, NetworkMapManager>();
 export function networkMapFor(server: DockgeServer): NetworkMapManager {
     let manager = managers.get(server);
     if (!manager) {
-        manager = new NetworkMapManager(path.join(server.config.dataDir, "network-map-state.json"), () => !!process.env.DOCKGE_NETWORK_MAP_URL && !!process.env.DOCKGE_NETWORK_MAP_TOKEN_FILE, async include => {
+        manager = new NetworkMapManager(path.join(server.config.dataDir, "network-map-state.json"), () => mapConfigured(server.config.dataDir), async include => {
             const { snapshot, inspector } = await collectConnectionInventory(await topologyStackNames(server));
-            const result = await collectConnections(snapshot, include, inspector);
+            const result = await collectConnections(snapshot, include, inspector, server.config.dataDir);
             if (!result.snapshot) {
                 throw new Error("Network map collector unavailable");
             }

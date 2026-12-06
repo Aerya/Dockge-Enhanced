@@ -9,9 +9,23 @@
         <p class="small text-secondary">{{ $t('networkMap.hint') }}</p>
         <p v-if="!transportOnline" class="alert alert-warning" role="status">{{ $t('networkMap.offline') }}</p>
         <p v-else-if="error" class="alert alert-warning" role="alert">{{ $t('networkMap.unavailable') }}</p>
-        <p v-if="transportOnline && stateAvailable && enabled === false" class="alert alert-info">{{ $t('networkMap.disabled') }}</p>
+        <p v-if="transportOnline && stateAvailable && enabled === false" class="alert alert-info">{{ $t(installation ? 'networkMap.disabled' : 'networkMap.installUpgrade') }}</p>
         <p v-else-if="transportOnline && stateAvailable && enabled === true" class="small" :class="collectionEnabled ? 'text-success' : 'text-secondary'">{{ $t(collectionEnabled ? 'networkMap.running' : 'networkMap.stopped') }}<span v-if="collecting"> · {{ $t('networkMap.sampling') }}</span></p>
         <p v-else-if="transportOnline && !error" class="small text-secondary" role="status">{{ $t('networkMap.checking') }}</p>
+        <div v-if="transportOnline && stateAvailable && enabled === false && installation" class="mb-3">
+            <p v-if="installing" role="status">{{ $t('networkMap.installProgress') }} · {{ $t('networkMap.phase.' + installation.phase) }}</p>
+            <p v-if="installation.phase === 'failed'" class="alert alert-warning" role="alert">{{ $t('networkMap.' + installation.reason) }}</p>
+            <button v-if="!installConfirm && !installing" class="btn btn-primary" :disabled="!canInstall" @click="installConfirm = true">{{ $t('networkMap.install') }}</button>
+            <div v-if="installConfirm && !installing" class="border rounded p-3 mt-2">
+                <p>{{ $t('networkMap.installExplanation') }}</p>
+                <label class="d-block mb-3"><input v-model="installAccepted" type="checkbox" /> {{ $t('networkMap.installConsent') }}</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <button class="btn btn-primary" :disabled="!canInstall || !installAccepted" @click="installCollector">{{ $t('networkMap.installConfirm') }}</button>
+                    <button class="btn btn-normal" @click="installConfirm = false; installAccepted = false">{{ $t('cancel') }}</button>
+                </div>
+            </div>
+        </div>
+        <p v-if="installation?.phase === 'ready' && installation.geoUnavailable" class="text-warning">{{ $t('networkMap.noGeo') }}</p>
         <div v-if="snapshot" class="connection-filters my-3">
             <label>{{ $t('networkMap.period') }}<select v-model="period" class="form-select"><option value="live">{{ $t('networkMap.live') }}</option><option value="history">{{ $t('networkMap.history') }}</option></select></label>
             <label>{{ $t('networkMap.searchLabel') }}<input v-model="search" class="form-control" :placeholder="$t('networkMap.search')" /></label>
@@ -79,6 +93,9 @@ export default {
     current: null,
     historySnapshot: null,
     enabled: null,
+    installation: null,
+    installConfirm: false,
+    installAccepted: false,
     stateAvailable: false,
     lastSettings: { enabled: false,
         includeGluetun: false },
@@ -103,6 +120,12 @@ export default {
     computed: {
         transportOnline() {
             return this.$root.agentStatusList?.[""] === "online" && this.$root.agentStatusList?.[this.endpoint] === "online";
+        },
+        installing() {
+            return this.installation && ![ "idle", "ready", "failed" ].includes(this.installation.phase);
+        },
+        canInstall() {
+            return this.transportOnline && this.stateAvailable && this.enabled === false && !!this.installation && !this.installing && !this.saving && this.$root.userAccess?.role === "admin";
         },
         canConfigure() {
             return this.transportOnline && this.stateAvailable && this.enabled === true && !this.busy && !this.saving && this.$root.userAccess?.role === "admin";
@@ -184,6 +207,9 @@ export default {
             this.generation++;
             this.stateAvailable = false;
             this.enabled = null;
+            this.installation = null;
+            this.installConfirm = false;
+            this.installAccepted = false;
             this.busy = false;
             this.saving = false;
         },
@@ -259,6 +285,7 @@ export default {
             if (!result.ok) {
                 return;
             }
+            this.installation = result.installation || null;
             this.lastSettings = { ...result.settings };
             this.enabled = result.enabled;
             this.collectionEnabled = result.settings.enabled;
@@ -269,6 +296,32 @@ export default {
             }
             if (result.historySnapshot) {
                 this.historySnapshot = result.historySnapshot;
+            }
+        },
+        async installCollector() {
+            if (!this.canInstall || !this.installAccepted) {
+                return;
+            }
+            this.saving = true;
+            const generation = ++this.generation;
+            try {
+                const result = await this.request("topology:connections:install", { confirmed: true });
+                if (generation === this.generation) {
+                    this.installation = result.ok ? result.installation : { phase: "failed",
+                        reason: "installFailed" };
+                    this.installConfirm = false;
+                    this.installAccepted = false;
+                }
+            } catch {
+                if (generation === this.generation) {
+                    this.installation = { phase: "failed",
+                        reason: "installFailed" };
+                }
+            } finally {
+                if (generation === this.generation) {
+                    this.saving = false;
+                    this.busy = false;
+                }
             }
         },
         async saveSettings() {

@@ -1,3 +1,4 @@
+import { installMapCollector, mapInstallState } from "../network-map-install";
 import { AgentSocketHandler } from "../agent-socket-handler";
 import type { DockgeServer } from "../dockge-server";
 import type { DockgeSocket } from "../util-server";
@@ -35,10 +36,28 @@ export class TopologySocketHandler extends AgentSocketHandler {
                 const result = await networkMapFor(server).state();
                 await authorizeServiceLinks(socket);
                 callback({ ok: true,
-                    ...result });
+                    ...result,
+                    installation: mapInstallState(server) });
             } catch {
                 callback({ ok: false,
                     msg: "networkMap.unavailable" });
+            }
+        });
+        agent.on("topology:connections:install", async (options: unknown, callback) => {
+            if (typeof callback !== "function") {
+                return;
+            }
+            try {
+                await authorizeServiceLinks(socket);
+                if (!options || typeof options !== "object" || (options as { confirmed?: unknown }).confirmed !== true) {
+                    throw new Error("Installation confirmation required");
+                }
+                const installation = installMapCollector(server, socket, () => authorizeServiceLinks(socket));
+                callback({ ok: true,
+                    installation });
+            } catch {
+                callback({ ok: false,
+                    msg: "networkMap.installFailed" });
             }
         });
         agent.on("topology:connections:settings", async (options: unknown, callback) => {
@@ -50,7 +69,8 @@ export class TopologySocketHandler extends AgentSocketHandler {
                 const result = await networkMapFor(server).configure(options);
                 await authorizeServiceLinks(socket);
                 callback({ ok: true,
-                    ...result });
+                    ...result,
+                    installation: mapInstallState(server) });
             } catch {
                 callback({ ok: false,
                     msg: "networkMap.unavailable" });
