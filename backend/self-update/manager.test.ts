@@ -221,7 +221,7 @@ test("self-update Restic retention runs only after fresh backup verification", a
     assert.ok(dumpStart > verifyStart);
     const verifySource = backupSource.slice(verifyStart, dumpStart);
     assert.doesNotMatch(verifySource, /this\.resticFor\(dest, \[ "ls"/);
-    assert.match(verifySource, /this\.resticDump\(dest, safeId, expectedFilePath\)/);
+    assert.match(verifySource, /this\.resticDump\(dest, safeId, expectedFilePath, 5 \* 60_000\)/);
     assert.match(verifySource, /recovery\.id !== expectedRecoveryId/);
 
     assert.match(backupSource, /snapshots", "--tag", instanceTag/);

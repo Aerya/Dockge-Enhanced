@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-06 — Restic-Prüfung bei langsamem Speicher** — Die Prüfung der Wiederherstellungsdatei vor einem Selbstupdate hat fünf Minuten statt dreißig Sekunden Zeit. Eine Zeitüberschreitung wird ausdrücklich gemeldet; ein unlesbarer oder ungültiger Snapshot blockiert weiterhin das Update.
+
 **2026-12-06 — Zentrale Installation des Kollektors** — Die Schaltfläche "Kollektor installieren" auf jeder Instanzkarte erstellt und startet den optionalen Kollektor über Dockge, auch auf verbundenen Instanzen. Fortschritt und Fehler werden angezeigt; nach der authentifizierten Prüfung kann die Erfassung aktiviert werden. Die ausdrückliche Bestätigung umfasst den Lesezugriff auf /proc des Hosts und SYS_PTRACE. Kein veröffentlichter Port und keine Neuerstellung von Dockge. Die automatische Installation erfordert einen Bind-Mount der Dockge-Daten; benannte Volumes benötigen eine manuelle Einrichtung. DB-IP Lite wird lokal heruntergeladen; bei einem Downloadfehler bleibt die Verbindungstabelle ohne Geolokalisierung nutzbar.
 
 **2026-12-06 — Sicherheit der nativen Build-Abhängigkeiten** — SQLite verwendet aktualisierte native Installer ohne `glob` 7. Ein lokaler Stream-Adapter ermöglicht diesen Installern die Nutzung von `tar` 8.1.3; das Lesen der Archive und die Sicherheitsprüfungen bleiben bei `tar`. Die temporäre Build-Ausnahme für `tar` 7 entfällt; der Adapter-Link, die Archivbibliothek und `node-gyp` werden nach der Kompilierung aus den Laufzeitabhängigkeiten entfernt.

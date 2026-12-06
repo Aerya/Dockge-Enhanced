@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Vérification Restic sur stockage lent** — La vérification du fichier de récupération avant une mise à jour dispose de cinq minutes au lieu de trente secondes. Un dépassement de délai est signalé explicitement ; un snapshot illisible ou invalide bloque toujours la mise à jour.
+
 **Installation centralisée du collecteur** — Le bouton "Installer le collecteur" de chaque fiche crée et déploie le collecteur optionnel via Dockge, y compris sur les instances liées. La progression et les échecs sont affichés ; la collecte peut être activée après vérification authentifiée. La confirmation explicite couvre la lecture de /proc de l’hôte et SYS_PTRACE. Aucun port publié ni recréation de Dockge. L’installation automatique exige un montage bind des données Dockge ; les volumes nommés nécessitent une installation manuelle. DB-IP Lite est téléchargée localement ; un échec laisse le tableau de connexions utilisable sans géolocalisation. [Guide](extra/network-map/README.md).
 
 **Sécurité des dépendances de compilation native** — SQLite utilise des installateurs natifs actualisés, ce qui retire `glob` 7. Un adaptateur local de flux permet à ces installateurs d’utiliser `tar` 8.1.3, qui reste responsable de la lecture des archives et des contrôles de sécurité. L’exception temporaire de compilation pour `tar` 7 est supprimée ; le lien vers l’adaptateur, le moteur d’archives et `node-gyp` sont retirés des dépendances exécutées après compilation.
