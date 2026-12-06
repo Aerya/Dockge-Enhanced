@@ -4,7 +4,7 @@
 
 En Copias de seguridad, conectar una instalación [Portabase](https://github.com/Portabase/portabase) existente con su origen HTTP(S) y clave API. Usa API v1 y `x-api-key`, verificados contra el commit `02e248815e2582ee71c9fc1c0da7e14d9b9442f0`. Desactivado por defecto; no instala Portabase ni agentes.
 
-1. Configurar bases, agentes, almacenamiento y retención en Portabase. Limitar permisos y usar HTTPS en redes no fiables.
+1. Activar `API_ENABLED=true` en Portabase y reiniciarlo antes de crear una clave API estándar (`sk_`) para la integración. Configurar bases, agentes, almacenamiento y retención en Portabase. Limitar permisos y usar HTTPS en redes no fiables.
 2. Guardar la conexión. La clave permanece en el servidor en `portabase-settings.json` (0600); vacío conserva la clave solo con la misma URL. Cambiar URL exige otra clave. El archivo no está cifrado en reposo: proteger los datos Dockge y sus copias.
 3. Actualizar bases y asociarlas explícitamente a stacks locales. Se permiten varias bases por stack. Solo administradores; configurar cada instancia por separado.
 4. Activar opcionalmente la copia previa. Dockge crea una copia nueva por base y sigue su identificador exacto. Solo `success` permite actualizar. Espera total de 30–3600 segundos para todas las bases. Fallos, respuestas inesperadas, copias concurrentes o pérdida de acceso bloquean. Un POST agotado no se repite automáticamente; comprobar Portabase antes de reintentar.

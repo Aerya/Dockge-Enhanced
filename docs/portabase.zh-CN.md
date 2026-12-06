@@ -4,7 +4,7 @@
 
 在备份页面连接现有的 [Portabase](https://github.com/Portabase/portabase)，填写 HTTP(S) 源地址和 API 密钥。使用 API v1 和 `x-api-key`，已对照上游提交 `02e248815e2582ee71c9fc1c0da7e14d9b9442f0` 检查。默认禁用，不安装 Portabase 或代理。
 
-1. 在 Portabase 中配置数据库、代理、存储和保留策略。密钥只授予必要权限；不可信网络使用 HTTPS。
+1. 在 Portabase 中设置 `API_ENABLED=true` 并重启，然后为集成创建标准 API 密钥（`sk_`）。 在 Portabase 中配置数据库、代理、存储和保留策略。密钥只授予必要权限；不可信网络使用 HTTPS。
 2. 保存连接。密钥保存在服务器端 `portabase-settings.json`（0600）；留空仅在 URL 不变时保留密钥。修改 URL 需要新密钥。文件不进行静态加密，请保护 Dockge 数据及其备份。
 3. 刷新数据库并明确关联本地堆栈。每个堆栈可关联多个数据库。仅管理员可用；各 Dockge 实例分别配置。
 4. 可选启用更新前备份。Dockge 为每个数据库创建新备份并跟踪准确 ID，仅 `success` 允许更新。总等待时间 30–3600 秒，涵盖所有数据库。失败、异常响应、并发备份或访问中断都会阻止更新。超时 POST 不自动重试，请先检查 Portabase。

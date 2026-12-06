@@ -4,7 +4,7 @@
 
 Unter Sicherungen eine vorhandene [Portabase](https://github.com/Portabase/portabase)-Installation mit HTTP(S)-Ursprung und API-Schlüssel verbinden. API v1 mit `x-api-key`, anhand des Upstream-Commits `02e248815e2582ee71c9fc1c0da7e14d9b9442f0` geprüft. Standardmäßig deaktiviert; installiert weder Portabase noch Agenten.
 
-1. Datenbanken, Agenten, Speicher und Aufbewahrung in Portabase konfigurieren. Schlüsselrechte begrenzen; HTTPS in nicht vertrauenswürdigen Netzen verwenden.
+1. In Portabase `API_ENABLED=true` aktivieren und Portabase neu starten, bevor ein Standard-API-Schlüssel (`sk_`) für die Integration erstellt wird. Datenbanken, Agenten, Speicher und Aufbewahrung in Portabase konfigurieren. Schlüsselrechte begrenzen; HTTPS in nicht vertrauenswürdigen Netzen verwenden.
 2. Verbindung speichern. Der Schlüssel bleibt serverseitig in `portabase-settings.json` (0600). Leer behält ihn nur bei gleicher URL; eine andere URL verlangt einen neuen Schlüssel. Keine Verschlüsselung der Datei im Ruhezustand: Dockge-Daten und Sicherungen schützen.
 3. Datenbanken aktualisieren und ausdrücklich lokalen Stacks zuordnen. Mehrere Datenbanken je Stack möglich. Nur Administratoren; jede Dockge-Instanz separat konfigurieren.
 4. Optional vor Updates sichern. Jede zugeordnete Datenbank erhält eine neue Sicherung; Dockge verfolgt deren genaue ID. Nur `success` erlaubt das Update. Gesamtwartezeit 30–3600 Sekunden für alle Datenbanken. Fehler, unerwartete Antworten, konkurrierende Sicherungen oder Zugriffsausfall blockieren. Ein abgelaufener POST wird nicht automatisch wiederholt; zuvor Portabase prüfen.

@@ -4,7 +4,7 @@
 
 Dans Sauvegardes, connecter une installation [Portabase](https://github.com/Portabase/portabase) existante avec son origine HTTP(S) et sa clé API. Le connecteur utilise l’API v1 et `x-api-key`, vérifiés sur le commit amont `02e248815e2582ee71c9fc1c0da7e14d9b9442f0`. Désactivé par défaut, il n’installe ni Portabase ni agent.
 
-1. Configurer les bases, agents, destinations et rétentions dans Portabase. Limiter les permissions de la clé au nécessaire. Utiliser HTTPS sur les réseaux non fiables.
+1. Activer `API_ENABLED=true` dans Portabase puis le redémarrer avant de créer une clé API standard (`sk_`) pour le connecteur. Configurer les bases, agents, destinations et rétentions dans Portabase. Limiter les permissions de la clé au nécessaire. Utiliser HTTPS sur les réseaux non fiables.
 2. Enregistrer la connexion dans Dockge. La clé reste côté serveur dans `portabase-settings.json` (mode 0600) ; un champ vide la conserve uniquement pour la même URL. Changer d’URL exige une nouvelle clé. Le fichier n’est pas chiffré au repos : protéger les données Dockge et leurs sauvegardes.
 3. Actualiser les bases, ajouter des associations explicites aux stacks locales et enregistrer. Plusieurs bases par stack sont possibles. L’accès est réservé aux administrateurs ; configurer chaque instance Dockge séparément.
 4. Cocher éventuellement la sauvegarde avant mise à jour. Dockge demande une nouvelle sauvegarde pour chaque base associée puis suit son identifiant exact. Seul `success` autorise la mise à jour. Le délai total de 30 à 3600 secondes comprend toutes les bases. Échec, réponse inattendue, sauvegarde concurrente ou perte d’accès bloquent la mise à jour. Un POST expiré n’est jamais relancé automatiquement : vérifier Portabase avant de réessayer.

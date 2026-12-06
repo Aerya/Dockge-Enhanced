@@ -4,7 +4,7 @@
 
 In Backups, connect an existing [Portabase](https://github.com/Portabase/portabase) installation using its HTTP(S) origin and API key. The integration uses API v1 and `x-api-key`, verified against upstream commit `02e248815e2582ee71c9fc1c0da7e14d9b9442f0`. It is disabled by default and does not install Portabase or an agent.
 
-1. Configure databases, agents, storage and retention in Portabase. Give the API key only the necessary access. Use HTTPS across untrusted networks.
+1. Enable `API_ENABLED=true` on Portabase and restart it before creating a standard API key (`sk_`) for the integration. Configure databases, agents, storage and retention in Portabase. Give the API key only the necessary access. Use HTTPS across untrusted networks.
 2. Save the connection in Dockge. The key stays server-side in `portabase-settings.json` (mode 0600); blank preserves it only for the same URL. Changing the URL requires a new key. The file is not encrypted at rest; protect Dockge data and its backups.
 3. Refresh the database list, add explicit associations to local stacks and save. Multiple databases per stack are supported. Only administrators can access the integration; configure each Dockge instance separately.
 4. Optionally select backup before update. Dockge queues a new backup for each associated database, then polls its exact ID. Only `success` permits the update. The 30–3600 second total timeout includes all databases. Failure, unexpected response, pending conflicting backup or lost access blocks the update. A timed-out POST is never retried automatically: check Portabase before retrying.
