@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-06 — Dépendances de compilation native** — SQLite utilise des installateurs natifs actualisés (`@mapbox/node-pre-gyp` 2 et `node-gyp` 12), ce qui retire la dépendance ancienne `glob` 7. Cela ne corrige pas les vulnérabilités de `tar` 7 pendant la compilation ; `tar` reste exclu des images exécutées.
+
 **2026-12-06 — Disponibilité des commandes de cartographie** — Les cases de collecte restent désactivées tant que la connexion et la configuration du collecteur ne sont pas confirmées. Une déconnexion ou une requête échouée les verrouille ; une réponse tardive ne les réactive pas. Les messages distinguent instance déconnectée, vérification en cours et collecteur non configuré. Le collecteur est local à chaque hôte et son installation reste séparée de la mise à jour de Dockge ; l’activation peut ensuite être pilotée depuis une instance liée.
 
 **2026-12-06 — Conflits d’opérations plus explicites** — Les messages de conflit suivent la langue de l’interface et indiquent l’opération active sur la stack et sa durée écoulée. Les blocages de file, nettoyage et reprise sont également traduits.

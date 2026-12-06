@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Native build dependencies** — SQLite uses updated native installers (`@mapbox/node-pre-gyp` 2 and `node-gyp` 12), removing the legacy `glob` 7 dependency. This does not fix `tar` 7 vulnerabilities during compilation; `tar` remains excluded from runtime images.
+
 **Network map control availability** — Collection checkboxes stay disabled until both the connection and collector configuration are confirmed. A disconnect or failed request locks them; a late response cannot unlock them. Messages distinguish a disconnected instance, an availability check and an unconfigured collector. A collector runs locally on each host and its installation remains separate from updating Dockge; monitoring can then be controlled from a linked instance.
 
 **Clearer operation conflicts** — Stack conflict messages follow the interface language and identify the active operation and elapsed time. Queue, cleanup and recovery blockers are also translated.

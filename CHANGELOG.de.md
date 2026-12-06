@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-06 — Abhängigkeiten für native Builds** — SQLite verwendet aktualisierte native Installer (`@mapbox/node-pre-gyp` 2 und `node-gyp` 12), wodurch die alte Abhängigkeit `glob` 7 entfällt. Dies behebt nicht die Schwachstellen von `tar` 7 während der Kompilierung; `tar` bleibt aus den Laufzeit-Images ausgeschlossen.
+
 **2026-12-06 — Verfügbarkeit der Kartensteuerung** — Die Erfassung bleibt gesperrt, bis Verbindung und Collector-Konfiguration bestätigt sind. Eine Trennung oder fehlgeschlagene Anfrage sperrt die Kontrollkästchen; verspätete Antworten aktivieren sie nicht wieder. Meldungen unterscheiden getrennte Instanzen, laufende Prüfungen und nicht konfigurierte Collectors. Ein Collector läuft lokal auf jedem Host und wird getrennt vom Dockge-Update installiert; die Erfassung kann danach über eine verbundene Instanz gesteuert werden.
 
 **2026-12-06 — Verständlichere Vorgangskonflikte** — Konfliktmeldungen folgen der Oberflächensprache und zeigen den aktiven Stack-Vorgang samt Laufzeit. Warteschlangen-, Bereinigungs- und Wiederherstellungsblockaden sind ebenfalls übersetzt.

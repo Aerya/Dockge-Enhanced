@@ -11,3 +11,5 @@ Les avis Dependabot correspondant exactement à cette liste sont classés « ris
 Les scans des images n’utilisent jamais cette politique. Le Dockerfile supprime `tar` et `node-gyp` après compilation et vérifie l’absence de tout `tar/package.json` dans les dépendances finales. Les contrôles Trivy des images de production restent inchangés.
 
 Validation : `python3 -m unittest discover -s .github/scripts -p build_security_gate_test.py`.
+
+Les overrides limités à `@louislam/sqlite3` actualisent `@mapbox/node-pre-gyp` en 2.0.3 et `node-gyp` en 12.4.0. Ils éliminent `glob` 7 et les anciens outils de cache sans imposer une API moderne aux anciens appelants de `glob`. La version 12 de `node-gyp` conserve la compatibilité avec le minimum Node 22.14.0 du projet. Les installateurs utilisent toujours `tar` 7 : cette migration ne résout pas ses alertes et ne modifie ni la liste des exceptions ni leur échéance.

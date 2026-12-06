@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Dependencias de compilación nativa** — SQLite utiliza instaladores nativos actualizados (`@mapbox/node-pre-gyp` 2 y `node-gyp` 12), eliminando la dependencia antigua `glob` 7. Esto no corrige las vulnerabilidades de `tar` 7 durante la compilación; `tar` sigue excluido de las imágenes de ejecución.
+
 **Disponibilidad de los controles del mapa** — Las casillas de recopilación permanecen desactivadas hasta confirmar la conexión y la configuración del recopilador. Una desconexión o solicitud fallida las bloquea; una respuesta tardía no las reactiva. Los mensajes distinguen instancia desconectada, comprobación en curso y recopilador sin configurar. Cada host necesita un recopilador local, instalado por separado de la actualización de Dockge; el seguimiento puede controlarse después desde una instancia vinculada.
 
 **Conflictos de operaciones más claros** — Los mensajes de conflicto siguen el idioma de la interfaz e indican la operación activa y su duración. También se traducen los bloqueos de cola, limpieza y recuperación.
