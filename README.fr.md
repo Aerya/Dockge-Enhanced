@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Mode de compatibilité Synology** — Utilise json-file avec rotation (3 fichiers de 10 Mo) pour Dockge-Enhanced et son updater lors des prochaines mises à jour et récupérations. Indépendant du mode faible consommation du monitoring. Ne modifie ni le moteur Docker ni les autres stacks. Les appels Docker de l’updater ont des délais maximaux, y compris les inspections et la récupération par API. Cette protection ne débloque pas un moteur déjà figé et ne protège pas des autres conteneurs utilisant encore db. Le réglage est désactivé par défaut ; l’activer remplace aussi tout pilote de journaux personnalisé de Dockge lors de la prochaine recréation.
+
 **Conflits d’opérations plus explicites** — Les messages de conflit suivent la langue de l’interface et indiquent l’opération active sur la stack et sa durée écoulée. Les blocages de file, nettoyage et reprise sont également traduits.
 
 **Couleurs CPU/RAM selon les limites Docker** — Les badges des stacks et services utilisent la somme des limites strictes appliquées par Docker aux réplicas en cours : orange à 70 %, rouge à 85 %. Le CPU reste affiché avec 100 % par cœur et la RAM en octets. CPU et RAM conservent indépendamment leur comportement précédent si un réplica en cours n’a pas de limite connue. Les anciens agents gardent les couleurs précédentes. Aucun réglage supplémentaire. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
@@ -694,6 +696,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Mises à jour & ImageWatcher
 
+- Mode de compatibilité Synology : json-file (3 × 10 MB). [Mode de compatibilité Synology](docs/self-update-recovery.fr.md)
 - File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées.
 - Workflows manuels facultatifs : hooks conteneurs, groupes ordonnés, disponibilité et journaux d’échec. [→](docs/update-workflows.fr.md).
 

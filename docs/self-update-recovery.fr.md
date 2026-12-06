@@ -54,3 +54,13 @@ N’effacez pas `recovery-image.yaml` après le démarrage : Docker enregistre s
 
 Sans métadonnées Compose (par exemple template Unraid ou installation gérée par un autre outil), utilisez la fonction de mise à jour de l’outil d’origine, avec l’image officielle `:latest`, en conservant tous les paramètres, ports, réseaux et montages. N’appliquez pas ces commandes Compose à une installation qui n’en utilise pas. Si nécessaire, ouvrez une issue avec l’erreur et le mode d’installation, sans secrets. Une image personnalisée doit intégrer #607 ; elle n’est pas automatiquement couverte par le ciblage de cette alerte.
 
+
+## Mode de compatibilité Synology
+
+Utilise json-file avec rotation (3 fichiers de 10 Mo) pour Dockge-Enhanced et son updater lors des prochaines mises à jour et récupérations. Indépendant du mode faible consommation du monitoring. Ne modifie ni le moteur Docker ni les autres stacks.
+
+Le pilote actuel ne change pas immédiatement : le conteneur doit être recréé. Son premier arrêt utilise encore l’ancien pilote et peut nécessiter une récupération manuelle si Docker est déjà bloqué. Désactiver cette option conserve le conteneur courant ; la prochaine mise à jour reprend la configuration de journaux du Compose d’origine. Les journaux restent accessibles dans Dockge ; leur affichage dans Container Manager peut différer.
+
+Les appels Docker de l’updater ont des délais maximaux, y compris les inspections et la récupération par API. Cette protection ne débloque pas un moteur déjà figé et ne protège pas des autres conteneurs utilisant encore db. Le réglage est désactivé par défaut ; l’activer remplace aussi tout pilote de journaux personnalisé de Dockge lors de la prochaine recréation.
+
+[Docker: json-file](https://docs.docker.com/engine/logging/drivers/json-file/)

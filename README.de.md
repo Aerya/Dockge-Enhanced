@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Synology-Kompatibilitätsmodus** — Verwendet json-file mit Rotation (3 Dateien mit je 10 MB) für Dockge-Enhanced und seinen Updater bei folgenden Updates und Wiederherstellungen. Unabhängig vom Energiesparmodus der Überwachung. Ändert weder den Docker-Daemon noch andere Stacks. Docker-Aufrufe des Updaters haben Zeitlimits, einschließlich Inspektionen und API-Wiederherstellung. Dies entsperrt keinen bereits blockierten Daemon und schützt nicht vor anderen Containern mit db. Standardmäßig deaktiviert; die Aktivierung ersetzt bei der nächsten Neuerstellung auch einen benutzerdefinierten Dockge-Protokolltreiber.
+
 **Verständlichere Vorgangskonflikte** — Konfliktmeldungen folgen der Oberflächensprache und zeigen den aktiven Stack-Vorgang samt Laufzeit. Warteschlangen-, Bereinigungs- und Wiederherstellungsblockaden sind ebenfalls übersetzt.
 
 **CPU/RAM-Farben anhand der Docker-Limits** — Stack- und Dienst-Badges verwenden die Summe der von Docker angewendeten harten Limits laufender Replikate: Orange ab 70 %, Rot ab 85 %. CPU-Werte bleiben bei 100 % pro Kern, RAM in Bytes. CPU und RAM behalten unabhängig das bisherige Verhalten, wenn einem laufenden Replikat ein bekanntes Limit fehlt. Ältere Agenten behalten die bisherigen Farben. Keine zusätzliche Konfiguration. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
@@ -693,6 +695,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Updates & ImageWatcher
 
+- Synology-Kompatibilitätsmodus : json-file (3 × 10 MB). [Synology-Kompatibilitätsmodus](docs/self-update-recovery.de.md)
 - Manuelle Update-Warteschlange pro Instanz mit Terminalmeldungen, Ablehnung doppelter Anfragen und unveränderten Schutzmaßnahmen.
 - Optionale manuelle Stack-Workflows: Container-Hooks, geordnete Dienste, Bereitschaft und Fehlerjournale. [→](docs/update-workflows.de.md).
 

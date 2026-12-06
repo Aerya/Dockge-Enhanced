@@ -3282,5 +3282,9 @@
     "Another Docker update is active; retry later": "此实例正在执行另一个 Docker 更新，请在完成后重试。",
     "Self-update is active; retry later": "Dockge-Enhanced 正在自我更新，请在完成后重试。",
     "Another operation is already running, please try again later.": "此终端已有操作正在运行，请在完成后重试。",
-    "releaseNews.item.stackOperationFeedback": "冲突消息使用界面语言，并显示堆栈当前操作及已运行时间。队列、清理和恢复的阻止消息也已翻译。"
+    "releaseNews.item.stackOperationFeedback": "冲突消息使用界面语言，并显示堆栈当前操作及已运行时间。队列、清理和恢复的阻止消息也已翻译。",
+    "updates.self.synologyCompatibility": "Synology 兼容模式",
+    "updates.self.synologyCompatibilityHelp": "在后续更新和恢复中，为 Dockge-Enhanced 及其更新容器使用 json-file 日志轮转（3 个文件，每个 10 MB）。独立于监控的低功耗模式。不会修改 Docker 守护进程或其他堆栈。",
+    "updates.self.synologyCompatibilityWarning": "当前日志驱动不会立即改变：必须重建容器。首次停止仍使用旧驱动；若 Docker 已阻塞，可能需要手动恢复。关闭此选项不会改变当前容器；下次更新将使用原始 Compose 的日志配置。日志仍可在 Dockge 中查看；Container Manager 中的显示可能不同。",
+    "releaseNews.item.synologyCompatibility": "Synology 兼容模式 : 在后续更新和恢复中，为 Dockge-Enhanced 及其更新容器使用 json-file 日志轮转（3 个文件，每个 10 MB）。独立于监控的低功耗模式。不会修改 Docker 守护进程或其他堆栈。"
 }

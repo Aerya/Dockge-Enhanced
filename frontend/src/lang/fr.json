@@ -3341,5 +3341,9 @@
     "Another Docker update is active; retry later": "Une autre mise à jour Docker est en cours sur cette instance. Réessayez après sa fin.",
     "Self-update is active; retry later": "Une auto-mise à jour de Dockge-Enhanced est en cours. Réessayez après sa fin.",
     "Another operation is already running, please try again later.": "Une autre opération est en cours dans ce terminal. Réessayez après sa fin.",
-    "releaseNews.item.stackOperationFeedback": "Les messages de conflit suivent la langue de l’interface et indiquent l’opération active sur la stack et sa durée écoulée. Les blocages de file, nettoyage et reprise sont également traduits."
+    "releaseNews.item.stackOperationFeedback": "Les messages de conflit suivent la langue de l’interface et indiquent l’opération active sur la stack et sa durée écoulée. Les blocages de file, nettoyage et reprise sont également traduits.",
+    "updates.self.synologyCompatibility": "Mode de compatibilité Synology",
+    "updates.self.synologyCompatibilityHelp": "Utilise json-file avec rotation (3 fichiers de 10 Mo) pour Dockge-Enhanced et son updater lors des prochaines mises à jour et récupérations. Indépendant du mode faible consommation du monitoring. Ne modifie ni le moteur Docker ni les autres stacks.",
+    "updates.self.synologyCompatibilityWarning": "Le pilote actuel ne change pas immédiatement : le conteneur doit être recréé. Son premier arrêt utilise encore l’ancien pilote et peut nécessiter une récupération manuelle si Docker est déjà bloqué. Désactiver cette option conserve le conteneur courant ; la prochaine mise à jour reprend la configuration de journaux du Compose d’origine. Les journaux restent accessibles dans Dockge ; leur affichage dans Container Manager peut différer.",
+    "releaseNews.item.synologyCompatibility": "Mode de compatibilité Synology : Utilise json-file avec rotation (3 fichiers de 10 Mo) pour Dockge-Enhanced et son updater lors des prochaines mises à jour et récupérations. Indépendant du mode faible consommation du monitoring. Ne modifie ni le moteur Docker ni les autres stacks."
 }

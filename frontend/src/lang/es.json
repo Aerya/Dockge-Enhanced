@@ -2276,5 +2276,9 @@
     "Another Docker update is active; retry later": "Hay otra actualización de Docker en curso en esta instancia. Inténtalo cuando termine.",
     "Self-update is active; retry later": "Dockge-Enhanced se está actualizando. Inténtalo cuando termine.",
     "Another operation is already running, please try again later.": "Ya hay otra operación en curso en este terminal. Inténtalo cuando termine.",
-    "releaseNews.item.stackOperationFeedback": "Los mensajes de conflicto siguen el idioma de la interfaz e indican la operación activa y su duración. También se traducen los bloqueos de cola, limpieza y recuperación."
+    "releaseNews.item.stackOperationFeedback": "Los mensajes de conflicto siguen el idioma de la interfaz e indican la operación activa y su duración. También se traducen los bloqueos de cola, limpieza y recuperación.",
+    "updates.self.synologyCompatibility": "Modo de compatibilidad Synology",
+    "updates.self.synologyCompatibilityHelp": "Usa json-file con rotación (3 archivos de 10 MB) para Dockge-Enhanced y su actualizador en las siguientes actualizaciones y recuperaciones. Independiente del modo de bajo consumo de supervisión. No modifica el motor Docker ni otras stacks.",
+    "updates.self.synologyCompatibilityWarning": "El controlador actual no cambia inmediatamente: hay que recrear el contenedor. Su primera parada aún usa el controlador anterior y puede requerir recuperación manual si Docker ya está bloqueado. Desactivar esta opción no cambia el contenedor actual; la siguiente actualización usa la configuración de registros del Compose original. Los registros siguen disponibles en Dockge; su visualización en Container Manager puede variar.",
+    "releaseNews.item.synologyCompatibility": "Modo de compatibilidad Synology : Usa json-file con rotación (3 archivos de 10 MB) para Dockge-Enhanced y su actualizador en las siguientes actualizaciones y recuperaciones. Independiente del modo de bajo consumo de supervisión. No modifica el motor Docker ni otras stacks."
 }

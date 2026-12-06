@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**Synology 兼容模式** — 在后续更新和恢复中，为 Dockge-Enhanced 及其更新容器使用 json-file 日志轮转（3 个文件，每个 10 MB）。独立于监控的低功耗模式。不会修改 Docker 守护进程或其他堆栈。 更新容器的 Docker 调用设有超时，包括检查和 API 恢复。这不能解除已阻塞的守护进程，也无法防止其他仍使用 db 的容器造成阻塞。默认关闭；启用后，下次重建也会替换 Dockge 的自定义日志驱动。
+
 **更清晰的操作冲突提示** — 冲突消息使用界面语言，并显示堆栈当前操作及已运行时间。队列、清理和恢复的阻止消息也已翻译。
 
 **根据 Docker 限制显示 CPU/RAM 颜色** — Stack 和服务徽章使用 Docker 对运行中副本实际应用的硬限制之和：70% 为橙色，85% 为红色。CPU 数值仍以每核心 100% 显示，RAM 仍显示字节用量。如果任一运行中副本缺少已知限制，CPU 和 RAM 分别保留原有行为。旧版代理保持原有颜色，无需额外配置。 [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
@@ -694,6 +696,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### 更新与 ImageWatcher
 
+- Synology 兼容模式 : json-file (3 × 10 MB). [Synology 兼容模式](docs/self-update-recovery.zh-CN.md)
 - 每个实例的手动更新队列，提供终端状态提示、重复请求检查，并保留现有保护机制。
 - 可选的 stack 手动更新工作流：容器 hooks、按顺序执行的服务组、就绪检查及失败日志。[→](docs/update-workflows.zh-CN.md).
 

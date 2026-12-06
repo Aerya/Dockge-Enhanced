@@ -11,10 +11,13 @@ const socketPath = process.env.DOCKGE_DOCKER_SOCKET || "/var/run/docker.sock";
 const terminalStates = new Set([ "succeeded", "failed", "rolled-back", "rollback-failed" ]);
 
 function atomicWriteJson(file, value) {
+    atomicWriteText(file, `${JSON.stringify(value, null, 2)}\n`);
+}
+function atomicWriteText(file, text) {
     fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
     const temporary = path.join(path.dirname(file), `.${path.basename(file)}.${process.pid}.${crypto.randomBytes(6).toString("hex")}.tmp`);
     const fd = fs.openSync(temporary, "wx", 0o600);
-    try { fs.writeFileSync(fd, `${JSON.stringify(value, null, 2)}\n`); fs.fsyncSync(fd); }
+    try { fs.writeFileSync(fd, text); fs.fsyncSync(fd); }
     finally { fs.closeSync(fd); }
     fs.renameSync(temporary, file);
     fs.chmodSync(file, 0o600);
@@ -105,7 +108,7 @@ function readAndClaimPlan(planPath = process.env.SELF_UPDATE_PLAN) {
     fs.renameSync(planPath, claimed);
     return { plan, claimed };
 }
-function docker(args, options = {}) { return execFileSync("docker", args, { encoding: "utf8", stdio: [ "ignore", "pipe", "pipe" ], ...options }); }
+function docker(args, options = {}) { return execFileSync("docker", args, { encoding: "utf8", stdio: [ "ignore", "pipe", "pipe" ], timeout: 30_000, killSignal: "SIGKILL", ...options }); }
 function waitForStart(plan, timeoutMs = 60_000) {
     const startFile = process.env.SELF_UPDATE_START_FILE;
     if (!startFile) return;
@@ -125,7 +128,7 @@ function ensureTargetImage(image, deps = {}) {
     (deps.docker || docker)([ "image", "pull", image ], { timeout: 600_000 });
     console.log(`[SelfUpdateUpdater] Image cible disponible localement — ${image}`);
 }
-function inspect(name, deps = {}) { return JSON.parse((deps.docker || docker)([ "container", "inspect", name, "--format", "{{json .}}" ])); }
+function inspect(name, deps = {}) { return JSON.parse((deps.docker || docker)([ "container", "inspect", name, "--format", "{{json .}}" ], { timeout: deps.inspectTimeoutMs ?? 30_000 })); }
 function applicationReady(name, inspected, deps = {}) {
     const state = inspected.State || {};
     if (!state.Running || [ "exited", "dead", "restarting" ].includes(state.Status)) return false;
@@ -142,7 +145,7 @@ function waitReady(name, options = {}) {
     let readySince = null;
     while (now() < deadline) {
         try {
-            const current = inspect(name, options);
+            const current = inspect(name, { ...options, inspectTimeoutMs: Math.max(1, Math.min(30_000, deadline - now())) });
             if ([ "exited", "dead", "restarting" ].includes(current.State?.Status)) return false;
             if (applicationReady(name, current, options)) {
                 if (readySince === null) readySince = now();
@@ -186,7 +189,13 @@ function composeUpdate(plan, image, deps = {}) {
         throw new Error("The host-visible self-update state directory is required for Compose updates");
     }
     const hostOverride = path.join(hostStateDir, `${plan.id}.override.yaml`);
-    atomicWriteJson(override, { services: { [plan.compose.service]: { image } } });
+    if (plan.synologyCompatibility === true) {
+        // Replace the entire logging mapping: merging would retain incompatible
+        // db/remote-driver options. The bundled Compose supports !override.
+        atomicWriteText(override, `services:\n  ${JSON.stringify(plan.compose.service)}:\n    image: ${JSON.stringify(image)}\n    logging: !override\n      driver: json-file\n      options:\n        max-size: "10m"\n        max-file: "3"\n`);
+    } else {
+        atomicWriteJson(override, { services: { [plan.compose.service]: { image } } });
+    }
     const base = [ "compose", "--project-directory", plan.compose.workingDir, "-p", plan.compose.project ];
     for (const file of plan.compose.configFiles) base.push("-f", file);
     base.push("-f", hostOverride);
@@ -220,6 +229,7 @@ function dockerApi(method, requestPath, body, options = {}) {
             }
         }
         const req = client.request(requestOptions, res => {
+            res.on("error", reject);
             let raw = ""; res.on("data", chunk => { raw += chunk; });
             res.on("end", () => {
                 if (res.statusCode >= 200 && res.statusCode < 300) return resolve(raw);
@@ -228,12 +238,18 @@ function dockerApi(method, requestPath, body, options = {}) {
                 reject(new Error(`Docker API ${method} ${requestPath}: ${res.statusCode} ${raw.slice(0, 500)}`));
             });
         });
+        // An absolute deadline also covers a daemon that accepts the connection
+        // but never finishes its response. A socket inactivity timeout is weaker.
+        const timer = setTimeout(() => req.destroy(new Error("Docker API request timed out; the daemon may require operator recovery")), options.timeoutMs ?? 60_000);
+        req.on("close", () => clearTimeout(timer));
         req.on("error", reject); if (body) req.write(body); req.end();
     });
 }
 async function snapshotCreate(recovery, currentId, image, deps = {}) {
     const config = { ...(recovery.config || {}), Image: image };
-    const body = JSON.stringify({ ...config, HostConfig: recovery.hostConfig, NetworkingConfig: { EndpointsConfig: recovery.endpointsConfig || {} } });
+    const hostConfig = { ...(recovery.hostConfig || {}) };
+    if (deps.synologyCompatibility === true) hostConfig.LogConfig = { Type: "json-file", Config: { "max-size": "10m", "max-file": "3" } };
+    const body = JSON.stringify({ ...config, HostConfig: hostConfig, NetworkingConfig: { EndpointsConfig: recovery.endpointsConfig || {} } });
     const api = deps.dockerApi || dockerApi;
     const stopAndRemove = async identifier => {
         if (!identifier) return;
@@ -251,6 +267,8 @@ async function run(deps = {}) {
     let claimed, override, plan;
     try {
         ({ plan, claimed } = readAndClaimPlan(deps.planPath));
+        if (plan.synologyCompatibility !== undefined && typeof plan.synologyCompatibility !== "boolean") throw new Error("Invalid Synology compatibility setting");
+        deps = { ...deps, synologyCompatibility: plan.synologyCompatibility === true };
         waitForStart(plan, deps.startTimeoutMs);
         const inspected = inspect(plan.targetContainerId, deps);
         if (inspected.Id !== plan.targetContainerId || String(inspected.Name || "").replace(/^\//, "") !== plan.targetContainerName || inspected.Config?.Image !== plan.previousImage) throw new Error("Self-update plan does not match the current Dockge-Enhanced container");

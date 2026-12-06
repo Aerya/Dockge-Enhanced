@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Synology compatibility mode** — Uses json-file with rotation (3 files of 10 MB) for Dockge-Enhanced and its updater on subsequent updates and recoveries. Independent of monitoring low-power mode. Does not change the Docker daemon or other stacks. Updater Docker calls have deadlines, including inspections and API recovery. This protection cannot unlock an already frozen daemon or protect against other containers still using db. The setting is off by default; enabling it also replaces any custom Dockge logging driver on the next recreation.
+
 **Clearer operation conflicts** — Stack conflict messages follow the interface language and identify the active operation and elapsed time. Queue, cleanup and recovery blockers are also translated.
 
 **Resource-aware CPU/RAM colors** — Stack and service badges use the sum of hard limits applied by Docker to running replicas: orange at 70%, red at 85%. CPU values still use 100% per core; memory stays in bytes. CPU and RAM fall back independently if any running replica has no known limit. Older agents keep the previous colors. No extra configuration. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
@@ -693,6 +695,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Updates & ImageWatcher
 
+- Synology compatibility mode : json-file (3 × 10 MB). [Synology compatibility mode](docs/self-update-recovery.md)
 - Per-instance manual update queue with terminal progress, duplicate rejection and existing protections preserved.
 - Optional manual stack update workflows: container hooks, ordered service groups, readiness and failure journals. [→](docs/update-workflows.md).
 

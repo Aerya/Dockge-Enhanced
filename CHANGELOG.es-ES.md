@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-12-06 — Modo de compatibilidad Synology** — Usa json-file con rotación (3 archivos de 10 MB) para Dockge-Enhanced y su actualizador en las siguientes actualizaciones y recuperaciones. Independiente del modo de bajo consumo de supervisión. No modifica el motor Docker ni otras stacks. Las llamadas Docker del actualizador tienen plazos máximos, incluidas las inspecciones y la recuperación por API. Esta protección no desbloquea un motor bloqueado ni protege frente a otros contenedores que usan db. Desactivado por defecto; al activarlo también se sustituye cualquier controlador de registros personalizado de Dockge en la siguiente recreación.
+
 **2026-12-06 — Conflictos de operaciones más claros** — Los mensajes de conflicto siguen el idioma de la interfaz e indican la operación activa y su duración. También se traducen los bloqueos de cola, limpieza y recuperación.
 
 **2026-12-05 — Recuperación tras un reemplazo Compose interrumpido** — Antes de recrear el servicio, la actualización automática elimina únicamente los contenedores temporales de reemplazo Compose nunca iniciados del servicio Dockge correspondiente. La restauración desde snapshot acepta HTTP 304 de Docker cuando el contenedor ya está detenido. Se conservan los contenedores en ejecución y los volúmenes.
