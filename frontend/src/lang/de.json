@@ -817,6 +817,7 @@
     "stackHistory.enabled": "CPU-/RAM-Verlauf für Stacks aufzeichnen",
     "stackHistory.settingsHint": "Eine Messung alle 5 Minuten, auch bei geschlossener WebUI. Standardmäßig deaktiviert und unabhängig von der Live-Anzeige. Nach Deaktivierung der Aufzeichnung bleibt der Verlauf verfügbar.",
     "stackHistory.metricHelp": "Summe der Container des Stacks. CPU: 100 % = ein Kern. RAM: Docker-Speichernutzung ohne rückgewinnbaren Cache unter Linux.",
+    "stackHistory.limitHelp": "Farben: 70 % / 85 % der Summe angewendeter harter Limits laufender Replikate. Ohne vollständige Limits bleiben die bisherigen Farben für CPU und RAM unabhängig erhalten.",
     "stackHistory.recordingHint": "Messungen alle 5 Min.; Spitzen dazwischen können fehlen. Lange Zeiträume fassen Mittelwerte zusammen.",
     "stackHistory.paused": "Aufzeichnung deaktiviert; frühere Messungen bleiben verfügbar.",
     "stackHistory.empty": "Der Verlauf beginnt mit Aktivierung der Aufzeichnung. Keine Messungen für diesen Zeitraum vorhanden.",

@@ -817,6 +817,7 @@
     "stackHistory.enabled": "Enregistrer l’historique CPU / RAM des stacks",
     "stackHistory.settingsHint": "Une mesure toutes les 5 minutes, même lorsque la WebUI est fermée. Désactivé par défaut, indépendant de l’affichage instantané. L’historique reste consultable si vous désactivez l’enregistrement.",
     "stackHistory.metricHelp": "Somme des conteneurs de la stack. CPU : 100 % = un cœur. RAM : mesure Docker, hors cache récupérable sous Linux.",
+    "stackHistory.limitHelp": "Couleurs : 70 % / 85 % de la somme des limites strictes appliquées aux réplicas en cours. Sans limites complètes, les couleurs précédentes sont conservées indépendamment pour le CPU et la RAM.",
     "stackHistory.recordingHint": "Échantillons toutes les 5 min ; les pics entre deux mesures peuvent être manqués. Les périodes longues regroupent les moyennes.",
     "stackHistory.paused": "Enregistrement désactivé ; les mesures précédentes restent consultables.",
     "stackHistory.empty": "L’historique commence à son activation. Aucune mesure disponible sur cette période.",

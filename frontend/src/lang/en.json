@@ -817,6 +817,7 @@
     "stackHistory.enabled": "Record CPU / RAM history for stacks",
     "stackHistory.settingsHint": "One sample every 5 minutes, even when the WebUI is closed. Disabled by default, independent of live display. Recorded history remains available when recording is disabled.",
     "stackHistory.metricHelp": "Sum of the stack’s containers. CPU: 100% = one core. RAM: Docker usage, excluding reclaimable cache on Linux.",
+    "stackHistory.limitHelp": "Colors: 70% / 85% of the sum of applied hard limits for running replicas. Without complete limits, original colors are kept independently for CPU and RAM.",
     "stackHistory.recordingHint": "Samples every 5 min; spikes between samples may be missed. Longer periods group sample averages.",
     "stackHistory.paused": "Recording is disabled; previous measurements remain available.",
     "stackHistory.empty": "History starts when recording is enabled. No samples available for this period.",

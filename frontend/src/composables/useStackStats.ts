@@ -2,7 +2,9 @@ import { computed, onMounted, onUnmounted, ref, type ComputedRef } from "vue";
 import { setLowPower, POLL, makePoller, type Poller } from "./useLowPower";
 
 export interface StackStat { cpu: number;
-    memUsed: number; }
+    memUsed: number;
+    cpuLimit?: number;
+    memLimit?: number; }
 type AgentEmitter = (endpoint: string, eventName: string, ...args: unknown[]) => void;
 type StackStatsResponse = {
     ok?: boolean;

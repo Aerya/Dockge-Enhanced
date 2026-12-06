@@ -456,11 +456,6 @@
       "count": 150
     }
   },
-  "frontend/src/components/ContainerStatsBadge.vue": {
-    "@stylistic/object-property-newline": {
-      "count": 2
-    }
-  },
   "frontend/src/components/GlobalSearch.vue": {
     "@stylistic/object-property-newline": {
       "count": 41
@@ -491,11 +486,6 @@
   "frontend/src/components/StackReplicationStatus.vue": {
     "curly": {
       "count": 2
-    }
-  },
-  "frontend/src/components/StackStatsBadge.vue": {
-    "@stylistic/object-property-newline": {
-      "count": 3
     }
   },
   "frontend/src/components/StackTransferModal.vue": {

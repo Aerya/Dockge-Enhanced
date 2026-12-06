@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Colores CPU/RAM según los límites Docker** — Los indicadores de stacks y servicios usan la suma de los límites estrictos aplicados por Docker a las réplicas en ejecución: naranja al 70 %, rojo al 85 %. La CPU sigue mostrando 100 % por núcleo y la RAM en bytes. CPU y RAM conservan independientemente el comportamiento anterior si alguna réplica activa no tiene un límite conocido. Los agentes antiguos mantienen los colores anteriores. Sin configuración adicional. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
+
 **Recuperación tras un reemplazo Compose interrumpido** — Antes de recrear el servicio, la actualización automática elimina únicamente los contenedores temporales de reemplazo Compose nunca iniciados del servicio Dockge correspondiente. La restauración desde snapshot acepta HTTP 304 de Docker cuando el contenedor ya está detenido. Se conservan los contenedores en ejecución y los volúmenes.
 
 
@@ -740,7 +742,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 - **Actualizaciones de hosts (Beta)** — Opcional y desactivado por defecto en `/watcher/hosts`: inventario y detección de actualizaciones Debian/Ubuntu y Arch/Garuda, análisis CVE Debian/Ubuntu y actualizaciones APT manuales o programadas tras instalación y autorización locales. Perfiles: todas las permitidas, solo seguridad, prudente, seguridad y prudente. Notificaciones configurables de detecciones y operaciones. Informes de solo lectura y federación existente. Arch/Garuda solo permiten supervisión; AUR, RPM/APK/Zypper, operaciones de flota y cobertura CVE completa siguen sin estar disponibles. [→](docs/host-management.es.md). La pestaña Actualizaciones de hosts siempre está visible; solo la supervisión está desactivada por defecto.
 - **Recuperación de la conexión Docker** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
-- Estadísticas de CPU, RAM y disco del sistema, los stacks y los contenedores, con barra de estado configurable
+- Estadísticas de CPU, RAM y disco del sistema, los stacks y los contenedores, con barra de estado configurable — Colores CPU/RAM según los límites Docker
 - Detalles del sistema host, temperaturas y particiones de disco supervisadas
 - Historial opcional de CPU/RAM cada 5 minutos para el host y por servicio Compose, con interrupciones visibles
 - Tarjetas de salud del panel, detección de bucles de fallos por ID de contenedor Docker y auto-reparación de healthchecks
