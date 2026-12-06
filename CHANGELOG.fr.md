@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-06 — Sauvegardes de bases avec Portabase** — Connexion facultative à un serveur Portabase existant, associations explicites entre bases et stacks, historique et lancement manuel. La protection optionnelle attend la réussite exacte de la nouvelle sauvegarde avant les mises à jour de stack, service, ImageWatcher ou automatisation ; échec, délai dépassé ou connexion désactivée bloquent la mise à jour protégée. La restauration reste dans Portabase. Configurer chaque instance séparément.
+
 **2026-12-06 — Contrôles et rétention des mises à jour allégés** — La sonde du stockage Docker dispose de cinq minutes sur les moteurs lents, désactive les journaux et contrôles de santé hérités et nettoie son propre conteneur en cas d’échec. Les mises à jour conservent les deux derniers snapshots de récupération vérifiés avec un Restic forget ciblé ; le prune global reste dans la rétention des sauvegardes ordinaires, afin de ne plus recompacter le dépôt à chaque mise à jour.
 
 **2026-12-06 — Vérification Restic sur stockage lent** — La vérification du fichier de récupération avant une mise à jour dispose de cinq minutes au lieu de trente secondes. Un dépassement de délai est signalé explicitement ; un snapshot illisible ou invalide bloque toujours la mise à jour.

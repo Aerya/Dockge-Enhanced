@@ -1,3 +1,4 @@
+import { portabaseFor } from "./integrations/portabase-manager";
 import { composeInvocation, managedComposeEnvFiles } from "./compose-invocation";
 import { DockgeServer } from "./dockge-server";
 import { resolvedStackUrls } from "./stack-url-environment";
@@ -1706,6 +1707,7 @@ export class Stack {
         }
         if (action === "update" || action === "pull-recreate") {
             assertNoUpdateWorkflow(model);
+            await this.preparePortabaseUpdate();
         }
         const terminalName = getComposeTerminalName(socket.endpoint, this.name);
         const exec = async (command: string, ...args: string[]) => {
@@ -1830,6 +1832,10 @@ export class Stack {
         }, completed);
     }
 
+    async preparePortabaseUpdate(): Promise<void> {
+        await portabaseFor(this.server.config.dataDir).beforeUpdate(this.name);
+    }
+
     /** Other update entry points must not silently bypass an application workflow. */
     async assertNoManualUpdateWorkflow(): Promise<void> {
         const transport = rolloutTransport(this.getComposeOptions("config").slice(0, -1), this.path);
@@ -1915,6 +1921,7 @@ export class Stack {
     @stackMutation
     private async executePullAndRecreate(socket: DockgeSocket) : Promise<number> {
         await this.assertStartGuard();
+        await this.preparePortabaseUpdate();
         if (await this.manualUpdateWorkflow(socket)) {
             return 0;
         }

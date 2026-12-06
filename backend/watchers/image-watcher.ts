@@ -1,3 +1,4 @@
+import { portabaseFor } from "../integrations/portabase-manager";
 import { composeInvocation, managedComposeEnvFiles } from "../compose-invocation";
 import { rolloutTransport } from "../service-rollout";
 import { assertNoUpdateWorkflow, type WorkflowModel } from "../update-workflow";
@@ -2526,6 +2527,7 @@ export class ImageWatcher {
                 workingDir,
                 envFiles,
             );
+            await portabaseFor(this.dataDir).beforeUpdate(status.stack);
             const runningCommand = composeExecInvocation(composePath, [ "ps", "--status", "running", "--services" ], project, configFiles, workingDir, envFiles);
             const rolloutInvocation = composeExecInvocation(composePath, [], project, configFiles, workingDir, envFiles);
             const rolloutCompose: ComposeRun = rolloutTransport(rolloutInvocation.args, rolloutInvocation.cwd).compose;

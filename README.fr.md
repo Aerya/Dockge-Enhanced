@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Sauvegardes de bases avec Portabase** — Connexion facultative à un serveur Portabase existant, associations explicites entre bases et stacks, historique et lancement manuel. La protection optionnelle attend la réussite exacte de la nouvelle sauvegarde avant les mises à jour de stack, service, ImageWatcher ou automatisation ; échec, délai dépassé ou connexion désactivée bloquent la mise à jour protégée. La restauration reste dans Portabase. Configurer chaque instance séparément. [Portabase](docs/portabase.fr.md).
+
 **Contrôles et rétention des mises à jour allégés** — La sonde du stockage Docker dispose de cinq minutes sur les moteurs lents, désactive les journaux et contrôles de santé hérités et nettoie son propre conteneur en cas d’échec. Les mises à jour conservent les deux derniers snapshots de récupération vérifiés avec un Restic forget ciblé ; le prune global reste dans la rétention des sauvegardes ordinaires, afin de ne plus recompacter le dépôt à chaque mise à jour.
 
 **Vérification Restic sur stockage lent** — La vérification du fichier de récupération avant une mise à jour dispose de cinq minutes au lieu de trente secondes. Un dépassement de délai est signalé explicitement ; un snapshot illisible ou invalide bloque toujours la mise à jour.
@@ -793,6 +795,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 - Unraid : [template et guide d’installation](extra/unraid/README.fr.md), sans plugin Compose supplémentaire.
 - Zerobyte : installation gérée ou connexion externe
+- Intégration Portabase : sauvegardes des bases, associations aux stacks et protection optionnelle avant mise à jour. [Portabase](docs/portabase.fr.md).
 - PowerWatch et PowerWatch Hub : observation externe ou déploiement géré
 - PlugNPiN pour Nginx Proxy Manager, Pi-hole et AdGuard Home
 - Dozzle
@@ -1251,6 +1254,7 @@ Les clients tiers commerciaux sont autorisés par la licence, mais ne doivent pa
 - [**Restic**](https://restic.net/) — outil de backup chiffré
 - [**Trivy**](https://github.com/aquasecurity/trivy) — scanner de vulnérabilités
 - [**Zerobyte**](https://github.com/nicotsx/zerobyte) — application de sauvegarde fondée sur Restic, connectée ou déployée en option par Enhanced
+- [**Portabase**](https://github.com/Portabase/portabase) — Application de sauvegarde et restauration de bases de données, connectable à Enhanced (Apache-2.0).
 
 ---
 

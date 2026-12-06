@@ -18,6 +18,7 @@ declare module 'vue' {
     BackupCoverage: typeof import('./src/components/backup/BackupCoverage.vue')['default']
     BackupDestinations: typeof import('./src/components/backup/BackupDestinations.vue')['default']
     BackupHistory: typeof import('./src/components/backup/BackupHistory.vue')['default']
+    BackupPortabase: typeof import('./src/components/backup/BackupPortabase.vue')['default']
     BackupSnapshotDiff: typeof import('./src/components/backup/BackupSnapshotDiff.vue')['default']
     BackupSnapshots: typeof import('./src/components/backup/BackupSnapshots.vue')['default']
     BackupStackPolicies: typeof import('./src/components/backup/BackupStackPolicies.vue')['default']
