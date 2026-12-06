@@ -1230,34 +1230,31 @@ MIT 许可证允许商业第三方客户端，但未经许可不得暗示其与 
 
 ## 致谢
 
-- [PatchMon](https://github.com/PatchMon/PatchMon) — 为系统清单、监控和更新编排提供功能灵感。
-- [PatchBase](https://github.com/patchbase/patchbase) — 为软件包清单、安全公告关联和漏洞检测提供功能灵感。
-
-- 感谢 **yodadl**。
-
-- [**QFgood**](https://github.com/QFgood) / [**Dockge #1013**](https://github.com/louislam/dockge/pull/1013) — 服务链接面板的灵感来源.
-
 - [**Apprise**](https://github.com/caronc/apprise-api) — 多平台通知网关
-- [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — 端口冲突检测、Compose 差异检查和 Home Assistant 集成的灵感来源。
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — 已整合的重要 UI/UX、主题、国际化和前端架构改进来源
+- [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — 端口冲突检测、Compose 差异检查和 Home Assistant 集成的灵感来源。
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — 原始项目（MIT）
 - [**Dozzle**](https://github.com/amir20/dozzle) by Amir Rajan — Docker 实时日志查看器
+- [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — 文件历史、合并 Compose、`.env` 表单和诊断功能的灵感来源。 紧凑界面.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) by hamphh — 按服务排除整体状态和镜像更新功能的灵感及兼容标签来源
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — 为可选的服务级 CPU/RAM 限制提供灵感，适配时保留受限账户权限
-- [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — 默认 Compose 文件名.
-- [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — 服务不中断更新.
-- [**NekoSuneProjectsForks/dockge**](https://github.com/NekoSuneProjectsForks/dockge) — 应用目录、部署进度和容器文件浏览器的灵感来源。
-- [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — 应用目录（测试版）.
-- [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — 文件历史、合并 Compose、`.env` 表单和诊断功能的灵感来源。 紧凑界面.
 - [**Kula**](https://github.com/c0m4r/kula) by c0m4r — 轻量系统监控
+- [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — 应用目录（测试版）.
 - [**Lorwell/dockge**](https://github.com/Lorwell/dockge) by Lorwell — 为 Enhanced 适配的受限主机文件管理器和实际容器视图提供灵感（MIT）
+- [**NekoSuneProjectsForks/dockge**](https://github.com/NekoSuneProjectsForks/dockge) — 应用目录、部署进度和容器文件浏览器的灵感来源。
+- [PatchBase](https://github.com/patchbase/patchbase) — 为软件包清单、安全公告关联和漏洞检测提供功能灵感。
+- [PatchMon](https://github.com/PatchMon/PatchMon) — 为系统清单、监控和更新编排提供功能灵感。
 - [**PlugNPiN**](https://github.com/DeepSpace2/PlugNPiN) by DeepSpace2 — 可选 DNS / Nginx Proxy Manager 自动化
-- [**TapMap**](https://github.com/olalie/tapmap) — 本地网络连接地理可视化的灵感来源。
-- [**PowerWatch**](https://github.com/Aerya/PowerWatch) — Linux 功耗监控与聚合 Hub，可选集成至 Enhanced
-- [**Restic**](https://restic.net/) — 加密备份
-- [**Trivy**](https://github.com/aquasecurity/trivy) — 漏洞扫描
-- [**Zerobyte**](https://github.com/nicotsx/zerobyte) — 基于 Restic 的备份应用，可选择连接到 Enhanced 或由 Enhanced 部署
 - [**Portabase**](https://github.com/Portabase/portabase) — 数据库备份与恢复应用，可选连接 Enhanced（Apache-2.0）。
+- [**PowerWatch**](https://github.com/Aerya/PowerWatch) — Linux 功耗监控与聚合 Hub，可选集成至 Enhanced
+- [**QFgood**](https://github.com/QFgood) / [**Dockge #1013**](https://github.com/louislam/dockge/pull/1013) — 服务链接面板的灵感来源.
+- [**Restic**](https://restic.net/) — 加密备份
+- [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — 默认 Compose 文件名.
+- [**TapMap**](https://github.com/olalie/tapmap) — 本地网络连接地理可视化的灵感来源。
+- [**Trivy**](https://github.com/aquasecurity/trivy) — 漏洞扫描
+- [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — 服务不中断更新.
+- 感谢 **yodadl**。
+- [**Zerobyte**](https://github.com/nicotsx/zerobyte) — 基于 Restic 的备份应用，可选择连接到 Enhanced 或由 Enhanced 部署
 
 ---
 
