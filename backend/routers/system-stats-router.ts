@@ -10,7 +10,7 @@
 
 import os from "os";
 import * as fs from "fs/promises";
-import { exec } from "../buffered-process";
+import { exec, execFile } from "../buffered-process";
 import { promisify } from "util";
 import { Router } from "../router";
 import express, { Express, Router as ExpressRouter, Request, Response, NextFunction } from "express";
@@ -18,9 +18,10 @@ import { DockgeServer } from "../dockge-server";
 import { Settings } from "../settings";
 import { isLowPower, intervals } from "../low-power";
 import { requireHttpAuth } from "../auth";
-import { aggregateDockerStackResources, StackResourceStat, ContainerResourceStat } from "../stack-resource-stats";
+import { collectDockerResourceLimits, aggregateDockerStackResources, StackResourceStat, ContainerResourceStat } from "../stack-resource-stats";
 
 const execAsync = promisify(exec);
+const execFileAsync = promisify(execFile);
 
 // ─── CPU sampling via /proc/stat ─────────────────────────────────
 
@@ -325,7 +326,14 @@ async function updateStackStats(): Promise<void> {
             execAsync("docker stats --no-stream --no-trunc --format '{{json .}}'", { timeout: 15_000, maxBuffer: 8 * 1024 * 1024 }),
             execAsync("docker ps --all --no-trunc --format '{{json .}}'", { timeout: 15_000, maxBuffer: 8 * 1024 * 1024 }),
         ]);
-        const aggregated = aggregateDockerStackResources(statsOut, psOut);
+        const limits = await collectDockerResourceLimits(psOut, async ids => {
+            const { stdout } = await execFileAsync("docker", [ "container", "inspect", "--format",
+                "{\"ID\":{{json .Id}},\"NanoCpus\":{{json .HostConfig.NanoCpus}},\"CpuQuota\":{{json .HostConfig.CpuQuota}},\"CpuPeriod\":{{json .HostConfig.CpuPeriod}},\"Memory\":{{json .HostConfig.Memory}}}",
+                ...ids ], { timeout: 5000,
+                maxBuffer: 1024 * 1024 });
+            return String(stdout);
+        });
+        const aggregated = aggregateDockerStackResources(statsOut, psOut, limits);
         stackStatsCache.clear();
         for (const [name, stat] of Object.entries(aggregated.data)) {
             stackStatsCache.set(name, stat);

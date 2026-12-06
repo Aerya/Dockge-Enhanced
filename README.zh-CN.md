@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**根据 Docker 限制显示 CPU/RAM 颜色** — Stack 和服务徽章使用 Docker 对运行中副本实际应用的硬限制之和：70% 为橙色，85% 为红色。CPU 数值仍以每核心 100% 显示，RAM 仍显示字节用量。如果任一运行中副本缺少已知限制，CPU 和 RAM 分别保留原有行为。旧版代理保持原有颜色，无需额外配置。 [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
+
 **Compose 替换中断后的恢复** — 自动更新在重新创建前仅清理属于目标 Dockge 服务且从未启动的 Compose 临时替换容器。快照回滚接受容器已停止时 Docker 返回的 HTTP 304。运行中的容器和数据卷保持不变。
 
 
@@ -738,7 +740,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 - **主机更新（测试版）** — 位于 `/watcher/hosts`，可选且默认关闭：Debian/Ubuntu 和 Arch/Garuda 清单与更新检测、Debian/Ubuntu CVE 分析，以及需要本地安装和授权的手动或计划 APT 更新。提供全部已授权更新、仅安全、审慎、安全且审慎四种策略，可配置检测和操作通知。报告只读，使用现有联合通信。Arch/Garuda 仅支持监控；不支持 AUR、RPM/APK/Zypper、主机群操作或完整 CVE 覆盖。 [→](docs/host-management.zh-CN.md). 主机更新标签页始终可见；默认仅禁用监控功能。
 - **Docker 连接恢复** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
-- 系统、Stack 和容器的 CPU、RAM 和磁盘统计，以及可配置的状态栏
+- 系统、Stack 和容器的 CPU、RAM 和磁盘统计，以及可配置的状态栏 — 根据 Docker 限制显示 CPU/RAM 颜色
 - 主机系统详情、温度和受监控磁盘分区
 - 可选的每 5 分钟主机及 Compose 服务 CPU/RAM 历史，并显示数据空档
 - 仪表板健康卡片、按 Docker 容器 ID 检测崩溃循环和健康检查自动修复

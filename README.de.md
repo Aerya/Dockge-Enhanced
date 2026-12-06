@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**CPU/RAM-Farben anhand der Docker-Limits** — Stack- und Dienst-Badges verwenden die Summe der von Docker angewendeten harten Limits laufender Replikate: Orange ab 70 %, Rot ab 85 %. CPU-Werte bleiben bei 100 % pro Kern, RAM in Bytes. CPU und RAM behalten unabhängig das bisherige Verhalten, wenn einem laufenden Replikat ein bekanntes Limit fehlt. Ältere Agenten behalten die bisherigen Farben. Keine zusätzliche Konfiguration. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
+
 **Wiederherstellung nach unterbrochenem Compose-Austausch** — Vor der Neuerstellung entfernt das Selbstupdate ausschließlich nie gestartete temporäre Compose-Ersatzcontainer des betroffenen Dockge-Dienstes. Die Snapshot-Wiederherstellung akzeptiert Docker HTTP 304, wenn der Container bereits gestoppt ist. Laufende Container und Volumes bleiben erhalten.
 
 
@@ -737,7 +739,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 - **Host-Updates (Beta)** — Optional und standardmäßig deaktiviert unter `/watcher/hosts`: Inventar und Update-Erkennung für Debian/Ubuntu und Arch/Garuda, CVE-Analyse für Debian/Ubuntu sowie manuelle oder geplante APT-Updates nach lokaler Installation und Freigabe. Profile: alle erlaubten Updates, nur Sicherheit, vorsichtig, Sicherheit und vorsichtig. Konfigurierbare Benachrichtigungen für Erkennungen und Vorgänge. Schreibgeschützte Berichte und bestehende Föderation. Arch/Garuda bleiben auf Überwachung beschränkt; AUR, RPM/APK/Zypper, Flottenaktionen und vollständige CVE-Abdeckung fehlen weiterhin. [→](docs/host-management.de.md). Der Tab Host-Updates bleibt immer sichtbar; nur die Überwachung ist standardmäßig deaktiviert.
 - **Docker-Verbindung wiederherstellen** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
-- CPU-, RAM- und Datenträgerstatistiken für System, Stacks und Container, mit konfigurierbarer Statusleiste
+- CPU-, RAM- und Datenträgerstatistiken für System, Stacks und Container, mit konfigurierbarer Statusleiste — CPU/RAM-Farben anhand der Docker-Limits
 - Host-Systemdetails, Temperaturen und überwachte Partitionen
 - Optionaler 5-Minuten-CPU/RAM-Verlauf für den Host und pro Compose-Dienst, mit sichtbaren Lücken
 - Health-Cards im Dashboard, Crash-Loop-Erkennung pro Docker-Container-ID und Healthcheck-Auto-Heal

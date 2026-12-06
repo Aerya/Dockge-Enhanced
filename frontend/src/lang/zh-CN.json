@@ -819,6 +819,7 @@
     "stackHistory.enabled": "记录 Stack 的 CPU / RAM 历史",
     "stackHistory.settingsHint": "每 5 分钟记录一次，关闭 WebUI 后仍会采集。默认禁用，独立于实时显示。关闭记录后仍可查看已有历史。",
     "stackHistory.metricHelp": "Stack 内各容器用量之和。CPU：100% 表示一个核心。RAM：Docker 用量，Linux 下不含可回收缓存。",
+    "stackHistory.limitHelp": "颜色阈值为运行中副本实际硬限制总和的 70% / 85%。限制不完整时，CPU 和 RAM 分别保留原有颜色。",
     "stackHistory.recordingHint": "每 5 分钟采样，可能遗漏两次采样间的峰值。较长时间段显示分组平均值。",
     "stackHistory.paused": "记录已关闭；仍可查看此前的测量。",
     "stackHistory.empty": "历史从启用记录时开始。此时间段暂无数据。",

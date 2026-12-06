@@ -1,6 +1,9 @@
 export interface StackResourceStat {
     cpu: number;
     memUsed: number;
+    /** Optional hard limits, summed only when every measured replica has one. */
+    cpuLimit?: number;
+    memLimit?: number;
 }
 
 export interface AggregatedStackResources {
@@ -48,7 +51,7 @@ function dockerRows(output: string): Array<Record<string, unknown>> {
 }
 
 /** Sum every replica once; an incomplete running project is left unavailable. */
-export function aggregateDockerStackResources(statsOutput: string, containersOutput: string): AggregatedStackResources {
+export function aggregateDockerStackResources(statsOutput: string, containersOutput: string, limits: Record<string, ResourceLimits> = {}): AggregatedStackResources {
     const byIdentity = new Map<string, { project: string;
         service: string;
         identity: string;
@@ -116,7 +119,8 @@ export function aggregateDockerStackResources(statsOutput: string, containersOut
             service: container.service,
             name: container.name,
             cpu,
-            memUsed };
+            memUsed,
+            ...limits[container.identity] };
         const stack = result.data[container.project];
         stack.cpu += cpu;
         stack.memUsed += memUsed;
@@ -136,8 +140,74 @@ export function aggregateDockerStackResources(statsOutput: string, containersOut
             }
         }
     }
+    for (const [ project, stack ] of Object.entries(result.data)) {
+        const instances = Object.entries(result.instances)
+            .filter(([ id, instance ]) => measured.has(id) && instance.project === project)
+            .map(([ , instance ]) => instance);
+        Object.assign(stack, sumResourceLimits(instances));
+        for (const service of new Set(instances.map(instance => instance.service))) {
+            Object.assign(result.containerData[`${project}:${service}`], sumResourceLimits(instances.filter(instance => instance.service === service)));
+        }
+    }
     for (const stat of [ ...Object.values(result.data), ...Object.values(result.containerData) ]) {
         stat.cpu = Math.round(stat.cpu * 10) / 10;
+    }
+    return result;
+}
+
+export interface ResourceLimits {
+    cpuLimit?: number;
+    memLimit?: number;
+}
+
+function positive(value: unknown): value is number {
+    return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function sumResourceLimits(instances: ResourceLimits[]): ResourceLimits {
+    const result: ResourceLimits = {};
+    for (const key of [ "cpuLimit", "memLimit" ] as const) {
+        if (instances.length && instances.every(instance => positive(instance[key]))) {
+            const sum = instances.reduce((total, instance) => total + instance[key]!, 0);
+            if (positive(sum)) {
+                result[key] = sum;
+            }
+        }
+    }
+    return result;
+}
+
+/** Inspect only numeric resource fields: never retrieve environment variables or mounts. */
+export async function collectDockerResourceLimits(
+    containersOutput: string,
+    inspect: (ids: string[]) => Promise<string>,
+): Promise<Record<string, ResourceLimits>> {
+    const ids = dockerRows(containersOutput)
+        .filter(row => typeof row.Labels === "string" && /(?:^|,)com\.docker\.compose\.project=/.test(row.Labels)
+            && ![ "exited", "dead", "created", "removing" ].includes(String(row.State ?? "running")))
+        .map(row => row.ID)
+        .filter((id): id is string => typeof id === "string" && /^[a-f0-9]{12,64}$/.test(id));
+    const result: Record<string, ResourceLimits> = {};
+    for (let offset = 0; offset < ids.length; offset += 100) {
+        try {
+            for (const row of dockerRows(await inspect(ids.slice(offset, offset + 100)))) {
+                if (typeof row.ID !== "string") {
+                    continue;
+                }
+                const limits: ResourceLimits = {};
+                if (positive(row.NanoCpus)) {
+                    limits.cpuLimit = row.NanoCpus / 1e9;
+                } else if (positive(row.CpuQuota) && positive(row.CpuPeriod)) {
+                    limits.cpuLimit = row.CpuQuota / row.CpuPeriod;
+                }
+                if (positive(row.Memory)) {
+                    limits.memLimit = row.Memory;
+                }
+                result[row.ID] = limits;
+            }
+        } catch {
+            // A disappearing container or unsupported inspect must not hide usage.
+        }
     }
     return result;
 }

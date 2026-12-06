@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Resource-aware CPU/RAM colors** — Stack and service badges use the sum of hard limits applied by Docker to running replicas: orange at 70%, red at 85%. CPU values still use 100% per core; memory stays in bytes. CPU and RAM fall back independently if any running replica has no known limit. Older agents keep the previous colors. No extra configuration. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).
+
 **Self-update recovery after interrupted Compose replacement** — Self-update removes only never-started temporary Compose replacements belonging to the exact Dockge service before recreation. Snapshot rollback accepts Docker HTTP 304 when the container is already stopped. Running containers and volumes are preserved.
 
 
@@ -737,7 +739,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 - **Host Updates (Beta)** — Optional and disabled by default, under `/watcher/hosts`: Debian/Ubuntu and Arch/Garuda inventory and update detection, Debian/Ubuntu CVE analysis, manual or scheduled APT updates after local installation and authorization. Profiles: all permitted updates, security only, conservative, security and conservative. Configurable detection and operation notifications. Read-only reports and existing federation transport. Arch/Garuda remain monitoring-only; AUR, RPM/APK/Zypper, fleet operations and complete CVE coverage remain unavailable. [→](docs/host-management.md). The Host Updates tab is always visible; only monitoring is disabled by default.
 - **Docker connection recovery** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
-- System, stack and container CPU, RAM and disk statistics, with a configurable status bar
+- System, stack and container CPU, RAM and disk statistics, with a configurable status bar — Resource-aware CPU/RAM colors
 - Host system details, temperatures and monitored disk partitions
 - Optional 5-minute CPU/RAM history for the host and per Compose service, with visible gaps
 - Dashboard health cards, crash-loop detection per Docker container ID and healthcheck auto-heal
