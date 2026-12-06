@@ -1,4 +1,5 @@
 import { execFile } from "../buffered-process";
+import { randomUUID } from "node:crypto";
 import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
@@ -23,7 +24,7 @@ export function parseDockerFilesystemFreeBytes(output: string): number {
 
 /** Inspect the Docker daemon's storage filesystem, not the Enhanced container's filesystem. */
 export async function checkSelfUpdateDiskSpace(currentImageId: string,
-    dockerCommand: (args: string[]) => Promise<string> = async args => (await execFileAsync("docker", args, { timeout: 30_000 })).stdout,
+    dockerCommand: (args: string[], timeout?: number) => Promise<string> = async (args, timeout = 30_000) => (await execFileAsync("docker", args, { timeout })).stdout,
 ): Promise<{ freeBytes: number;
     requiredBytes: number }> {
     if (!/^sha256:[a-f0-9]{64}$/i.test(currentImageId)) {
@@ -39,11 +40,22 @@ export async function checkSelfUpdateDiskSpace(currentImageId: string,
     }
     const imageBytes = Number(imageResult.trim());
     const requiredBytes = requiredSelfUpdateFreeBytes(imageBytes);
-    const stdout = await dockerCommand([
-        "run", "--rm", "--pull=never", "--network=none", "--read-only",
-        "-v", `${dockerRoot}:/dockge-docker-root:ro`,
-        "--entrypoint", "df", currentImageId, "-Pk", "/dockge-docker-root",
-    ]);
-    return { freeBytes: parseDockerFilesystemFreeBytes(stdout),
-        requiredBytes };
+    const probeName = `dockge-disk-check-${randomUUID()}`;
+    try {
+        // NAS engines can spend minutes creating/removing a helper even when df is fast.
+        // Avoid inherited database log drivers and image health checks for this one-shot probe.
+        const stdout = await dockerCommand([
+            "run", "--rm", "--name", probeName, "--pull=never", "--network=none", "--read-only",
+            "--no-healthcheck", "--log-driver", "none",
+            "-v", `${dockerRoot}:/dockge-docker-root:ro`,
+            "--entrypoint", "df", currentImageId, "-Pk", "/dockge-docker-root",
+        ], 5 * 60_000);
+        return { freeBytes: parseDockerFilesystemFreeBytes(stdout),
+            requiredBytes };
+    } finally {
+        // A timed-out CLI can leave its helper running. Only remove our uniquely named probe.
+        try {
+            await dockerCommand([ "rm", "-f", probeName ]);
+        } catch { /* --rm normally already removed it; never mask the measurement error. */ }
+    }
 }

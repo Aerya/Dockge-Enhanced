@@ -1506,7 +1506,7 @@
     "updates.stage.verify-backup.title": "Verificar snapshot",
     "updates.stage.verify-backup.description": "Lee el archivo de recuperación desde el snapshot recién creado.",
     "updates.stage.prune-backup.title": "Limpiar snapshots antiguos",
-    "updates.stage.prune-backup.description": "Conserva los 2 últimos snapshots de actualización y ejecuta Restic forget/prune cuando hace falta.",
+    "updates.stage.prune-backup.description": "Conserva los 2 últimos snapshots con Restic forget. El prune global se ejecuta durante la retención de las copias ordinarias.",
     "updates.stage.prepare-updater.title": "Preparar updater",
     "updates.stage.prepare-updater.description": "Firma el plan, prepara el estado compartido y descarga/inicia el sidecar aislado.",
     "updates.stage.pull-target.title": "Descargar imagen objetivo",

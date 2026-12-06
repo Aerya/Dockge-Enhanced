@@ -2625,7 +2625,7 @@
     "updates.stage.verify-backup.title": "验证快照",
     "updates.stage.verify-backup.description": "从刚创建的快照中读取恢复文件进行定向验证。",
     "updates.stage.prune-backup.title": "清理旧更新快照",
-    "updates.stage.prune-backup.description": "保留最近 2 个自更新快照，并在需要时执行 Restic forget/prune。",
+    "updates.stage.prune-backup.description": "通过 Restic forget 保留最近 2 个自动更新快照。整个仓库的 prune 在常规备份保留过程中执行。",
     "updates.stage.prepare-updater.title": "准备更新器",
     "updates.stage.prepare-updater.description": "签名计划、准备共享状态，然后下载并启动隔离的更新 sidecar。",
     "updates.stage.pull-target.title": "下载目标镜像",

@@ -2683,7 +2683,7 @@
     "updates.stage.verify-backup.title": "Vérification du snapshot",
     "updates.stage.verify-backup.description": "Lecture ciblée du fichier de récupération depuis le snapshot qui vient d’être créé.",
     "updates.stage.prune-backup.title": "Nettoyage des anciens snapshots",
-    "updates.stage.prune-backup.description": "Conservation des 2 derniers snapshots de mise à jour puis Restic forget/prune si nécessaire.",
+    "updates.stage.prune-backup.description": "Conservation des 2 derniers snapshots de mise à jour avec Restic forget. Le prune global est effectué lors de la rétention des sauvegardes ordinaires.",
     "updates.stage.prepare-updater.title": "Préparation de l’updater",
     "updates.stage.prepare-updater.description": "Signature du plan, préparation de l’état partagé puis téléchargement et lancement du sidecar isolé.",
     "updates.stage.pull-target.title": "Téléchargement de l’image cible",

@@ -1828,7 +1828,9 @@ export class BackupManager {
                 }
 
                 const ids = expired.map(snapshot => assertSafeResticId(snapshot.id));
-                await this.resticFor(dest, [ "forget", ...ids, "--prune" ], {}, [], 20 * 60_000);
+                // Forget only these expired snapshots. Repository-wide repacking belongs to
+                // regular backup retention, not the critical path of each application update.
+                await this.resticFor(dest, [ "forget", ...ids ], {}, [], 5 * 60_000);
                 results.push({ label: dest.label,
                     removed: ids.length });
                 log.info(

@@ -226,7 +226,7 @@ test("self-update Restic retention runs only after fresh backup verification", a
 
     assert.match(backupSource, /snapshots", "--tag", instanceTag/);
     assert.match(backupSource, /const expired = ordered\.slice\(keep\)/);
-    assert.match(backupSource, /"forget", \.\.\.ids, "--prune"/);
+    assert.match(backupSource, /"forget", \.\.\.ids \]/);
 });
 
 

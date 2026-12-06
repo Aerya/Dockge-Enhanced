@@ -2714,7 +2714,7 @@
     "updates.stage.verify-backup.title": "Snapshot prüfen",
     "updates.stage.verify-backup.description": "Liest die Wiederherstellungsdatei aus dem frisch erstellten Snapshot zurück.",
     "updates.stage.prune-backup.title": "Alte Update-Snapshots bereinigen",
-    "updates.stage.prune-backup.description": "Behält die 2 neuesten Selbstupdate-Snapshots bei und führt bei Bedarf Restic forget/prune aus.",
+    "updates.stage.prune-backup.description": "Behält die 2 neuesten Selbstupdate-Snapshots mit Restic forget. Globales prune erfolgt bei der regulären Backup-Aufbewahrung.",
     "updates.stage.prepare-updater.title": "Updater vorbereiten",
     "updates.stage.prepare-updater.description": "Signiert den Plan, bereitet den gemeinsamen Status vor und lädt das isolierte Updater-Sidecar herunter und startet es.",
     "updates.stage.pull-target.title": "Ziel-Image herunterladen",
