@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Disponibilidad de los controles del mapa** — Las casillas de recopilación permanecen desactivadas hasta confirmar la conexión y la configuración del recopilador. Una desconexión o solicitud fallida las bloquea; una respuesta tardía no las reactiva. Los mensajes distinguen instancia desconectada, comprobación en curso y recopilador sin configurar. Cada host necesita un recopilador local, instalado por separado de la actualización de Dockge; el seguimiento puede controlarse después desde una instancia vinculada.
+
 **Conflictos de operaciones más claros** — Los mensajes de conflicto siguen el idioma de la interfaz e indican la operación activa y su duración. También se traducen los bloqueos de cola, limpieza y recuperación.
 
 **Colores CPU/RAM según los límites Docker** — Los indicadores de stacks y servicios usan la suma de los límites estrictos aplicados por Docker a las réplicas en ejecución: naranja al 70 %, rojo al 85 %. La CPU sigue mostrando 100 % por núcleo y la RAM en bytes. CPU y RAM conservan independientemente el comportamiento anterior si alguna réplica activa no tiene un límite conocido. Los agentes antiguos mantienen los colores anteriores. Sin configuración adicional. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).

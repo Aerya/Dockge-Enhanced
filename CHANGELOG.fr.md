@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-06 — Disponibilité des commandes de cartographie** — Les cases de collecte restent désactivées tant que la connexion et la configuration du collecteur ne sont pas confirmées. Une déconnexion ou une requête échouée les verrouille ; une réponse tardive ne les réactive pas. Les messages distinguent instance déconnectée, vérification en cours et collecteur non configuré. Le collecteur est local à chaque hôte et son installation reste séparée de la mise à jour de Dockge ; l’activation peut ensuite être pilotée depuis une instance liée.
+
 **2026-12-06 — Conflits d’opérations plus explicites** — Les messages de conflit suivent la langue de l’interface et indiquent l’opération active sur la stack et sa durée écoulée. Les blocages de file, nettoyage et reprise sont également traduits.
 
 **2026-12-05 — Récupération après remplacement Compose interrompu** — L’auto-mise à jour retire avant recréation uniquement les conteneurs temporaires Compose jamais démarrés du service Dockge concerné. Le retour arrière par snapshot accepte le HTTP 304 de Docker lorsque le conteneur est déjà arrêté. Les conteneurs en cours d’exécution et les volumes sont préservés.

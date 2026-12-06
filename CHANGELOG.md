@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-06 — Network map control availability** — Collection checkboxes stay disabled until both the connection and collector configuration are confirmed. A disconnect or failed request locks them; a late response cannot unlock them. Messages distinguish a disconnected instance, an availability check and an unconfigured collector. A collector runs locally on each host and its installation remains separate from updating Dockge; monitoring can then be controlled from a linked instance.
+
 **2026-12-06 — Clearer operation conflicts** — Stack conflict messages follow the interface language and identify the active operation and elapsed time. Queue, cleanup and recovery blockers are also translated.
 
 **2026-12-05 — Self-update recovery after interrupted Compose replacement** — Self-update removes only never-started temporary Compose replacements belonging to the exact Dockge service before recreation. Snapshot rollback accepts Docker HTTP 304 when the container is already stopped. Running containers and volumes are preserved.

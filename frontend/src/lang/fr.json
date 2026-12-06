@@ -3260,6 +3260,8 @@
     "hosts.changes": "{count} modifications de paquets (500 affichées au maximum)",
     "hosts.noBaseline": "Aucun inventaire de référence conservé",
     "networkMap": {
+        "offline": "Instance déconnectée ou connexion non établie. Les commandes de collecte sont désactivées ; les derniers relevés disponibles restent consultables.",
+        "checking": "Vérification de la disponibilité du collecteur…",
         "searchLabel": "Recherche",
         "heatLegend": "Connexions par bulle",
         "title": "Connexions des stacks",
@@ -3268,7 +3270,7 @@
         "automatic": "Actualiser l’affichage",
         "hint": "La collecte activée continue côté serveur quand la page est fermée. Historique local sur 24 h, limité à 10 000 connexions. Les connexions brèves et les destinations UDP non connectées peuvent manquer ; aucun contenu capturé.",
         "unavailable": "Collecteur indisponible ou erreur de sauvegarde. Le dernier relevé réussi reste affiché.",
-        "disabled": "Configurer le collecteur optionnel sur ce serveur pour activer cette vue.",
+        "disabled": "Collecteur non configuré pour cette instance. La mise à jour de Dockge ajoute l’interface, mais n’installe pas le collecteur local. Celui-ci doit être installé et relié à Dockge sur chaque hôte surveillé avant de pouvoir activer le suivi depuis cette page.",
         "namespaces": "espaces réseau",
         "connections": "connexions",
         "countries": "pays",
