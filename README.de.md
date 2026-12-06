@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Verfügbarkeit der Kartensteuerung** — Die Erfassung bleibt gesperrt, bis Verbindung und Collector-Konfiguration bestätigt sind. Eine Trennung oder fehlgeschlagene Anfrage sperrt die Kontrollkästchen; verspätete Antworten aktivieren sie nicht wieder. Meldungen unterscheiden getrennte Instanzen, laufende Prüfungen und nicht konfigurierte Collectors. Ein Collector läuft lokal auf jedem Host und wird getrennt vom Dockge-Update installiert; die Erfassung kann danach über eine verbundene Instanz gesteuert werden.
+
 **Verständlichere Vorgangskonflikte** — Konfliktmeldungen folgen der Oberflächensprache und zeigen den aktiven Stack-Vorgang samt Laufzeit. Warteschlangen-, Bereinigungs- und Wiederherstellungsblockaden sind ebenfalls übersetzt.
 
 **CPU/RAM-Farben anhand der Docker-Limits** — Stack- und Dienst-Badges verwenden die Summe der von Docker angewendeten harten Limits laufender Replikate: Orange ab 70 %, Rot ab 85 %. CPU-Werte bleiben bei 100 % pro Kern, RAM in Bytes. CPU und RAM behalten unabhängig das bisherige Verhalten, wenn einem laufenden Replikat ein bekanntes Limit fehlt. Ältere Agenten behalten die bisherigen Farben. Keine zusätzliche Konfiguration. [#749](https://github.com/Aerya/Dockge-Enhanced/issues/749).

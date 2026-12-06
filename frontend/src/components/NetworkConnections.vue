@@ -2,15 +2,17 @@
     <section class="network-map mt-3 mb-4">
         <header class="d-flex flex-wrap gap-3 align-items-center mb-3">
             <h4 class="h5 me-auto">{{ $t('networkMap.title') }}</h4>
-            <label><input v-model="collectionEnabled" type="checkbox" :disabled="saving || enabled === false" @change="saveSettings" /> {{ $t('networkMap.collect') }}</label>
-            <label><input v-model="includeGluetun" type="checkbox" :disabled="saving || enabled === false" @change="saveSettings" /> {{ $t('networkMap.gluetun') }}</label>
-            <button class="btn btn-sm btn-normal" :disabled="busy" @click="load">{{ $t('refresh') }}</button>
+            <label><input v-model="collectionEnabled" type="checkbox" :disabled="!canConfigure" :title="controlsHint" @change="saveSettings" /> {{ $t('networkMap.collect') }}</label>
+            <label><input v-model="includeGluetun" type="checkbox" :disabled="!canConfigure" :title="controlsHint" @change="saveSettings" /> {{ $t('networkMap.gluetun') }}</label>
+            <button class="btn btn-sm btn-normal" :disabled="busy || saving || !transportOnline" @click="load">{{ $t('refresh') }}</button>
         </header>
         <p class="small text-secondary">{{ $t('networkMap.hint') }}</p>
-        <p v-if="error" class="alert alert-warning" role="alert">{{ $t('networkMap.unavailable') }}</p>
-        <p v-if="enabled === false" class="alert alert-info">{{ $t('networkMap.disabled') }}</p>
-        <p v-else class="small" :class="collectionEnabled ? 'text-success' : 'text-secondary'">{{ $t(collectionEnabled ? 'networkMap.running' : 'networkMap.stopped') }}<span v-if="collecting"> · {{ $t('networkMap.sampling') }}</span></p>
-        <div v-if="enabled" class="connection-filters my-3">
+        <p v-if="!transportOnline" class="alert alert-warning" role="status">{{ $t('networkMap.offline') }}</p>
+        <p v-else-if="error" class="alert alert-warning" role="alert">{{ $t('networkMap.unavailable') }}</p>
+        <p v-if="transportOnline && stateAvailable && enabled === false" class="alert alert-info">{{ $t('networkMap.disabled') }}</p>
+        <p v-else-if="transportOnline && stateAvailable && enabled === true" class="small" :class="collectionEnabled ? 'text-success' : 'text-secondary'">{{ $t(collectionEnabled ? 'networkMap.running' : 'networkMap.stopped') }}<span v-if="collecting"> · {{ $t('networkMap.sampling') }}</span></p>
+        <p v-else-if="transportOnline && !error" class="small text-secondary" role="status">{{ $t('networkMap.checking') }}</p>
+        <div v-if="snapshot" class="connection-filters my-3">
             <label>{{ $t('networkMap.period') }}<select v-model="period" class="form-select"><option value="live">{{ $t('networkMap.live') }}</option><option value="history">{{ $t('networkMap.history') }}</option></select></label>
             <label>{{ $t('networkMap.searchLabel') }}<input v-model="search" class="form-control" :placeholder="$t('networkMap.search')" /></label>
             <label>{{ $t('networkMap.scope') }}<select v-model="scope" class="form-select"><option value="">{{ $t('networkMap.allScopes') }}</option><option value="public">Internet</option><option value="lan">LAN</option><option value="local">Local</option></select></label>
@@ -77,6 +79,7 @@ export default {
     current: null,
     historySnapshot: null,
     enabled: null,
+    stateAvailable: false,
     lastSettings: { enabled: false,
         includeGluetun: false },
     error: false,
@@ -98,6 +101,24 @@ export default {
     pan: null,
     selectedKey: "" }),
     computed: {
+        transportOnline() {
+            return this.$root.agentStatusList?.[""] === "online" && this.$root.agentStatusList?.[this.endpoint] === "online";
+        },
+        canConfigure() {
+            return this.transportOnline && this.stateAvailable && this.enabled === true && !this.busy && !this.saving && this.$root.userAccess?.role === "admin";
+        },
+        controlsHint() {
+            if (!this.transportOnline) {
+                return this.$t("networkMap.offline");
+            }
+            if (this.busy || (!this.stateAvailable && !this.error)) {
+                return this.$t("networkMap.checking");
+            }
+            if (!this.stateAvailable) {
+                return this.$t("networkMap.unavailable");
+            }
+            return this.enabled === false ? this.$t("networkMap.disabled") : "";
+        },
         snapshot() {
             return this.period === "history" ? this.historySnapshot : this.current;
         },
@@ -128,13 +149,20 @@ export default {
         },
     },
     watch: {
+        transportOnline(online) {
+            this.invalidateAvailability();
+            if (online) {
+                this.load();
+            }
+        },
         endpoint() {
+            this.invalidateAvailability();
             this.current = null;
             this.historySnapshot = null;
             this.load();
         },
         "$root.username"() {
-            this.generation++;
+            this.invalidateAvailability();
             this.current = null;
             this.historySnapshot = null;
         },
@@ -152,6 +180,13 @@ export default {
         this.generation++;
     },
     methods: {
+        invalidateAvailability() {
+            this.generation++;
+            this.stateAvailable = false;
+            this.enabled = null;
+            this.busy = false;
+            this.saving = false;
+        },
         pointColor(count) {
             return this.heatBands.findLast(band => count >= band.min)?.color || this.heatBands[0].color;
         },
@@ -219,6 +254,7 @@ export default {
             });
         },
         apply(result) {
+            this.stateAvailable = result.ok === true;
             this.error = !result.ok || !!result.lastError;
             if (!result.ok) {
                 return;
@@ -236,6 +272,11 @@ export default {
             }
         },
         async saveSettings() {
+            if (!this.canConfigure) {
+                this.collectionEnabled = this.lastSettings.enabled;
+                this.includeGluetun = this.lastSettings.includeGluetun;
+                return;
+            }
             this.saving = true;
             const generation = ++this.generation;
             try {
@@ -248,12 +289,25 @@ export default {
                         this.includeGluetun = this.lastSettings.includeGluetun;
                     }
                 }
+            } catch {
+                if (generation === this.generation) {
+                    this.stateAvailable = false;
+                    this.error = true;
+                    this.collectionEnabled = this.lastSettings.enabled;
+                    this.includeGluetun = this.lastSettings.includeGluetun;
+                }
             } finally {
-                this.saving = false;
-                this.busy = false;
+                if (generation === this.generation) {
+                    this.saving = false;
+                    this.busy = false;
+                }
             }
         },
         async load() {
+            if (!this.transportOnline || this.$root.userAccess?.role !== "admin") {
+                this.invalidateAvailability();
+                return;
+            }
             const generation = ++this.generation;
             this.busy = true;
             try {
@@ -263,6 +317,7 @@ export default {
                 }
             } catch {
                 if (generation === this.generation) {
+                    this.stateAvailable = false;
                     this.error = true;
                 }
             } finally {

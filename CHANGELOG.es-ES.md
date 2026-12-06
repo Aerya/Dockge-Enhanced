@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-12-06 — Disponibilidad de los controles del mapa** — Las casillas de recopilación permanecen desactivadas hasta confirmar la conexión y la configuración del recopilador. Una desconexión o solicitud fallida las bloquea; una respuesta tardía no las reactiva. Los mensajes distinguen instancia desconectada, comprobación en curso y recopilador sin configurar. Cada host necesita un recopilador local, instalado por separado de la actualización de Dockge; el seguimiento puede controlarse después desde una instancia vinculada.
+
 **2026-12-06 — Conflictos de operaciones más claros** — Los mensajes de conflicto siguen el idioma de la interfaz e indican la operación activa y su duración. También se traducen los bloqueos de cola, limpieza y recuperación.
 
 **2026-12-05 — Recuperación tras un reemplazo Compose interrumpido** — Antes de recrear el servicio, la actualización automática elimina únicamente los contenedores temporales de reemplazo Compose nunca iniciados del servicio Dockge correspondiente. La restauración desde snapshot acepta HTTP 304 de Docker cuando el contenedor ya está detenido. Se conservan los contenedores en ejecución y los volúmenes.

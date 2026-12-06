@@ -59,3 +59,78 @@ test('refresh preserves the displayed inventory while new replies are pending', 
     assert.equal(c.snapshots[''], old);
     assert.ok(c.failures.includes(''));
 });
+
+const connectionsSource = readFileSync(new URL('./components/NetworkConnections.vue', import.meta.url), 'utf8');
+const connectionsOptions = runInNewContext(parse(connectionsSource).descriptor.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), { ConnectionTable: {}, setTimeout, clearTimeout });
+function connectionsContext() {
+    const c = { ...connectionsOptions.data(), endpoint: 'remote', containers: [], $t: key => key, $root: { userAccess: { role: 'admin' }, agentStatusList: { '': 'online', remote: 'online' } } };
+    for (const [name, method] of Object.entries(connectionsOptions.methods)) c[name] = method.bind(c);
+    for (const [name, getter] of Object.entries(connectionsOptions.computed)) Object.defineProperty(c, name, { get: () => getter.call(c) });
+    return c;
+}
+const collectorState = (extra = {}) => ({ ok: true, enabled: true, settings: { enabled: true, includeGluetun: true }, ...extra });
+test('connection controls stay locked until a configured instance has replied, and on failed reads', async () => {
+    const c = connectionsContext();
+    assert.equal(c.canConfigure, false);
+    assert.equal(c.controlsHint, 'networkMap.checking');
+    c.apply(collectorState({ enabled: false }));
+    assert.equal(c.canConfigure, false);
+    assert.equal(c.controlsHint, 'networkMap.disabled');
+    c.apply(collectorState());
+    assert.equal(c.canConfigure, true);
+    c.request = async () => ({ ok: false });
+    await c.load();
+    assert.equal(c.canConfigure, false);
+    assert.equal(c.controlsHint, 'networkMap.unavailable');
+    c.request = async () => collectorState();
+    await c.load();
+    assert.equal(c.canConfigure, true);
+});
+test('offline instances cannot be queried or changed, including a lost central connection', async () => {
+    const c = connectionsContext(); c.apply(collectorState());
+    c.request = () => { throw Error('No request allowed'); };
+    c.$root.agentStatusList.remote = 'offline';
+    assert.equal(c.canConfigure, false);
+    assert.equal(c.controlsHint, 'networkMap.offline');
+    await c.load(); await c.saveSettings();
+    assert.equal(c.stateAvailable, false);
+    c.$root.agentStatusList.remote = 'online'; c.apply(collectorState());
+    c.$root.agentStatusList[''] = 'offline';
+    assert.equal(c.canConfigure, false);
+    await c.load();
+});
+test('disconnect discards a late collector reply and keeps the last snapshot', async () => {
+    const c = connectionsContext(); const snapshot = { groups: [] }; c.current = snapshot;
+    let release; const wait = new Promise(resolve => { release = resolve; });
+    c.request = async () => { await wait; return collectorState({snapshot:{groups:[{key:'late'}]}}); };
+    const pending = c.load();
+    c.$root.agentStatusList.remote = 'offline';
+    connectionsOptions.watch.transportOnline.call(c, false);
+    release(); await pending;
+    assert.equal(c.canConfigure, false);
+    assert.equal(c.stateAvailable, false);
+    assert.equal(c.current, snapshot);
+});
+test('collector sampling errors do not prevent stopping an enabled collector', () => {
+    const c = connectionsContext(); c.apply(collectorState({ lastError: true }));
+    assert.equal(c.error, true);
+    assert.equal(c.canConfigure, true);
+    c.$root.userAccess.role = 'restricted';
+    assert.equal(c.canConfigure, false);
+});
+test('failed settings restore checkbox values and require a successful read before retrying', async () => {
+    const c = connectionsContext(); c.apply(collectorState());
+    c.collectionEnabled = false; c.includeGluetun = false;
+    c.request = async () => { throw Error('Disconnected while saving'); };
+    await c.saveSettings();
+    assert.equal(c.canConfigure, false);
+    assert.equal(c.saving, false);
+    assert.equal(c.collectionEnabled, true);
+    assert.equal(c.includeGluetun, true);
+});
+test('collector availability messages exist in all supported locales', () => {
+    for (const locale of ['fr','en','de','es','zh-CN']) {
+        const entries = JSON.parse(readFileSync(new URL('./lang/'+locale+'.json',import.meta.url),'utf8'));
+        for (const key of ['offline','checking','disabled']) assert.ok(entries.networkMap[key]?.trim(),locale+':'+key);
+    }
+});
