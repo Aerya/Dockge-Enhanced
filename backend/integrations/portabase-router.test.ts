@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
+import rateLimit from "express-rate-limit";
 import http from "node:http";
 import jwt from "jsonwebtoken";
 import { R } from "redbean-node";
@@ -39,6 +40,8 @@ test("Portabase routes require current administrator authentication and never di
         h: passwordVersionFingerprint("fixture-hash", secret) }, secret);
     const app = express();
     app.use(express.json());
+    app.use(rateLimit({ windowMs: 60000,
+        limit: 100 }));
     app.use((req, res, next) => {
         requireHttpAuth(req, res, next, secret).catch(next);
     });

@@ -33,7 +33,7 @@ test("stack/service/automation update handlers block before mutation and resume 
         assertStartGuard(): Promise<void>;
         manualUpdateWorkflow(): Promise<boolean>;
         getResolvedServiceModel(): Promise<unknown>;
-        tryRollingUpdate(): Promise<boolean>;
+        tryRollingUpdate(targets?: string[], authorize?: unknown, beforeMutation?: () => Promise<void>): Promise<boolean>;
     };
     t.mock.method(internal, "assertStartGuard", async () => {});
     t.mock.method(internal, "getResolvedServiceModel", async () => ({ name: "example",
@@ -42,7 +42,8 @@ test("stack/service/automation update handlers block before mutation and resume 
         order.push("mutate");
         return true;
     });
-    t.mock.method(internal, "tryRollingUpdate", async () => {
+    t.mock.method(internal, "tryRollingUpdate", async (_targets: string[] | undefined, _authorize: unknown, beforeMutation: (() => Promise<void>) | undefined) => {
+        await beforeMutation?.();
         order.push("mutate");
         return true;
     });

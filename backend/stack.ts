@@ -1707,7 +1707,6 @@ export class Stack {
         }
         if (action === "update" || action === "pull-recreate") {
             assertNoUpdateWorkflow(model);
-            await this.preparePortabaseUpdate();
         }
         const terminalName = getComposeTerminalName(socket.endpoint, this.name);
         const exec = async (command: string, ...args: string[]) => {
@@ -1724,10 +1723,11 @@ export class Stack {
         } else if (action === "restart") {
             await restartComposeServices(model, targets, exec);
         } else if (action === "update" || action === "pull-recreate") {
-            if (await this.tryRollingUpdate(targets, authorizeTargets)) {
+            if (await this.tryRollingUpdate(targets, authorizeTargets, () => this.preparePortabaseUpdate())) {
                 serviceStatusCache.delete(this.name);
                 return targets;
             }
+            await this.preparePortabaseUpdate();
             // A manual update means "pull + recreate": once the image has been
             // refreshed locally, force the selected service onto that image.
             // Network namespace dependants are recreated in the same operation
@@ -1953,7 +1953,7 @@ export class Stack {
     }
 
     /** Only the opted-in update path changes; explicit recreate remains a recreate. */
-    private async tryRollingUpdate(targets?: string[], authorize?: (targets: string[], managedRelays?: string[]) => Promise<void>): Promise<boolean> {
+    private async tryRollingUpdate(targets?: string[], authorize?: (targets: string[], managedRelays?: string[]) => Promise<void>, beforeMutation?: () => Promise<void>): Promise<boolean> {
         const transport = rolloutTransport(this.getComposeOptions("config").slice(0, -1), this.path);
         const resolved = JSON.parse(await transport.compose([ "config", "--format", "json" ], 30_000)) as { services: Record<string, Record<string, unknown>> };
         const names = targets ?? Object.keys(resolved.services);
@@ -1984,6 +1984,8 @@ export class Stack {
             if (authorize) {
                 await authorize([ ...names, ...plan.managedServices ], plan.managedServices);
             }
+            // Scoped relay authorization must precede any external backup side effect.
+            await beforeMutation?.();
             const postUpdate = await capturePostUpdateSnapshot(compose, transport.docker, names);
             await compose([ "pull", ...names ], 600_000);
             await resolvePostUpdateTargets(postUpdate, transport.docker);
