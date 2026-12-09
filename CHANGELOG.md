@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-09 — Optional Portabase and guided installation** — The Portabase panel starts collapsed and links to the official project. "Install a new Portabase server" prepares Portabase with PostgreSQL 17 and random secrets in the Compose editor; check the port and stack name before deploying. Configure the account, API key, agents and destinations in Portabase. Protect .env and both persistent volumes. Existing servers are not modified automatically.
+
 **2026-12-06 — Portabase database backups** — Optional connection to an existing Portabase server, explicit database-to-stack associations, backup history and manual triggers. Opt-in update protection waits for the exact new backup to succeed before stack, service, ImageWatcher or automation updates; failure, timeout or a disabled connection blocks the protected update. Restores stay in Portabase. Configure each instance separately.
 
 **2026-12-06 — Faster update preflight and retention** — Docker storage probes allow five minutes for slow engines, disable inherited logging and health checks, and clean up their own helper on failure. Self-updates keep the two latest verified recovery snapshots with targeted Restic forget; repository-wide prune remains part of regular backup retention, so repacking no longer delays every update.

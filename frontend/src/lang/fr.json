@@ -3368,7 +3368,7 @@
     "updates.self.synologyCompatibilityWarning": "Le pilote actuel ne change pas immédiatement : le conteneur doit être recréé. Son premier arrêt utilise encore l’ancien pilote et peut nécessiter une récupération manuelle si Docker est déjà bloqué. Désactiver cette option conserve le conteneur courant ; la prochaine mise à jour reprend la configuration de journaux du Compose d’origine. Les journaux restent accessibles dans Dockge ; leur affichage dans Container Manager peut différer.",
     "releaseNews.item.synologyCompatibility": "Mode de compatibilité Synology : Utilise json-file avec rotation (3 fichiers de 10 Mo) pour Dockge-Enhanced et son updater lors des prochaines mises à jour et récupérations. Indépendant du mode faible consommation du monitoring. Ne modifie ni le moteur Docker ni les autres stacks.",
     "portabase": {
-        "intro": "Connecter un serveur Portabase existant pour sauvegarder les bases et protéger les mises à jour des applications.",
+        "intro": "Connecter un serveur {portabase} existant pour sauvegarder les bases et protéger les mises à jour des applications.",
         "localInstance": "Ces réglages concernent cette instance Dockge. Configurer chaque instance séparément.",
         "enable": "Activer Portabase",
         "url": "URL Portabase",
@@ -3411,6 +3411,13 @@
         "invalidResponse": "Réponse Portabase inattendue ; opération bloquée.",
         "timeout": "Délai de sauvegarde dépassé ; mise à jour bloquée. La sauvegarde peut continuer dans Portabase.",
         "backupFailed": "Sauvegarde échouée ; mise à jour bloquée.",
-        "confirmationRequired": "Confirmation de sauvegarde requise."
-    }
+        "confirmationRequired": "Confirmation de sauvegarde requise.",
+        "title": "Portabase (facultatif)",
+        "installNew": "Installer un nouveau serveur Portabase",
+        "prepareInstall": "Préparer l’installation dans Compose",
+        "installHelp": "Dockge prépare Portabase et PostgreSQL dans une nouvelle stack. Rien n’est installé avant votre validation dans l’éditeur Compose. Indiquez l’URL accessible depuis votre navigateur et Dockge, avec un port libre explicite (1024–65535).",
+        "installNext": "Vérifiez le port et donnez un nom unique à la stack avant de déployer. Ensuite, ouvrez Portabase, créez le compte et une clé API, configurez les agents et destinations, puis revenez connecter ce serveur ici. Les secrets générés figurent dans le fichier .env : protégez-le avec les données et sauvegardes de la stack.",
+        "installInvalid": "Saisissez une URL HTTP(S) sans chemin ni identifiants, avec un port explicite entre 1024 et 65535."
+    },
+    "releaseNews.item.portabaseSetup": "Portabase : bloc facultatif replié par défaut, lien vers le projet officiel et préparation de l’installation avec PostgreSQL dans Compose. Vérifier le port avant déploiement, puis configurer le compte, la clé API, les agents et les destinations dans Portabase."
 }

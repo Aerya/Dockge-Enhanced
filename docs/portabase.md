@@ -2,7 +2,7 @@
 
 # Portabase
 
-In Backups, connect an existing [Portabase](https://github.com/Portabase/portabase) installation using its HTTP(S) origin and API key. The integration uses API v1 and `x-api-key`, verified against upstream commit `02e248815e2582ee71c9fc1c0da7e14d9b9442f0`. It is disabled by default and does not install Portabase or an agent.
+In Backups, connect an existing [Portabase](https://github.com/Portabase/portabase) installation using its HTTP(S) origin and API key. The integration uses API v1 and `x-api-key`, verified against upstream commit `02e248815e2582ee71c9fc1c0da7e14d9b9442f0`. It is disabled by default; connecting alone does not deploy services. Guided installation is described below.
 
 1. Enable `API_ENABLED=true` on Portabase and restart it before creating a standard API key (`sk_`) for the integration. Configure databases, agents, storage and retention in Portabase. Give the API key only the necessary access. Use HTTPS across untrusted networks.
 2. Save the connection in Dockge. The key stays server-side in `portabase-settings.json` (mode 0600); blank preserves it only for the same URL. Changing the URL requires a new key. The file is not encrypted at rest; protect Dockge data and its backups.
@@ -16,3 +16,9 @@ The table shows the latest state and the last success within the latest 50 backu
 A successful database backup is not a full application snapshot or a tested restore. Keep Restic/Zerobyte for other files, and test restoration separately before relying on recovery after schema migration. This connector does not claim coverage in Dockge's volume coverage report or automatically restore a database on update failure.
 
 API contract: `GET /api/v1/databases`, `GET/POST /api/v1/databases/{id}/backup`, `GET /api/v1/databases/{id}/backup/{backupId}`. Redirects are rejected, requests have deadlines, responses are bounded to 2 MiB and only summary fields reach the browser. Secrets and remote error bodies are never returned or logged. Saved configuration changes and manual backup requests are audited.
+
+## Optional Portabase and guided installation
+
+The Portabase panel starts collapsed and links to the official project. "Install a new Portabase server" prepares Portabase with PostgreSQL 17 and random secrets in the Compose editor; check the port and stack name before deploying. Configure the account, API key, agents and destinations in Portabase. Protect .env and both persistent volumes. Existing servers are not modified automatically.
+
+[Docker Compose](https://portabase.io/docs/installation/docker)

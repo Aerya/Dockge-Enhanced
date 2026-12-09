@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-09 — Portabase facultatif et installation guidée** — Le bloc Portabase est replié par défaut et son introduction renvoie au projet officiel. Le bouton "Installer un nouveau serveur Portabase" prépare Portabase avec PostgreSQL 17 et des secrets aléatoires dans l’éditeur Compose ; vérifier le port et le nom de stack avant de déployer. Le compte, la clé API, les agents et les destinations restent à configurer dans Portabase. Protéger le fichier .env et les deux volumes persistants. Aucun serveur existant n’est modifié automatiquement.
+
 **2026-12-06 — Sauvegardes de bases avec Portabase** — Connexion facultative à un serveur Portabase existant, associations explicites entre bases et stacks, historique et lancement manuel. La protection optionnelle attend la réussite exacte de la nouvelle sauvegarde avant les mises à jour de stack, service, ImageWatcher ou automatisation ; échec, délai dépassé ou connexion désactivée bloquent la mise à jour protégée. La restauration reste dans Portabase. Configurer chaque instance séparément.
 
 **2026-12-06 — Contrôles et rétention des mises à jour allégés** — La sonde du stockage Docker dispose de cinq minutes sur les moteurs lents, désactive les journaux et contrôles de santé hérités et nettoie son propre conteneur en cas d’échec. Les mises à jour conservent les deux derniers snapshots de récupération vérifiés avec un Restic forget ciblé ; le prune global reste dans la rétention des sauvegardes ordinaires, afin de ne plus recompacter le dépôt à chaque mise à jour.

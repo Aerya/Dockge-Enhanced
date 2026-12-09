@@ -1,5 +1,9 @@
 export const RELEASE_NEWS = [
     {
+        id: "2026-12-09-portabase-setup",
+        items: [ "releaseNews.item.portabaseSetup" ],
+    },
+    {
         id: "2026-12-06-synology-compatibility",
         items: [ "releaseNews.item.synologyCompatibility" ],
     },

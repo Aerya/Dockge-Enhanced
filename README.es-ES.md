@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Portabase opcional e instalación guiada** — El panel Portabase comienza plegado y enlaza al proyecto oficial. "Instalar un nuevo servidor Portabase" prepara Portabase con PostgreSQL 17 y secretos aleatorios en el editor Compose; compruebe el puerto y el nombre de la stack antes de desplegar. Configure la cuenta, la clave API, los agentes y los destinos en Portabase. Proteja .env y ambos volúmenes persistentes. Los servidores existentes no se modifican automáticamente.
+
 **Copias de bases con Portabase** — Conexión opcional a un servidor Portabase existente, asociaciones explícitas entre bases y stacks, historial e inicio manual. La protección opcional espera el éxito de la nueva copia exacta antes de actualizar stacks, servicios, ImageWatcher o automatizaciones; los errores, el tiempo agotado o la conexión desactivada bloquean la actualización protegida. La restauración permanece en Portabase. Configure cada instancia por separado. [Portabase](docs/portabase.es.md).
 
 **Comprobación y retención de actualizaciones más ligeras** — La comprobación del almacenamiento Docker permite cinco minutos para motores lentos, desactiva los registros y controles de salud heredados y elimina su propio contenedor auxiliar si falla. Las actualizaciones conservan los dos últimos snapshots de recuperación verificados con Restic forget selectivo; el prune global sigue en la retención de las copias ordinarias, sin reempaquetar el repositorio en cada actualización.
@@ -796,7 +798,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 - Unraid: [plantilla y guía de instalación](extra/unraid/README.es.md), sin plugin Compose adicional.
 - Zerobyte: instalación gestionada o conexión externa
-- Integración Portabase: copias de bases, asociaciones a stacks y protección opcional antes de actualizar. [Portabase](docs/portabase.es.md).
+- Integración Portabase: copias de bases, asociaciones a stacks y protección opcional antes de actualizar; panel opcional plegado e instalación preparada en Compose. [Portabase](docs/portabase.es.md).
 - PowerWatch y PowerWatch Hub: observación externa o despliegue gestionado
 - PlugNPiN para Nginx Proxy Manager, Pi-hole y AdGuard Home
 - Dozzle

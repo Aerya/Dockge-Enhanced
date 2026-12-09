@@ -3372,7 +3372,7 @@
     "updates.self.synologyCompatibilityWarning": "The current driver does not change immediately: the container must be recreated. Its first stop still uses the old driver and may require manual recovery if Docker is already stuck. Disabling this option leaves the current container unchanged; the next update uses the original Compose logging configuration. Logs remain accessible in Dockge; their display in Container Manager may differ.",
     "releaseNews.item.synologyCompatibility": "Synology compatibility mode : Uses json-file with rotation (3 files of 10 MB) for Dockge-Enhanced and its updater on subsequent updates and recoveries. Independent of monitoring low-power mode. Does not change the Docker daemon or other stacks.",
     "portabase": {
-        "intro": "Connect an existing Portabase server to back up databases and protect application updates.",
+        "intro": "Connect an existing {portabase} server to back up databases and protect application updates.",
         "localInstance": "Settings apply to this Dockge instance. Configure each instance separately.",
         "enable": "Enable Portabase",
         "url": "Portabase URL",
@@ -3415,6 +3415,13 @@
         "invalidResponse": "Unexpected Portabase response; operation blocked.",
         "timeout": "Backup wait expired; update blocked. The backup may still run in Portabase.",
         "backupFailed": "Backup failed; update blocked.",
-        "confirmationRequired": "Backup confirmation required."
-    }
+        "confirmationRequired": "Backup confirmation required.",
+        "title": "Portabase (optional)",
+        "installNew": "Install a new Portabase server",
+        "prepareInstall": "Prepare installation in Compose",
+        "installHelp": "Dockge prepares Portabase and PostgreSQL in a new stack. Nothing is installed until you confirm in the Compose editor. Enter a URL accessible from your browser and Dockge, with an explicit available port (1024–65535).",
+        "installNext": "Check the port and give the stack a unique name before deploying. Then open Portabase, create an account and API key, configure agents and destinations, and return here to connect this server. Generated secrets are in the .env file: protect it along with stack data and backups.",
+        "installInvalid": "Enter an HTTP(S) URL without a path or credentials, with an explicit port between 1024 and 65535."
+    },
+    "releaseNews.item.portabaseSetup": "Portabase: optional collapsed panel, official project link and installation preparation with PostgreSQL in Compose. Check the port before deploying, then configure the account, API key, agents and destinations in Portabase."
 }

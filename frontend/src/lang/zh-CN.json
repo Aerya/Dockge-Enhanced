@@ -3309,7 +3309,7 @@
     "updates.self.synologyCompatibilityWarning": "当前日志驱动不会立即改变：必须重建容器。首次停止仍使用旧驱动；若 Docker 已阻塞，可能需要手动恢复。关闭此选项不会改变当前容器；下次更新将使用原始 Compose 的日志配置。日志仍可在 Dockge 中查看；Container Manager 中的显示可能不同。",
     "releaseNews.item.synologyCompatibility": "Synology 兼容模式 : 在后续更新和恢复中，为 Dockge-Enhanced 及其更新容器使用 json-file 日志轮转（3 个文件，每个 10 MB）。独立于监控的低功耗模式。不会修改 Docker 守护进程或其他堆栈。",
     "portabase": {
-        "intro": "连接现有的 Portabase 服务器，备份数据库并保护应用更新。",
+        "intro": "连接现有的 {portabase} 服务器，备份数据库并保护应用更新。",
         "localInstance": "这些设置仅适用于当前 Dockge 实例。请分别配置各实例。",
         "enable": "启用 Portabase",
         "url": "Portabase URL",
@@ -3352,6 +3352,13 @@
         "invalidResponse": "Portabase 响应异常；已阻止操作。",
         "timeout": "等待备份超时；已阻止更新。备份可能仍在 Portabase 中运行。",
         "backupFailed": "备份失败；已阻止更新。",
-        "confirmationRequired": "需要确认备份。"
-    }
+        "confirmationRequired": "需要确认备份。",
+        "title": "Portabase（可选）",
+        "installNew": "安装新的 Portabase 服务器",
+        "prepareInstall": "在 Compose 中准备安装",
+        "installHelp": "Dockge 将 Portabase 和 PostgreSQL 准备为新堆栈。在 Compose 编辑器中确认之前不会安装。请输入浏览器和 Dockge 均可访问的 URL，并指定空闲端口（1024–65535）。",
+        "installNext": "部署前检查端口并指定唯一堆栈名称。然后打开 Portabase，创建账户和 API 密钥，配置代理和目标，再返回此处连接服务器。生成的密钥位于 .env 文件中：请连同堆栈数据和备份一起保护。",
+        "installInvalid": "请输入不含路径或凭据的 HTTP(S) URL，显式端口范围为 1024–65535。"
+    },
+    "releaseNews.item.portabaseSetup": "Portabase：默认折叠的可选面板、官方项目链接及在 Compose 中准备 PostgreSQL 安装。部署前检查端口，然后在 Portabase 中配置账户、API 密钥、代理和目标。"
 }

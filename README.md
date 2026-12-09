@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Optional Portabase and guided installation** — The Portabase panel starts collapsed and links to the official project. "Install a new Portabase server" prepares Portabase with PostgreSQL 17 and random secrets in the Compose editor; check the port and stack name before deploying. Configure the account, API key, agents and destinations in Portabase. Protect .env and both persistent volumes. Existing servers are not modified automatically.
+
 **Portabase database backups** — Optional connection to an existing Portabase server, explicit database-to-stack associations, backup history and manual triggers. Opt-in update protection waits for the exact new backup to succeed before stack, service, ImageWatcher or automation updates; failure, timeout or a disabled connection blocks the protected update. Restores stay in Portabase. Configure each instance separately. [Portabase](docs/portabase.md).
 
 **Faster update preflight and retention** — Docker storage probes allow five minutes for slow engines, disable inherited logging and health checks, and clean up their own helper on failure. Self-updates keep the two latest verified recovery snapshots with targeted Restic forget; repository-wide prune remains part of regular backup retention, so repacking no longer delays every update.
@@ -794,7 +796,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 - Unraid: [installation template and guide](extra/unraid/README.md), no Compose plugin required.
 - Zerobyte: managed installation or external connection
-- Portabase integration: database backups, stack associations and optional pre-update protection. [Portabase](docs/portabase.md).
+- Portabase integration: database backups, stack associations and optional pre-update protection; optional collapsed panel and installation prepared in Compose. [Portabase](docs/portabase.md).
 - PowerWatch and PowerWatch Hub: external observation or managed deployment
 - PlugNPiN for Nginx Proxy Manager, Pi-hole and AdGuard Home
 - Dozzle

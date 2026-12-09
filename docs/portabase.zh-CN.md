@@ -2,7 +2,7 @@
 
 # Portabase
 
-在备份页面连接现有的 [Portabase](https://github.com/Portabase/portabase)，填写 HTTP(S) 源地址和 API 密钥。使用 API v1 和 `x-api-key`，已对照上游提交 `02e248815e2582ee71c9fc1c0da7e14d9b9442f0` 检查。默认禁用，不安装 Portabase 或代理。
+在备份页面连接现有的 [Portabase](https://github.com/Portabase/portabase)，填写 HTTP(S) 源地址和 API 密钥。使用 API v1 和 `x-api-key`，已对照上游提交 `02e248815e2582ee71c9fc1c0da7e14d9b9442f0` 检查。默认禁用，仅连接不会部署服务。引导安装见下文。
 
 1. 在 Portabase 中设置 `API_ENABLED=true` 并重启，然后为集成创建标准 API 密钥（`sk_`）。 在 Portabase 中配置数据库、代理、存储和保留策略。密钥只授予必要权限；不可信网络使用 HTTPS。
 2. 保存连接。密钥保存在服务器端 `portabase-settings.json`（0600）；留空仅在 URL 不变时保留密钥。修改 URL 需要新密钥。文件不进行静态加密，请保护 Dockge 数据及其备份。
@@ -16,3 +16,9 @@
 成功的数据库备份并非完整应用快照，也不代表已验证恢复。其他文件继续使用 Restic/Zerobyte；依赖架构迁移回退前应单独测试恢复。此连接器不在 Dockge 卷覆盖报告中声明覆盖，也不会在更新失败后自动恢复数据库。
 
 API：`GET /api/v1/databases`、`GET/POST /api/v1/databases/{id}/backup`、`GET /api/v1/databases/{id}/backup/{backupId}`。拒绝重定向，限制请求时间和 2 MiB 响应大小，仅摘要字段发送至浏览器。不返回或记录密钥和远程错误内容。配置更改和手动备份请求记录审计日志。
+
+## 可选 Portabase 与引导安装
+
+Portabase 面板默认折叠，并链接到官方项目。"安装新的 Portabase 服务器"在 Compose 编辑器中准备 Portabase、PostgreSQL 17 和随机密钥；部署前检查端口及堆栈名称。账户、API 密钥、代理和目标仍需在 Portabase 中配置。保护 .env 和两个持久卷。不会自动修改现有服务器。
+
+[Docker Compose](https://portabase.io/docs/installation/docker)

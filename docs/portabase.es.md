@@ -2,7 +2,7 @@
 
 # Portabase
 
-En Copias de seguridad, conectar una instalación [Portabase](https://github.com/Portabase/portabase) existente con su origen HTTP(S) y clave API. Usa API v1 y `x-api-key`, verificados contra el commit `02e248815e2582ee71c9fc1c0da7e14d9b9442f0`. Desactivado por defecto; no instala Portabase ni agentes.
+En Copias de seguridad, conectar una instalación [Portabase](https://github.com/Portabase/portabase) existente con su origen HTTP(S) y clave API. Usa API v1 y `x-api-key`, verificados contra el commit `02e248815e2582ee71c9fc1c0da7e14d9b9442f0`. Desactivado por defecto; la conexión por sí sola no instala servicios. La instalación guiada se describe abajo.
 
 1. Activar `API_ENABLED=true` en Portabase y reiniciarlo antes de crear una clave API estándar (`sk_`) para la integración. Configurar bases, agentes, almacenamiento y retención en Portabase. Limitar permisos y usar HTTPS en redes no fiables.
 2. Guardar la conexión. La clave permanece en el servidor en `portabase-settings.json` (0600); vacío conserva la clave solo con la misma URL. Cambiar URL exige otra clave. El archivo no está cifrado en reposo: proteger los datos Dockge y sus copias.
@@ -16,3 +16,9 @@ La tabla muestra el último estado y éxito dentro de las últimas 50 copias. Ac
 Una copia correcta no es un snapshot completo ni una restauración probada. Mantener Restic/Zerobyte para otros archivos y probar restauraciones por separado antes de revertir migraciones de esquema. No declara cobertura en el informe de volúmenes Dockge ni restaura automáticamente bases al fallar una actualización.
 
 API: `GET /api/v1/databases`, `GET/POST /api/v1/databases/{id}/backup`, `GET /api/v1/databases/{id}/backup/{backupId}`. Se rechazan redirecciones, hay límites de tiempo y respuestas de hasta 2 MiB; solo los campos de resumen llegan al navegador. No se devuelven ni registran secretos o errores remotos. Se auditan cambios de configuración y solicitudes manuales de copia.
+
+## Portabase opcional e instalación guiada
+
+El panel Portabase comienza plegado y enlaza al proyecto oficial. "Instalar un nuevo servidor Portabase" prepara Portabase con PostgreSQL 17 y secretos aleatorios en el editor Compose; compruebe el puerto y el nombre de la stack antes de desplegar. Configure la cuenta, la clave API, los agentes y los destinos en Portabase. Proteja .env y ambos volúmenes persistentes. Los servidores existentes no se modifican automáticamente.
+
+[Docker Compose](https://portabase.io/docs/installation/docker)

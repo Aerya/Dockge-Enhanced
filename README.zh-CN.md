@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**可选 Portabase 与引导安装** — Portabase 面板默认折叠，并链接到官方项目。"安装新的 Portabase 服务器"在 Compose 编辑器中准备 Portabase、PostgreSQL 17 和随机密钥；部署前检查端口及堆栈名称。账户、API 密钥、代理和目标仍需在 Portabase 中配置。保护 .env 和两个持久卷。不会自动修改现有服务器。
+
 **Portabase 数据库备份** — 可选连接现有 Portabase 服务器，明确关联数据库与堆栈，查看历史并手动启动备份。可选更新保护会在堆栈、服务、ImageWatcher 或自动化更新前等待本次新备份成功；失败、超时或连接被禁用都会阻止受保护的更新。恢复仍在 Portabase 中执行。请分别配置各实例。 [Portabase](docs/portabase.zh-CN.md).
 
 **减轻更新检查和快照保留开销** — Docker 存储探针为较慢的引擎提供五分钟时间，禁用继承的日志驱动和健康检查，并在失败后清理自身的辅助容器。自动更新通过定向 Restic forget 保留最近两个已验证的恢复快照；整个仓库的 prune 仍由常规备份保留流程执行，不再在每次更新时重新打包仓库。
@@ -795,7 +797,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 - Unraid：[安装模板和指南](extra/unraid/README.zh-CN.md)，不需要额外的 Compose 插件。
 - Zerobyte：托管安装或外部连接
-- Portabase 集成：数据库备份、堆栈关联和可选的更新前保护。 [Portabase](docs/portabase.zh-CN.md).
+- Portabase 集成：数据库备份、堆栈关联和可选的更新前保护。 可选折叠面板及 Compose 安装准备. [Portabase](docs/portabase.zh-CN.md).
 - PowerWatch 和 PowerWatch Hub：外部观察或托管部署
 - 用于 Nginx Proxy Manager、Pi-hole 和 AdGuard Home 的 PlugNPiN
 - Dozzle
