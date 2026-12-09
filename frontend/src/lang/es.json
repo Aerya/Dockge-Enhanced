@@ -2347,5 +2347,16 @@
         "timeout": "Espera agotada; actualización bloqueada. La copia puede continuar en Portabase.",
         "backupFailed": "Copia fallida; actualización bloqueada.",
         "confirmationRequired": "Se requiere confirmar la copia."
-    }
+    },
+    "agentColor.label": "Color de la instancia",
+    "agentColor.auto": "Automático",
+    "agentColor.blue": "Azul",
+    "agentColor.green": "Verde",
+    "agentColor.amber": "Ámbar",
+    "agentColor.purple": "Violeta",
+    "agentColor.cyan": "Cian",
+    "agentColor.lime": "Lima",
+    "agentColor.indigo": "Índigo",
+    "agentColor.teal": "Turquesa",
+    "releaseNews.item.instanceColors": "Las instancias vinculadas y sus stacks comparten colores estables. Elija Automático o un color sin rojo al añadir o editar; la elección se guarda en este panel."
 }

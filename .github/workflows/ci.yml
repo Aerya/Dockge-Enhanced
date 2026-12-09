@@ -217,7 +217,7 @@ jobs:
 
       - name: Tests des résumés Instance et Global
         if: steps.docs.outputs.docs_only != 'true'
-        run: node --test frontend/src/home-summary.test.js
+        run: node --import tsx --test common/agent-colors.test.ts frontend/src/home-summary.test.js
 
       - name: Tests du compteur de conteneurs
         if: steps.docs.outputs.docs_only != 'true'

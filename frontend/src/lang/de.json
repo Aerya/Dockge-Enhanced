@@ -3416,5 +3416,16 @@
         "timeout": "Wartezeit abgelaufen; Update blockiert. Die Sicherung kann in Portabase weiterlaufen.",
         "backupFailed": "Sicherung fehlgeschlagen; Update blockiert.",
         "confirmationRequired": "Sicherungsbestätigung erforderlich."
-    }
+    },
+    "agentColor.label": "Instanzfarbe",
+    "agentColor.auto": "Automatisch",
+    "agentColor.blue": "Blau",
+    "agentColor.green": "Grün",
+    "agentColor.amber": "Bernstein",
+    "agentColor.purple": "Violett",
+    "agentColor.cyan": "Cyan",
+    "agentColor.lime": "Limette",
+    "agentColor.indigo": "Indigo",
+    "agentColor.teal": "Türkis",
+    "releaseNews.item.instanceColors": "Verknüpfte Instanzkarten und Stacks verwenden dieselben stabilen Kennfarben. Beim Hinzufügen oder Bearbeiten sind Automatisch oder Farben ohne Rot wählbar; die Auswahl wird auf diesem Dashboard gespeichert."
 }

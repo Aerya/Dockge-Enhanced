@@ -1,3 +1,4 @@
+import { normalizeAgentColor } from "../../common/agent-colors";
 import { issueReverseAgent } from "../reverse-agent";
 import { agentConnectionOptions } from "../agent-connection-options";
 import { normalizeAgentTags } from "../../common/agent-tags";
@@ -245,6 +246,7 @@ export class ManageAgentSocketHandler extends SocketHandler {
 
                 let data = requestData as LooseObject;
                 const displayName = normalizeAgentDisplayName(data.displayName);
+                const color = normalizeAgentColor(data.color);
                 const options = agentConnectionOptions(data.url, data.connectionOptions);
                 const serialized = JSON.stringify(options);
                 const self = options.oneWay ? null : await federationSelfForSocket(socket, server, data.self);
@@ -262,6 +264,8 @@ export class ManageAgentSocketHandler extends SocketHandler {
                     await manager.remove(data.url);
                     throw error;
                 }
+
+                await Settings.set(`agentColor:${new URL(data.url).host}`, color, "agent-metadata");
 
                 // Refresh another sockets
                 // It is a bit difficult to control another browser sessions to connect/disconnect agents, so force them to refresh the page will be easier.
@@ -315,7 +319,11 @@ export class ManageAgentSocketHandler extends SocketHandler {
                     throw new Error("URL must be a string");
                 }
                 const displayName = normalizeAgentDisplayName(data.displayName);
+                const color = data.color === undefined ? undefined : normalizeAgentColor(data.color);
                 await socket.instanceManager.rename(data.url, displayName);
+                if (color !== undefined) {
+                    await Settings.set(`agentColor:${data.url ? new URL(data.url).host : ""}`, color, "agent-metadata");
+                }
 
                 server.refreshBrowserSocketClients(socket.id);
                 await socket.instanceManager.sendAgentList();

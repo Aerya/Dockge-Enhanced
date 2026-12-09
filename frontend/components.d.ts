@@ -9,6 +9,7 @@ declare module 'vue' {
   export interface GlobalComponents {
     About: typeof import('./src/components/settings/About.vue')['default']
     AdvancedDeployment: typeof import('./src/components/AdvancedDeployment.vue')['default']
+    AgentColorPicker: typeof import('./src/components/AgentColorPicker.vue')['default']
     AgentTagsEditor: typeof import('./src/components/AgentTagsEditor.vue')['default']
     Appearance: typeof import('./src/components/settings/Appearance.vue')['default']
     ArrayInput: typeof import('./src/components/ArrayInput.vue')['default']

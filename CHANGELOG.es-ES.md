@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-12-09 — Colores de instancia coherentes y configurables** — Las tarjetas de instancias y la lista de stacks comparten colores de identidad estables. Al añadir o editar, elija Automático o una paleta sin rojo; la elección se guarda en la instancia actual del panel. Los colores de estado y error siguen siendo independientes.
+
 **2026-12-06 — Copias de bases con Portabase** — Conexión opcional a un servidor Portabase existente, asociaciones explícitas entre bases y stacks, historial e inicio manual. La protección opcional espera el éxito de la nueva copia exacta antes de actualizar stacks, servicios, ImageWatcher o automatizaciones; los errores, el tiempo agotado o la conexión desactivada bloquean la actualización protegida. La restauración permanece en Portabase. Configure cada instancia por separado.
 
 **2026-12-06 — Comprobación y retención de actualizaciones más ligeras** — La comprobación del almacenamiento Docker permite cinco minutos para motores lentos, desactiva los registros y controles de salud heredados y elimina su propio contenedor auxiliar si falla. Las actualizaciones conservan los dos últimos snapshots de recuperación verificados con Restic forget selectivo; el prune global sigue en la retención de las copias ordinarias, sin reempaquetar el repositorio en cada actualización.

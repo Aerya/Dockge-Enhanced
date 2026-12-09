@@ -3353,5 +3353,16 @@
         "timeout": "等待备份超时；已阻止更新。备份可能仍在 Portabase 中运行。",
         "backupFailed": "备份失败；已阻止更新。",
         "confirmationRequired": "需要确认备份。"
-    }
+    },
+    "agentColor.label": "实例颜色",
+    "agentColor.auto": "自动",
+    "agentColor.blue": "蓝色",
+    "agentColor.green": "绿色",
+    "agentColor.amber": "琥珀色",
+    "agentColor.purple": "紫色",
+    "agentColor.cyan": "青色",
+    "agentColor.lime": "黄绿色",
+    "agentColor.indigo": "靛蓝色",
+    "agentColor.teal": "蓝绿色",
+    "releaseNews.item.instanceColors": "关联实例卡片和堆栈现在使用相同的稳定标识颜色。添加或编辑实例时可选择自动配色或不含红色的颜色；选择保存在当前仪表板。"
 }

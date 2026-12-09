@@ -3412,5 +3412,16 @@
         "timeout": "Délai de sauvegarde dépassé ; mise à jour bloquée. La sauvegarde peut continuer dans Portabase.",
         "backupFailed": "Sauvegarde échouée ; mise à jour bloquée.",
         "confirmationRequired": "Confirmation de sauvegarde requise."
-    }
+    },
+    "agentColor.label": "Couleur de l’instance",
+    "agentColor.auto": "Automatique",
+    "agentColor.blue": "Bleu",
+    "agentColor.green": "Vert",
+    "agentColor.amber": "Ambre",
+    "agentColor.purple": "Violet",
+    "agentColor.cyan": "Cyan",
+    "agentColor.lime": "Vert citron",
+    "agentColor.indigo": "Indigo",
+    "agentColor.teal": "Turquoise",
+    "releaseNews.item.instanceColors": "Les instances liées et leurs stacks partagent maintenant la même couleur stable. Choisissez Automatique ou une couleur sans rouge à l’ajout ou à l’édition ; le choix est enregistré sur ce tableau de bord."
 }

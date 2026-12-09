@@ -3416,5 +3416,16 @@
         "timeout": "Backup wait expired; update blocked. The backup may still run in Portabase.",
         "backupFailed": "Backup failed; update blocked.",
         "confirmationRequired": "Backup confirmation required."
-    }
+    },
+    "agentColor.label": "Instance color",
+    "agentColor.auto": "Automatic",
+    "agentColor.blue": "Blue",
+    "agentColor.green": "Green",
+    "agentColor.amber": "Amber",
+    "agentColor.purple": "Purple",
+    "agentColor.cyan": "Cyan",
+    "agentColor.lime": "Lime",
+    "agentColor.indigo": "Indigo",
+    "agentColor.teal": "Teal",
+    "releaseNews.item.instanceColors": "Linked-instance cards and stacks now share stable identity colors. Choose Automatic or a non-red color when adding or editing an instance; choices are saved on this dashboard."
 }
