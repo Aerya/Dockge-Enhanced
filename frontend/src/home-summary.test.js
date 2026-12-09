@@ -1,3 +1,4 @@
+import { agentPalette } from "../../common/agent-colors.ts";
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { aggregateHomeValues, homeSummaryValue, homeInstanceLink } from './home-summary.js';
@@ -43,9 +44,9 @@ import { runInNewContext } from 'node:vm';
 import { parse } from '@vue/compiler-sfc';
 const { descriptor } = parse(readFileSync(new URL('./pages/DashboardHome.vue', import.meta.url), 'utf8'));
 const component = runInNewContext(descriptor.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), {
-    aggregateHomeValues, homeSummaryValue, homeInstanceLink,
+    aggregateHomeValues, homeSummaryValue, homeInstanceLink, agentPalette,
     // These editors are outside the summary fragment rendered by this test.
-    AgentTagsEditor: {}, ReverseAgentSetup: {},
+    AgentTagsEditor: {}, ReverseAgentSetup: {}, AgentColorPicker: {},
     statusNameShort: value => value,
 });
 test('homepage keeps local stacks first and totals independent of sidebar filters', () => {
@@ -133,4 +134,22 @@ test('a failed refresh releases the lock so the next interval can retry', async 
     const context = {...component.data(), $root:{agentList:{'':{}}}, requestInstanceAgent:async () => {throw new Error('disconnected');}};
     await assert.rejects(component.methods.refreshInstanceOverviews.call(context), /disconnected/);
     assert.equal(context.refreshingHome, false);
+});
+
+const sidebarDescriptor = parse(readFileSync(new URL('./components/StackList.vue', import.meta.url), 'utf8')).descriptor;
+const sidebar = runInNewContext(sidebarDescriptor.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), {
+    agentPalette, StackListItem: {}, StackGroups: {},
+});
+test('cards and sidebar keep matching colors after order changes and a saved choice', () => {
+    const agents = { remote: {color:'teal'}, '': {}, other: {} };
+    for (const agentList of [agents, Object.fromEntries(Object.entries(agents).reverse())]) {
+        const ctx = {$root:{agentList}};
+        for (const endpoint of Object.keys(agents)) {
+            const card = component.methods.instanceAgentStyle.call(ctx, endpoint);
+            const stack = sidebar.methods.agentColors.call(ctx, endpoint);
+            assert.equal(card['--instance-color'], stack.light);
+            assert.equal(card['--instance-color-dark'], stack.dark);
+        }
+        assert.equal(sidebar.methods.agentColors.call(ctx, 'remote').id, 'teal');
+    }
 });

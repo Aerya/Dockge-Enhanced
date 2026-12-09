@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Couleurs d’instances cohérentes et personnalisables** — Les cartes des instances liées et la liste des stacks utilisent la même couleur stable. Choisissez Automatique ou une couleur de la palette sans rouge à l’ajout ou à l’édition ; le choix est enregistré sur l’instance de tableau de bord courante. Les couleurs des états et erreurs restent indépendantes.
+
 **Sauvegardes de bases avec Portabase** — Connexion facultative à un serveur Portabase existant, associations explicites entre bases et stacks, historique et lancement manuel. La protection optionnelle attend la réussite exacte de la nouvelle sauvegarde avant les mises à jour de stack, service, ImageWatcher ou automatisation ; échec, délai dépassé ou connexion désactivée bloquent la mise à jour protégée. La restauration reste dans Portabase. Configurer chaque instance séparément. [Portabase](docs/portabase.fr.md).
 
 **Contrôles et rétention des mises à jour allégés** — La sonde du stockage Docker dispose de cinq minutes sur les moteurs lents, désactive les journaux et contrôles de santé hérités et nettoie son propre conteneur en cas d’échec. Les mises à jour conservent les deux derniers snapshots de récupération vérifiés avec un Restic forget ciblé ; le prune global reste dans la rétention des sauvegardes ordinaires, afin de ne plus recompacter le dépôt à chaque mise à jour.
@@ -623,7 +625,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Fédération en maillage complet entre instances Dockge-Enhanced, administrables depuis n’importe quelle WebUI liée
 - Connexions inversées facultatives pour les hôtes derrière NAT/CGNAT, avec un jeton par nœud, rattachement automatique et révocation ; les agents inversés appartiennent à leur serveur central ([guide](docs/compose-and-reverse-agents.fr.md))
 - Tags d’agents persistants et filtrage par tag, combinés au filtre par instance
-- Sélection, regroupement et couleurs stables des serveurs dans la liste des stacks
+- Sélection et regroupement des serveurs ; couleurs cohérentes entre cartes et stacks, palette sans rouge personnalisable à l’ajout ou à l’édition.
 - Vue des instances liées sur l’accueil, avec statistiques Instance / Global, joignabilité et liens directs vers chaque WebUI
 - État des stacks, badges de mise à jour d’images et statistiques CPU/RAM par stack fournis par chaque instance
 - Jetons de fédération dédiés, réparation des liens rompus et connexions préservées lors des rafraîchissements du navigateur

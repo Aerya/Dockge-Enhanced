@@ -753,11 +753,13 @@ export class AgentManager {
             endpoint: "",
             displayName: typeof localDisplayName === "string" ? localDisplayName : "",
             tags: await Settings.get("agentTags:") || [],
+            color: await Settings.get("agentColor:") || "",
         };
 
         for (const endpoint in list) {
             result[endpoint] = { ...list[endpoint].toJSON(),
-                tags: await Settings.get(`agentTags:${endpoint}`) || [] };
+                tags: await Settings.get(`agentTags:${endpoint}`) || [],
+                color: await Settings.get(`agentColor:${endpoint}`) || "" };
         }
 
         if (hubOnly()) {

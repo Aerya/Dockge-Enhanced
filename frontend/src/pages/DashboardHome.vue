@@ -125,6 +125,7 @@
                                     maxlength="100" :placeholder="$t('agentNamePlaceholder')"
                                     @keyup.enter="renameAgent(agent)" @keyup.esc="cancelRenameAgent"
                                 />
+                                <AgentColorPicker v-model="agentColorDraft" :endpoint="endpoint" />
                                 <button
                                     class="btn btn-sm btn-link text-success p-1" :title="$t('saveAgentName')"
                                     @click="renameAgent(agent)"
@@ -250,6 +251,9 @@
                                 >
                             </div>
                             <div class="mb-3">
+                                <AgentColorPicker v-model="agent.color" :endpoint="agent.url" />
+                            </div>
+                            <div class="mb-3">
                                 <label for="url" class="form-label">{{ $t("dockgeURL") }}</label>
                                 <input id="url" v-model="agent.url" type="url" class="form-control" required placeholder="http://">
                             </div>
@@ -359,6 +363,8 @@
 </template>
 
 <script>
+import { agentPalette } from "../../../common/agent-colors";
+import AgentColorPicker from "../components/AgentColorPicker.vue";
 import ReverseAgentSetup from "../components/ReverseAgentSetup.vue";
 import AgentTagsEditor from "../components/AgentTagsEditor.vue";
 import { aggregateHomeValues, homeSummaryValue, homeInstanceLink } from "../home-summary";
@@ -367,6 +373,7 @@ import { formatPowerWatts, resolvePowerWatchWebUrl } from "../powerwatch";
 
 export default {
     components: {
+        AgentColorPicker,
         AgentTagsEditor,
         ReverseAgentSetup,
 
@@ -393,6 +400,7 @@ export default {
             showRemoveAgentDialog: {},
             editingAgentEndpoint: null,
             agentNameDraft: "",
+            agentColorDraft: "",
             connectingAgent: false,
             reauthenticatingAgent: false,
             showReauthenticateAgentDialog: false,
@@ -448,6 +456,7 @@ export default {
                 username: "",
                 password: "",
                 displayName: "",
+                color: "",
             },
         };
     },
@@ -610,12 +619,9 @@ export default {
         },
 
         instanceAgentStyle(endpoint) {
-            const endpoints = Object.keys(this.$root.agentList || {});
-            const index = Math.max(0, endpoints.indexOf(endpoint)) % 8;
-            const light = [ "#1d4ed8", "#047857", "#b45309", "#7e22ce", "#be123c", "#0e7490", "#4d7c0f", "#c2410c" ];
-            const dark = [ "#60a5fa", "#34d399", "#fbbf24", "#c084fc", "#fb7185", "#22d3ee", "#a3e635", "#fb923c" ];
-            return { "--instance-color": light[index],
-                "--instance-color-dark": dark[index] };
+            const colors = agentPalette(endpoint || "", this.$root.agentList?.[endpoint || ""]?.color);
+            return { "--instance-color": colors.light,
+                "--instance-color-dark": colors.dark };
         },
 
         selectInstanceStacks(endpoint) {
@@ -838,6 +844,7 @@ export default {
                         username: "",
                         password: "",
                         displayName: "",
+                        color: "",
                     };
                 }
 
@@ -897,6 +904,7 @@ export default {
         startRenameAgent(endpoint, agent) {
             this.editingAgentEndpoint = endpoint;
             this.agentNameDraft = agent.displayName || "";
+            this.agentColorDraft = agent.color || "";
             this.$nextTick(() => document.querySelector(".agent-name-input")?.focus());
         },
 
@@ -909,6 +917,7 @@ export default {
             this.$root.getSocket().emit("renameAgent", {
                 url: agent.url,
                 displayName: this.agentNameDraft,
+                color: this.agentColorDraft,
             }, (res) => {
                 this.$root.toastRes(res);
                 if (res.ok) {

@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Consistent, selectable instance colors** — The linked-instance cards and stack sidebar share the same stable identity colors. Choose Automatic or a non-red palette when adding or editing an instance; choices are saved on the current dashboard instance. Status and error colors remain independent.
+
 **Portabase database backups** — Optional connection to an existing Portabase server, explicit database-to-stack associations, backup history and manual triggers. Opt-in update protection waits for the exact new backup to succeed before stack, service, ImageWatcher or automation updates; failure, timeout or a disabled connection blocks the protected update. Restores stay in Portabase. Configure each instance separately. [Portabase](docs/portabase.md).
 
 **Faster update preflight and retention** — Docker storage probes allow five minutes for slow engines, disable inherited logging and health checks, and clean up their own helper on failure. Self-updates keep the two latest verified recovery snapshots with targeted Restic forget; repository-wide prune remains part of regular backup retention, so repacking no longer delays every update.
@@ -622,7 +624,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Full-mesh federation between Dockge-Enhanced instances, managed from any linked WebUI
 - Optional reverse agent connections for hosts behind NAT/CGNAT, with one token per node, automatic attachment and revocation; reverse agents belong to their hub ([guide](docs/compose-and-reverse-agents.md))
 - Persistent agent tags and tag filtering, combined with the instance filter
-- Server selection, grouping and stable colours in the stack list
+- Server selection, grouping and matching identity colours in cards and stacks; saved non-red color choices when adding or editing a linked instance
 - Linked-instance overview on the home page, with Instance / Global statistics, reachability and direct WebUI links
 - Remote stack status, image-update badges and per-stack CPU/RAM statistics from each instance
 - Dedicated federation tokens, broken-link recovery and connections preserved during browser refreshes
