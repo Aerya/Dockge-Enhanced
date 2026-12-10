@@ -3373,7 +3373,7 @@
     "portabase": {
         "intro": "Connecter un serveur {portabase} existant pour sauvegarder les bases et protéger les mises à jour des applications.",
         "localInstance": "Ces réglages concernent cette instance Dockge. Configurer chaque instance séparément.",
-        "enable": "Activer Portabase",
+        "enable": "Activer",
         "url": "URL Portabase",
         "apiKey": "Clé API",
         "keySaved": "Clé enregistrée (laisser vide pour la conserver)",
@@ -3434,5 +3434,6 @@
     "agentColor.teal": "Turquoise",
     "releaseNews.item.instanceColors": "Les instances liées et leurs stacks partagent maintenant la même couleur stable. Choisissez Automatique ou une couleur sans rouge à l’ajout ou à l’édition ; le choix est enregistré sur ce tableau de bord.",
     "releaseNews.item.portabaseSetup": "Portabase : bloc facultatif replié par défaut, lien vers le projet officiel et préparation de l’installation avec PostgreSQL dans Compose. Vérifier le port avant déploiement, puis configurer le compte, la clé API, les agents et les destinations dans Portabase.",
-    "releaseNews.item.unifiedNetworkMap": "La vue \"Tous\" réunit les instances sélectionnées sur une seule carte, avec des cases à cocher pour inclure ou retirer chaque serveur. Les connexions, groupes de stacks et infobulles conservent le nom de l’instance, y compris si les stacks portent le même nom. L’installation du collecteur sur Synology DSM utilise des limites de processus et de CPU compatibles, en conservant l’isolation réseau, l’accès en lecture seule aux processus de l’hôte et le socket Unix privé."
+    "releaseNews.item.unifiedNetworkMap": "La vue \"Tous\" réunit les instances sélectionnées sur une seule carte, avec des cases à cocher pour inclure ou retirer chaque serveur. Les connexions, groupes de stacks et infobulles conservent le nom de l’instance, y compris si les stacks portent le même nom. L’installation du collecteur sur Synology DSM utilise des limites de processus et de CPU compatibles, en conservant l’isolation réseau, l’accès en lecture seule aux processus de l’hôte et le socket Unix privé.",
+    "releaseNews.item.portabasePanel": "Portabase reprend la présentation de Zerobyte : icône de base de données, titre, espacements et interrupteur \"Activer\" à droite. Les réglages désactivés sont masqués. Ouvrir la configuration n’enregistre ni n’active une connexion incomplète ; l’enregistrement l’active, tandis que désactiver une connexion existante est enregistré immédiatement."
 }

@@ -2308,7 +2308,7 @@
     "portabase": {
         "intro": "Conectar un servidor {portabase} existente para respaldar bases de datos y proteger las actualizaciones.",
         "localInstance": "Estos ajustes se aplican a esta instancia Dockge. Configure cada instancia por separado.",
-        "enable": "Activar Portabase",
+        "enable": "Activar",
         "url": "URL de Portabase",
         "apiKey": "Clave API",
         "keySaved": "Clave guardada (dejar vacío para conservar)",
@@ -2369,5 +2369,6 @@
     "agentColor.teal": "Turquesa",
     "releaseNews.item.instanceColors": "Las instancias vinculadas y sus stacks comparten colores estables. Elija Automático o un color sin rojo al añadir o editar; la elección se guarda en este panel.",
     "releaseNews.item.portabaseSetup": "Portabase: panel opcional plegado, enlace al proyecto oficial y preparación de la instalación con PostgreSQL en Compose. Compruebe el puerto antes de desplegar y configure la cuenta, clave API, agentes y destinos en Portabase.",
-    "releaseNews.item.unifiedNetworkMap": "La vista \"Todos\" reúne las instancias seleccionadas en un solo mapa, con casillas para incluir o excluir cada servidor. Las conexiones, los grupos de stacks y la información emergente conservan el nombre de la instancia, incluso si las stacks tienen el mismo nombre. La instalación del colector en Synology DSM usa límites de procesos y CPU compatibles y mantiene el aislamiento de red, el acceso de solo lectura a los procesos del host y el socket Unix privado."
+    "releaseNews.item.unifiedNetworkMap": "La vista \"Todos\" reúne las instancias seleccionadas en un solo mapa, con casillas para incluir o excluir cada servidor. Las conexiones, los grupos de stacks y la información emergente conservan el nombre de la instancia, incluso si las stacks tienen el mismo nombre. La instalación del colector en Synology DSM usa límites de procesos y CPU compatibles y mantiene el aislamiento de red, el acceso de solo lectura a los procesos del host y el socket Unix privado.",
+    "releaseNews.item.portabasePanel": "Portabase adopta la presentación de Zerobyte: icono de base de datos, título, espaciado e interruptor \"Activar\" a la derecha. Los ajustes desactivados se ocultan. Abrir la configuración no guarda ni activa una conexión incompleta; guardar la activa, mientras que desactivar una conexión existente se guarda inmediatamente."
 }

@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Portabase presentation aligned with Zerobyte** — Portabase uses the same optional panel as Zerobyte: database icon, heading, spacing and an "Enable" switch on the right. Disabled settings stay hidden. Opening setup does not save or activate an incomplete connection; saving enables it, while disabling an existing connection is saved immediately.
+
 **Unified network map and Synology collector** — The "All" view combines selected instances on one map, with checkboxes to include or exclude each server. Connections, stack groups and tooltips keep the instance name, including when stack names match. Collector installation on Synology DSM uses compatible process and CPU limits while retaining network isolation, read-only host process access and the private Unix socket.
 
 **Optional Portabase and guided installation** — The Portabase panel starts collapsed and links to the official project. "Install a new Portabase server" prepares Portabase with PostgreSQL 17 and random secrets in the Compose editor; check the port and stack name before deploying. Configure the account, API key, agents and destinations in Portabase. Protect .env and both persistent volumes. Existing servers are not modified automatically.
@@ -800,7 +802,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 - Unraid: [installation template and guide](extra/unraid/README.md), no Compose plugin required.
 - Zerobyte: managed installation or external connection
-- Portabase integration: database backups, stack associations and optional pre-update protection; optional collapsed panel and installation prepared in Compose. [Portabase](docs/portabase.md).
+- Portabase integration: database backups, stack associations and optional pre-update protection; panel matching Zerobyte with an enable switch and installation prepared in Compose. [Portabase](docs/portabase.md).
 - PowerWatch and PowerWatch Hub: external observation or managed deployment
 - PlugNPiN for Nginx Proxy Manager, Pi-hole and AdGuard Home
 - Dozzle

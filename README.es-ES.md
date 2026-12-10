@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Presentación de Portabase alineada con Zerobyte** — Portabase adopta la presentación de Zerobyte: icono de base de datos, título, espaciado e interruptor "Activar" a la derecha. Los ajustes desactivados se ocultan. Abrir la configuración no guarda ni activa una conexión incompleta; guardar la activa, mientras que desactivar una conexión existente se guarda inmediatamente.
+
 **Mapa de red unificado y colector Synology** — La vista "Todos" reúne las instancias seleccionadas en un solo mapa, con casillas para incluir o excluir cada servidor. Las conexiones, los grupos de stacks y la información emergente conservan el nombre de la instancia, incluso si las stacks tienen el mismo nombre. La instalación del colector en Synology DSM usa límites de procesos y CPU compatibles y mantiene el aislamiento de red, el acceso de solo lectura a los procesos del host y el socket Unix privado.
 
 **Portabase opcional e instalación guiada** — El panel Portabase comienza plegado y enlaza al proyecto oficial. "Instalar un nuevo servidor Portabase" prepara Portabase con PostgreSQL 17 y secretos aleatorios en el editor Compose; compruebe el puerto y el nombre de la stack antes de desplegar. Configure la cuenta, la clave API, los agentes y los destinos en Portabase. Proteja .env y ambos volúmenes persistentes. Los servidores existentes no se modifican automáticamente.
@@ -802,7 +804,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 - Unraid: [plantilla y guía de instalación](extra/unraid/README.es.md), sin plugin Compose adicional.
 - Zerobyte: instalación gestionada o conexión externa
-- Integración Portabase: copias de bases, asociaciones a stacks y protección opcional antes de actualizar; panel opcional plegado e instalación preparada en Compose. [Portabase](docs/portabase.es.md).
+- Integración Portabase: copias de bases, asociaciones a stacks y protección opcional antes de actualizar; panel como Zerobyte con interruptor de activación e instalación preparada en Compose. [Portabase](docs/portabase.es.md).
 - PowerWatch y PowerWatch Hub: observación externa o despliegue gestionado
 - PlugNPiN para Nginx Proxy Manager, Pi-hole y AdGuard Home
 - Dozzle

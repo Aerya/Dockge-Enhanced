@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**Portabase 界面与 Zerobyte 一致** — Portabase 采用与 Zerobyte 一致的数据库图标、标题、间距和右侧"启用"开关。禁用时隐藏设置。打开配置不会保存或启用尚未完成的连接；保存后启用，关闭现有连接则立即保存禁用状态。
+
 **统一网络地图与 Synology 采集器** — "全部"视图将选中的实例汇总到同一张地图，可通过复选框显示或隐藏各服务器。连接、Stack 分组和提示保留实例名称，即使 Stack 同名也能区分。Synology DSM 上的采集器安装使用兼容的进程和 CPU 限制，同时保留网络隔离、主机进程只读访问和私有 Unix 套接字。
 
 **可选 Portabase 与引导安装** — Portabase 面板默认折叠，并链接到官方项目。"安装新的 Portabase 服务器"在 Compose 编辑器中准备 Portabase、PostgreSQL 17 和随机密钥；部署前检查端口及堆栈名称。账户、API 密钥、代理和目标仍需在 Portabase 中配置。保护 .env 和两个持久卷。不会自动修改现有服务器。
@@ -801,7 +803,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 - Unraid：[安装模板和指南](extra/unraid/README.zh-CN.md)，不需要额外的 Compose 插件。
 - Zerobyte：托管安装或外部连接
-- Portabase 集成：数据库备份、堆栈关联和可选的更新前保护。 可选折叠面板及 Compose 安装准备. [Portabase](docs/portabase.zh-CN.md).
+- Portabase 集成：数据库备份、堆栈关联和可选的更新前保护。 与 Zerobyte 一致的启用开关面板及 Compose 安装准备. [Portabase](docs/portabase.zh-CN.md).
 - PowerWatch 和 PowerWatch Hub：外部观察或托管部署
 - 用于 Nginx Proxy Manager、Pi-hole 和 AdGuard Home 的 PlugNPiN
 - Dozzle

@@ -19,6 +19,8 @@ Contrat API : `GET /api/v1/databases`, `GET/POST /api/v1/databases/{id}/backup`,
 
 ## Portabase facultatif et installation guidée
 
-Le bloc Portabase est replié par défaut et son introduction renvoie au projet officiel. Le bouton "Installer un nouveau serveur Portabase" prépare Portabase avec PostgreSQL 17 et des secrets aléatoires dans l’éditeur Compose ; vérifier le port et le nom de stack avant de déployer. Le compte, la clé API, les agents et les destinations restent à configurer dans Portabase. Protéger le fichier .env et les deux volumes persistants. Aucun serveur existant n’est modifié automatiquement.
+Portabase reprend la présentation de Zerobyte : icône de base de données, titre, espacements et interrupteur "Activer" à droite. Les réglages désactivés sont masqués. Ouvrir la configuration n’enregistre ni n’active une connexion incomplète ; l’enregistrement l’active, tandis que désactiver une connexion existante est enregistré immédiatement.
+
+Le bouton "Installer un nouveau serveur Portabase" prépare Portabase avec PostgreSQL 17 et des secrets aléatoires dans l’éditeur Compose ; vérifier le port et le nom de stack avant de déployer. Le compte, la clé API, les agents et les destinations restent à configurer dans Portabase. Protéger le fichier .env et les deux volumes persistants. Aucun serveur existant n’est modifié automatiquement.
 
 [Docker Compose](https://portabase.io/docs/installation/docker)

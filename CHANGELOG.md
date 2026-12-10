@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-10 — Portabase presentation aligned with Zerobyte** — Portabase uses the same optional panel as Zerobyte: database icon, heading, spacing and an "Enable" switch on the right. Disabled settings stay hidden. Opening setup does not save or activate an incomplete connection; saving enables it, while disabling an existing connection is saved immediately.
+
 **2026-12-10 — Unified network map and Synology collector** — The "All" view combines selected instances on one map, with checkboxes to include or exclude each server. Connections, stack groups and tooltips keep the instance name, including when stack names match. Collector installation on Synology DSM uses compatible process and CPU limits while retaining network isolation, read-only host process access and the private Unix socket.
 
 **2026-12-09 — Optional Portabase and guided installation** — The Portabase panel starts collapsed and links to the official project. "Install a new Portabase server" prepares Portabase with PostgreSQL 17 and random secrets in the Compose editor; check the port and stack name before deploying. Configure the account, API key, agents and destinations in Portabase. Protect .env and both persistent volumes. Existing servers are not modified automatically.

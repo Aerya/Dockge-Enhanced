@@ -1,6 +1,6 @@
 <template>
     <section class="shadow-box big-padding mb-4" aria-label="Zerobyte">
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
             <h5 class="settings-subheading mb-0"><font-awesome-icon icon="database" class="me-2" />{{ $t('watcher.zerobyte.title') }}</h5>
             <div class="form-check form-switch mb-0">
                 <input id="zerobyte-enabled" v-model="configuration.enabled" type="checkbox" class="form-check-input" :disabled="busy" role="switch" :aria-expanded="configuration.enabled" @change="toggleEnabled" />

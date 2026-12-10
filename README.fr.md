@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Présentation Portabase alignée sur Zerobyte** — Portabase reprend la présentation de Zerobyte : icône de base de données, titre, espacements et interrupteur "Activer" à droite. Les réglages désactivés sont masqués. Ouvrir la configuration n’enregistre ni n’active une connexion incomplète ; l’enregistrement l’active, tandis que désactiver une connexion existante est enregistré immédiatement.
+
 **Carte réseau commune et collecteur Synology** — La vue "Tous" réunit les instances sélectionnées sur une seule carte, avec des cases à cocher pour inclure ou retirer chaque serveur. Les connexions, groupes de stacks et infobulles conservent le nom de l’instance, y compris si les stacks portent le même nom. L’installation du collecteur sur Synology DSM utilise des limites de processus et de CPU compatibles, en conservant l’isolation réseau, l’accès en lecture seule aux processus de l’hôte et le socket Unix privé.
 
 **Portabase facultatif et installation guidée** — Le bloc Portabase est replié par défaut et son introduction renvoie au projet officiel. Le bouton "Installer un nouveau serveur Portabase" prépare Portabase avec PostgreSQL 17 et des secrets aléatoires dans l’éditeur Compose ; vérifier le port et le nom de stack avant de déployer. Le compte, la clé API, les agents et les destinations restent à configurer dans Portabase. Protéger le fichier .env et les deux volumes persistants. Aucun serveur existant n’est modifié automatiquement.
@@ -801,7 +803,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 - Unraid : [template et guide d’installation](extra/unraid/README.fr.md), sans plugin Compose supplémentaire.
 - Zerobyte : installation gérée ou connexion externe
-- Intégration Portabase : sauvegardes des bases, associations aux stacks et protection optionnelle avant mise à jour; bloc facultatif replié par défaut et installation préparée dans Compose. [Portabase](docs/portabase.fr.md).
+- Intégration Portabase : sauvegardes des bases, associations aux stacks et protection optionnelle avant mise à jour; panneau identique à Zerobyte avec interrupteur d’activation et installation préparée dans Compose. [Portabase](docs/portabase.fr.md).
 - PowerWatch et PowerWatch Hub : observation externe ou déploiement géré
 - PlugNPiN pour Nginx Proxy Manager, Pi-hole et AdGuard Home
 - Dozzle

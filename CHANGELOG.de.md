@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-10 — Portabase-Darstellung wie bei Zerobyte** — Portabase übernimmt die Darstellung von Zerobyte: Datenbanksymbol, Überschrift, Abstände und Schalter "Aktivieren" rechts. Deaktivierte Einstellungen bleiben verborgen. Das Öffnen speichert oder aktiviert keine unvollständige Verbindung; Speichern aktiviert sie, während das Deaktivieren einer bestehenden Verbindung sofort gespeichert wird.
+
 **2026-12-10 — Gemeinsame Netzwerkkarte und Synology-Kollektor** — Die Ansicht "Alle" vereint ausgewählte Instanzen auf einer Karte. Über Kontrollkästchen lassen sich einzelne Server ein- und ausblenden. Verbindungen, Stack-Gruppen und Tooltips behalten den Instanznamen, auch bei gleichen Stack-Namen. Die Kollektorinstallation unter Synology DSM verwendet kompatible Prozess- und CPU-Limits; Netzwerkisolation, schreibgeschützter Zugriff auf Hostprozesse und der private Unix-Socket bleiben erhalten.
 
 **2026-12-09 — Optionales Portabase und geführte Installation** — Der Portabase-Bereich ist standardmäßig eingeklappt und verlinkt das offizielle Projekt. "Neuen Portabase-Server installieren" bereitet Portabase mit PostgreSQL 17 und zufälligen Geheimnissen im Compose-Editor vor; Port und Stack-Namen vor der Bereitstellung prüfen. Konto, API-Schlüssel, Agenten und Ziele bleiben in Portabase zu konfigurieren. .env und beide persistenten Volumes schützen. Bestehende Server werden nicht automatisch verändert.

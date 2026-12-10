@@ -1,7 +1,15 @@
 <template>
-    <details class="shadow-box mb-4 portabase-panel">
-        <summary class="settings-subheading">{{ $t('portabase.title') }}</summary>
-        <div class="mt-3">
+    <section class="shadow-box big-padding mb-4" aria-label="Portabase">
+        <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center mb-3">
+            <h5 class="settings-subheading mb-0"><font-awesome-icon icon="database" class="me-2" />{{ $t('portabase.title') }}</h5>
+            <div class="form-check form-switch mb-0">
+                <input id="portabase-enabled" v-model="panelOpen" type="checkbox" class="form-check-input" :disabled="busy || !loaded" role="switch" :aria-expanded="panelOpen" aria-controls="portabase-content" @change="toggleEnabled" />
+                <label for="portabase-enabled" class="form-check-label">{{ $t('portabase.enable') }}</label>
+            </div>
+        </div>
+        <div v-if="error" class="alert alert-danger" role="alert">{{ $te(error) ? $t(error) : error }}</div>
+        <div v-if="message" class="alert alert-success" role="status">{{ message }}</div>
+        <div v-if="panelOpen" id="portabase-content">
             <i18n-t keypath="portabase.intro" tag="p" scope="global"><template #portabase><a href="https://github.com/Portabase/portabase" target="_blank" rel="noopener noreferrer">Portabase</a></template></i18n-t>
             <button type="button" class="btn btn-outline-primary mb-3" :aria-expanded="showInstall" @click="showInstall = !showInstall">{{ $t('portabase.installNew') }}</button>
             <div v-if="showInstall" class="border rounded p-3 mb-3">
@@ -12,10 +20,7 @@
                 <button type="button" class="btn btn-primary" :disabled="busy" @click="prepareInstall">{{ $t('portabase.prepareInstall') }}</button>
             </div>
             <p class="form-text">{{ $t('portabase.localInstance') }}</p>
-            <div v-if="error" class="alert alert-danger" role="alert">{{ $te(error) ? $t(error) : error }}</div>
-            <div v-if="message" class="alert alert-success" role="status">{{ message }}</div>
             <fieldset :disabled="busy || !loaded">
-                <label class="form-check mb-3"><input v-model="config.enabled" class="form-check-input" type="checkbox">{{ $t('portabase.enable') }}</label>
                 <div class="row g-3">
                     <div class="col-md-6"><label for="portabase-url" class="form-label">{{ $t('portabase.url') }}</label><input id="portabase-url" v-model.trim="config.url" class="form-control" type="url" placeholder="https://portabase.example.com"></div>
                     <div class="col-md-6"><label for="portabase-key" class="form-label">{{ $t('portabase.apiKey') }}</label><input id="portabase-key" v-model="apiKey" class="form-control" type="password" autocomplete="new-password" :placeholder="config.hasApiKey ? $t('portabase.keySaved') : ''"></div>
@@ -52,7 +57,7 @@
                 </div>
             </fieldset>
         </div>
-    </details>
+    </section>
 </template>
 <script setup lang="ts">
 import { getCurrentInstance, onMounted, ref } from "vue";
@@ -74,6 +79,7 @@ const { t } = useI18n();
 const router = useRouter();
 const root = getCurrentInstance()!.proxy!.$root as unknown as { composeTemplate: string;
     envTemplate: string };
+const panelOpen = ref(false);
 const showInstall = ref(false);
 const installUrl = ref("");
 function prepareInstall() {
@@ -94,6 +100,7 @@ const config = ref({ enabled: false,
     timeoutSeconds: 900,
     hasApiKey: false,
     bindings: [] as Binding[] });
+const savedConfiguration = ref<typeof config.value | null>(null);
 const apiKey = ref("");
 const clearApiKey = ref(false);
 const savedUrl = ref("");
@@ -134,13 +141,36 @@ async function loadDatabases() {
     }
 }
 function snapshot() {
+    savedConfiguration.value = { ...config.value,
+        bindings: config.value.bindings.map(row => ({ ...row })) };
     savedUrl.value = config.value.url;
     savedEnabled.value = config.value.enabled;
     savedBindings.value = structuredClone(config.value.bindings.map(row => ({ ...row })));
 }
+async function toggleEnabled() {
+    // Opening exposes setup without enabling an unconfigured integration.
+    if (panelOpen.value || !savedEnabled.value || !savedConfiguration.value) {
+        return;
+    }
+    await action(async () => {
+        // Disable the persisted configuration; never save unfinished edits or a draft API key.
+        config.value = await request("POST", "/settings", { ...savedConfiguration.value,
+            enabled: false });
+        apiKey.value = "";
+        clearApiKey.value = false;
+        snapshot();
+        databases.value = [];
+        histories.value = {};
+        message.value = t("portabase.saved");
+    });
+    if (savedEnabled.value) {
+        panelOpen.value = true;
+    }
+}
 function save() {
     return action(async () => {
         config.value = await request("POST", "/settings", { ...config.value,
+            enabled: panelOpen.value,
             apiKey: apiKey.value,
             clearApiKey: clearApiKey.value });
         apiKey.value = "";
@@ -173,6 +203,7 @@ function databaseUrl(db: Database) {
 }
 onMounted(() => action(async () => {
     config.value = await request("GET", "/settings");
+    panelOpen.value = config.value.enabled;
     snapshot();
     stacks.value = await request("GET", "/stacks");
     loaded.value = true;
@@ -181,7 +212,3 @@ onMounted(() => action(async () => {
     }
 }));
 </script>
-
-<style scoped>
-.portabase-panel > summary { cursor: pointer; }
-</style>
