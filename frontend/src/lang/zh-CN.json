@@ -3360,5 +3360,16 @@
         "installNext": "部署前检查端口并指定唯一堆栈名称。然后打开 Portabase，创建账户和 API 密钥，配置代理和目标，再返回此处连接服务器。生成的密钥位于 .env 文件中：请连同堆栈数据和备份一起保护。",
         "installInvalid": "请输入不含路径或凭据的 HTTP(S) URL，显式端口范围为 1024–65535。"
     },
+    "agentColor.label": "实例颜色",
+    "agentColor.auto": "自动",
+    "agentColor.blue": "蓝色",
+    "agentColor.green": "绿色",
+    "agentColor.amber": "琥珀色",
+    "agentColor.purple": "紫色",
+    "agentColor.cyan": "青色",
+    "agentColor.lime": "黄绿色",
+    "agentColor.indigo": "靛蓝色",
+    "agentColor.teal": "蓝绿色",
+    "releaseNews.item.instanceColors": "关联实例卡片和堆栈现在使用相同的稳定标识颜色。添加或编辑实例时可选择自动配色或不含红色的颜色；选择保存在当前仪表板。",
     "releaseNews.item.portabaseSetup": "Portabase：默认折叠的可选面板、官方项目链接及在 Compose 中准备 PostgreSQL 安装。部署前检查端口，然后在 Portabase 中配置账户、API 密钥、代理和目标。"
 }

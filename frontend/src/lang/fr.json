@@ -3419,5 +3419,16 @@
         "installNext": "Vérifiez le port et donnez un nom unique à la stack avant de déployer. Ensuite, ouvrez Portabase, créez le compte et une clé API, configurez les agents et destinations, puis revenez connecter ce serveur ici. Les secrets générés figurent dans le fichier .env : protégez-le avec les données et sauvegardes de la stack.",
         "installInvalid": "Saisissez une URL HTTP(S) sans chemin ni identifiants, avec un port explicite entre 1024 et 65535."
     },
+    "agentColor.label": "Couleur de l’instance",
+    "agentColor.auto": "Automatique",
+    "agentColor.blue": "Bleu",
+    "agentColor.green": "Vert",
+    "agentColor.amber": "Ambre",
+    "agentColor.purple": "Violet",
+    "agentColor.cyan": "Cyan",
+    "agentColor.lime": "Vert citron",
+    "agentColor.indigo": "Indigo",
+    "agentColor.teal": "Turquoise",
+    "releaseNews.item.instanceColors": "Les instances liées et leurs stacks partagent maintenant la même couleur stable. Choisissez Automatique ou une couleur sans rouge à l’ajout ou à l’édition ; le choix est enregistré sur ce tableau de bord.",
     "releaseNews.item.portabaseSetup": "Portabase : bloc facultatif replié par défaut, lien vers le projet officiel et préparation de l’installation avec PostgreSQL dans Compose. Vérifier le port avant déploiement, puis configurer le compte, la clé API, les agents et les destinations dans Portabase."
 }

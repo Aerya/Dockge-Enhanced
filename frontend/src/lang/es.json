@@ -2354,5 +2354,16 @@
         "installNext": "Compruebe el puerto y asigne un nombre único a la stack antes de desplegar. Después, cree una cuenta y una clave API en Portabase, configure agentes y destinos y vuelva aquí para conectar el servidor. Los secretos generados están en .env: proteja el archivo junto con los datos y las copias de la stack.",
         "installInvalid": "Introduzca una URL HTTP(S) sin ruta ni credenciales con un puerto explícito entre 1024 y 65535."
     },
+    "agentColor.label": "Color de la instancia",
+    "agentColor.auto": "Automático",
+    "agentColor.blue": "Azul",
+    "agentColor.green": "Verde",
+    "agentColor.amber": "Ámbar",
+    "agentColor.purple": "Violeta",
+    "agentColor.cyan": "Cian",
+    "agentColor.lime": "Lima",
+    "agentColor.indigo": "Índigo",
+    "agentColor.teal": "Turquesa",
+    "releaseNews.item.instanceColors": "Las instancias vinculadas y sus stacks comparten colores estables. Elija Automático o un color sin rojo al añadir o editar; la elección se guarda en este panel.",
     "releaseNews.item.portabaseSetup": "Portabase: panel opcional plegado, enlace al proyecto oficial y preparación de la instalación con PostgreSQL en Compose. Compruebe el puerto antes de desplegar y configure la cuenta, clave API, agentes y destinos en Portabase."
 }

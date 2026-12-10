@@ -3423,5 +3423,16 @@
         "installNext": "Prüfen Sie den Port und vergeben Sie vor der Bereitstellung einen eindeutigen Stack-Namen. Erstellen Sie dann in Portabase ein Konto und einen API-Schlüssel, konfigurieren Sie Agenten und Ziele und verbinden Sie den Server hier. Generierte Geheimnisse stehen in .env: Schützen Sie die Datei zusammen mit Stack-Daten und Backups.",
         "installInvalid": "HTTP(S)-URL ohne Pfad oder Zugangsdaten mit explizitem Port zwischen 1024 und 65535 eingeben."
     },
+    "agentColor.label": "Instanzfarbe",
+    "agentColor.auto": "Automatisch",
+    "agentColor.blue": "Blau",
+    "agentColor.green": "Grün",
+    "agentColor.amber": "Bernstein",
+    "agentColor.purple": "Violett",
+    "agentColor.cyan": "Cyan",
+    "agentColor.lime": "Limette",
+    "agentColor.indigo": "Indigo",
+    "agentColor.teal": "Türkis",
+    "releaseNews.item.instanceColors": "Verknüpfte Instanzkarten und Stacks verwenden dieselben stabilen Kennfarben. Beim Hinzufügen oder Bearbeiten sind Automatisch oder Farben ohne Rot wählbar; die Auswahl wird auf diesem Dashboard gespeichert.",
     "releaseNews.item.portabaseSetup": "Portabase: optionaler eingeklappter Bereich, offizieller Projektlink und Installationsvorbereitung mit PostgreSQL in Compose. Port vor der Bereitstellung prüfen, danach Konto, API-Schlüssel, Agenten und Ziele in Portabase konfigurieren."
 }

@@ -4,6 +4,10 @@ export const RELEASE_NEWS = [
         items: [ "releaseNews.item.portabaseSetup" ],
     },
     {
+        id: "2026-12-09-instance-colors",
+        items: [ "releaseNews.item.instanceColors" ],
+    },
+    {
         id: "2026-12-06-synology-compatibility",
         items: [ "releaseNews.item.synologyCompatibility" ],
     },

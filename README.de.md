@@ -66,6 +66,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 **Optionales Portabase und geführte Installation** — Der Portabase-Bereich ist standardmäßig eingeklappt und verlinkt das offizielle Projekt. "Neuen Portabase-Server installieren" bereitet Portabase mit PostgreSQL 17 und zufälligen Geheimnissen im Compose-Editor vor; Port und Stack-Namen vor der Bereitstellung prüfen. Konto, API-Schlüssel, Agenten und Ziele bleiben in Portabase zu konfigurieren. .env und beide persistenten Volumes schützen. Bestehende Server werden nicht automatisch verändert.
 
+**Einheitliche, wählbare Instanzfarben** — Instanzkarten und Stack-Seitenleiste verwenden dieselben stabilen Kennfarben. Beim Hinzufügen oder Bearbeiten sind Automatisch oder Farben ohne Rot wählbar; die Auswahl wird auf der aktuellen Dashboard-Instanz gespeichert. Status- und Fehlerfarben bleiben unabhängig.
+
 **Datenbanksicherungen mit Portabase** — Optionale Verbindung zu einem vorhandenen Portabase-Server, ausdrückliche Zuordnung von Datenbanken zu Stacks, Sicherungsverlauf und manueller Start. Der optionale Update-Schutz wartet auf den Erfolg genau der neuen Sicherung vor Stack-, Service-, ImageWatcher- oder Automatisierungsupdates; Fehler, Zeitüberschreitung oder deaktivierte Verbindung blockieren das geschützte Update. Wiederherstellung erfolgt in Portabase. Jede Instanz separat konfigurieren. [Portabase](docs/portabase.de.md).
 
 **Schnellere Update-Prüfung und Aufbewahrung** — Die Docker-Speicherprüfung erlaubt fünf Minuten für langsame Engines, deaktiviert geerbte Protokollierung und Healthchecks und entfernt ihren eigenen Hilfscontainer bei Fehlern. Selbstupdates behalten die zwei neuesten geprüften Wiederherstellungs-Snapshots mit gezieltem Restic forget; das globale prune bleibt Teil der regulären Backup-Aufbewahrung, sodass nicht jedes Update das Repository neu packt.
@@ -624,7 +626,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Full-Mesh-Föderation zwischen Dockge-Enhanced-Instanzen, verwaltbar über jede verknüpfte WebUI
 - Optionale Rückwärtsverbindungen für Hosts hinter NAT/CGNAT, mit einem Token pro Knoten, automatischer Anbindung und Widerruf; Rückwärts-Agents gehören zu ihrem Hub ([Anleitung](docs/compose-and-reverse-agents.md))
 - Persistente Agent-Tags und Tag-Filter, kombinierbar mit dem Instanzfilter
-- Serverauswahl, Gruppierung und stabile Serverfarben in der Stack-Liste
+- Serverauswahl und Gruppierung; einheitliche Karten- und Stack-Farben mit wählbarer Palette ohne Rot beim Hinzufügen oder Bearbeiten.
 - Übersicht verknüpfter Instanzen auf der Startseite, mit Instance-/Global-Statistiken, Erreichbarkeit und direkten WebUI-Links
 - Stack-Status, Image-Update-Badges und CPU/RAM-Statistiken pro Stack von jeder Instanz
 - Dedizierte Föderations-Tokens, Reparatur unterbrochener Verbindungen und erhaltene Verbindungen bei Browser-Aktualisierungen

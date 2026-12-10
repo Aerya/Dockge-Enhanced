@@ -183,6 +183,7 @@
 </template>
 
 <script>
+import { agentPalette } from "../../../common/agent-colors";
 import { filterStacksByAgentTag } from "../../../common/agent-tags";
 import StackListItem from "../components/StackListItem.vue";
 import StackGroups from "./StackGroups.vue";
@@ -671,62 +672,8 @@ export default {
                 this.stackAgentFilters = selected.length === this.agentOptions.length ? [] : selected;
             }
         },
-        agentColorIndex(endpoint) {
-            const index = this.agentOptions.findIndex(agent => agent.endpoint === (endpoint || ""));
-            return Math.max(0, index) % 8;
-        },
         agentColors(endpoint) {
-            const palettes = [
-                {
-                    light: "#1d4ed8",
-                    dark: "#60a5fa",
-                    tint: "rgba(37, 99, 235, .09)",
-                    darkTint: "rgba(96, 165, 250, .11)"
-                },
-                {
-                    light: "#047857",
-                    dark: "#34d399",
-                    tint: "rgba(5, 150, 105, .09)",
-                    darkTint: "rgba(52, 211, 153, .11)"
-                },
-                {
-                    light: "#b45309",
-                    dark: "#fbbf24",
-                    tint: "rgba(217, 119, 6, .10)",
-                    darkTint: "rgba(251, 191, 36, .11)"
-                },
-                {
-                    light: "#7e22ce",
-                    dark: "#c084fc",
-                    tint: "rgba(147, 51, 234, .09)",
-                    darkTint: "rgba(192, 132, 252, .11)"
-                },
-                {
-                    light: "#be123c",
-                    dark: "#fb7185",
-                    tint: "rgba(225, 29, 72, .09)",
-                    darkTint: "rgba(251, 113, 133, .11)"
-                },
-                {
-                    light: "#0e7490",
-                    dark: "#22d3ee",
-                    tint: "rgba(8, 145, 178, .09)",
-                    darkTint: "rgba(34, 211, 238, .11)"
-                },
-                {
-                    light: "#4d7c0f",
-                    dark: "#a3e635",
-                    tint: "rgba(101, 163, 13, .09)",
-                    darkTint: "rgba(163, 230, 53, .11)"
-                },
-                {
-                    light: "#c2410c",
-                    dark: "#fb923c",
-                    tint: "rgba(234, 88, 12, .09)",
-                    darkTint: "rgba(251, 146, 60, .11)"
-                },
-            ];
-            return palettes[this.agentColorIndex(endpoint)];
+            return agentPalette(endpoint || "", this.$root.agentList?.[endpoint || ""]?.color);
         },
         agentColorStyle(endpoint) {
             const colors = this.agentColors(endpoint);
