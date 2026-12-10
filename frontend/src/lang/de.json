@@ -3372,7 +3372,7 @@
     "updates.self.synologyCompatibilityWarning": "Der aktuelle Treiber ändert sich nicht sofort: Der Container muss neu erstellt werden. Beim ersten Stoppen wird noch der alte Treiber verwendet; bei blockiertem Docker kann eine manuelle Wiederherstellung nötig sein. Beim Deaktivieren bleibt der aktuelle Container unverändert; das nächste Update verwendet die Protokollkonfiguration der ursprünglichen Compose-Datei. Protokolle bleiben in Dockge verfügbar; die Anzeige in Container Manager kann abweichen.",
     "releaseNews.item.synologyCompatibility": "Synology-Kompatibilitätsmodus : Verwendet json-file mit Rotation (3 Dateien mit je 10 MB) für Dockge-Enhanced und seinen Updater bei folgenden Updates und Wiederherstellungen. Unabhängig vom Energiesparmodus der Überwachung. Ändert weder den Docker-Daemon noch andere Stacks.",
     "portabase": {
-        "intro": "Einen vorhandenen Portabase-Server verbinden, um Datenbanken zu sichern und Anwendungsupdates zu schützen.",
+        "intro": "Einen vorhandenen {portabase}-Server verbinden, um Datenbanken zu sichern und Anwendungsupdates zu schützen.",
         "localInstance": "Diese Einstellungen gelten für diese Dockge-Instanz. Jede Instanz separat konfigurieren.",
         "enable": "Portabase aktivieren",
         "url": "Portabase-URL",
@@ -3415,7 +3415,13 @@
         "invalidResponse": "Unerwartete Portabase-Antwort; Operation blockiert.",
         "timeout": "Wartezeit abgelaufen; Update blockiert. Die Sicherung kann in Portabase weiterlaufen.",
         "backupFailed": "Sicherung fehlgeschlagen; Update blockiert.",
-        "confirmationRequired": "Sicherungsbestätigung erforderlich."
+        "confirmationRequired": "Sicherungsbestätigung erforderlich.",
+        "title": "Portabase (optional)",
+        "installNew": "Neuen Portabase-Server installieren",
+        "prepareInstall": "Installation in Compose vorbereiten",
+        "installHelp": "Dockge bereitet Portabase und PostgreSQL als neuen Stack vor. Erst nach Ihrer Bestätigung im Compose-Editor wird installiert. Geben Sie eine vom Browser und Dockge erreichbare URL mit explizitem freiem Port (1024–65535) ein.",
+        "installNext": "Prüfen Sie den Port und vergeben Sie vor der Bereitstellung einen eindeutigen Stack-Namen. Erstellen Sie dann in Portabase ein Konto und einen API-Schlüssel, konfigurieren Sie Agenten und Ziele und verbinden Sie den Server hier. Generierte Geheimnisse stehen in .env: Schützen Sie die Datei zusammen mit Stack-Daten und Backups.",
+        "installInvalid": "HTTP(S)-URL ohne Pfad oder Zugangsdaten mit explizitem Port zwischen 1024 und 65535 eingeben."
     },
     "agentColor.label": "Instanzfarbe",
     "agentColor.auto": "Automatisch",
@@ -3427,5 +3433,6 @@
     "agentColor.lime": "Limette",
     "agentColor.indigo": "Indigo",
     "agentColor.teal": "Türkis",
-    "releaseNews.item.instanceColors": "Verknüpfte Instanzkarten und Stacks verwenden dieselben stabilen Kennfarben. Beim Hinzufügen oder Bearbeiten sind Automatisch oder Farben ohne Rot wählbar; die Auswahl wird auf diesem Dashboard gespeichert."
+    "releaseNews.item.instanceColors": "Verknüpfte Instanzkarten und Stacks verwenden dieselben stabilen Kennfarben. Beim Hinzufügen oder Bearbeiten sind Automatisch oder Farben ohne Rot wählbar; die Auswahl wird auf diesem Dashboard gespeichert.",
+    "releaseNews.item.portabaseSetup": "Portabase: optionaler eingeklappter Bereich, offizieller Projektlink und Installationsvorbereitung mit PostgreSQL in Compose. Port vor der Bereitstellung prüfen, danach Konto, API-Schlüssel, Agenten und Ziele in Portabase konfigurieren."
 }

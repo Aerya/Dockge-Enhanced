@@ -1,52 +1,64 @@
 <template>
-    <section class="shadow-box mb-4">
-        <h5>Portabase</h5>
-        <p>{{ $t('portabase.intro') }}</p>
-        <p class="form-text">{{ $t('portabase.localInstance') }}</p>
-        <div v-if="error" class="alert alert-danger" role="alert">{{ $te(error) ? $t(error) : error }}</div>
-        <div v-if="message" class="alert alert-success" role="status">{{ message }}</div>
-        <fieldset :disabled="busy || !loaded">
-            <label class="form-check mb-3"><input v-model="config.enabled" class="form-check-input" type="checkbox">{{ $t('portabase.enable') }}</label>
-            <div class="row g-3">
-                <div class="col-md-6"><label for="portabase-url" class="form-label">{{ $t('portabase.url') }}</label><input id="portabase-url" v-model.trim="config.url" class="form-control" type="url" placeholder="https://portabase.example.com"></div>
-                <div class="col-md-6"><label for="portabase-key" class="form-label">{{ $t('portabase.apiKey') }}</label><input id="portabase-key" v-model="apiKey" class="form-control" type="password" autocomplete="new-password" :placeholder="config.hasApiKey ? $t('portabase.keySaved') : ''"></div>
-                <div class="col-md-6"><label for="portabase-timeout" class="form-label">{{ $t('portabase.timeoutLabel') }}</label><input id="portabase-timeout" v-model.number="config.timeoutSeconds" class="form-control" type="number" min="30" max="3600"></div>
-                <div class="col-md-6"><label class="form-check mt-4"><input v-model="clearApiKey" class="form-check-input" type="checkbox">{{ $t('portabase.clearKey') }}</label></div>
+    <details class="shadow-box mb-4 portabase-panel">
+        <summary class="settings-subheading">{{ $t('portabase.title') }}</summary>
+        <div class="mt-3">
+            <i18n-t keypath="portabase.intro" tag="p" scope="global"><template #portabase><a href="https://github.com/Portabase/portabase" target="_blank" rel="noopener noreferrer">Portabase</a></template></i18n-t>
+            <button type="button" class="btn btn-outline-primary mb-3" :aria-expanded="showInstall" @click="showInstall = !showInstall">{{ $t('portabase.installNew') }}</button>
+            <div v-if="showInstall" class="border rounded p-3 mb-3">
+                <p>{{ $t('portabase.installHelp') }}</p>
+                <label for="portabase-install-url" class="form-label">{{ $t('portabase.url') }}</label>
+                <input id="portabase-install-url" v-model.trim="installUrl" type="url" class="form-control mb-2" placeholder="http://192.168.1.10:8887">
+                <p class="form-text">{{ $t('portabase.installNext') }}</p>
+                <button type="button" class="btn btn-primary" :disabled="busy" @click="prepareInstall">{{ $t('portabase.prepareInstall') }}</button>
             </div>
-            <p class="form-text mt-3">{{ $t('portabase.protectionHelp') }}</p>
-            <div v-for="(binding, index) in config.bindings" :key="index" class="row g-2 mb-2">
-                <div class="col-md-4"><select v-model="binding.stack" class="form-select" :aria-label="$t('portabase.stack')"><option value="">{{ $t('portabase.stack') }}</option><option v-if="binding.stack && !stacks.includes(binding.stack)" :value="binding.stack">{{ binding.stack }}</option><option v-for="stack in stacks" :key="stack" :value="stack">{{ stack }}</option></select></div>
-                <div class="col-md-4"><select v-model="binding.databaseId" class="form-select" :aria-label="$t('portabase.database')"><option value="">{{ $t('portabase.database') }}</option><option v-if="binding.databaseId && !databases.some(db => db.id === binding.databaseId)" :value="binding.databaseId">{{ binding.databaseId }}</option><option v-for="db in databases" :key="db.id" :value="db.id">{{ db.name }} ({{ db.dbms }})</option></select></div>
-                <div class="col-md-3"><label class="form-check"><input v-model="binding.beforeUpdate" class="form-check-input" type="checkbox">{{ $t('portabase.beforeUpdate') }}</label></div>
-                <div class="col-md-1"><button class="btn btn-outline-danger" :aria-label="$t('portabase.remove')" @click="config.bindings.splice(index, 1)">×</button></div>
-            </div>
-            <div class="d-flex flex-wrap gap-2 my-3">
-                <button class="btn btn-outline-secondary" @click="config.bindings.push({ stack: '', databaseId: '', beforeUpdate: false })">{{ $t('portabase.addBinding') }}</button>
-                <button class="btn btn-primary" @click="save">{{ $t('portabase.save') }}</button>
-                <button class="btn btn-outline-primary" :disabled="!savedEnabled" @click="refresh">{{ $t('portabase.refresh') }}</button>
-                <a v-if="savedUrl" class="btn btn-outline-secondary" :href="savedUrl" target="_blank" rel="noopener noreferrer">{{ $t('portabase.open') }}</a>
-            </div>
-            <p>{{ $t('portabase.restoreHelp') }}</p>
-            <div v-if="databases.length" class="table-responsive">
-                <table class="table">
-                    <thead><tr><th>{{ $t('portabase.database') }}</th><th>{{ $t('portabase.stack') }}</th><th>{{ $t('portabase.latest') }}</th><th>{{ $t('portabase.lastSuccess') }}</th><th>{{ $t('portabase.actions') }}</th></tr></thead>
-                    <tbody>
-                        <tr v-for="db in databases" :key="db.id">
-                            <td>{{ db.name }} <small>{{ db.dbms }}</small></td>
-                            <td>{{ savedBindings.filter(b => b.databaseId === db.id).map(b => b.stack).join(', ') || '—' }}</td>
-                            <td>{{ histories[db.id]?.[0] ? $t('portabase.' + histories[db.id][0].status) : $t('portabase.unknown') }}</td>
-                            <td>{{ lastSuccess(db.id) }}</td>
-                            <td><button class="btn btn-sm btn-outline-primary me-2" @click="run(db.id)">{{ $t('portabase.backupNow') }}</button><a :href="databaseUrl(db)" target="_blank" rel="noopener noreferrer">{{ $t('portabase.open') }}</a></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </fieldset>
-    </section>
+            <p class="form-text">{{ $t('portabase.localInstance') }}</p>
+            <div v-if="error" class="alert alert-danger" role="alert">{{ $te(error) ? $t(error) : error }}</div>
+            <div v-if="message" class="alert alert-success" role="status">{{ message }}</div>
+            <fieldset :disabled="busy || !loaded">
+                <label class="form-check mb-3"><input v-model="config.enabled" class="form-check-input" type="checkbox">{{ $t('portabase.enable') }}</label>
+                <div class="row g-3">
+                    <div class="col-md-6"><label for="portabase-url" class="form-label">{{ $t('portabase.url') }}</label><input id="portabase-url" v-model.trim="config.url" class="form-control" type="url" placeholder="https://portabase.example.com"></div>
+                    <div class="col-md-6"><label for="portabase-key" class="form-label">{{ $t('portabase.apiKey') }}</label><input id="portabase-key" v-model="apiKey" class="form-control" type="password" autocomplete="new-password" :placeholder="config.hasApiKey ? $t('portabase.keySaved') : ''"></div>
+                    <div class="col-md-6"><label for="portabase-timeout" class="form-label">{{ $t('portabase.timeoutLabel') }}</label><input id="portabase-timeout" v-model.number="config.timeoutSeconds" class="form-control" type="number" min="30" max="3600"></div>
+                    <div class="col-md-6"><label class="form-check mt-4"><input v-model="clearApiKey" class="form-check-input" type="checkbox">{{ $t('portabase.clearKey') }}</label></div>
+                </div>
+                <p class="form-text mt-3">{{ $t('portabase.protectionHelp') }}</p>
+                <div v-for="(binding, index) in config.bindings" :key="index" class="row g-2 mb-2">
+                    <div class="col-md-4"><select v-model="binding.stack" class="form-select" :aria-label="$t('portabase.stack')"><option value="">{{ $t('portabase.stack') }}</option><option v-if="binding.stack && !stacks.includes(binding.stack)" :value="binding.stack">{{ binding.stack }}</option><option v-for="stack in stacks" :key="stack" :value="stack">{{ stack }}</option></select></div>
+                    <div class="col-md-4"><select v-model="binding.databaseId" class="form-select" :aria-label="$t('portabase.database')"><option value="">{{ $t('portabase.database') }}</option><option v-if="binding.databaseId && !databases.some(db => db.id === binding.databaseId)" :value="binding.databaseId">{{ binding.databaseId }}</option><option v-for="db in databases" :key="db.id" :value="db.id">{{ db.name }} ({{ db.dbms }})</option></select></div>
+                    <div class="col-md-3"><label class="form-check"><input v-model="binding.beforeUpdate" class="form-check-input" type="checkbox">{{ $t('portabase.beforeUpdate') }}</label></div>
+                    <div class="col-md-1"><button class="btn btn-outline-danger" :aria-label="$t('portabase.remove')" @click="config.bindings.splice(index, 1)">×</button></div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 my-3">
+                    <button class="btn btn-outline-secondary" @click="config.bindings.push({ stack: '', databaseId: '', beforeUpdate: false })">{{ $t('portabase.addBinding') }}</button>
+                    <button class="btn btn-primary" @click="save">{{ $t('portabase.save') }}</button>
+                    <button class="btn btn-outline-primary" :disabled="!savedEnabled" @click="refresh">{{ $t('portabase.refresh') }}</button>
+                    <a v-if="savedUrl" class="btn btn-outline-secondary" :href="savedUrl" target="_blank" rel="noopener noreferrer">{{ $t('portabase.open') }}</a>
+                </div>
+                <p>{{ $t('portabase.restoreHelp') }}</p>
+                <div v-if="databases.length" class="table-responsive">
+                    <table class="table">
+                        <thead><tr><th>{{ $t('portabase.database') }}</th><th>{{ $t('portabase.stack') }}</th><th>{{ $t('portabase.latest') }}</th><th>{{ $t('portabase.lastSuccess') }}</th><th>{{ $t('portabase.actions') }}</th></tr></thead>
+                        <tbody>
+                            <tr v-for="db in databases" :key="db.id">
+                                <td>{{ db.name }} <small>{{ db.dbms }}</small></td>
+                                <td>{{ savedBindings.filter(b => b.databaseId === db.id).map(b => b.stack).join(', ') || '—' }}</td>
+                                <td>{{ histories[db.id]?.[0] ? $t('portabase.' + histories[db.id][0].status) : $t('portabase.unknown') }}</td>
+                                <td>{{ lastSuccess(db.id) }}</td>
+                                <td><button class="btn btn-sm btn-outline-primary me-2" @click="run(db.id)">{{ $t('portabase.backupNow') }}</button><a :href="databaseUrl(db)" target="_blank" rel="noopener noreferrer">{{ $t('portabase.open') }}</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </fieldset>
+        </div>
+    </details>
 </template>
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { getCurrentInstance, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useRouter } from "vue-router";
+import { portabaseComposeDraft } from "../../../../common/portabase-compose";
 import { api } from "./shared";
 type Binding = { stack: string;
     databaseId: string;
@@ -59,6 +71,24 @@ type Backup = { id: string;
     status: string;
     createdAt: string | null };
 const { t } = useI18n();
+const router = useRouter();
+const root = getCurrentInstance()!.proxy!.$root as unknown as { composeTemplate: string;
+    envTemplate: string };
+const showInstall = ref(false);
+const installUrl = ref("");
+function prepareInstall() {
+    error.value = "";
+    try {
+        // Web Crypto works on LAN HTTP too; no insecure Math.random fallback.
+        const secret = () => Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, "0")).join("");
+        const draft = portabaseComposeDraft(installUrl.value, secret(), secret());
+        root.composeTemplate = draft.compose;
+        root.envTemplate = draft.env;
+        router.push("/compose");
+    } catch {
+        error.value = "portabase.installInvalid";
+    }
+}
 const config = ref({ enabled: false,
     url: "",
     timeoutSeconds: 900,
@@ -151,3 +181,7 @@ onMounted(() => action(async () => {
     }
 }));
 </script>
+
+<style scoped>
+.portabase-panel > summary { cursor: pointer; }
+</style>

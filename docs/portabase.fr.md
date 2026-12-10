@@ -2,7 +2,7 @@
 
 # Portabase
 
-Dans Sauvegardes, connecter une installation [Portabase](https://github.com/Portabase/portabase) existante avec son origine HTTP(S) et sa clé API. Le connecteur utilise l’API v1 et `x-api-key`, vérifiés sur le commit amont `02e248815e2582ee71c9fc1c0da7e14d9b9442f0`. Désactivé par défaut, il n’installe ni Portabase ni agent.
+Dans Sauvegardes, connecter une installation [Portabase](https://github.com/Portabase/portabase) existante avec son origine HTTP(S) et sa clé API. Le connecteur utilise l’API v1 et `x-api-key`, vérifiés sur le commit amont `02e248815e2582ee71c9fc1c0da7e14d9b9442f0`. Désactivé par défaut, la connexion seule ne déploie aucun service ; l’installation guidée est décrite ci-dessous.
 
 1. Activer `API_ENABLED=true` dans Portabase puis le redémarrer avant de créer une clé API standard (`sk_`) pour le connecteur. Configurer les bases, agents, destinations et rétentions dans Portabase. Limiter les permissions de la clé au nécessaire. Utiliser HTTPS sur les réseaux non fiables.
 2. Enregistrer la connexion dans Dockge. La clé reste côté serveur dans `portabase-settings.json` (mode 0600) ; un champ vide la conserve uniquement pour la même URL. Changer d’URL exige une nouvelle clé. Le fichier n’est pas chiffré au repos : protéger les données Dockge et leurs sauvegardes.
@@ -16,3 +16,9 @@ Le tableau montre le dernier état et la dernière réussite parmi les 50 derni�
 Une sauvegarde de base réussie ne constitue ni un snapshot complet de l’application ni un test de restauration. Conserver Restic/Zerobyte pour les autres fichiers et tester séparément la restauration avant de compter sur un retour arrière après migration de schéma. Ce connecteur ne déclare aucune couverture dans le rapport des volumes Dockge et ne restaure pas automatiquement une base après échec de mise à jour.
 
 Contrat API : `GET /api/v1/databases`, `GET/POST /api/v1/databases/{id}/backup`, `GET /api/v1/databases/{id}/backup/{backupId}`. Redirections refusées, requêtes bornées dans le temps, réponses limitées à 2 Mio et seuls les champs de synthèse transmis au navigateur. Les secrets et corps d’erreur distants ne sont ni renvoyés ni journalisés. Les changements de configuration et demandes manuelles de sauvegarde sont audités.
+
+## Portabase facultatif et installation guidée
+
+Le bloc Portabase est replié par défaut et son introduction renvoie au projet officiel. Le bouton "Installer un nouveau serveur Portabase" prépare Portabase avec PostgreSQL 17 et des secrets aléatoires dans l’éditeur Compose ; vérifier le port et le nom de stack avant de déployer. Le compte, la clé API, les agents et les destinations restent à configurer dans Portabase. Protéger le fichier .env et les deux volumes persistants. Aucun serveur existant n’est modifié automatiquement.
+
+[Docker Compose](https://portabase.io/docs/installation/docker)

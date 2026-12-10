@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Portabase facultatif et installation guidée** — Le bloc Portabase est replié par défaut et son introduction renvoie au projet officiel. Le bouton "Installer un nouveau serveur Portabase" prépare Portabase avec PostgreSQL 17 et des secrets aléatoires dans l’éditeur Compose ; vérifier le port et le nom de stack avant de déployer. Le compte, la clé API, les agents et les destinations restent à configurer dans Portabase. Protéger le fichier .env et les deux volumes persistants. Aucun serveur existant n’est modifié automatiquement.
+
 **Couleurs d’instances cohérentes et personnalisables** — Les cartes des instances liées et la liste des stacks utilisent la même couleur stable. Choisissez Automatique ou une couleur de la palette sans rouge à l’ajout ou à l’édition ; le choix est enregistré sur l’instance de tableau de bord courante. Les couleurs des états et erreurs restent indépendantes.
 
 **Sauvegardes de bases avec Portabase** — Connexion facultative à un serveur Portabase existant, associations explicites entre bases et stacks, historique et lancement manuel. La protection optionnelle attend la réussite exacte de la nouvelle sauvegarde avant les mises à jour de stack, service, ImageWatcher ou automatisation ; échec, délai dépassé ou connexion désactivée bloquent la mise à jour protégée. La restauration reste dans Portabase. Configurer chaque instance séparément. [Portabase](docs/portabase.fr.md).
@@ -797,7 +799,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 - Unraid : [template et guide d’installation](extra/unraid/README.fr.md), sans plugin Compose supplémentaire.
 - Zerobyte : installation gérée ou connexion externe
-- Intégration Portabase : sauvegardes des bases, associations aux stacks et protection optionnelle avant mise à jour. [Portabase](docs/portabase.fr.md).
+- Intégration Portabase : sauvegardes des bases, associations aux stacks et protection optionnelle avant mise à jour; bloc facultatif replié par défaut et installation préparée dans Compose. [Portabase](docs/portabase.fr.md).
 - PowerWatch et PowerWatch Hub : observation externe ou déploiement géré
 - PlugNPiN pour Nginx Proxy Manager, Pi-hole et AdGuard Home
 - Dozzle

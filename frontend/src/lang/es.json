@@ -2303,7 +2303,7 @@
     "updates.self.synologyCompatibilityWarning": "El controlador actual no cambia inmediatamente: hay que recrear el contenedor. Su primera parada aún usa el controlador anterior y puede requerir recuperación manual si Docker ya está bloqueado. Desactivar esta opción no cambia el contenedor actual; la siguiente actualización usa la configuración de registros del Compose original. Los registros siguen disponibles en Dockge; su visualización en Container Manager puede variar.",
     "releaseNews.item.synologyCompatibility": "Modo de compatibilidad Synology : Usa json-file con rotación (3 archivos de 10 MB) para Dockge-Enhanced y su actualizador en las siguientes actualizaciones y recuperaciones. Independiente del modo de bajo consumo de supervisión. No modifica el motor Docker ni otras stacks.",
     "portabase": {
-        "intro": "Conectar un servidor Portabase existente para respaldar bases de datos y proteger las actualizaciones.",
+        "intro": "Conectar un servidor {portabase} existente para respaldar bases de datos y proteger las actualizaciones.",
         "localInstance": "Estos ajustes se aplican a esta instancia Dockge. Configure cada instancia por separado.",
         "enable": "Activar Portabase",
         "url": "URL de Portabase",
@@ -2346,7 +2346,13 @@
         "invalidResponse": "Respuesta inesperada de Portabase; operación bloqueada.",
         "timeout": "Espera agotada; actualización bloqueada. La copia puede continuar en Portabase.",
         "backupFailed": "Copia fallida; actualización bloqueada.",
-        "confirmationRequired": "Se requiere confirmar la copia."
+        "confirmationRequired": "Se requiere confirmar la copia.",
+        "title": "Portabase (opcional)",
+        "installNew": "Instalar un nuevo servidor Portabase",
+        "prepareInstall": "Preparar instalación en Compose",
+        "installHelp": "Dockge prepara Portabase y PostgreSQL en una nueva stack. No se instala nada hasta confirmar en el editor Compose. Introduzca una URL accesible desde el navegador y Dockge con un puerto libre explícito (1024–65535).",
+        "installNext": "Compruebe el puerto y asigne un nombre único a la stack antes de desplegar. Después, cree una cuenta y una clave API en Portabase, configure agentes y destinos y vuelva aquí para conectar el servidor. Los secretos generados están en .env: proteja el archivo junto con los datos y las copias de la stack.",
+        "installInvalid": "Introduzca una URL HTTP(S) sin ruta ni credenciales con un puerto explícito entre 1024 y 65535."
     },
     "agentColor.label": "Color de la instancia",
     "agentColor.auto": "Automático",
@@ -2358,5 +2364,6 @@
     "agentColor.lime": "Lima",
     "agentColor.indigo": "Índigo",
     "agentColor.teal": "Turquesa",
-    "releaseNews.item.instanceColors": "Las instancias vinculadas y sus stacks comparten colores estables. Elija Automático o un color sin rojo al añadir o editar; la elección se guarda en este panel."
+    "releaseNews.item.instanceColors": "Las instancias vinculadas y sus stacks comparten colores estables. Elija Automático o un color sin rojo al añadir o editar; la elección se guarda en este panel.",
+    "releaseNews.item.portabaseSetup": "Portabase: panel opcional plegado, enlace al proyecto oficial y preparación de la instalación con PostgreSQL en Compose. Compruebe el puerto antes de desplegar y configure la cuenta, clave API, agentes y destinos en Portabase."
 }

@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-09 — Optionales Portabase und geführte Installation** — Der Portabase-Bereich ist standardmäßig eingeklappt und verlinkt das offizielle Projekt. "Neuen Portabase-Server installieren" bereitet Portabase mit PostgreSQL 17 und zufälligen Geheimnissen im Compose-Editor vor; Port und Stack-Namen vor der Bereitstellung prüfen. Konto, API-Schlüssel, Agenten und Ziele bleiben in Portabase zu konfigurieren. .env und beide persistenten Volumes schützen. Bestehende Server werden nicht automatisch verändert.
+
 **2026-12-09 — Einheitliche, wählbare Instanzfarben** — Instanzkarten und Stack-Seitenleiste verwenden dieselben stabilen Kennfarben. Beim Hinzufügen oder Bearbeiten sind Automatisch oder Farben ohne Rot wählbar; die Auswahl wird auf der aktuellen Dashboard-Instanz gespeichert. Status- und Fehlerfarben bleiben unabhängig.
 
 **2026-12-06 — Datenbanksicherungen mit Portabase** — Optionale Verbindung zu einem vorhandenen Portabase-Server, ausdrückliche Zuordnung von Datenbanken zu Stacks, Sicherungsverlauf und manueller Start. Der optionale Update-Schutz wartet auf den Erfolg genau der neuen Sicherung vor Stack-, Service-, ImageWatcher- oder Automatisierungsupdates; Fehler, Zeitüberschreitung oder deaktivierte Verbindung blockieren das geschützte Update. Wiederherstellung erfolgt in Portabase. Jede Instanz separat konfigurieren.
