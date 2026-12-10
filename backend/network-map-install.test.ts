@@ -49,6 +49,10 @@ test("installation is coalesced, deployed on the selected server, verified befor
         sendStackList: async () => {} } as unknown as DockgeServer;
     const socket = {} as DockgeSocket;
     let deployments = 0;
+    let saves = 0;
+    let capabilities = { cpuQuota: true,
+        cpuShares: true,
+        pidsLimit: true };
     let authorized = true;
     let allowProbe = false;
     let release!: () => void;
@@ -60,8 +64,14 @@ test("installation is coalesced, deployed on the selected server, verified befor
         get composeYAML() {
             return composeText;
         },
+        composeENV: "KEEP=original-value",
+        setComposeContent: (value: string, env: string) => {
+            assert.equal(env, "KEEP=original-value");
+            composeText = value;
+        },
         getComposeConfigTexts: () => [ composeText ],
         save: async () => {
+            saves++;
             await mkdir(path.join(server.stacksDir, "dockge-network-map"), { recursive: true });
         },
         deploy: async (target: DockgeSocket) => {
@@ -71,6 +81,7 @@ test("installation is coalesced, deployed on the selected server, verified befor
         },
     };
     const runtime = {
+        capabilities: async () => capabilities,
         inspect: async () => ({ Mounts: [{ Type: "bind",
             Source: "/host/data",
             Destination: server.config.dataDir }] }),
@@ -124,16 +135,45 @@ test("installation is coalesced, deployed on the selected server, verified befor
         await finish();
         assert.equal(deployments, 1);
         authorized = true;
+        capabilities = { cpuQuota: false,
+            cpuShares: true,
+            pidsLimit: false };
         allowProbe = true;
         installMapCollector(server, socket, authorize, runtime);
         await finish();
         assert.equal(deployments, 2);
+        assert.equal(saves, 2);
+        const migrated = parse(composeText).services.collector;
+        assert.equal(migrated.cpus, undefined);
+        assert.equal(migrated.cpu_shares, 512);
+        assert.equal(migrated.pids_limit, undefined);
         assert.equal(mapInstallState(server).phase, "ready");
         assert.equal(await readFile(managedMapPaths(server.config.dataDir).ready, "utf8"), "1\n");
         installMapCollector(server, socket, authorize, runtime);
+        assert.equal(deployments, 2);
+        await rm(managedMapPaths(server.config.dataDir).ready);
+        composeText += "# user modification\n";
+        installMapCollector(server, socket, authorize, runtime);
+        await finish();
+        assert.equal(mapInstallState(server).reason, "stackConflict");
+        assert.equal(saves, 2);
         assert.equal(deployments, 2);
     } finally {
         await rm(root, { recursive: true,
             force: true });
     }
+});
+
+test("unsupported kernel limits are omitted without widening collector privileges", () => {
+    const config = parse(collectorCompose("/srv/map", { cpuQuota: false,
+        cpuShares: false,
+        pidsLimit: false })).services.collector;
+    assert.equal(config.cpus, undefined);
+    assert.equal(config.cpu_shares, undefined);
+    assert.equal(config.pids_limit, undefined);
+    assert.equal(config.mem_limit, "192m");
+    assert.equal(config.network_mode, "none");
+    assert.equal(config.read_only, true);
+    assert.deepEqual(config.cap_drop, [ "ALL" ]);
+    assert.deepEqual(config.cap_add, [ "SYS_PTRACE" ]);
 });

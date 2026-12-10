@@ -2,7 +2,7 @@
     <section class="shadow-box p-3 mb-3 topology-instance">
         <h3 class="h5">{{ label }}</h3>
         <p class="small text-secondary">{{ $t('topology.snapshot') }} {{ snapshot.capturedAt }} · {{ snapshot.containers.length }} {{ $t('topology.containers') }}</p>
-        <NetworkConnections v-if="connectionsEnabled" :endpoint="endpoint" :containers="containers" :filter-active="filterActive" />
+        <NetworkConnections v-if="connectionsEnabled" :endpoint="endpoint" :instance-label="label" :containers="containers" :filter-active="filterActive" :show-results="!unifiedMap" @snapshots="$emit('snapshots', $event)" />
         <details class="inventory">
             <summary>{{ $t("networkMap.inventory") }} · {{ containers.length }} {{ $t("topology.containers") }}</summary>
             <p v-if="networkEnabled && !observation" class="text-warning">{{ $t("networkObservation.unavailable") }}</p>
@@ -56,7 +56,8 @@ import { topologyPortUrl, topologyRoute } from "../topology";
 export default {
     components: { NetworkConnections,
         TopologyObservation },
-    props: { filterActive: Boolean,
+    props: { unifiedMap: Boolean,
+        filterActive: Boolean,
         connectionsEnabled: Boolean,
         networkEnabled: { type: Boolean,
             default: false },
@@ -74,6 +75,7 @@ export default {
             required: true },
         view: { type: String,
             default: "map" } },
+    emits: [ "snapshots" ],
     data: () => ({ paths: [],
         descending: false,
         selected: "",

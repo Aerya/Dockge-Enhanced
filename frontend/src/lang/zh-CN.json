@@ -3264,7 +3264,10 @@
             "ready": "就绪",
             "failed": "失败"
         },
-        "installUpgrade": "请更新此关联实例，以便从此页面安装其采集器。"
+        "installUpgrade": "请更新此关联实例，以便从此页面安装其采集器。",
+        "selectInstances": "选择显示的实例",
+        "noSelectedData": "所选实例和时间段没有可用的连接数据。",
+        "resourceUnsupported": "Docker 内核不支持所请求的 CPU 或进程限制。请更新 Dockge，然后重试采集器安装。"
     },
     "stackOperation.save": "保存配置",
     "stackOperation.deploy": "部署",
@@ -3371,5 +3374,6 @@
     "agentColor.indigo": "靛蓝色",
     "agentColor.teal": "蓝绿色",
     "releaseNews.item.instanceColors": "关联实例卡片和堆栈现在使用相同的稳定标识颜色。添加或编辑实例时可选择自动配色或不含红色的颜色；选择保存在当前仪表板。",
-    "releaseNews.item.portabaseSetup": "Portabase：默认折叠的可选面板、官方项目链接及在 Compose 中准备 PostgreSQL 安装。部署前检查端口，然后在 Portabase 中配置账户、API 密钥、代理和目标。"
+    "releaseNews.item.portabaseSetup": "Portabase：默认折叠的可选面板、官方项目链接及在 Compose 中准备 PostgreSQL 安装。部署前检查端口，然后在 Portabase 中配置账户、API 密钥、代理和目标。",
+    "releaseNews.item.unifiedNetworkMap": "\"全部\"视图将选中的实例汇总到同一张地图，可通过复选框显示或隐藏各服务器。连接、Stack 分组和提示保留实例名称，即使 Stack 同名也能区分。Synology DSM 上的采集器安装使用兼容的进程和 CPU 限制，同时保留网络隔离、主机进程只读访问和私有 Unix 套接字。"
 }

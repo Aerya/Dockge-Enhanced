@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-12-10 — Mapa de red unificado y colector Synology** — La vista "Todos" reúne las instancias seleccionadas en un solo mapa, con casillas para incluir o excluir cada servidor. Las conexiones, los grupos de stacks y la información emergente conservan el nombre de la instancia, incluso si las stacks tienen el mismo nombre. La instalación del colector en Synology DSM usa límites de procesos y CPU compatibles y mantiene el aislamiento de red, el acceso de solo lectura a los procesos del host y el socket Unix privado.
+
 **2026-12-09 — Portabase opcional e instalación guiada** — El panel Portabase comienza plegado y enlaza al proyecto oficial. "Instalar un nuevo servidor Portabase" prepara Portabase con PostgreSQL 17 y secretos aleatorios en el editor Compose; compruebe el puerto y el nombre de la stack antes de desplegar. Configure la cuenta, la clave API, los agentes y los destinos en Portabase. Proteja .env y ambos volúmenes persistentes. Los servidores existentes no se modifican automáticamente.
 
 **2026-12-09 — Colores de instancia coherentes y configurables** — Las tarjetas de instancias y la lista de stacks comparten colores de identidad estables. Al añadir o editar, elija Automático o una paleta sin rojo; la elección se guarda en la instancia actual del panel. Los colores de estado y error siguen siendo independientes.

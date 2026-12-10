@@ -3323,7 +3323,10 @@
             "ready": "Prêt",
             "failed": "Échec"
         },
-        "installUpgrade": "Mettez à jour cette instance liée pour permettre l’installation du collecteur depuis cette page."
+        "installUpgrade": "Mettez à jour cette instance liée pour permettre l’installation du collecteur depuis cette page.",
+        "selectInstances": "Instances à afficher",
+        "noSelectedData": "Aucune donnée de connexion disponible pour les instances et la période sélectionnées.",
+        "resourceUnsupported": "Le noyau Docker ne prend pas en charge une limite CPU ou de processus demandée. Mettez Dockge à jour puis relancez l’installation du collecteur."
     },
     "stackOperation.save": "enregistrement de la configuration",
     "stackOperation.deploy": "déploiement",
@@ -3430,5 +3433,6 @@
     "agentColor.indigo": "Indigo",
     "agentColor.teal": "Turquoise",
     "releaseNews.item.instanceColors": "Les instances liées et leurs stacks partagent maintenant la même couleur stable. Choisissez Automatique ou une couleur sans rouge à l’ajout ou à l’édition ; le choix est enregistré sur ce tableau de bord.",
-    "releaseNews.item.portabaseSetup": "Portabase : bloc facultatif replié par défaut, lien vers le projet officiel et préparation de l’installation avec PostgreSQL dans Compose. Vérifier le port avant déploiement, puis configurer le compte, la clé API, les agents et les destinations dans Portabase."
+    "releaseNews.item.portabaseSetup": "Portabase : bloc facultatif replié par défaut, lien vers le projet officiel et préparation de l’installation avec PostgreSQL dans Compose. Vérifier le port avant déploiement, puis configurer le compte, la clé API, les agents et les destinations dans Portabase.",
+    "releaseNews.item.unifiedNetworkMap": "La vue \"Tous\" réunit les instances sélectionnées sur une seule carte, avec des cases à cocher pour inclure ou retirer chaque serveur. Les connexions, groupes de stacks et infobulles conservent le nom de l’instance, y compris si les stacks portent le même nom. L’installation du collecteur sur Synology DSM utilise des limites de processus et de CPU compatibles, en conservant l’isolation réseau, l’accès en lecture seule aux processus de l’hôte et le socket Unix privé."
 }

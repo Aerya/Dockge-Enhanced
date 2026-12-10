@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-10 — Gemeinsame Netzwerkkarte und Synology-Kollektor** — Die Ansicht "Alle" vereint ausgewählte Instanzen auf einer Karte. Über Kontrollkästchen lassen sich einzelne Server ein- und ausblenden. Verbindungen, Stack-Gruppen und Tooltips behalten den Instanznamen, auch bei gleichen Stack-Namen. Die Kollektorinstallation unter Synology DSM verwendet kompatible Prozess- und CPU-Limits; Netzwerkisolation, schreibgeschützter Zugriff auf Hostprozesse und der private Unix-Socket bleiben erhalten.
+
 **2026-12-09 — Optionales Portabase und geführte Installation** — Der Portabase-Bereich ist standardmäßig eingeklappt und verlinkt das offizielle Projekt. "Neuen Portabase-Server installieren" bereitet Portabase mit PostgreSQL 17 und zufälligen Geheimnissen im Compose-Editor vor; Port und Stack-Namen vor der Bereitstellung prüfen. Konto, API-Schlüssel, Agenten und Ziele bleiben in Portabase zu konfigurieren. .env und beide persistenten Volumes schützen. Bestehende Server werden nicht automatisch verändert.
 
 **2026-12-09 — Einheitliche, wählbare Instanzfarben** — Instanzkarten und Stack-Seitenleiste verwenden dieselben stabilen Kennfarben. Beim Hinzufügen oder Bearbeiten sind Automatisch oder Farben ohne Rot wählbar; die Auswahl wird auf der aktuellen Dashboard-Instanz gespeichert. Status- und Fehlerfarben bleiben unabhängig.

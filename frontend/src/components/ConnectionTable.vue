@@ -5,7 +5,7 @@
                 <thead><tr><th>Stack / {{ $t('networkMap.container') }}</th><th>{{ $t('networkMap.destination') }}</th><th>{{ $t('networkMap.country') }}</th><th>{{ $t('networkMap.protocol') }}</th><th>{{ $t('networkMap.state') }}</th><th>{{ $t('networkMap.firstSeen') }}</th><th>{{ $t('networkMap.lastSeen') }}</th></tr></thead>
                 <tbody>
                     <tr v-for="r in pageRows" :key="r.key">
-                        <td><strong>{{ stackLabel(r.group) }}</strong><small class="d-block text-secondary">{{ r.group.containers.map(c => c.name).join(', ') }}</small><small v-if="r.group.containers.length > 1" class="text-info">{{ $t('networkMap.shared') }}</small></td>
+                        <td><small v-if="r.instanceLabel" class="d-block text-secondary">{{ r.instanceLabel }}</small><strong>{{ stackLabel(r.group) }}</strong><small class="d-block text-secondary">{{ r.group.containers.map(c => c.name).join(', ') }}</small><small v-if="r.group.containers.length > 1" class="text-info">{{ $t('networkMap.shared') }}</small></td>
                         <td><code>{{ address(r.remoteAddress, r.remotePort) }}</code><small class="d-block text-secondary">{{ address(r.localAddress, r.localPort) }} → {{ r.scope }}</small></td>
                         <td>{{ r.geo?.country || '—' }}<small class="d-block text-secondary">{{ r.geo?.city }}</small></td><td>{{ r.protocol.toUpperCase() }} · IPv{{ r.family }}</td><td>{{ r.state }}</td><td>{{ timestamp(r.firstSeen) }}</td><td>{{ timestamp(r.lastSeen) }}</td>
                     </tr>

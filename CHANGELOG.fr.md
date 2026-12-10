@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-10 — Carte réseau commune et collecteur Synology** — La vue "Tous" réunit les instances sélectionnées sur une seule carte, avec des cases à cocher pour inclure ou retirer chaque serveur. Les connexions, groupes de stacks et infobulles conservent le nom de l’instance, y compris si les stacks portent le même nom. L’installation du collecteur sur Synology DSM utilise des limites de processus et de CPU compatibles, en conservant l’isolation réseau, l’accès en lecture seule aux processus de l’hôte et le socket Unix privé.
+
 **2026-12-09 — Portabase facultatif et installation guidée** — Le bloc Portabase est replié par défaut et son introduction renvoie au projet officiel. Le bouton "Installer un nouveau serveur Portabase" prépare Portabase avec PostgreSQL 17 et des secrets aléatoires dans l’éditeur Compose ; vérifier le port et le nom de stack avant de déployer. Le compte, la clé API, les agents et les destinations restent à configurer dans Portabase. Protéger le fichier .env et les deux volumes persistants. Aucun serveur existant n’est modifié automatiquement.
 
 **2026-12-09 — Couleurs d’instances cohérentes et personnalisables** — Les cartes des instances liées et la liste des stacks utilisent la même couleur stable. Choisissez Automatique ou une couleur de la palette sans rouge à l’ajout ou à l’édition ; le choix est enregistré sur l’instance de tableau de bord courante. Les couleurs des états et erreurs restent indépendantes.
