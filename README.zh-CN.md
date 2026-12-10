@@ -63,6 +63,10 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**Portabase 界面与 Zerobyte 一致** — Portabase 采用与 Zerobyte 一致的数据库图标、标题、间距和右侧"启用"开关。禁用时隐藏设置。打开配置不会保存或启用尚未完成的连接；保存后启用，关闭现有连接则立即保存禁用状态。
+
+**统一网络地图与 Synology 采集器** — "全部"视图将选中的实例汇总到同一张地图，可通过复选框显示或隐藏各服务器。连接、Stack 分组和提示保留实例名称，即使 Stack 同名也能区分。Synology DSM 上的采集器安装使用兼容的进程和 CPU 限制，同时保留网络隔离、主机进程只读访问和私有 Unix 套接字。
+
 **可选 Portabase 与引导安装** — Portabase 面板默认折叠，并链接到官方项目。"安装新的 Portabase 服务器"在 Compose 编辑器中准备 Portabase、PostgreSQL 17 和随机密钥；部署前检查端口及堆栈名称。账户、API 密钥、代理和目标仍需在 Portabase 中配置。保护 .env 和两个持久卷。不会自动修改现有服务器。
 
 **一致且可选择的实例颜色** — 关联实例卡片和堆栈侧栏使用相同的稳定标识颜色。添加或编辑实例时可选择自动配色或不含红色的调色板；选择保存在当前仪表板实例。状态和错误颜色保持独立。
@@ -757,7 +761,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### 监控
 
-- **堆栈连接映射** — 服务器端采集与本地 24 小时历史，最多保留 10,000 个连接；启用状态持久保存，不依赖浏览器。地图支持缩放、拖动及按国家/城市展示堆栈计数的气泡，刷新时保留视图。连接默认按堆栈分组并折叠；原有清单也默认折叠并分组。表格遵循明暗主题。Gluetun 仍需单独启用，不做单独归属或 VPN 路由保证。 筛选字段对齐，气泡按固定阈值从蓝色到红色显示，并附图例：1–9、10–49、50–99、100–499、500+ 个连接。 可以从中央页面为每个实例安装采集器，并提供明确确认和进度显示。 [Guide](extra/network-map/README.md).
+- **堆栈连接映射** — 服务器端采集与本地 24 小时历史，最多保留 10,000 个连接；启用状态持久保存，不依赖浏览器。地图支持缩放、拖动及按国家/城市展示堆栈计数的气泡，刷新时保留视图。连接默认按堆栈分组并折叠；原有清单也默认折叠并分组。表格遵循明暗主题。Gluetun 仍需单独启用，不做单独归属或 VPN 路由保证。 筛选字段对齐，气泡按固定阈值从蓝色到红色显示，并附图例：1–9、10–49、50–99、100–499、500+ 个连接。 可以从中央页面为每个实例安装采集器，并提供明确确认和进度显示。 [Guide](extra/network-map/README.md). 同一张地图汇总所选实例，并可按服务器筛选。
 
 - **主机更新（测试版）** — 位于 `/watcher/hosts`，可选且默认关闭：Debian/Ubuntu 和 Arch/Garuda 清单与更新检测、Debian/Ubuntu CVE 分析，以及需要本地安装和授权的手动或计划 APT 更新。提供全部已授权更新、仅安全、审慎、安全且审慎四种策略，可配置检测和操作通知。报告只读，使用现有联合通信。Arch/Garuda 仅支持监控；不支持 AUR、RPM/APK/Zypper、主机群操作或完整 CVE 覆盖。 [→](docs/host-management.zh-CN.md). 主机更新标签页始终可见；默认仅禁用监控功能。
 - **Docker 连接恢复** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
@@ -799,7 +803,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 - Unraid：[安装模板和指南](extra/unraid/README.zh-CN.md)，不需要额外的 Compose 插件。
 - Zerobyte：托管安装或外部连接
-- Portabase 集成：数据库备份、堆栈关联和可选的更新前保护。 可选折叠面板及 Compose 安装准备. [Portabase](docs/portabase.zh-CN.md).
+- Portabase 集成：数据库备份、堆栈关联和可选的更新前保护。 与 Zerobyte 一致的启用开关面板及 Compose 安装准备. [Portabase](docs/portabase.zh-CN.md).
 - PowerWatch 和 PowerWatch Hub：外部观察或托管部署
 - 用于 Nginx Proxy Manager、Pi-hole 和 AdGuard Home 的 PlugNPiN
 - Dozzle

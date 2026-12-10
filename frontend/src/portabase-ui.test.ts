@@ -8,6 +8,10 @@ import { transformSync } from "esbuild";
 import { createSSRApp } from "vue";
 import { renderToString } from "@vue/server-renderer";
 import { createI18n } from "vue-i18n";
+import { FontAwesomeIcon } from "@fortawesome/vue-fontawesome";
+import { library } from "@fortawesome/fontawesome-svg-core";
+import { faDatabase } from "@fortawesome/free-solid-svg-icons";
+library.add(faDatabase);
 
 const source = readFileSync(new URL("./components/backup/BackupPortabase.vue", import.meta.url), "utf8");
 const { descriptor } = parse(source);
@@ -38,19 +42,21 @@ runInNewContext(js, { module,
         return nativeRequire(id);
     } });
 
-test("Portabase starts collapsed with a translated optional title, linked introduction and install choice", async () => {
+test("Portabase uses the Zerobyte header and disabled switch, with configuration hidden by default", async () => {
     for (const locale of [ "fr", "en", "de", "es", "zh-CN" ]) {
         const messages = JSON.parse(readFileSync(new URL(`./lang/${locale}.json`, import.meta.url), "utf8"));
         const app = createSSRApp(module.exports.default);
+        app.component("FontAwesomeIcon", FontAwesomeIcon);
         app.use(createI18n({ legacy: false,
             locale,
             messages: { [locale]: messages } }));
         const html = await renderToString(app);
-        assert.match(html, /<details[^>]*>/);
-        assert.doesNotMatch(html, /<details[^>]*\bopen(?:=|\s|>)/);
+        assert.match(html, /<section[^>]*class="shadow-box big-padding mb-4"[^>]*aria-label="Portabase"/);
+        assert.match(html, /<h5 class="settings-subheading mb-0">/);
+        assert.match(html, /id="portabase-enabled"[^>]*role="switch"[^>]*aria-expanded="false"/);
         assert.ok(html.includes(messages.portabase.title));
-        assert.match(html, /href="https:\/\/github.com\/Portabase\/portabase"[^>]*>Portabase<\/a>/);
-        assert.ok(html.includes(messages.portabase.installNew));
-        assert.doesNotMatch(html, /id="portabase-install-url"/);
+        assert.ok(html.includes(messages["watcher.zerobyte.enable"]));
+        assert.doesNotMatch(html, /<summary/);
+        assert.doesNotMatch(html, /id="portabase-(?:url|install-url|content)"/);
     }
 });

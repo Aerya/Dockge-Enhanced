@@ -9,23 +9,35 @@
             <label>Stack<select v-model="stack" class="form-select"><option value="">{{ $t('topology.all') }}</option><option v-for="s in stackOptions" :key="s.key" :value="s.key">{{ s.label }}</option></select></label>
             <label><input v-model="stopped" type="checkbox"> {{ $t('topology.stopped') }}</label><label><input v-model="external" type="checkbox"> {{ $t('topology.external') }}</label>
         </div>
+        <fieldset v-if="instance === '*'" class="instance-selection mb-3">
+            <legend class="h6">{{ $t('networkMap.selectInstances') }}</legend>
+            <div class="d-flex flex-wrap gap-3">
+                <label v-for="ep in endpoints" :key="ep"><input type="checkbox" :checked="!excludedInstances.includes(ep)" @change="toggleInstance(ep, $event.target.checked)" /> {{ instanceLabel(ep) }}</label>
+                <button class="btn btn-sm btn-normal" @click="excludedInstances = []">{{ $t('topology.all') }}</button>
+            </div>
+        </fieldset>
+        <NetworkConnectionView v-if="instance === '*' && connections" :inputs="connectionSources" />
         <p v-if="busy" role="status">{{ $t('topology.loading') }}</p>
         <p v-if="groupsError" class="text-warning">{{ $t('topology.groupsUnavailable') }}</p>
         <p v-for="ep in failures" :key="ep" class="alert alert-warning">{{ instanceLabel(ep) }} — {{ $t('topology.unavailable') }}</p>
-        <TopologyInstance v-for="entry in entries" :key="entry.endpoint" :snapshot="entry.snapshot" :containers="entry.containers" :context-ids="entry.contextIds" :endpoint="entry.endpoint" :label="instanceLabel(entry.endpoint)" :view="view" :filter-active="!!stack || !!group" :connections-enabled="connections" :network-enabled="observe" :observation="observations[entry.endpoint]" />
+        <TopologyInstance v-for="entry in entries" :key="entry.endpoint" :snapshot="entry.snapshot" :containers="entry.containers" :context-ids="entry.contextIds" :endpoint="entry.endpoint" :label="instanceLabel(entry.endpoint)" :view="view" :filter-active="!!stack || !!group" :connections-enabled="connections" :unified-map="instance === '*'" :network-enabled="observe" :observation="observations[entry.endpoint]" @snapshots="connectionSnapshots[entry.endpoint] = $event" />
         <p v-if="!busy && !entries.length">{{ $t('topology.empty') }}</p>
         <p class="small text-secondary">{{ $t('topology.webHint') }} {{ $t('topology.sharedHint') }}</p>
     </main>
 </template>
 <script>
+import NetworkConnectionView from "../components/NetworkConnectionView.vue";
 import TopologyInstance from "../components/TopologyInstance.vue";
 import { topologyOwner } from "../../../common/docker-topology";
 import { stackIdentity } from "../../../common/stack-groups";
 export default {
-    components: { TopologyInstance },
+    components: { TopologyInstance,
+        NetworkConnectionView },
     data: () => ({ connections: true,
         observe: false,
         observations: {},
+        excludedInstances: [],
+        connectionSnapshots: {},
         observationTimer: null,
         view: "map",
         instance: "",
@@ -43,13 +55,22 @@ export default {
         endpoints() {
             return [ ...new Set([ "", ...Object.keys(this.$root.agentList || {}) ]) ];
         },
+        connectionSources() {
+            return this.entries.filter(entry => !this.failures.includes(entry.endpoint) && this.connectionSnapshots[entry.endpoint]).map(entry => ({
+                ...this.connectionSnapshots[entry.endpoint],
+                endpoint: entry.endpoint,
+                label: this.instanceLabel(entry.endpoint),
+                containers: entry.containers,
+                filterActive: !!this.stack || !!this.group,
+            }));
+        },
         stackOptions() {
-            return Object.entries(this.snapshots).filter(([ ep ]) => this.instance === "*" || this.instance === ep).flatMap(([ endpoint, snapshot ]) => [ ...new Set(snapshot.containers.filter(c => this.accept(c, endpoint, false)).map(c => c.stack)) ].map(name => ({ key: stackIdentity({ name,
+            return Object.entries(this.snapshots).filter(([ ep ]) => this.includesInstance(ep)).flatMap(([ endpoint, snapshot ]) => [ ...new Set(snapshot.containers.filter(c => this.accept(c, endpoint, false)).map(c => c.stack)) ].map(name => ({ key: stackIdentity({ name,
                 endpoint }),
             label: (name || this.$t("topology.unmanaged")) + " · " + this.instanceLabel(endpoint) }))).sort((a, b) => a.label.localeCompare(b.label));
         },
         entries() {
-            return Object.entries(this.snapshots).filter(([ ep ]) => this.instance === "*" || this.instance === ep).map(([ endpoint, snapshot ]) => {
+            return Object.entries(this.snapshots).filter(([ ep ]) => this.includesInstance(ep)).map(([ endpoint, snapshot ]) => {
                 const selected = snapshot.containers.filter(c => this.accept(c, endpoint));
                 const context = snapshot.containers.filter(c => selected.some(item => topologyOwner(item, snapshot.containers)?.id === c.id) && !selected.includes(c));
                 return { endpoint,
@@ -114,6 +135,14 @@ export default {
         socket.off("stackGroups:changed", this.loadGroups);
     },
     methods: {
+        includesInstance(endpoint) {
+            return this.instance === "*" ? !this.excludedInstances.includes(endpoint) : this.instance === endpoint;
+        },
+        toggleInstance(endpoint, checked) {
+            this.excludedInstances = checked ? this.excludedInstances.filter(ep => ep !== endpoint) : [ ...new Set([ ...this.excludedInstances, endpoint ]) ];
+            this.stack = "";
+            delete this.connectionSnapshots[endpoint];
+        },
         instanceLabel(ep) {
             return this.$root.endpointDisplayFunction(ep) || this.$t("localInstance");
         },
@@ -126,6 +155,7 @@ export default {
         },
         invalidate() {
             this.generation++;
+            this.connectionSnapshots = {};
             this.observations = {};
             this.snapshots = {};
             this.busy = false;

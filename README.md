@@ -64,6 +64,10 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Portabase presentation aligned with Zerobyte** — Portabase uses the same optional panel as Zerobyte: database icon, heading, spacing and an "Enable" switch on the right. Disabled settings stay hidden. Opening setup does not save or activate an incomplete connection; saving enables it, while disabling an existing connection is saved immediately.
+
+**Unified network map and Synology collector** — The "All" view combines selected instances on one map, with checkboxes to include or exclude each server. Connections, stack groups and tooltips keep the instance name, including when stack names match. Collector installation on Synology DSM uses compatible process and CPU limits while retaining network isolation, read-only host process access and the private Unix socket.
+
 **Optional Portabase and guided installation** — The Portabase panel starts collapsed and links to the official project. "Install a new Portabase server" prepares Portabase with PostgreSQL 17 and random secrets in the Compose editor; check the port and stack name before deploying. Configure the account, API key, agents and destinations in Portabase. Protect .env and both persistent volumes. Existing servers are not modified automatically.
 
 **Consistent, selectable instance colors** — The linked-instance cards and stack sidebar share the same stable identity colors. Choose Automatic or a non-red palette when adding or editing an instance; choices are saved on the current dashboard instance. Status and error colors remain independent.
@@ -756,7 +760,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Monitoring
 
-- **Stack connection mapping** — Server-side collection, 24-hour local history capped at 10,000 connections, and durable opt-in independent of the browser. The map supports zoom, pan, country/city bubbles with stack counts, and keeps its view during refresh. Connections are grouped by stack and collapsed by default; the legacy inventory is also collapsed and grouped. Tables follow the light/dark theme. Gluetun remains a separate opt-in without individual attribution or VPN-routing guarantees. Aligned filters and blue-to-red bubbles with a fixed legend: 1–9, 10–49, 50–99, 100–499, 500+ connections. Collector installation is available per instance from the central page, with explicit confirmation and progress. [Guide](extra/network-map/README.md).
+- **Stack connection mapping** — Server-side collection, 24-hour local history capped at 10,000 connections, and durable opt-in independent of the browser. The map supports zoom, pan, country/city bubbles with stack counts, and keeps its view during refresh. Connections are grouped by stack and collapsed by default; the legacy inventory is also collapsed and grouped. Tables follow the light/dark theme. Gluetun remains a separate opt-in without individual attribution or VPN-routing guarantees. Aligned filters and blue-to-red bubbles with a fixed legend: 1–9, 10–49, 50–99, 100–499, 500+ connections. Collector installation is available per instance from the central page, with explicit confirmation and progress. [Guide](extra/network-map/README.md). One map combines the selected instances, with a filter for each server.
 
 - **Host Updates (Beta)** — Optional and disabled by default, under `/watcher/hosts`: Debian/Ubuntu and Arch/Garuda inventory and update detection, Debian/Ubuntu CVE analysis, manual or scheduled APT updates after local installation and authorization. Profiles: all permitted updates, security only, conservative, security and conservative. Configurable detection and operation notifications. Read-only reports and existing federation transport. Arch/Garuda remain monitoring-only; AUR, RPM/APK/Zypper, fleet operations and complete CVE coverage remain unavailable. [→](docs/host-management.md). The Host Updates tab is always visible; only monitoring is disabled by default.
 - **Docker connection recovery** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
@@ -798,7 +802,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 - Unraid: [installation template and guide](extra/unraid/README.md), no Compose plugin required.
 - Zerobyte: managed installation or external connection
-- Portabase integration: database backups, stack associations and optional pre-update protection; optional collapsed panel and installation prepared in Compose. [Portabase](docs/portabase.md).
+- Portabase integration: database backups, stack associations and optional pre-update protection; panel matching Zerobyte with an enable switch and installation prepared in Compose. [Portabase](docs/portabase.md).
 - PowerWatch and PowerWatch Hub: external observation or managed deployment
 - PlugNPiN for Nginx Proxy Manager, Pi-hole and AdGuard Home
 - Dozzle

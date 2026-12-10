@@ -36,7 +36,21 @@ export function collectorHostRoot(inspected: CurrentContainerInspect, dataDir: s
     return path.join(mount.Source, path.relative(mount.Destination!, local), "network-map");
 }
 
-export function collectorCompose(hostRoot: string): string {
+export interface CollectorCapabilities { cpuQuota: boolean;
+    cpuShares: boolean;
+    pidsLimit: boolean }
+const fullCapabilities: CollectorCapabilities = { cpuQuota: true,
+    cpuShares: true,
+    pidsLimit: true };
+export async function collectorCapabilities(): Promise<CollectorCapabilities> {
+    const { stdout } = await promisify(execFile)("docker", [ "info", "--format", "{\"cpuQuota\":{{json .CPUCfsQuota}},\"cpuShares\":{{json .CPUShares}},\"pidsLimit\":{{json .PidsLimit}}}" ], { timeout: 10000 });
+    const info = JSON.parse(stdout);
+    if (![ "cpuQuota", "cpuShares", "pidsLimit" ].every(key => typeof info[key] === "boolean")) {
+        throw new Error("Invalid Docker resource capabilities");
+    }
+    return info;
+}
+export function collectorCompose(hostRoot: string, capabilities: CollectorCapabilities = fullCapabilities): string {
     return stringify({ services: { collector: {
         build: { context: "./collector" },
         restart: "unless-stopped",
@@ -46,8 +60,8 @@ export function collectorCompose(hostRoot: string): string {
         cap_add: [ "SYS_PTRACE" ],
         security_opt: [ "no-new-privileges:true" ],
         mem_limit: "192m",
-        cpus: 0.5,
-        pids_limit: 64,
+        ...(capabilities.cpuQuota ? { cpus: 0.5 } : capabilities.cpuShares ? { cpu_shares: 512 } : {}),
+        ...(capabilities.pidsLimit ? { pids_limit: 64 } : {}),
         labels: { "io.dockge.network-map.exclude": "true" },
         environment: { TOKEN_FILE: "/runtime/token",
             UNIX_SOCKET: "/runtime/collector.sock",
@@ -89,9 +103,10 @@ async function downloadGeo(directory: string): Promise<void> {
     }
 }
 
-type InstallStack = Pick<Stack, "composeYAML" | "getComposeConfigTexts" | "save" | "deploy">;
+type InstallStack = Pick<Stack, "composeYAML" | "composeENV" | "setComposeContent" | "getComposeConfigTexts" | "save" | "deploy">;
 interface InstallRuntime {
     inspect: typeof resolveCurrentContainer;
+    capabilities?: () => Promise<CollectorCapabilities>;
     createStack: (server: DockgeServer, name: string, compose: string) => InstallStack;
     getStack: (server: DockgeServer, name: string) => Promise<InstallStack>;
     projectExists: () => Promise<boolean>;
@@ -101,6 +116,7 @@ interface InstallRuntime {
 }
 const defaultRuntime: InstallRuntime = {
     inspect: resolveCurrentContainer,
+    capabilities: collectorCapabilities,
     createStack: (server, name, compose) => new Stack(server, name, compose, ""),
     getStack: (server, name) => Stack.getStack(server, name),
     projectExists: async () => {
@@ -128,7 +144,8 @@ export function installMapCollector(server: DockgeServer, socket: DockgeSocket, 
             const inspected = await runtime.inspect();
             const hostRoot = collectorHostRoot(inspected, server.config.dataDir);
             const paths = managedMapPaths(server.config.dataDir);
-            const compose = collectorCompose(hostRoot);
+            const capabilities = runtime.capabilities ? await runtime.capabilities() : fullCapabilities;
+            const compose = collectorCompose(hostRoot, capabilities);
             const hash = createHash("sha256").update(compose).digest("hex");
             const stackDir = path.join(server.stacksDir, stackName);
             let exists = false;
@@ -142,8 +159,21 @@ export function installMapCollector(server: DockgeServer, socket: DockgeSocket, 
                 // Retry only our unchanged stack; never overwrite a user stack with the same name.
                 const marker = await readFile(path.join(stackDir, ".network-map-owner"), "utf8").catch(() => "");
                 stack = await runtime.getStack(server, stackName);
-                if (marker !== hash || stack.composeYAML !== compose || stack.getComposeConfigTexts().length !== 1) {
+                const existing = stack.composeYAML;
+                const existingHash = createHash("sha256").update(existing).digest("hex");
+                // Only migrate an unchanged generated stack. Never claim an edited or unrelated stack.
+                if (marker !== existingHash || ![ compose, collectorCompose(hostRoot) ].includes(existing) || stack.getComposeConfigTexts().length !== 1) {
                     throw new Error("stackConflict");
+                }
+                if (existing !== compose) {
+                    await authorize();
+                    stack = await runtime.getStack(server, stackName);
+                    if (stack.composeYAML !== existing || stack.getComposeConfigTexts().length !== 1 || await readFile(path.join(stackDir, ".network-map-owner"), "utf8") !== marker) {
+                        throw new Error("stackConflict");
+                    }
+                    stack.setComposeContent(compose, stack.composeENV);
+                    await stack.save(false);
+                    await writeFile(path.join(stackDir, ".network-map-owner"), hash, { mode: 0o600 });
                 }
             } else {
                 if (await runtime.projectExists()) {
@@ -212,7 +242,8 @@ export function installMapCollector(server: DockgeServer, socket: DockgeSocket, 
             state.phase = "ready";
         } catch (error) {
             const reason = error instanceof Error ? error.message : "";
-            state.reason = [ "unsupportedStorage", "stackConflict", "healthFailed" ].includes(reason) ? reason : "installFailed";
+            state.reason = [ "unsupportedStorage", "stackConflict", "healthFailed" ].includes(reason) ? reason
+                : /NanoCPUs|CPU CFS scheduler|pids.*(not supported|not.*mounted)/i.test(reason) ? "resourceUnsupported" : "installFailed";
             state.phase = "failed";
         } finally {
             void server.sendStackList().catch(() => {});

@@ -1,5 +1,13 @@
 export const RELEASE_NEWS = [
     {
+        id: "2026-12-10-portabase-panel",
+        items: [ "releaseNews.item.portabasePanel" ],
+    },
+    {
+        id: "2026-12-10-unified-network-map",
+        items: [ "releaseNews.item.unifiedNetworkMap" ],
+    },
+    {
         id: "2026-12-09-portabase-setup",
         items: [ "releaseNews.item.portabaseSetup" ],
     },

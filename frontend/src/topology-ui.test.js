@@ -7,7 +7,7 @@ import { stackIdentity } from '../../common/stack-groups';
 import { topologyOwner } from '../../common/docker-topology';
 
 const source = readFileSync(new URL('./pages/Topology.vue', import.meta.url), 'utf8');
-const options = runInNewContext(parse(source).descriptor.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), { TopologyInstance: {}, stackIdentity, topologyOwner, setTimeout, clearTimeout });
+const options = runInNewContext(parse(source).descriptor.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), { NetworkConnectionView: {}, TopologyInstance: {}, stackIdentity, topologyOwner, setTimeout, clearTimeout });
 const container = (id, extra = {}) => ({ id, name: id, stack: 'demo', service: 'web', external: false, state: 'running', mode: 'bridge', networks: [], ports: [], ...extra });
 function context() {
     const c = { ...options.data(), $t: key => key, $root: { userAccess: { role: 'admin' }, agentList: { remote: {} }, endpointDisplayFunction: ep => ep || 'local' } };
@@ -61,9 +61,9 @@ test('refresh preserves the displayed inventory while new replies are pending', 
 });
 
 const connectionsSource = readFileSync(new URL('./components/NetworkConnections.vue', import.meta.url), 'utf8');
-const connectionsOptions = runInNewContext(parse(connectionsSource).descriptor.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), { ConnectionTable: {}, setTimeout, clearTimeout });
+const connectionsOptions = runInNewContext(parse(connectionsSource).descriptor.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), { NetworkConnectionView: {}, setTimeout, clearTimeout });
 function connectionsContext() {
-    const c = { ...connectionsOptions.data(), endpoint: 'remote', containers: [], $t: key => key, $root: { userAccess: { role: 'admin' }, agentStatusList: { '': 'online', remote: 'online' } } };
+    const c = { ...connectionsOptions.data(), $emit: () => {}, endpoint: 'remote', containers: [], $t: key => key, $root: { userAccess: { role: 'admin' }, agentStatusList: { '': 'online', remote: 'online' } } };
     for (const [name, method] of Object.entries(connectionsOptions.methods)) c[name] = method.bind(c);
     for (const [name, getter] of Object.entries(connectionsOptions.computed)) Object.defineProperty(c, name, { get: () => getter.call(c) });
     return c;
@@ -131,7 +131,7 @@ test('failed settings restore checkbox values and require a successful read befo
 test('collector availability messages exist in all supported locales', () => {
     for (const locale of ['fr','en','de','es','zh-CN']) {
         const entries = JSON.parse(readFileSync(new URL('./lang/'+locale+'.json',import.meta.url),'utf8'));
-        for (const key of ['offline','checking','disabled']) assert.ok(entries.networkMap[key]?.trim(),locale+':'+key);
+        for (const key of ['offline','checking','disabled','selectInstances','noSelectedData','resourceUnsupported']) assert.ok(entries.networkMap[key]?.trim(),locale+':'+key);
     }
 });
 
@@ -180,4 +180,37 @@ test('older agents never expose an unsupported installation action', () => {
     const c = connectionsContext();
     c.apply(collectorState({enabled:false}));
     assert.equal(c.canInstall, false);
+});
+
+test('all-instances selection excludes unchecked servers and unavailable collector snapshots', () => {
+    const c = context(); c.instance = '*';
+    c.snapshots = { '': {containers:[container('local')]}, remote: {containers:[container('remote')]} };
+    c.connectionSnapshots = { '': {live:{groups:[]}}, remote: {live:{groups:[]}} };
+    assert.equal(c.connectionSources.length, 2);
+    c.toggleInstance('remote', false);
+    assert.equal(c.entries.length, 1);
+    assert.equal(c.connectionSources.length, 1);
+    c.connectionSnapshots.remote = {live:{groups:[{key:'late'}]}};
+    assert.equal(c.connectionSources.length, 1);
+    c.toggleInstance('remote', true);
+    assert.equal(c.entries.length, 2);
+    assert.equal(c.connectionSources.length, 1);
+    c.connectionSnapshots.remote = {live:{groups:[]}};
+    c.failures = ['remote'];
+    assert.equal(c.connectionSources.length, 1);
+    c.instance = 'remote'; c.failures = [];
+    assert.equal(c.entries.length, 1);
+    assert.equal(c.connectionSources[0].endpoint, 'remote');
+});
+test('failed collector reads withdraw its data from the shared map without losing private history', () => {
+    const c = connectionsContext(); const emitted = [];
+    c.$emit = (event, value) => emitted.push({event, value});
+    const snapshot = {groups:[]};
+    c.apply(collectorState({snapshot}));
+    assert.equal(emitted.at(-1).value.live, snapshot);
+    c.apply({ok:false});
+    assert.equal(emitted.at(-1).value, null);
+    assert.equal(c.current, snapshot);
+    c.invalidateAvailability();
+    assert.equal(emitted.at(-1).value, null);
 });

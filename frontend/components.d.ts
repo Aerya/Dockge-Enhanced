@@ -55,6 +55,7 @@ declare module 'vue' {
     Login: typeof import('./src/components/Login.vue')['default']
     MonitoringTab: typeof import('./src/components/MonitoringTab.vue')['default']
     NetworkConnections: typeof import('./src/components/NetworkConnections.vue')['default']
+    NetworkConnectionView: typeof import('./src/components/NetworkConnectionView.vue')['default']
     NetworkInput: typeof import('./src/components/NetworkInput.vue')['default']
     NetworkRestartDialog: typeof import('./src/components/NetworkRestartDialog.vue')['default']
     PendingStackMoveStatus: typeof import('./src/components/PendingStackMoveStatus.vue')['default']

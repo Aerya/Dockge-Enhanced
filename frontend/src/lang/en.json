@@ -3327,7 +3327,10 @@
             "ready": "Ready",
             "failed": "Failed"
         },
-        "installUpgrade": "Update this linked instance to install its collector from this page."
+        "installUpgrade": "Update this linked instance to install its collector from this page.",
+        "selectInstances": "Instances to display",
+        "noSelectedData": "No connection data is available for the selected instances and period.",
+        "resourceUnsupported": "The Docker kernel does not support a requested CPU or process limit. Update Dockge and retry the managed collector installation."
     },
     "stackOperation.save": "save configuration",
     "stackOperation.deploy": "deployment",
@@ -3374,7 +3377,7 @@
     "portabase": {
         "intro": "Connect an existing {portabase} server to back up databases and protect application updates.",
         "localInstance": "Settings apply to this Dockge instance. Configure each instance separately.",
-        "enable": "Enable Portabase",
+        "enable": "Enable",
         "url": "Portabase URL",
         "apiKey": "API key",
         "keySaved": "Saved key (leave empty to keep)",
@@ -3434,5 +3437,7 @@
     "agentColor.indigo": "Indigo",
     "agentColor.teal": "Teal",
     "releaseNews.item.instanceColors": "Linked-instance cards and stacks now share stable identity colors. Choose Automatic or a non-red color when adding or editing an instance; choices are saved on this dashboard.",
-    "releaseNews.item.portabaseSetup": "Portabase: optional collapsed panel, official project link and installation preparation with PostgreSQL in Compose. Check the port before deploying, then configure the account, API key, agents and destinations in Portabase."
+    "releaseNews.item.portabaseSetup": "Portabase: optional collapsed panel, official project link and installation preparation with PostgreSQL in Compose. Check the port before deploying, then configure the account, API key, agents and destinations in Portabase.",
+    "releaseNews.item.unifiedNetworkMap": "The \"All\" view combines selected instances on one map, with checkboxes to include or exclude each server. Connections, stack groups and tooltips keep the instance name, including when stack names match. Collector installation on Synology DSM uses compatible process and CPU limits while retaining network isolation, read-only host process access and the private Unix socket.",
+    "releaseNews.item.portabasePanel": "Portabase uses the same optional panel as Zerobyte: database icon, heading, spacing and an \"Enable\" switch on the right. Disabled settings stay hidden. Opening setup does not save or activate an incomplete connection; saving enables it, while disabling an existing connection is saved immediately."
 }

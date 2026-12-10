@@ -19,6 +19,8 @@ API：`GET /api/v1/databases`、`GET/POST /api/v1/databases/{id}/backup`、`GET 
 
 ## 可选 Portabase 与引导安装
 
-Portabase 面板默认折叠，并链接到官方项目。"安装新的 Portabase 服务器"在 Compose 编辑器中准备 Portabase、PostgreSQL 17 和随机密钥；部署前检查端口及堆栈名称。账户、API 密钥、代理和目标仍需在 Portabase 中配置。保护 .env 和两个持久卷。不会自动修改现有服务器。
+Portabase 采用与 Zerobyte 一致的数据库图标、标题、间距和右侧"启用"开关。禁用时隐藏设置。打开配置不会保存或启用尚未完成的连接；保存后启用，关闭现有连接则立即保存禁用状态。
+
+"安装新的 Portabase 服务器"在 Compose 编辑器中准备 Portabase、PostgreSQL 17 和随机密钥；部署前检查端口及堆栈名称。账户、API 密钥、代理和目标仍需在 Portabase 中配置。保护 .env 和两个持久卷。不会自动修改现有服务器。
 
 [Docker Compose](https://portabase.io/docs/installation/docker)

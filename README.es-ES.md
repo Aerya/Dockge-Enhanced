@@ -64,6 +64,10 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Presentación de Portabase alineada con Zerobyte** — Portabase adopta la presentación de Zerobyte: icono de base de datos, título, espaciado e interruptor "Activar" a la derecha. Los ajustes desactivados se ocultan. Abrir la configuración no guarda ni activa una conexión incompleta; guardar la activa, mientras que desactivar una conexión existente se guarda inmediatamente.
+
+**Mapa de red unificado y colector Synology** — La vista "Todos" reúne las instancias seleccionadas en un solo mapa, con casillas para incluir o excluir cada servidor. Las conexiones, los grupos de stacks y la información emergente conservan el nombre de la instancia, incluso si las stacks tienen el mismo nombre. La instalación del colector en Synology DSM usa límites de procesos y CPU compatibles y mantiene el aislamiento de red, el acceso de solo lectura a los procesos del host y el socket Unix privado.
+
 **Portabase opcional e instalación guiada** — El panel Portabase comienza plegado y enlaza al proyecto oficial. "Instalar un nuevo servidor Portabase" prepara Portabase con PostgreSQL 17 y secretos aleatorios en el editor Compose; compruebe el puerto y el nombre de la stack antes de desplegar. Configure la cuenta, la clave API, los agentes y los destinos en Portabase. Proteja .env y ambos volúmenes persistentes. Los servidores existentes no se modifican automáticamente.
 
 **Colores de instancia coherentes y configurables** — Las tarjetas de instancias y la lista de stacks comparten colores de identidad estables. Al añadir o editar, elija Automático o una paleta sin rojo; la elección se guarda en la instancia actual del panel. Los colores de estado y error siguen siendo independientes.
@@ -759,7 +763,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Monitorización
 
-- **Mapa de conexiones de stacks** — Recopilación en el servidor e historial local de 24 h limitado a 10.000 conexiones, con activación persistente independiente del navegador. El mapa permite zoom, desplazamiento y burbujas de países/ciudades con recuentos por stack; conserva la vista al actualizar. Las conexiones se agrupan por stack y se contraen por defecto; el inventario anterior también. Las tablas siguen el tema claro/oscuro. Gluetun mantiene activación independiente, sin atribución individual ni garantía de ruta VPN. Filtros alineados y burbujas de azul a rojo con umbrales fijos y leyenda: 1–9, 10–49, 50–99, 100–499, 500+ conexiones. El colector puede instalarse por instancia desde la página central, con confirmación explícita y progreso. [Guide](extra/network-map/README.md).
+- **Mapa de conexiones de stacks** — Recopilación en el servidor e historial local de 24 h limitado a 10.000 conexiones, con activación persistente independiente del navegador. El mapa permite zoom, desplazamiento y burbujas de países/ciudades con recuentos por stack; conserva la vista al actualizar. Las conexiones se agrupan por stack y se contraen por defecto; el inventario anterior también. Las tablas siguen el tema claro/oscuro. Gluetun mantiene activación independiente, sin atribución individual ni garantía de ruta VPN. Filtros alineados y burbujas de azul a rojo con umbrales fijos y leyenda: 1–9, 10–49, 50–99, 100–499, 500+ conexiones. El colector puede instalarse por instancia desde la página central, con confirmación explícita y progreso. [Guide](extra/network-map/README.md). Un mapa común reúne las instancias seleccionadas, con un filtro por servidor.
 
 - **Actualizaciones de hosts (Beta)** — Opcional y desactivado por defecto en `/watcher/hosts`: inventario y detección de actualizaciones Debian/Ubuntu y Arch/Garuda, análisis CVE Debian/Ubuntu y actualizaciones APT manuales o programadas tras instalación y autorización locales. Perfiles: todas las permitidas, solo seguridad, prudente, seguridad y prudente. Notificaciones configurables de detecciones y operaciones. Informes de solo lectura y federación existente. Arch/Garuda solo permiten supervisión; AUR, RPM/APK/Zypper, operaciones de flota y cobertura CVE completa siguen sin estar disponibles. [→](docs/host-management.es.md). La pestaña Actualizaciones de hosts siempre está visible; solo la supervisión está desactivada por defecto.
 - **Recuperación de la conexión Docker** — `DOCKGE_DOCKER_RECOVERY_RETRIES` / `DOCKGE_DOCKER_RECOVERY_INTERVAL_SECONDS`
@@ -800,7 +804,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 - Unraid: [plantilla y guía de instalación](extra/unraid/README.es.md), sin plugin Compose adicional.
 - Zerobyte: instalación gestionada o conexión externa
-- Integración Portabase: copias de bases, asociaciones a stacks y protección opcional antes de actualizar; panel opcional plegado e instalación preparada en Compose. [Portabase](docs/portabase.es.md).
+- Integración Portabase: copias de bases, asociaciones a stacks y protección opcional antes de actualizar; panel como Zerobyte con interruptor de activación e instalación preparada en Compose. [Portabase](docs/portabase.es.md).
 - PowerWatch y PowerWatch Hub: observación externa o despliegue gestionado
 - PlugNPiN para Nginx Proxy Manager, Pi-hole y AdGuard Home
 - Dozzle
