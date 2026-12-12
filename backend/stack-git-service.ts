@@ -7,6 +7,13 @@ import { withStackMutation } from "./stack-mutation";
 import { ValidationError } from "./util-server";
 
 const MAX_GIT_OUTPUT = 256 * 1024;
+// Recursive globs work from a stack directory even inside a parent repository.
+// Keep the positive pathspec stack-local and match the sensitive-path guard.
+const SAFE_GIT_PATHS = [
+    ".",
+    ...[ ".env", ".env.*", "secret/**", "secrets/**", "*.pem", "*.key", "*.p12", "*.pfx" ]
+        .map(pattern => `:(exclude,glob,icase)**/${pattern}`),
+];
 const DEFAULT_GITIGNORE = [
     "# Dockge Enhanced safe defaults",
     ".env",
@@ -116,13 +123,11 @@ export class StackGitService {
         const cwd = await this.repositoryPath(stackName);
         const worktree = await this.run(cwd, [
             "diff", "--no-ext-diff", "--",
-            ".", ":(exclude).env", ":(exclude).env.*", ":(exclude)secrets/**",
-            ":(exclude)*.pem", ":(exclude)*.key", ":(exclude)*.p12", ":(exclude)*.pfx",
+            ...SAFE_GIT_PATHS,
         ], true);
         const staged = await this.run(cwd, [
             "diff", "--cached", "--no-ext-diff", "--",
-            ".", ":(exclude).env", ":(exclude).env.*", ":(exclude)secrets/**",
-            ":(exclude)*.pem", ":(exclude)*.key", ":(exclude)*.p12", ":(exclude)*.pfx",
+            ...SAFE_GIT_PATHS,
         ], true);
         return trimOutput([ worktree.stdout, staged.stdout ].filter(Boolean).join("\n"));
     }
@@ -170,17 +175,16 @@ export class StackGitService {
         }
         await this.run(cwd, [
             "add", "-A", "--",
-            ".", ":(exclude).env", ":(exclude).env.*", ":(exclude)secrets/**",
-            ":(exclude)*.pem", ":(exclude)*.key", ":(exclude)*.p12", ":(exclude)*.pfx",
+            ...SAFE_GIT_PATHS,
         ]);
-        const staged = await this.run(cwd, [ "diff", "--cached", "--name-only" ]);
+        const staged = await this.run(cwd, [ "diff", "--cached", "--name-only", "--", ...SAFE_GIT_PATHS ]);
         if (!staged.stdout.trim()) {
             throw new ValidationError("No safe Git change to commit");
         }
         await this.run(cwd, [
             "-c", "user.name=Dockge Enhanced",
             "-c", "user.email=dockge-enhanced@localhost",
-            "commit", "-m", message,
+            "commit", "--only", "-m", message, "--", ...SAFE_GIT_PATHS,
         ]);
         return await this.status(stackName);
     }
