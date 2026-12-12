@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-12 — Safe Git operations in parent repositories** — Stacks inside a parent Git repository, including nested directories, can commit safe files while ignored `.env` files remain excluded. Staging and staged/unstaged diffs share recursive, case-insensitive exclusions for environment files, `secret/`, `secrets/` and private key/certificate files. Existing `.gitignore` files are preserved; sensitive files are never force-added.
+
 **2026-12-10 — Portabase presentation aligned with Zerobyte** — Portabase uses the same optional panel as Zerobyte: database icon, heading, spacing and an "Enable" switch on the right. Disabled settings stay hidden. Opening setup does not save or activate an incomplete connection; saving enables it, while disabling an existing connection is saved immediately.
 
 **2026-12-10 — Unified network map and Synology collector** — The "All" view combines selected instances on one map, with checkboxes to include or exclude each server. Connections, stack groups and tooltips keep the instance name, including when stack names match. Collector installation on Synology DSM uses compatible process and CPU limits while retaining network isolation, read-only host process access and the private Unix socket.

@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Operaciones Git seguras en repositorios superiores** — Las stacks dentro de un repositorio Git superior, incluidos directorios anidados, pueden confirmar archivos seguros manteniendo excluidos los archivos `.env` ignorados. La preparación y las diferencias preparadas/no preparadas comparten exclusiones recursivas sin distinguir mayúsculas para archivos de entorno, `secret/`, `secrets/` y archivos de claves/certificados privados. Se conservan los archivos `.gitignore` existentes; nunca se fuerza la inclusión de archivos sensibles.
+
 **Presentación de Portabase alineada con Zerobyte** — Portabase adopta la presentación de Zerobyte: icono de base de datos, título, espaciado e interruptor "Activar" a la derecha. Los ajustes desactivados se ocultan. Abrir la configuración no guarda ni activa una conexión incompleta; guardar la activa, mientras que desactivar una conexión existente se guarda inmediatamente.
 
 **Mapa de red unificado y colector Synology** — La vista "Todos" reúne las instancias seleccionadas en un solo mapa, con casillas para incluir o excluir cada servidor. Las conexiones, los grupos de stacks y la información emergente conservan el nombre de la instancia, incluso si las stacks tienen el mismo nombre. La instalación del colector en Synology DSM usa límites de procesos y CPU compatibles y mantiene el aislamiento de red, el acceso de solo lectura a los procesos del host y el socket Unix privado.

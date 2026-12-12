@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-12 — Sichere Git-Operationen in übergeordneten Repositorys** — Stacks in einem übergeordneten Git-Repository, auch in verschachtelten Verzeichnissen, können sichere Dateien committen, während ignorierte `.env`-Dateien ausgeschlossen bleiben. Staging sowie Diffs mit und ohne Staging verwenden gemeinsame rekursive Ausschlüsse ohne Beachtung der Groß-/Kleinschreibung für Umgebungsdateien, `secret/`, `secrets/` und private Schlüssel-/Zertifikatsdateien. Bestehende `.gitignore`-Dateien bleiben unverändert; sensible Dateien werden niemals zwangsweise hinzugefügt.
+
 **2026-12-10 — Portabase-Darstellung wie bei Zerobyte** — Portabase übernimmt die Darstellung von Zerobyte: Datenbanksymbol, Überschrift, Abstände und Schalter "Aktivieren" rechts. Deaktivierte Einstellungen bleiben verborgen. Das Öffnen speichert oder aktiviert keine unvollständige Verbindung; Speichern aktiviert sie, während das Deaktivieren einer bestehenden Verbindung sofort gespeichert wird.
 
 **2026-12-10 — Gemeinsame Netzwerkkarte und Synology-Kollektor** — Die Ansicht "Alle" vereint ausgewählte Instanzen auf einer Karte. Über Kontrollkästchen lassen sich einzelne Server ein- und ausblenden. Verbindungen, Stack-Gruppen und Tooltips behalten den Instanznamen, auch bei gleichen Stack-Namen. Die Kollektorinstallation unter Synology DSM verwendet kompatible Prozess- und CPU-Limits; Netzwerkisolation, schreibgeschützter Zugriff auf Hostprozesse und der private Unix-Socket bleiben erhalten.

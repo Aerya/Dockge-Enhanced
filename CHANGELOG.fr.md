@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-12 — Outils Git dans les dépôts parents** — Les stacks situées dans un dépôt Git parent, y compris dans des dossiers imbriqués, peuvent committer les fichiers sûrs tout en excluant les fichiers `.env` ignorés. L’ajout et les diffs indexés/non indexés partagent des exclusions récursives insensibles à la casse pour les fichiers d’environnement, `secret/`, `secrets/` et les fichiers de clés/certificats privés. Les fichiers `.gitignore` existants sont conservés ; aucun fichier sensible n’est ajouté de force.
+
 **2026-12-10 — Présentation Portabase alignée sur Zerobyte** — Portabase reprend la présentation de Zerobyte : icône de base de données, titre, espacements et interrupteur "Activer" à droite. Les réglages désactivés sont masqués. Ouvrir la configuration n’enregistre ni n’active une connexion incomplète ; l’enregistrement l’active, tandis que désactiver une connexion existante est enregistré immédiatement.
 
 **2026-12-10 — Carte réseau commune et collecteur Synology** — La vue "Tous" réunit les instances sélectionnées sur une seule carte, avec des cases à cocher pour inclure ou retirer chaque serveur. Les connexions, groupes de stacks et infobulles conservent le nom de l’instance, y compris si les stacks portent le même nom. L’installation du collecteur sur Synology DSM utilise des limites de processus et de CPU compatibles, en conservant l’isolation réseau, l’accès en lecture seule aux processus de l’hôte et le socket Unix privé.
