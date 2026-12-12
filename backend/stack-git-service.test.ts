@@ -177,3 +177,46 @@ test("commit shares the stack mutation lock and refuses repository operations be
             force: true });
     }
 });
+
+test("operation detection uses linked-worktree metadata and rejects relative metadata paths", async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "stack-git-worktree-"));
+    const repository = path.join(root, "repo");
+    const linked = path.join(root, "linked");
+    try {
+        await fs.mkdir(repository);
+        await git(repository, "init");
+        await fs.writeFile(path.join(repository, "compose.yaml"), "services: {}\n");
+        await git(repository, "add", ".");
+        await git(repository, "commit", "-m", "Fixture");
+        await git(repository, "worktree", "add", "-b", "linked", linked);
+        t.mock.method(Stack, "getStack", async () => ({ operationProject: linked } as Stack));
+        const service = new StackGitService({} as DockgeServer);
+        Object.assign(service, { stackPath: async () => linked });
+        await fs.writeFile(path.join(linked, "compose.yaml"), "services: {}\n# linked change\n");
+        const metadata = (await git(linked, "rev-parse", "--absolute-git-dir")).stdout.trim();
+        const head = (await git(linked, "rev-parse", "HEAD")).stdout.trim();
+        const marker = path.join(metadata, "MERGE_HEAD");
+        await fs.writeFile(marker, head + "\n");
+        await assert.rejects(service.commit("fixture", "Refused"), /in progress/);
+        assert.equal((await git(linked, "diff", "--cached", "--name-only")).stdout, "");
+        await fs.unlink(marker);
+        await service.commit("fixture", "Linked change");
+        assert.match((await git(linked, "show", "HEAD:compose.yaml")).stdout, /linked change/);
+        assert.equal((await git(repository, "rev-parse", "HEAD")).stdout.trim(), head);
+        const originalRun = (service as unknown as { run: (cwd: string, args: string[], allowFailure?: boolean) => Promise<{ stdout: string;
+            stderr: string }> }).run.bind(service);
+        for (const invalid of [ "../outside", "", "/tmp/invalid\npath" ]) {
+            Object.assign(service, { run: async (cwd: string, args: string[], allowFailure?: boolean) => {
+                if (args.includes("--absolute-git-dir")) {
+                    return { stdout: invalid,
+                        stderr: "" };
+                }
+                return originalRun(cwd, args, allowFailure);
+            } });
+            await assert.rejects(service.commit("fixture", "Invalid path"), /invalid metadata directory/);
+        }
+    } finally {
+        await fs.rm(root, { recursive: true,
+            force: true });
+    }
+});

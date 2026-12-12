@@ -172,12 +172,17 @@ export class StackGitService {
             throw new ValidationError("Commit message is required, must be one line, and must not exceed 500 characters");
         }
         // Partial commits cannot complete an in-progress repository operation.
-        // Resolve paths through Git so linked worktrees are handled as well.
+        // Git resolves the per-worktree metadata directory, including linked worktrees.
+        // Never resolve a returned path against the user-selected stack directory.
+        const metadata = await this.run(cwd, [ "rev-parse", "--absolute-git-dir" ]);
+        const gitDirectory = metadata.stdout.trim();
+        if (!path.isAbsolute(gitDirectory) || /[\r\n\u0000]/.test(gitDirectory)) {
+            throw new ValidationError("Git returned an invalid metadata directory");
+        }
         for (const marker of [ "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply", "sequencer" ]) {
-            const result = await this.run(cwd, [ "rev-parse", "--git-path", marker ]);
             let exists = false;
             try {
-                await fs.access(path.resolve(cwd, result.stdout.trim()));
+                await fs.access(path.join(gitDirectory, marker));
                 exists = true;
             } catch (error) {
                 if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
