@@ -5,6 +5,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import os from "node:os";
 import path from "node:path";
+import { Stack } from "./stack";
+import { withStackMutation } from "./stack-mutation";
 import { StackGitService } from "./stack-git-service";
 import type { DockgeServer } from "./dockge-server";
 
@@ -15,7 +17,7 @@ const git = (cwd: string, ...args: string[]) => execute("git", [
 const sensitiveFiles = [ ".env", ".env.production", "secrets/token", "secret/token", "tls.pem", "tls.key", "tls.p12", "tls.pfx", "TLS.KEY", ".ENV", "Secrets/token" ];
 
 for (const location of [ ".", "fixture", "group/nested/fixture" ]) {
-    test(`safe Git commit and diff in repository at ${location}`, async () => {
+    test(`safe Git commit and diff in repository at ${location}`, async t => {
         const root = await fs.mkdtemp(path.join(os.tmpdir(), "stack-git-"));
         const cwd = path.join(root, location);
         const files = sensitiveFiles.flatMap(file => [ file, `nested/${file}` ]);
@@ -31,6 +33,7 @@ for (const location of [ ".", "fixture", "group/nested/fixture" ]) {
                 await fs.mkdir(path.dirname(path.join(cwd, file)), { recursive: true });
                 await fs.writeFile(path.join(cwd, file), "PRIVATE_FIXTURE_ONLY\n");
             }
+            t.mock.method(Stack, "getStack", async () => ({ operationProject: cwd } as Stack));
             const service = new StackGitService({} as DockgeServer);
             // Resolve a fixture directory without requiring Docker or a running server.
             Object.assign(service, { stackPath: async () => cwd });
@@ -79,3 +82,98 @@ for (const location of [ ".", "fixture", "group/nested/fixture" ]) {
         }
     });
 }
+
+test("standalone secret files stay hidden in diffs and cannot enter a partial commit", async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "stack-git-secret-"));
+    try {
+        await git(root, "init");
+        await fs.writeFile(path.join(root, "compose.yaml"), "services: {}\n");
+        const files = [ "secret", "secrets", "nested/SECRET", "nested/Secrets" ];
+        for (const file of files) {
+            await fs.mkdir(path.dirname(path.join(root, file)), { recursive: true });
+            await fs.writeFile(path.join(root, file), "PRIVATE_ORIGINAL\n");
+        }
+        await git(root, "add", ".");
+        await git(root, "commit", "-m", "Legacy fixture");
+        t.mock.method(Stack, "getStack", async () => ({ operationProject: root } as Stack));
+        const service = new StackGitService({} as DockgeServer);
+        Object.assign(service, { stackPath: async () => root });
+        for (const file of files) {
+            await fs.writeFile(path.join(root, file), "PRIVATE_STAGED\n");
+        }
+        await git(root, "add", "-u");
+        for (const file of files) {
+            await fs.writeFile(path.join(root, file), "PRIVATE_WORKTREE\n");
+        }
+        assert.doesNotMatch(await service.diff("fixture"), /PRIVATE_/);
+        await git(root, "reset", "--hard", "HEAD");
+        await fs.writeFile(path.join(root, "compose.yaml"), "services: {}\n# safe\n");
+        // A separate writer adds sensitive entries after the service's preflight.
+        const originalRun = (service as unknown as { run: (cwd: string, args: string[], allowFailure?: boolean) => Promise<{ stdout: string;
+            stderr: string }> }).run.bind(service);
+        Object.assign(service, { run: async (cwd: string, args: string[], allowFailure?: boolean) => {
+            const result = await originalRun(cwd, args, allowFailure);
+            if (args[0] === "add") {
+                for (const file of files) {
+                    await fs.writeFile(path.join(root, file), "PRIVATE_CONCURRENT\n");
+                }
+                await git(root, "add", "--", ...files);
+            }
+            return result;
+        } });
+        await service.commit("fixture", "Safe change");
+        assert.equal((await git(root, "show", "--format=", "--name-only", "HEAD")).stdout.trim(), "compose.yaml");
+        assert.match((await git(root, "diff", "--cached")).stdout, /PRIVATE_CONCURRENT/);
+    } finally {
+        await fs.rm(root, { recursive: true,
+            force: true });
+    }
+});
+
+test("commit shares the stack mutation lock and refuses repository operations before staging", async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "stack-git-lock-"));
+    try {
+        await git(root, "init");
+        await fs.writeFile(path.join(root, "compose.yaml"), "services: {}\n");
+        await git(root, "add", ".");
+        await git(root, "commit", "-m", "Fixture");
+        const head = (await git(root, "rev-parse", "HEAD")).stdout.trim();
+        t.mock.method(Stack, "getStack", async () => ({ operationProject: root } as Stack));
+        const service = new StackGitService({} as DockgeServer);
+        Object.assign(service, { stackPath: async () => root });
+        await fs.writeFile(path.join(root, "compose.yaml"), "services: {}\n# safe\n");
+        for (const marker of [ "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply", "sequencer" ]) {
+            const file = path.resolve(root, (await git(root, "rev-parse", "--git-path", marker)).stdout.trim());
+            await fs.writeFile(file, head + "\n");
+            await assert.rejects(service.commit("fixture", "Must refuse"), /in progress/);
+            assert.equal((await git(root, "diff", "--cached", "--name-only")).stdout, "");
+            assert.equal((await git(root, "rev-parse", "HEAD")).stdout.trim(), head);
+            await fs.unlink(file);
+        }
+        let entered!: () => void;
+        const started = new Promise<void>(resolve => {
+            entered = resolve;
+        });
+        let release!: () => void;
+        const waiting = new Promise<void>(resolve => {
+            release = resolve;
+        });
+        Object.assign(service, { commitUnlocked: async () => {
+            entered();
+            await waiting;
+        } });
+        const commit = service.commit("fixture", "Hold lock");
+        await started;
+        try {
+            await assert.rejects(withStackMutation(root, async () => {}, "save"), /Another operation/);
+            await assert.rejects(service.commit("fixture", "Second commit"), /Another operation/);
+        } finally {
+            release();
+            await commit;
+        }
+        await withStackMutation(root, async () => {}, "save");
+    } finally {
+        await fs.rm(root, { recursive: true,
+            force: true });
+    }
+});
