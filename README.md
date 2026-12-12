@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Restic compression dependency updated** — The image build uses `klauspost/compress` 1.20.3, matching Restic 0.20.0, instead of downgrading it to 1.18.7. This fixes the Trivy finding CVE-2026-116591 without disabling the security check.
+
 **Safe Git operations in parent repositories** — Stacks inside a parent Git repository, including nested directories, can commit safe files while ignored `.env` files remain excluded. Staging and staged/unstaged diffs share recursive, case-insensitive exclusions for environment files, `secret/`, `secrets/` and private key/certificate files. Existing `.gitignore` files are preserved; sensitive files are never force-added.
 
 **Portabase presentation aligned with Zerobyte** — Portabase uses the same optional panel as Zerobyte: database icon, heading, spacing and an "Enable" switch on the right. Disabled settings stay hidden. Opening setup does not save or activate an incomplete connection; saving enables it, while disabling an existing connection is saved immediately.

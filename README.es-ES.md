@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Dependencia de compresión de Restic actualizada** — La construcción de imágenes utiliza `klauspost/compress` 1.20.3, como Restic 0.20.0, en lugar de degradarla a 1.18.7. Esto corrige la alerta Trivy CVE-2026-116591 sin desactivar el control de seguridad.
+
 **Operaciones Git seguras en repositorios superiores** — Las stacks dentro de un repositorio Git superior, incluidos directorios anidados, pueden confirmar archivos seguros manteniendo excluidos los archivos `.env` ignorados. La preparación y las diferencias preparadas/no preparadas comparten exclusiones recursivas sin distinguir mayúsculas para archivos de entorno, `secret/`, `secrets/` y archivos de claves/certificados privados. Se conservan los archivos `.gitignore` existentes; nunca se fuerza la inclusión de archivos sensibles.
 
 **Presentación de Portabase alineada con Zerobyte** — Portabase adopta la presentación de Zerobyte: icono de base de datos, título, espaciado e interruptor "Activar" a la derecha. Los ajustes desactivados se ocultan. Abrir la configuración no guarda ni activa una conexión incompleta; guardar la activa, mientras que desactivar una conexión existente se guarda inmediatamente.

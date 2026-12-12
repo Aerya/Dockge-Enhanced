@@ -7,7 +7,7 @@ RUN apk add --no-cache --upgrade ca-certificates ca-certificates-bundle \
 
 ARG RESTIC_VERSION=0.20.0
 ARG GRPC_VERSION=1.83.2
-ARG COMPRESS_VERSION=1.18.7
+ARG COMPRESS_VERSION=1.20.3
 WORKDIR /src
 RUN wget -qO- "https://github.com/restic/restic/archive/refs/tags/v${RESTIC_VERSION}.tar.gz" \
     | tar -xz --strip-components=1 \

@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**更新 Restic 压缩依赖** — 镜像构建使用与 Restic 0.20.0 一致的 `klauspost/compress` 1.20.3，不再降级至 1.18.7。这修复了 Trivy 报告的 CVE-2026-116591，且不会禁用安全检查。
+
 **父仓库中的安全 Git 操作** — 位于父 Git 仓库中的堆栈（包括嵌套目录）可以提交安全文件，同时继续排除已忽略的 `.env` 文件。暂存以及已暂存和未暂存的差异共用递归、不区分大小写的排除规则，覆盖环境文件、`secret/`、`secrets/` 和私钥/证书文件。现有 `.gitignore` 文件保持不变；不会强制添加敏感文件。
 
 **Portabase 界面与 Zerobyte 一致** — Portabase 采用与 Zerobyte 一致的数据库图标、标题、间距和右侧"启用"开关。禁用时隐藏设置。打开配置不会保存或启用尚未完成的连接；保存后启用，关闭现有连接则立即保存禁用状态。

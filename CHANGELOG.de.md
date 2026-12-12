@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-12 — Restic-Kompressionsabhängigkeit aktualisiert** — Der Image-Build verwendet wie Restic 0.20.0 `klauspost/compress` 1.20.3, statt auf 1.18.7 zurückzustufen. Dies behebt den Trivy-Befund CVE-2026-116591, ohne die Sicherheitsprüfung zu deaktivieren.
+
 **2026-12-12 — Sichere Git-Operationen in übergeordneten Repositorys** — Stacks in einem übergeordneten Git-Repository, auch in verschachtelten Verzeichnissen, können sichere Dateien committen, während ignorierte `.env`-Dateien ausgeschlossen bleiben. Staging sowie Diffs mit und ohne Staging verwenden gemeinsame rekursive Ausschlüsse ohne Beachtung der Groß-/Kleinschreibung für Umgebungsdateien, `secret/`, `secrets/` und private Schlüssel-/Zertifikatsdateien. Bestehende `.gitignore`-Dateien bleiben unverändert; sensible Dateien werden niemals zwangsweise hinzugefügt.
 
 **2026-12-10 — Portabase-Darstellung wie bei Zerobyte** — Portabase übernimmt die Darstellung von Zerobyte: Datenbanksymbol, Überschrift, Abstände und Schalter "Aktivieren" rechts. Deaktivierte Einstellungen bleiben verborgen. Das Öffnen speichert oder aktiviert keine unvollständige Verbindung; Speichern aktiviert sie, während das Deaktivieren einer bestehenden Verbindung sofort gespeichert wird.
