@@ -11,7 +11,7 @@ const MAX_GIT_OUTPUT = 256 * 1024;
 // Keep the positive pathspec stack-local and match the sensitive-path guard.
 const SAFE_GIT_PATHS = [
     ".",
-    ...[ ".env", ".env.*", "secret/**", "secrets/**", "*.pem", "*.key", "*.p12", "*.pfx" ]
+    ...[ ".env", ".env.*", "secret", "secrets", "secret/**", "secrets/**", "*.pem", "*.key", "*.p12", "*.pfx" ]
         .map(pattern => `:(exclude,glob,icase)**/${pattern}`),
 ];
 const DEFAULT_GITIGNORE = [
@@ -160,10 +160,38 @@ export class StackGitService {
     }
 
     async commit(stackName: string, messageInput: unknown) {
+        const stack = await Stack.getStack(this.server, stackName);
+        return withStackMutation(stack.operationProject,
+            () => this.commitUnlocked(stackName, messageInput), "git-commit");
+    }
+
+    private async commitUnlocked(stackName: string, messageInput: unknown) {
         const cwd = await this.repositoryPath(stackName);
         const message = String(messageInput ?? "").trim();
         if (!message || message.length > 500 || /[\u0000\r\n]/.test(message)) {
             throw new ValidationError("Commit message is required, must be one line, and must not exceed 500 characters");
+        }
+        // Partial commits cannot complete an in-progress repository operation.
+        // Git resolves the per-worktree metadata directory, including linked worktrees.
+        // Never resolve a returned path against the user-selected stack directory.
+        const metadata = await this.run(cwd, [ "rev-parse", "--absolute-git-dir" ]);
+        const gitDirectory = metadata.stdout.trim();
+        if (!path.isAbsolute(gitDirectory) || /[\r\n\u0000]/.test(gitDirectory)) {
+            throw new ValidationError("Git returned an invalid metadata directory");
+        }
+        for (const marker of [ "MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-merge", "rebase-apply", "sequencer" ]) {
+            let exists = false;
+            try {
+                await fs.access(path.join(gitDirectory, marker));
+                exists = true;
+            } catch (error) {
+                if ((error as NodeJS.ErrnoException).code !== "ENOENT") {
+                    throw error;
+                }
+            }
+            if (exists) {
+                throw new ValidationError("A Git merge, cherry-pick, revert or rebase is in progress; inspect the index and finish or abort it with Git before committing this stack");
+            }
         }
         const status = await this.run(cwd, [ "status", "--porcelain=v1", "--untracked-files=all" ]);
         const sensitive = status.stdout.split(/\r?\n/)
