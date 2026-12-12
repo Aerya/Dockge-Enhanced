@@ -177,14 +177,14 @@ export class StackGitService {
             "add", "-A", "--",
             ...SAFE_GIT_PATHS,
         ]);
-        const staged = await this.run(cwd, [ "diff", "--cached", "--name-only" ]);
+        const staged = await this.run(cwd, [ "diff", "--cached", "--name-only", "--", ...SAFE_GIT_PATHS ]);
         if (!staged.stdout.trim()) {
             throw new ValidationError("No safe Git change to commit");
         }
         await this.run(cwd, [
             "-c", "user.name=Dockge Enhanced",
             "-c", "user.email=dockge-enhanced@localhost",
-            "commit", "-m", message,
+            "commit", "--only", "-m", message, "--", ...SAFE_GIT_PATHS,
         ]);
         return await this.status(stackName);
     }

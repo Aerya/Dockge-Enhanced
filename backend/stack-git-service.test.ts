@@ -41,12 +41,18 @@ for (const location of [ ".", "fixture", "group/nested/fixture" ]) {
             await fs.unlink(path.join(cwd, "removed.yaml"));
             if (location !== ".") {
                 await fs.writeFile(path.join(root, "sibling.yaml"), "unrelated\n");
+                await git(root, "add", "sibling.yaml");
             }
             await service.commit("fixture", "Safe change");
             const committed = (await git(root, "show", "--format=", "--name-only", "HEAD")).stdout;
             assert.match(committed, /compose.yaml/);
             assert.match(committed, /removed.yaml/);
             assert.doesNotMatch(committed, /sibling|\.env|secrets|tls/i);
+            if (location !== ".") {
+                assert.equal((await git(root, "diff", "--cached", "--name-only")).stdout.trim(), "sibling.yaml");
+                await assert.rejects(service.commit("fixture", "No stack change"), /No safe Git change/);
+                await git(root, "reset", "--", "sibling.yaml");
+            }
             assert.equal(await fs.readFile(path.join(cwd, ".gitignore"), "utf8"), ignore);
             assert.equal((await git(root, "ls-files")).stdout.includes(".env"), false);
             // Simulate legacy tracked secrets: both staged and unstaged diffs must hide them.
