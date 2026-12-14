@@ -1089,6 +1089,7 @@ export class SelfUpdateManager {
             allowedRepository: repository,
             recoveryFile: `${id}.json`,
             synologyCompatibility: this.settings.synologyCompatibility,
+            startupTimeoutMinutes: this.settings.startupTimeoutMinutes,
             compose,
         };
     }
@@ -1175,7 +1176,9 @@ export class SelfUpdateManager {
             return;
         }
 
-        this.terminalStatusWatchDeadline = Date.now() + 15 * 60_000;
+        const startupMinutes = this.settings.startupTimeoutMinutes ?? (this.settings.synologyCompatibility ? 15 : 3);
+        const watchMinutes = Math.max(15, startupMinutes + 1);
+        this.terminalStatusWatchDeadline = Date.now() + watchMinutes * 60_000;
         log.info(
             "self-update",
             `Autonomous terminal-state monitoring started — state=${this.operation.state} id=${this.operation.id || "unavailable"}`,
@@ -1197,7 +1200,7 @@ export class SelfUpdateManager {
                 if (Date.now() >= this.terminalStatusWatchDeadline) {
                     log.warn(
                         "self-update",
-                        `Autonomous monitoring stopped after 15 minutes — state=${this.operation.state} id=${this.operation.id || "unavailable"}`,
+                        `Autonomous monitoring stopped after ${watchMinutes} minutes — state=${this.operation.state} id=${this.operation.id || "unavailable"}`,
                     );
                     this.stopTerminalStatusWatch();
                 }

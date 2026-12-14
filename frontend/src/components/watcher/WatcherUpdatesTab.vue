@@ -37,6 +37,13 @@
             <p v-if="settingsError" class="alert alert-danger mt-2" role="alert">{{ settingsError }}</p>
 
             <template v-if="settings.mode === 'sidecar'">
+                <label class="form-label mt-3" for="self-startup-timeout">{{ $t("updates.self.startupTimeout") }}</label>
+                <select id="self-startup-timeout" v-model="settings.startupTimeoutMinutes" class="form-select" :disabled="operationExecuting" aria-describedby="self-startup-help" @change="save">
+                    <option :value="null">{{ $t("updates.self.startupAuto", { minutes: settings.synologyCompatibility ? 15 : 3 }) }}</option>
+                    <option v-for="minutes in 30" :key="minutes" :value="minutes">{{ minutes }} min</option>
+                </select>
+                <p id="self-startup-help" class="form-text">{{ $t("updates.self.startupHelp") }}</p>
+
                 <label class="form-label mt-3">{{ $t("updates.self.when") }}</label>
                 <div class="d-flex flex-wrap gap-3">
                     <label class="form-check-label"><input v-model="settings.schedule.type" class="form-check-input me-1" type="radio" value="immediate" @change="save">{{ $t("updates.self.immediate") }}</label>
@@ -231,6 +238,7 @@ interface HostStats {
 const { t } = useI18n();
 const settings = ref({ mode: "manual",
     synologyCompatibility: false,
+    startupTimeoutMinutes: null as number | null,
     backupProvider: "restic",
     zerobyteJobId: "",
     zerobyteDataPath: "",

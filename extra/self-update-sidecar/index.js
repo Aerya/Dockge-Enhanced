@@ -139,7 +139,7 @@ function applicationReady(name, inspected, deps = {}) {
 function waitReady(name, options = {}) {
     const now = options.now || Date.now;
     const sleep = options.sleep || (ms => execFileSync("sleep", [ String(ms / 1000) ]));
-    const deadline = now() + (options.timeoutMs ?? 180_000);
+    const deadline = now() + (options.timeoutMs ?? (options.startupTimeoutMinutes ?? (options.synologyCompatibility ? 15 : 3)) * 60_000);
     const stableMs = options.stableMs ?? 15_000;
     const pollMs = options.pollMs ?? 2_000;
     let readySince = null;
@@ -268,7 +268,9 @@ async function run(deps = {}) {
     try {
         ({ plan, claimed } = readAndClaimPlan(deps.planPath));
         if (plan.synologyCompatibility !== undefined && typeof plan.synologyCompatibility !== "boolean") throw new Error("Invalid Synology compatibility setting");
-        deps = { ...deps, synologyCompatibility: plan.synologyCompatibility === true };
+        const minutes = plan.startupTimeoutMinutes;
+        if (minutes != null && (!Number.isInteger(minutes) || minutes < 1 || minutes > 30)) throw new Error("Invalid startup timeout");
+        deps = { ...deps, synologyCompatibility: plan.synologyCompatibility === true, startupTimeoutMinutes: minutes };
         waitForStart(plan, deps.startTimeoutMs);
         const inspected = inspect(plan.targetContainerId, deps);
         if (inspected.Id !== plan.targetContainerId || String(inspected.Name || "").replace(/^\//, "") !== plan.targetContainerName || inspected.Config?.Image !== plan.previousImage) throw new Error("Self-update plan does not match the current Dockge-Enhanced container");

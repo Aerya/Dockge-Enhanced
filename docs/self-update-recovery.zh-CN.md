@@ -57,6 +57,8 @@ docker compose -p PROJECT -f BASE_COMPOSE -f recovery-image.yaml up -d --no-deps
 
 ## Synology 兼容模式
 
+**启动超时时间** — 在 Synology 兼容模式下，辅助容器最多等待 15 分钟，其他模式下为 3 分钟。手动设置的 1 至 30 分钟在切换模式后仍然优先。 更新后，Dockge-Enhanced 需要在此时间内启动并保持就绪 15 秒。回滚时也使用相同的时限。
+
 在后续更新和恢复中，为 Dockge-Enhanced 及其更新容器使用 json-file 日志轮转（3 个文件，每个 10 MB）。独立于监控的低功耗模式。不会修改 Docker 守护进程或其他堆栈。
 
 当前日志驱动不会立即改变：必须重建容器。首次停止仍使用旧驱动；若 Docker 已阻塞，可能需要手动恢复。关闭此选项不会改变当前容器；下次更新将使用原始 Compose 的日志配置。日志仍可在 Dockge 中查看；Container Manager 中的显示可能不同。

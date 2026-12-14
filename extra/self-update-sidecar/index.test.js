@@ -432,3 +432,14 @@ test("readiness inspection never exceeds its remaining deadline", () => {
         throw new Error("daemon blocked");
     } }), false);
 });
+
+test("readiness uses the mode default or an explicit startup timeout", () => {
+    for (const [synologyCompatibility, startupTimeoutMinutes, expected] of [
+        [false, null, 3], [true, undefined, 15], [true, 1, 1], [false, 30, 30]
+    ]) {
+        const time = clock();
+        const docker = () => JSON.stringify([{ State: { Status: "created" } }]);
+        assert.equal(sidecar.waitReady("dockge", { ...time, docker, synologyCompatibility, startupTimeoutMinutes }), false);
+        assert.equal(time.now(), expected * 60_000);
+    }
+});

@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Tiempo máximo de arranque** — El sidecar espera hasta 15 minutos en modo de compatibilidad Synology y 3 minutos en los demás casos. Un valor fijo de 1 a 30 minutos prevalece aunque cambie el modo. Tiempo para que Dockge-Enhanced arranque y permanezca listo durante 15 segundos tras la actualización. El mismo límite se aplica a la reversión.
+
 **Actualizaciones automáticas mediante flujos de trabajo de la stack** — ¡Gracias a [@sjg2203](https://github.com/sjg2203) por la [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! Con `automatic: true` en `x-dockge-update`, ImageWatcher ejecuta el flujo de la stack en las actualizaciones inmediatas y programadas. Agrupa las imágenes que deben actualizarse en una sola ejecución y conserva las versiones en uso de las demás.
 
 **Retención y acceso a Restic** — El repositorio principal ofrece una vista previa de la limpieza puntual. Selecciona solo contenedores anteriores de esta instalación. La política guardada usa periodos UTC para las copias programadas y conserva por separado las dos últimas de actualización. La confirmación elimina las manuales y las creadas al guardar. Las no clasificadas se conservan. Prueba la restauración antes de confirmar. La comprobación lee la configuración y reintenta una vez tras un tiempo de espera de 60 segundos. Se mantienen los bloqueos activos.
@@ -729,7 +731,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Actualizaciones e ImageWatcher
 
-- Modo de compatibilidad Synology : json-file (3 × 10 MB). [Modo de compatibilidad Synology](docs/self-update-recovery.es.md)
+- Modo de compatibilidad Synology : json-file (3 × 10 MB). Tiempo máximo de arranque (1–30 min). [Modo de compatibilidad Synology](docs/self-update-recovery.es.md)
 - Cola de actualizaciones manuales por instancia, con mensajes en el terminal, rechazo de duplicados y protecciones conservadas.
 - Flujos opcionales de stack: hooks, servicios ordenados, disponibilidad y diarios de recuperación; automatización explícita que respeta políticas y horarios de imágenes. [→](docs/update-workflows.es.md).
 
