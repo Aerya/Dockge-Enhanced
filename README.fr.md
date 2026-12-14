@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Mises à jour automatiques via les workflows de stack** — Merci à [@sjg2203](https://github.com/sjg2203) pour la [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772) ! Avec `automatic: true` dans `x-dockge-update`, ImageWatcher exécute le workflow de la stack pour les mises à jour immédiates et planifiées. Il regroupe les images à mettre à jour en une seule exécution et conserve les versions en cours des autres images.
+
 **Rétention et contrôle d’accès Restic** — Le dépôt principal propose une simulation de nettoyage ponctuel. Sélectionnez uniquement les anciens conteneurs de cette installation. La politique enregistrée utilise les périodes calendaires UTC pour les snapshots planifiés et préserve séparément les deux dernières sauvegardes avant mise à jour. La confirmation supprime les sauvegardes manuelles et à l’enregistrement. Les entrées non classées sont conservées. Testez une restauration avant de confirmer. Le contrôle lit la configuration du dépôt et réessaie une fois après un délai de 60 secondes. Les verrous actifs sont préservés.
 
 **Pagination des snapshots Restic** — Le navigateur affiche 10 snapshots par page par défaut, au choix 20 ou 50. Les filtres portent sur toute la liste et les liens directs ouvrent la bonne page.
