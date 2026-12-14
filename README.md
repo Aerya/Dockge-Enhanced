@@ -64,6 +64,10 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Restic retention and access checks** — The primary repository has a one-time cleanup preview. Select only old container IDs belonging to this installation. The saved schedule policy uses UTC calendar periods and keeps the two latest update backups separately. Manual and on-save snapshots are removed on confirmation. Unclassified entries are preserved. Verify a restore before confirming. The access check reads the repository configuration and retries a timeout once after 60 seconds. Active locks stay in place.
+
+**Restic snapshot pagination** — The snapshot browser shows 10 entries per page by default, with options for 20 or 50. Filters apply to the entire list and direct links open the right page.
+
 **Restic compression dependency updated** — The image build uses `klauspost/compress` 1.20.3, matching Restic 0.20.0, instead of downgrading it to 1.18.7. This fixes the Trivy finding CVE-2026-116591 without disabling the security check.
 
 **Safe Git operations in parent repositories** — Stacks inside a parent Git repository, including nested directories, can commit safe files while ignored `.env` files remain excluded. Staging and staged/unstaged diffs share recursive, case-insensitive exclusions for environment files, `secret/`, `secrets/` and files ending in `.pem`, `.key`, `.p12` or `.pfx`. Other sensitive files (for example `id_rsa`) must be excluded explicitly in `.gitignore`. Ignore rules do not protect files already tracked by Git: remove such sensitive files from tracking in a separate commit before using this workflow, preserving local copies as needed. This does not erase earlier history; rotate exposed credentials. Commit and Dockge saves use the same stack lock. An ongoing Git merge, cherry-pick, revert or rebase is refused before staging; inspect the full index and finish or abort that operation with Git. Environment templates such as `.env.example` are also excluded from automatic staging and diffs. Commits are limited to the selected stack and preserve staged changes outside it. Existing `.gitignore` files are preserved; sensitive files are never force-added.
@@ -709,7 +713,8 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Initialization of missing repositories only, with blocking access, network and password errors
 - Ordinary retention and a dedicated self-update retention
 - Safe repository reset for Local, SFTP, S3 and REST destinations, keeping the previous repository for recovery
-- Snapshot browser with previews and diffs, selective restore and per-stack restore
+- Snapshot browser with previews and diffs, selective restore and per-stack restore (10 / 20 / 50)
+- Preview cleanup by host and distinguish update backups
 - Restore tests after scheduled backups, `restic check`, backup history and overdue alerts
 - Optional Zerobyte connection or dedicated managed Compose installation, alongside native Restic or for scheduled backups with separate repositories
 - Guided Zerobyte source, repository and job creation; new jobs stay disabled until reviewed, and existing jobs can be migrated after confirmation

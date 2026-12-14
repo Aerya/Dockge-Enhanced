@@ -14,6 +14,7 @@ import * as readline from "readline";
 import * as fs from "fs/promises";
 import * as fsSync from "fs";
 import * as path from "path";
+import { planSnapshotCleanup } from "./restic-retention";
 import { randomBytes, createHash } from "node:crypto";
 import { resticRepositoryExcludes, assertLocalRepositoryLocation, resolveHostRepositoryPath, checkRepositorySourceOverlap, canonicalRepositoryPaths, RepositoryOverlapWarning } from "./backup-repository-safety";
 import { resolveCurrentContainer } from "../current-container";
@@ -407,6 +408,7 @@ export function buildRetentionArgs(retention: RetentionPolicy, host: string): st
         "--keep-weekly", String(sanitizeRetention(retention.keepWeekly)),
         "--keep-monthly", String(sanitizeRetention(retention.keepMonthly)),
         "--tag", "dockge-enhanced",
+        "--keep-tag", "self-update",
         "--prune",
     ];
 }
@@ -1332,7 +1334,24 @@ export class BackupManager {
             }
         }
         try {
-            await this.resticFor(dest, [ "snapshots", "--quiet" ], {}, [], 20_000);
+            // Decrypt the repository configuration without listing every snapshot.
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    await this.resticFor(dest, [ "cat", "config" ], {}, [], 60_000);
+                    break;
+                } catch (error) {
+                    const failure = error as { killed?: boolean;
+                        code?: string };
+                    if (!failure.killed && failure.code !== "ETIMEDOUT") {
+                        throw error;
+                    }
+                    if (attempt === 1) {
+                        return { label: dest.label,
+                            state: "error",
+                            detail: "Délai dépassé après deux tentatives Restic de 60 s" };
+                    }
+                }
+            }
             return { label: dest.label,
                 state: "ready" };
         } catch (e: unknown) {
@@ -1340,9 +1359,12 @@ export class BackupManager {
                 return { label: dest.label,
                     state: "missing" };
             }
+            const code = (e as { code?: number }).code;
+            const detail = code === 12 ? "Mot de passe Restic incorrect" :
+                code === 11 ? "Dépôt Restic verrouillé" : "Dépôt Restic inaccessible";
             return { label: dest.label,
                 state: "error",
-                detail: "Dépôt inaccessible ou mot de passe incorrect" };
+                detail };
         }
     }
 
@@ -1804,7 +1826,7 @@ export class BackupManager {
 
             try {
                 try {
-                    await this.resticFor(dest, [ "unlock", "--remove-all" ]);
+                    await this.resticFor(dest, [ "unlock" ]);
                 } catch { /* ignore stale lock cleanup */ }
 
                 const raw = await this.resticFor(dest, [ "snapshots", "--tag", instanceTag ]);
@@ -2034,7 +2056,7 @@ export class BackupManager {
 
                     // Libère un éventuel verrou obsolète avant toute opération restic
                     try {
-                        await this.resticFor(dest, [ "unlock", "--remove-all" ]);
+                        await this.resticFor(dest, [ "unlock" ]);
                     } catch { /* ignore */ }
 
                     await this.initRepoFor(dest);
@@ -2553,7 +2575,7 @@ export class BackupManager {
     private async runForgetFor(dest: BackupDestination): Promise<void> {
         // Libère un éventuel verrou laissé par le backup (ex: crash, timeout)
         try {
-            await this.resticFor(dest, [ "unlock", "--remove-all" ]);
+            await this.resticFor(dest, [ "unlock" ]);
         } catch { /* ignore */ }
 
         await this.resticFor(dest, buildRetentionArgs(this.settings.retention, await this.getResticHostId()));
@@ -2569,6 +2591,52 @@ export class BackupManager {
     }
 
     // ── Snapshots ─────────────────────────────────────────────────
+
+    private cleanupPreview?: { token: string;
+        fingerprint: string;
+        expires: number };
+
+    async cleanupSnapshots(legacy: unknown, confirmation?: unknown) {
+        if (this.repositoryResetting || this.isRestoreRunActive() || isZerobyteApplicationBackupActive() ||
+            !this.backupRunLock.acquire(true)) {
+            throw new Error("Backup operation in progress");
+        }
+        this.repositoryResetting = true;
+        try {
+            const dest = this.primaryDest();
+            const current = await this.getResticHostId();
+            const repo = JSON.parse(await this.resticFor(dest, [ "cat", "config" ]));
+            if (!/^[a-f0-9]{64}$/.test(repo.id)) {
+                throw new Error("Invalid repository identity");
+            }
+            const snapshots: ResticSnapshot[] = JSON.parse(await this.resticFor(dest, [ "snapshots", "--tag", "dockge-enhanced" ]));
+            const ids = planSnapshotCleanup(snapshots, current, legacy, this.settings.retention);
+            const fingerprint = createHash("sha256").update(JSON.stringify([
+                repo.id, current, legacy, ids, snapshots.map(s => s.id).sort(), this.settings.retention,
+            ])).digest("hex");
+            if (confirmation === undefined) {
+                const token = randomBytes(32).toString("hex");
+                this.cleanupPreview = { token,
+                    fingerprint,
+                    expires: Date.now() + 300_000 };
+                return { ids,
+                    token };
+            }
+            const preview = this.cleanupPreview;
+            this.cleanupPreview = undefined;
+            if (!preview || preview.expires <= Date.now() || preview.token !== confirmation ||
+                preview.fingerprint !== fingerprint || !ids.length) {
+                throw new Error("Fresh cleanup preview required");
+            }
+            await this.resticFor(dest, [ "unlock" ]);
+            // Only confirmed full IDs. Repacking is deferred to routine maintenance.
+            await this.resticFor(dest, [ "forget", ...ids ]);
+            return { ids };
+        } finally {
+            this.repositoryResetting = false;
+            this.backupRunLock.release();
+        }
+    }
 
     async listSnapshots(): Promise<ResticSnapshot[]> {
         try {
@@ -2633,7 +2701,7 @@ export class BackupManager {
         }
         const dest = this.primaryDest();
         try {
-            await this.resticFor(dest, [ "unlock", "--remove-all" ]);
+            await this.resticFor(dest, [ "unlock" ]);
         } catch { /* ignore */ }
         await this.resticFor(dest, [ "forget", assertSafeResticId(id), "--prune" ]);
     }
@@ -3316,7 +3384,7 @@ export class BackupManager {
     private async resticCheck(dest: BackupDestination): Promise<string> {
         // Libère un éventuel verrou obsolète avant le check (comme pour backup/forget)
         try {
-            await this.resticFor(dest, [ "unlock", "--remove-all" ]);
+            await this.resticFor(dest, [ "unlock" ]);
         } catch { /* ignore */ }
 
         const repoEnv = buildResticEnv(dest);

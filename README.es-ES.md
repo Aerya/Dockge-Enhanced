@@ -64,6 +64,10 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Retención y acceso a Restic** — El repositorio principal ofrece una vista previa de la limpieza puntual. Selecciona solo contenedores anteriores de esta instalación. La política guardada usa periodos UTC para las copias programadas y conserva por separado las dos últimas de actualización. La confirmación elimina las manuales y las creadas al guardar. Las no clasificadas se conservan. Prueba la restauración antes de confirmar. La comprobación lee la configuración y reintenta una vez tras un tiempo de espera de 60 segundos. Se mantienen los bloqueos activos.
+
+**Paginación de snapshots Restic** — El explorador muestra 10 entradas por página de forma predeterminada, con opciones de 20 o 50. Los filtros se aplican a toda la lista y los enlaces directos abren la página correcta.
+
 **Dependencia de compresión de Restic actualizada** — La construcción de imágenes utiliza `klauspost/compress` 1.20.3, como Restic 0.20.0, en lugar de degradarla a 1.18.7. Esto corrige la alerta Trivy CVE-2026-116591 sin desactivar el control de seguridad.
 
 **Operaciones Git seguras en repositorios superiores** — Las stacks dentro de un repositorio Git superior, incluidos directorios anidados, pueden confirmar archivos seguros manteniendo excluidos los archivos `.env` ignorados. La preparación y las diferencias preparadas/no preparadas comparten exclusiones recursivas sin distinguir mayúsculas para archivos de entorno, `secret/`, `secrets/` y archivos terminados en `.pem`, `.key`, `.p12` o `.pfx`. Otros archivos sensibles (por ejemplo `id_rsa`) deben excluirse explícitamente en `.gitignore`. Las reglas no protegen archivos ya seguidos por Git: retirarlos del seguimiento en un commit separado antes de usar esta herramienta, conservando las copias locales necesarias. Esto no borra el historial; renovar las credenciales expuestas. El commit comparte el bloqueo de la stack con el guardado de Dockge. Se rechazan merge, cherry-pick, revert o rebase en curso antes de preparar archivos; revisar todo el índice y terminar o cancelar la operación con Git. Las plantillas de entorno como `.env.example` también se excluyen de la preparación automática y de las diferencias. Los commits se limitan a la stack seleccionada y conservan los cambios preparados fuera de ella. Se conservan los archivos `.gitignore` existentes; nunca se fuerza la inclusión de archivos sensibles.
@@ -712,7 +716,8 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Inicialización solo de los repositorios ausentes, con bloqueo ante errores de acceso, red o contraseña
 - Retención ordinaria y retención dedicada a las copias de autoactualización
 - Reinicio seguro de repositorios Local, SFTP, S3 y REST, conservando el repositorio anterior para la recuperación
-- Explorador de snapshots con vistas previas y diferencias, restauración selectiva y restauración por stack
+- Explorador de snapshots con vistas previas y diferencias, restauración selectiva y restauración por stack (10 / 20 / 50)
+- Vista previa por host y filtro de copias de actualización
 - Pruebas de restauración tras las copias programadas, `restic check`, historial y alertas de copias atrasadas
 - Zerobyte opcional: conexión a una instancia existente o instalación Compose gestionada dedicada, junto a Restic o para las copias programadas, con repositorios separados
 - Creación guiada de orígenes, repositorios y trabajos de Zerobyte; los trabajos nuevos permanecen desactivados hasta su revisión, y los existentes pueden migrarse tras confirmación

@@ -14,6 +14,31 @@
                 {{ $t('watcher.backup.snapshots.loadingSizes') }}
             </small>
         </div>
+        <details v-if="snapshots.length" class="mb-3">
+            <summary>{{ $t("watcher.backup.cleanup.heading") }}</summary>
+            <p class="form-text">{{ $t("watcher.backup.cleanup.hint") }}</p>
+            <div v-if="legacyHosts.length" class="d-flex flex-wrap gap-2 overflow-auto mb-2" style="max-height: 9rem">
+                <label v-for="host in legacyHosts" :key="host" class="d-flex gap-1 align-items-center">
+                    <input v-model="selectedHosts" type="checkbox" :value="host" :disabled="busy" />
+                    <code>{{ host }}</code>
+                </label>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" :disabled="busy" @click="cleanup(false)">
+                {{ $t("watcher.backup.cleanup.preview") }}
+            </button>
+            <div v-if="plan" class="mt-2">
+                <strong>{{ $t("watcher.backup.cleanup.count") }} {{ plan.ids.length }}</strong>
+                <div class="overflow-auto mb-2" style="max-height: 12rem">
+                    <div v-for="item in expired" :key="item.id" class="small">
+                        <code>{{ item.short_id }}</code> · {{ item.hostname }} · {{ fmtDate(item.time) }} · {{ item.tags?.join(", ") }}
+                    </div>
+                </div>
+                <button v-if="plan.ids.length && expired.length === plan.ids.length" type="button"
+                        class="btn btn-sm btn-danger" :disabled="busy" @click="cleanup(true)">
+                    {{ $t("watcher.backup.cleanup.apply") }}
+                </button>
+            </div>
+        </details>
         <div class="backup-filter-bar mb-3">
             <button v-for="f in snapshotFilters"
                 :key="f"
@@ -22,6 +47,24 @@
                 :class="{ active: snapshotFilter === f }"
                 @click="snapshotFilter = f">
                 {{ $t(`watcher.backup.filter.${f}`) }}
+            </button>
+        </div>
+        <div v-if="filteredSnapshots.length" class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <label class="d-flex gap-2 align-items-center mb-0">
+                {{ $t("watcher.backup.snapshots.perPage") }}
+                <select v-model.number="pageSize" class="form-select form-select-sm w-auto">
+                    <option v-for="size in [10, 20, 50]" :key="size" :value="size">{{ size }}</option>
+                </select>
+            </label>
+            <span class="small me-auto" aria-live="polite">
+                {{ offset + 1 }}–{{ offset + pageSnapshots.length }} / {{ filteredSnapshots.length }}
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="page === 1" @click="page--">
+                {{ $t("previous") }}
+            </button>
+            <span class="small">{{ page }} / {{ pageCount }}</span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" :disabled="page === pageCount" @click="page++">
+                {{ $t("next") }}
             </button>
         </div>
         <div v-if="snapshots.length === 0" class="text-center form-text fst-italic py-3">
@@ -44,7 +87,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <template v-for="snap in filteredSnapshots" :key="snap.id">
+                    <template v-for="snap in pageSnapshots" :key="snap.id">
                         <!-- Ligne principale du snapshot -->
                         <tr class="snapshot-row" :id="`backup-snapshot-${snap.short_id}`" @click="toggleSnapshotFiles(snap.short_id)"
                             style="cursor:pointer">
@@ -57,7 +100,7 @@
                             <td class="small form-text">{{ fmtDate(snap.time) }}</td>
                             <td>
                                 <span class="badge me-1" :class="backupTriggerClass(backupTrigger(snap))">
-                                    {{ backupTriggerLabel(t, backupTrigger(snap)) }}
+                                    {{ snap.tags?.includes("self-update") ? $t("watcher.backup.filter.self-update") : snapshotLabel(snap) }}
                                 </span>
                                 <span v-for="tag in (snap.tags ?? [])" :key="tag"
                                     class="badge bg-secondary me-1 small">{{ tag }}</span>
@@ -357,12 +400,12 @@ function showToast(msg: string, ok = true) {
 }
 
 type BackupViewFilter = "scheduled" | "on-save" | "manual" | "all" | "errors";
-type SnapshotFilter = Exclude<BackupViewFilter, "errors">;
+type SnapshotFilter = Exclude<BackupViewFilter, "errors"> | "self-update" | "legacy";
 
 const snapshots = ref<Snapshot[]>([]);
 const snapshotStats = ref<SnapshotStats | null>(null);
 const loadingSnapshotStats = ref(false);
-const snapshotFilters: SnapshotFilter[] = ["all", "scheduled", "on-save", "manual"];
+const snapshotFilters: SnapshotFilter[] = ["all", "scheduled", "on-save", "manual", "self-update", "legacy"];
 const snapshotFilter = ref<SnapshotFilter>("all");
 const loadingSnaps = ref(false);
 const expandedSnapshot  = ref<string | null>(null);
@@ -523,9 +566,67 @@ async function openPreview(snapId: string, f: SnapshotFile) {
 
 // ─── Computed ─────────────────────────────────────────────────────
 
+function snapshotLabel(item: Snapshot) {
+    return item.tags?.some(tag => ["manual", "scheduled", "on-save"].includes(tag))
+        ? backupTriggerLabel(t, backupTrigger(item)) : t("watcher.backup.filter.legacy");
+}
+
 function matchesSnapshotFilter(item: Snapshot): boolean {
     if (snapshotFilter.value === "all") return true;
+    if (item.tags?.includes("self-update")) {
+        return snapshotFilter.value === "self-update";
+    }
+    if (!item.tags?.some(tag => ["manual", "scheduled", "on-save"].includes(tag))) {
+        return snapshotFilter.value === "legacy";
+    }
     return backupTrigger(item) === snapshotFilter.value;
+}
+
+const legacyHosts = computed(() => [...new Set(snapshots.value.map(s => s.hostname ?? "")
+    .filter(host => /^[a-f0-9]{12}$/.test(host)))].sort());
+const selectedHosts = ref<string[]>([]);
+const busy = ref(false);
+const plan = ref<{ ids: string[];
+    token: string } | null>(null);
+const expired = computed(() => {
+    const ids = new Set(plan.value?.ids);
+    return snapshots.value.filter(s => ids.has(s.id));
+});
+watch([selectedHosts, snapshots], () => {
+    plan.value = null;
+});
+
+async function cleanup(apply: boolean) {
+    if (busy.value || (apply && (!plan.value || !confirm(t("watcher.backup.cleanup.confirm", [plan.value.ids.length]))))) {
+        return;
+    }
+    busy.value = true;
+    const token = apply ? plan.value?.token : undefined;
+    plan.value = null;
+    try {
+        const requestPlan = () => api("POST", "/backup/retention/cleanup", { hosts: selectedHosts.value,
+            token });
+        const missing = (ids: string[]) => {
+            const known = new Set(snapshots.value.map(snapshot => snapshot.id));
+            return ids.some(id => !known.has(id));
+        };
+        let res = await requestPlan();
+        if (!apply && res.ok && missing(res.data.ids)) {
+            await loadSnapshots();
+            res = await requestPlan();
+        }
+        if (!res.ok || (!apply && missing(res.data.ids))) {
+            showToast(t("watcher.backup.cleanup.failed"), false);
+        } else if (apply) {
+            await loadSnapshots();
+        } else {
+            plan.value = res.data;
+        }
+    } catch {
+        showToast(t("watcher.backup.cleanup.failed"), false);
+    } finally {
+        busy.value = false;
+    }
 }
 
 const filteredSnapshots = computed(() => snapshots.value.filter(matchesSnapshotFilter));
@@ -535,7 +636,18 @@ const snapshotRepositorySizeLabel = computed(() => {
     return typeof size === "number" ? formatBytes(size) : "";
 });
 
-const visibleSnapshotsForStats = computed(() => filteredSnapshots.value.slice(0, 10));
+const pageSize = ref(10);
+const page = ref(1);
+const pageCount = computed(() => Math.max(1, Math.ceil(filteredSnapshots.value.length / pageSize.value)));
+const offset = computed(() => (page.value - 1) * pageSize.value);
+const pageSnapshots = computed(() => filteredSnapshots.value.slice(offset.value, offset.value + pageSize.value));
+
+watch([snapshotFilter, pageSize], () => {
+    page.value = 1;
+});
+watch(pageCount, count => {
+    page.value = Math.min(page.value, count);
+});
 
 function snapshotStat(snap: Snapshot): { size?: number; fileCount?: number } {
     const stat = snapshotStats.value?.snapshots[snap.short_id];
@@ -565,12 +677,11 @@ onMounted(async () => {
         snapshots.value = (res.data as Snapshot[]).sort(
             (a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()
         );
-        void loadSnapshotStats();
-
         const requested = typeof route.query.snapshot === "string" ? route.query.snapshot : "";
         const match = requested ? snapshots.value.find(snap => snap.id.startsWith(requested) || snap.short_id.startsWith(requested)) : undefined;
         if (match) {
             snapshotFilter.value = "all";
+            page.value = Math.floor(snapshots.value.indexOf(match) / pageSize.value) + 1;
             await toggleSnapshotFiles(match.short_id);
             await nextTick();
             document.getElementById(`backup-snapshot-${match.short_id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -578,7 +689,7 @@ onMounted(async () => {
     }
 });
 
-watch(snapshotFilter, () => {
+watch(pageSnapshots, () => {
     void loadSnapshotStats();
 });
 
@@ -592,42 +703,50 @@ async function loadSnapshots() {
             (a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()
         );
         else showToast(`❌ ${res.message}`, false);
-        if (res.ok) void loadSnapshotStats();
     } finally { loadingSnaps.value = false; }
 }
 
+let statsRequest = 0;
 async function loadSnapshotStats() {
+    const request = ++statsRequest;
     if (snapshots.value.length === 0) {
+        loadingSnapshotStats.value = false;
         snapshotStats.value = null;
         return;
     }
-    const ids = visibleSnapshotsForStats.value
+    const ids = pageSnapshots.value
         .filter(snap => typeof snapshotStat(snap).size !== "number")
-        .map(snap => snap.short_id)
-        .slice(0, 10);
-    if (ids.length === 0 && snapshotStats.value?.repositorySize != null) return;
+        .map(snap => snap.short_id);
+    if (ids.length === 0 && snapshotStats.value?.repositorySize != null) {
+        loadingSnapshotStats.value = false;
+        return;
+    }
 
     loadingSnapshotStats.value = true;
     try {
-        const query = ids.length > 0 ? `?ids=${encodeURIComponent(ids.join(","))}` : "";
-        const res = await api("GET", `/backup/snapshots/stats${query}`);
-        if (res.ok) {
-            const next = res.data as SnapshotStats;
-            snapshotStats.value = {
-                ...(snapshotStats.value ?? {}),
-                ...next,
-                snapshots: {
-                    ...(snapshotStats.value?.snapshots ?? {}),
-                    ...(next.snapshots ?? {}),
-                },
-                errors: {
-                    ...(snapshotStats.value?.errors ?? {}),
-                    ...(next.errors ?? {}),
-                },
-            };
-        }
+        // The API accepts at most ten IDs per request.
+        do {
+            const batch = ids.splice(0, 10);
+            const query = batch.length > 0 ? `?ids=${encodeURIComponent(batch.join(","))}` : "";
+            const res = await api("GET", `/backup/snapshots/stats${query}`);
+            if (res.ok) {
+                const next = res.data as SnapshotStats;
+                snapshotStats.value = {
+                    ...(snapshotStats.value ?? {}),
+                    ...next,
+                    snapshots: {
+                        ...(snapshotStats.value?.snapshots ?? {}),
+                        ...(next.snapshots ?? {}),
+                    },
+                    errors: {
+                        ...(snapshotStats.value?.errors ?? {}),
+                        ...(next.errors ?? {}),
+                    },
+                };
+            }
+        } while (ids.length && request === statsRequest);
     } finally {
-        loadingSnapshotStats.value = false;
+        if (request === statsRequest) loadingSnapshotStats.value = false;
     }
 }
 

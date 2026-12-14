@@ -703,6 +703,21 @@ export class WatcherRouter extends Router {
         // BACKUP — Snapshots & historique
         // ════════════════════════════════════════════════════════════════
 
+        router.post("/backup/retention/cleanup", async (req: Request, res: Response) => {
+            try {
+                const { hosts, token } = req.body;
+                const data = await BackupManager.getInstance().cleanupSnapshots(hosts, token);
+                if (token) {
+                    auditWatcherAction(req, "backup.cleanup", "backup", String(data.ids.length)).catch(() => {});
+                }
+                res.json({ ok: true,
+                    data });
+            } catch {
+                res.status(409).json({ ok: false,
+                    message: "Restic cleanup unavailable" });
+            }
+        });
+
         router.get("/backup/snapshots", async (_req: Request, res: Response) => {
             try {
                 const snapshots = await BackupManager.getInstance().listSnapshots();
