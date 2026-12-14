@@ -148,6 +148,12 @@ async function fixture(t: test.TestContext) {
         if (controls.fail === args[0]) {
             throw new Error("secret-command-output");
         }
+        if (args[0] === "pull" && override) {
+            const pinned = JSON.parse(await readFile(override, "utf8"));
+            for (const name of args.slice(1)) {
+                events.push("pull-reference:" + pinned.services[name].image);
+            }
+        }
         if (args[0] === "stop") {
             running.set("cron", false);
         }
@@ -417,4 +423,22 @@ test("late preflight contention leaves no failed journal and permits a later upd
     f.controls.fail = "";
     await f.run();
     assert.equal((await f.state()).state, "completed");
+});
+
+test("automatic pull uses the approved manifest reference and then immutable config IDs", async t => {
+    const f = await fixture(t);
+    const approved = "example/app@sha256:" + "c".repeat(64);
+    await f.run({ pullImages: new Map([[ "app", approved ], [ "cron", approved ]]) });
+    assert.deepEqual(f.events.filter(event => event.startsWith("pull-reference:")), [ "pull-reference:" + approved, "pull-reference:" + approved ]);
+    assert.ok(f.calls.filter(call => call.args[0] === "image").every(call => call.args.at(-1) === approved));
+});
+
+test("an exited worker after pull is deferred without maintenance or an implicit restart", async t => {
+    const f = await fixture(t);
+    await assert.rejects(f.run({ onPulled: async () => {
+        f.running.set("cron", false);
+    } }), UpdateWorkflowDeferredError);
+    assert.ok(!f.events.includes("maintenance-on"));
+    assert.ok(!f.events.some(event => event.startsWith("up:")));
+    await assert.rejects(readFile(f.journal), { code: "ENOENT" });
 });

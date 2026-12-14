@@ -3,6 +3,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { ComposeRun, DockerRun } from "./service-rollout";
+import { tryReserveApplicationData } from "./application-data-operation";
 import { resolveNetworkNamespaceRecreateTargets } from "./compose-network-namespace";
 
 export const UPDATE_WORKFLOW_KEY = "x-dockge-update";
@@ -157,6 +158,9 @@ interface WorkflowOptions {
     journal: string;
     /** Only these services may pull new images; other workflow services retain their running image IDs. */
     pullServices?: readonly string[];
+    /** Approved immutable manifest references for automatic pulls, keyed by service. */
+    pullImages?: ReadonlyMap<string, string>;
+    beforePull?: () => Promise<void>;
     validate?: () => Promise<void>;
     onPulled?: (images: ReadonlyMap<string, string>) => Promise<void>;
     progress?: (phase: string) => Promise<void>;
@@ -164,6 +168,18 @@ interface WorkflowOptions {
 
 /** Caller owns the stack mutation lock and Docker image-update reservation throughout. */
 export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void> {
+    const admission = tryReserveApplicationData("update");
+    if (!admission) {
+        throw new UpdateWorkflowDeferredError();
+    }
+    try {
+        await executeUpdateWorkflow(options);
+    } finally {
+        admission.release();
+    }
+}
+
+async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
     const { compose, docker, model, workflow, journal } = options;
     if (typeof model.name !== "string" || !/^[a-z0-9][a-z0-9_-]*$/.test(model.name)) {
         throw new Error("Update workflow: invalid Compose project");
@@ -247,6 +263,12 @@ export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void>
     if (workflow.services.some(service => selectedImages.has(model.services[service].image) && !selected.includes(service))) {
         throw new Error("Update workflow: services sharing an image must be selected together");
     }
+    if (options.pullImages && (options.pullImages.size !== selected.length || selected.some(service =>
+        !/^[^\s]+@sha256:[a-f0-9]{64}$/.test(options.pullImages!.get(service) ?? "")) ||
+        selected.some(service => selected.some(other => model.services[service].image === model.services[other].image &&
+            options.pullImages!.get(service) !== options.pullImages!.get(other))))) {
+        throw new Error("Update workflow: invalid immutable pull selection");
+    }
     const runningImages = new Map<string, string>();
     const allHooks = [ ...workflow.before, ...Object.values(workflow.readiness), ...workflow.after, ...workflow.failure ];
     // Never wake stopped workers, and require container-side timeout before any hook.
@@ -260,9 +282,16 @@ export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void>
     }
     let beforeStarted = false;
     await options.validate?.();
+    await options.beforePull?.();
+    await options.validate?.();
     await step("pull");
     try {
-        await compose([ "pull", ...selected ], 15 * 60_000);
+        if (options.pullImages) {
+            await writeFile(overridePath, JSON.stringify({ services: Object.fromEntries(selected.map(service =>
+                [ service, { image: options.pullImages!.get(service),
+                    pull_policy: "always" }])) }), { mode: 0o600 });
+        }
+        await compose([ "pull", ...selected ], 15 * 60_000, options.pullImages ? overridePath : undefined);
         const expected = new Map<string, string>();
         const byImage = new Map<string, string>();
         for (const service of workflow.services) {
@@ -272,7 +301,7 @@ export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void>
                 continue;
             }
             if (!byImage.has(image)) {
-                const id = (await docker([ "image", "inspect", "--format", "{{.Id}}", image ], 15_000)).trim();
+                const id = (await docker([ "image", "inspect", "--format", "{{.Id}}", options.pullImages?.get(service) ?? image ], 15_000)).trim();
                 if (!/^sha256:[a-f0-9]{64}$/.test(id)) {
                     throw new Error("Update workflow: cannot resolve target image");
                 }
@@ -294,6 +323,14 @@ export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void>
         await preflight();
         await options.validate?.();
         await assertUnchanged();
+        // A worker that exited during a slow pull must not be silently restarted.
+        try {
+            for (const service of workflow.services) {
+                await container(service);
+            }
+        } catch {
+            throw new UpdateWorkflowDeferredError();
+        }
         await step("before");
         beforeStarted = true;
         for (const h of workflow.before) {

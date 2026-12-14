@@ -1,5 +1,9 @@
 export const RELEASE_NEWS = [
     {
+        id: "2026-12-14-automatic-update-workflows",
+        items: [ "releaseNews.item.automaticUpdateWorkflows" ],
+    },
+    {
         id: "2026-12-10-portabase-panel",
         items: [ "releaseNews.item.portabasePanel" ],
     },

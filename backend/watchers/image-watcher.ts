@@ -1277,7 +1277,9 @@ async function findComposePath(stackDir: string): Promise<string> {
 
 interface AutomaticWorkflowBatch {
     candidates: ImageStatus[];
-    policySignatures?: ReadonlyMap<string, string>;
+    policySignatures?: Map<string, string>;
+    discoverImmediate?: boolean;
+    completedStatuses: ImageStatus[];
     handled: Set<string>;
     completed: Set<string>;
     deferred: Set<string>;
@@ -1285,7 +1287,8 @@ interface AutomaticWorkflowBatch {
 
 function automaticWorkflowBatch(candidates: ImageStatus[], policySignatures?: ReadonlyMap<string, string>): AutomaticWorkflowBatch {
     return { candidates,
-        policySignatures,
+        policySignatures: policySignatures ? new Map(policySignatures) : undefined,
+        completedStatuses: [],
         handled: new Set(),
         completed: new Set(),
         deferred: new Set() };
@@ -2035,6 +2038,7 @@ export class ImageWatcher {
       return "skipped";
     }
 
+    const initialPolicy = JSON.stringify([ cfg.mode, cfg.time ]);
     const watchedStacks = await collectWatchedComposeStacks(STACKS_DIR, this.externalStacks);
     const watched = watchedStacks.get(stack);
     if (!watched) {
@@ -2083,11 +2087,18 @@ export class ImageWatcher {
       return "pending";
     }
 
-    const updated = await this.performAutoUpdate(status, watched, "immediate");
-    if (updated && (this.settings.discordWebhooks.length > 0 || this.settings.appriseServerUrl)) {
-      await this.notify([ status ], 1, [ status ], this.effectiveAutoUpdateConfig(), globalWindowPolicy.window);
+    const livePolicy = this.getAutoUpdateEntry(key);
+    if (JSON.stringify([ livePolicy?.mode, livePolicy?.time ]) !== initialPolicy || isUpdatePaused(livePolicy?.pause)) {
+      return "pending";
     }
-    return updated ? "updated" : "pending";
+    const batch = automaticWorkflowBatch([ status ], new Map([[ key, initialPolicy ]]));
+    batch.discoverImmediate = true;
+    const updated = await this.performAutoUpdate(status, watched, "immediate", false, undefined, batch);
+    const completed = batch.completedStatuses.length ? batch.completedStatuses : updated ? [ status ] : [];
+    if (completed.length && (this.settings.discordWebhooks.length > 0 || this.settings.appriseServerUrl)) {
+      await this.notify(completed, completed.length, completed, this.effectiveAutoUpdateConfig(), globalWindowPolicy.window);
+    }
+    return completed.length ? "updated" : "pending";
   }
 
     /* eslint-enable @stylistic/indent */
@@ -2749,6 +2760,10 @@ export class ImageWatcher {
         suppliedBatch?: AutomaticWorkflowBatch,
         onDeferred?: () => void,
     ): Promise<boolean | null> {
+        const initialEntry = this.getAutoUpdateEntry(`${status.stack}::${status.image}`);
+        const batch = suppliedBatch ?? automaticWorkflowBatch([ status ], new Map([
+            [ `${status.stack}::${status.image}`, JSON.stringify([ initialEntry?.mode, initialEntry?.time ]) ],
+        ]));
         const invocation = composeExecInvocation(watched.composePath, [], watched.project, watched.configFiles, watched.workingDir, watched.envFiles);
         const transport = rolloutTransport(invocation.args, invocation.cwd);
         let model: WorkflowModel;
@@ -2761,18 +2776,18 @@ export class ImageWatcher {
         if (!workflow) {
             return null;
         }
-        const batch = suppliedBatch ?? automaticWorkflowBatch([ status ]);
         batch.handled.add(status.stack);
         if (!workflow.automatic) {
             assertNoUpdateWorkflow(model);
         }
-        if (!suppliedBatch && mode === "immediate") {
+        if ((!suppliedBatch || batch.discoverImmediate) && mode === "immediate") {
             // A targeted five-minute check can discover one image first. Check its immediate
             // siblings before entering maintenance, so the cycle does not restart the stack per image.
             for (const image of new Set(workflow.services.map(service => String(model.services[service].image)))) {
                 const key = `${status.stack}::${image}`;
                 const entry = this.getAutoUpdateEntry(key);
                 if (image !== status.image && entry?.mode === "immediate" && !isUpdatePaused(entry.pause)) {
+                    batch.policySignatures!.set(key, JSON.stringify([ entry.mode, entry.time ]));
                     const candidate = await this.checkOneImage(image, status.stack, watched);
                     imageStatusStore.set(key, candidate);
                     batch.candidates.push(candidate);
@@ -2780,10 +2795,10 @@ export class ImageWatcher {
             }
         }
         const candidates: ImageStatus[] = [];
-        for (const candidate of batch.candidates.filter(item => item.stack === status.stack && item.hasUpdate && !item.error)) {
+        for (const candidate of batch.candidates.filter(item => item.stack === status.stack && (item.hasUpdate || item.error))) {
             // Registry state is process-local. A persisted due slot after restart must not
             // install a digest the administrator ignored while this instance was offline.
-            const current = candidate.remoteDigest ? candidate : await this.checkOneImage(candidate.image, candidate.stack, watched);
+            const current = candidate.remoteDigest && !candidate.error ? candidate : await this.checkOneImage(candidate.image, candidate.stack, watched);
             if (current.error) {
                 batch.deferred.add(status.stack);
                 onDeferred?.();
@@ -2825,6 +2840,17 @@ export class ImageWatcher {
             }
         }
         const pullServices = workflow.services.filter(service => selectedImages.has(String(model.services[service].image)));
+        const targets = new Map<string, { imageId: string;
+            digest: string;
+            repoDigests: string[] }>();
+        const pullImages = new Map(pullServices.map(service => {
+            const candidate = selected.find(item => item.image === model.services[service].image)!;
+            if (!/^sha256:[a-f0-9]{64}$/.test(candidate.remoteDigest)) {
+                throw new UpdateWorkflowDeferredError();
+            }
+            const repository = candidate.image.split("@")[0].replace(/:[^/:]+$/, "");
+            return [ service, `${repository}@${candidate.remoteDigest}` ];
+        }));
         const validate = async () => {
             const window = await automaticImageUpdateWindowPolicy();
             if (BackupManager.getInstance().isBackupRunActive() || BackupManager.getInstance().isRestoreRunActive() ||
@@ -2833,13 +2859,13 @@ export class ImageWatcher {
                     const key = `${candidate.stack}::${candidate.image}`;
                     const entry = policy(candidate);
                     return JSON.stringify(entry) !== policies.get(key) || isUpdatePaused(entry?.pause) ||
-                        Boolean(candidate.remoteDigest && this.settings.ignoredDigests?.[key]?.includes(candidate.remoteDigest));
+                        Boolean([ candidate.remoteDigest, ...(targets.get(candidate.image)?.repoDigests ?? []) ]
+                            .some(digest => this.settings.ignoredDigests?.[key]?.includes(digest)));
                 })) {
                 throw new UpdateWorkflowDeferredError();
             }
         };
         await validate();
-        await portabaseFor(this.dataDir).beforeUpdate(status.stack);
         const snapshots = await capturePostUpdateSnapshot(transport.compose, transport.docker, workflow.services);
         const changed = () => snapshots.filter(snapshot => snapshot.targetImageId && snapshot.targetImageId !== snapshot.oldImageId);
         const audit = async (phase: string, success = true) => AuditLogger.getInstance().log({
@@ -2858,8 +2884,26 @@ export class ImageWatcher {
                 workflow,
                 journal: workflowJournalPath(this.dataDir, invocation.cwd),
                 pullServices,
+                pullImages,
                 validate,
+                beforePull: () => portabaseFor(this.dataDir).beforeUpdate(status.stack),
                 onPulled: async images => {
+                    for (const candidate of selected) {
+                        const service = pullServices.find(name => model.services[name].image === candidate.image)!;
+                        const imageId = images.get(service)!;
+                        const info = await getLocalImageInfo(candidate.image, imageId);
+                        // Inspect the immutable config ID, never the mutable tag. An approved
+                        // manifest must be tied to the artifact actually pulled before any hook.
+                        if (info.imageId !== imageId || !info.repoDigests.includes(candidate.remoteDigest) ||
+                            this.settings.ignoredDigests?.[`${candidate.stack}::${candidate.image}`]?.includes(candidate.remoteDigest)) {
+                            throw new UpdateWorkflowDeferredError();
+                        }
+                        targets.set(candidate.image, { imageId,
+                            digest: candidate.remoteDigest,
+                            // Other RepoDigests can be historical aliases of the same config ID.
+                            // Only this immutable pull's approved manifest identifies this attempt.
+                            repoDigests: [ candidate.remoteDigest ] });
+                    }
                     for (const snapshot of snapshots) {
                         snapshot.targetImageId = images.get(snapshot.service);
                     }
@@ -2874,19 +2918,25 @@ export class ImageWatcher {
             await audit("");
             for (const candidate of selected) {
                 const key = `${candidate.stack}::${candidate.image}`;
-                const current = await this.checkOneImage(candidate.image, candidate.stack, watched);
-                imageStatusStore.set(key, current);
-                // A newer registry build may have appeared during this pinned workflow. The
-                // verified target is authoritative; the next scan can queue that newer build.
+                const deployed = targets.get(candidate.image)!;
+                // Registry freshness is separate from the engine's verified immutable receipt.
+                try {
+                    imageStatusStore.set(key, await this.checkOneImage(candidate.image, candidate.stack, watched));
+                } catch {
+                    imageStatusStore.set(key, { ...candidate,
+                        localDigest: deployed.digest,
+                        error: "Update verified; registry refresh unavailable" });
+                }
                 await this._recordUpdateHistory({ timestamp: new Date().toISOString(),
                     stack: candidate.stack,
                     image: candidate.image,
                     oldDigest: candidate.localDigest ?? "",
-                    newDigest: current.localDigest ?? "",
+                    newDigest: deployed.digest,
                     mode,
                     success: true,
                     verification: "verified" });
                 batch.completed.add(key);
+                batch.completedStatuses.push(candidate);
             }
             return batch.completed.has(`${status.stack}::${status.image}`);
         } catch (error) {
@@ -3344,14 +3394,16 @@ export class ImageWatcher {
             // Self-update pulls an immutable digest and can leave the Compose tag
             // pointing at the previous image. The badge must follow the running
             // service, not that stale tag (also when the tag no longer exists).
-            if (watched && isDockgeEnhancedImage(image)) {
+            const workflowOwned = watched && await fs.access(workflowJournalPath(this.dataDir,
+                path.resolve(watched.workingDir ?? path.dirname(watched.composePath)))).then(() => true, () => false);
+            if (watched && (isDockgeEnhancedImage(image) || workflowOwned)) {
                 const runningIds = [ ...new Set(await runningComposeImageIds(image, watched)) ];
                 if (runningIds.length) {
                     const runningImages: LocalImageInfo[] = [];
                     for (const id of runningIds) {
                         const info = await getLocalImageInfo(image, id);
                         if (!info.comparable) {
-                            throw new Error("Unable to verify the running Dockge image digest");
+                            throw new Error("Unable to verify the running image digest");
                         }
                         runningImages.push(info);
                     }

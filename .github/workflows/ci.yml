@@ -89,7 +89,7 @@ jobs:
 
       - name: Tests des workflows de mise à jour
         if: steps.docs.outputs.docs_only != 'true'
-        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts backend/manual-update-queue.test.ts backend/manual-update-queue-integration.test.ts backend/automatic-update-workflow.integration.test.ts
+        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts backend/manual-update-queue.test.ts backend/manual-update-queue-integration.test.ts backend/automatic-update-workflow.integration.test.ts backend/application-data-operation.test.ts
 
       - name: Tests de l’aperçu des versions d’images
         if: steps.docs.outputs.docs_only != 'true'
@@ -237,7 +237,7 @@ jobs:
 
       - name: Tests des reprises registry de l’ImageWatcher
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/watchers/image-watcher.test.ts backend/watchers/image-watcher-ignore.test.ts backend/watchers/image-watcher-missing-tag.test.ts backend/watchers/image-update-verification.test.ts backend/watchers/pending-image-pulls.test.ts backend/watchers/image-update-notifications.test.ts backend/watchers/default-scheduled-time.test.ts backend/watchers/global-auto-update.test.ts backend/watchers/stack-auto-update.test.ts frontend/src/image-update-time.test.ts
+        run: npx tsx --test backend/watchers/image-watcher.test.ts backend/watchers/image-watcher-self-update.test.ts backend/watchers/image-watcher-ignore.test.ts backend/watchers/image-watcher-missing-tag.test.ts backend/watchers/image-update-verification.test.ts backend/watchers/pending-image-pulls.test.ts backend/watchers/image-update-notifications.test.ts backend/watchers/default-scheduled-time.test.ts backend/watchers/global-auto-update.test.ts backend/watchers/stack-auto-update.test.ts frontend/src/image-update-time.test.ts
 
       - name: Tests du fallback DNS configurable des registries
         if: steps.docs.outputs.docs_only != 'true'
