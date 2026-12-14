@@ -721,7 +721,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 - Synology compatibility mode : json-file (3 × 10 MB). [Synology compatibility mode](docs/self-update-recovery.md)
 - Per-instance manual update queue with terminal progress, duplicate rejection and existing protections preserved.
-- Optional manual stack update workflows: container hooks, ordered service groups, readiness and failure journals. [→](docs/update-workflows.md).
+- Optional stack update workflows: container hooks, ordered groups, readiness and recovery journals; opt-in automatic execution respects image policies and schedules. [→](docs/update-workflows.md).
 
 - **Compare image vulnerabilities** — Before deployment, compare the running image with the current target of its configured tag: CVEs no longer detected, new and persistent. Administrator-only, on demand with confirmation; both scans use the same databases. Temporary scanner, disk space and downloads required. No deployment or change to automatic updates; a missing CVE does not guarantee a fix. Linked instances must also be updated.
 

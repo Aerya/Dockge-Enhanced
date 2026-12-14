@@ -722,7 +722,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 - Mode de compatibilité Synology : json-file (3 × 10 MB). [Mode de compatibilité Synology](docs/self-update-recovery.fr.md)
 - File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées.
-- Workflows manuels facultatifs : hooks conteneurs, groupes ordonnés, disponibilité et journaux d’échec. [→](docs/update-workflows.fr.md).
+- Workflows de stack facultatifs : hooks, groupes ordonnés, disponibilité et journaux de récupération ; automatisation explicite respectant politiques et horaires des images. [→](docs/update-workflows.fr.md).
 
 - **Comparer les vulnérabilités des images** — Avant déploiement, comparez l’image exécutée à la cible actuelle de son tag : CVE non détectées dans la cible, nouvelles et persistantes. Réservé aux administrateurs, à la demande avec confirmation ; les deux scans utilisent les mêmes bases. Scanner temporaire, espace disque et téléchargements nécessaires. Aucun déploiement ni changement des mises à jour automatiques ; une CVE absente ne garantit pas un correctif. Mettez aussi les instances liées à jour.
 

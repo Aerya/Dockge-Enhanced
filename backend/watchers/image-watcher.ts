@@ -1,7 +1,7 @@
 import { portabaseFor } from "../integrations/portabase-manager";
 import { composeInvocation, managedComposeEnvFiles } from "../compose-invocation";
 import { rolloutTransport } from "../service-rollout";
-import { assertNoUpdateWorkflow, type WorkflowModel } from "../update-workflow";
+import { assertNoUpdateWorkflow, parseUpdateWorkflow, runUpdateWorkflow, UpdateWorkflowDeferredError, workflowJournalPath, type WorkflowModel } from "../update-workflow";
 /**
  * ImageWatcher — Lit les compose.yaml de chaque stack active, compare les digests
  * distants via API Registry v2 (sans pull), notifie Discord.
@@ -28,6 +28,7 @@ import axios from "axios";
 import { nextRegistryTagsPage, selectVersionCandidates, versionAliasCandidates } from "./image-version-preview";
 import { registryDnsAxiosOptions } from "../registry-dns-fallback";
 import { EventEmitter } from "events";
+import { AuditLogger } from "../audit-log";
 import { parse as parseDotenv } from "dotenv";
 
 EventEmitter.defaultMaxListeners = 50;
@@ -1274,6 +1275,22 @@ async function findComposePath(stackDir: string): Promise<string> {
     return "";
 }
 
+interface AutomaticWorkflowBatch {
+    candidates: ImageStatus[];
+    policySignatures?: ReadonlyMap<string, string>;
+    handled: Set<string>;
+    completed: Set<string>;
+    deferred: Set<string>;
+}
+
+function automaticWorkflowBatch(candidates: ImageStatus[], policySignatures?: ReadonlyMap<string, string>): AutomaticWorkflowBatch {
+    return { candidates,
+        policySignatures,
+        handled: new Set(),
+        completed: new Set(),
+        deferred: new Set() };
+}
+
 export interface WatchedComposeStack {
     composeBaseArgs?: string[];
     composePath: string;
@@ -2169,7 +2186,8 @@ export class ImageWatcher {
         const currentPending = new Set(this.settings.pendingAutoUpdates ?? []);
 
         const toApplyNow: Array<{ status: ImageStatus;
-            mode: "immediate" | "scheduled" }> = [];
+            mode: "immediate" | "scheduled";
+            policySignature: string }> = [];
         const newlyPending: string[] = [];
 
         const globalPaused = isUpdatePaused(this.settings.globalUpdatePause);
@@ -2192,7 +2210,8 @@ export class ImageWatcher {
             );
             if (action === "immediate" || action === "scheduled") {
                 toApplyNow.push({ status: r,
-                    mode: action });
+                    mode: action,
+                    policySignature: JSON.stringify([ cfg?.mode, cfg?.time ]) });
             } else if (action === "pending") {
                 newlyPending.push(key);
             }
@@ -2210,6 +2229,8 @@ export class ImageWatcher {
 
         // Applique les màj immédiates
         const autoUpdated: ImageStatus[] = [];
+        const workflowBatch = automaticWorkflowBatch(toApplyNow.map(item => item.status),
+            new Map(toApplyNow.map(item => [ `${item.status.stack}::${item.status.image}`, item.policySignature ])));
         for (const item of toApplyNow) {
             const watched = composeByStack.get(item.status.stack);
             if (watched) {
@@ -2217,6 +2238,9 @@ export class ImageWatcher {
                     item.status,
                     watched,
                     item.mode,
+                    false,
+                    undefined,
+                    workflowBatch,
                 );
                 if (success) {
                     autoUpdated.push(item.status);
@@ -2343,6 +2367,15 @@ export class ImageWatcher {
 
         const applied: ImageStatus[] = [];
         const watchedStacks = await collectWatchedComposeStacks(STACKS_DIR, this.externalStacks);
+        const workflowBatch = automaticWorkflowBatch(toApply.map(key => {
+            const separator = key.indexOf("::");
+            return imageStatusStore.get(key) ?? { stack: key.slice(0, separator),
+                image: key.slice(separator + 2),
+                hasUpdate: true,
+                localDigest: "",
+                remoteDigest: "",
+                lastChecked: "" };
+        }), new Map(toApply.map(key => [ key, due[key] ])));
         for (const key of toApply) {
             if (this.manualBatch.running) {
                 break;
@@ -2391,6 +2424,7 @@ export class ImageWatcher {
                 () => {
                     deferred = true;
                 },
+                workflowBatch,
             );
             if (!deferred) {
                 this.settings.pendingAutoUpdates = this.settings.pendingAutoUpdates.filter(k => k !== key);
@@ -2450,7 +2484,14 @@ export class ImageWatcher {
         mode: "immediate" | "scheduled" | "manual" = "immediate",
         respectPaused = false,
         onDeferred?: () => void,
+        workflowBatch?: AutomaticWorkflowBatch,
     ): Promise<boolean> {
+        if (mode !== "manual" && workflowBatch?.handled.has(status.stack)) {
+            if (workflowBatch.deferred.has(status.stack)) {
+                onDeferred?.();
+            }
+            return workflowBatch.completed.has(`${status.stack}::${status.image}`);
+        }
         // Last line of defence for stale scheduled work and direct/manual callers.
         if (isDockgeEnhancedImage(status.image)) {
             if (mode === "manual") {
@@ -2460,7 +2501,7 @@ export class ImageWatcher {
         }
         try {
             return await withStackMutation(path.resolve(watched.workingDir ?? path.dirname(watched.composePath)),
-                () => this.performReservedAutoUpdate(status, watched, mode, respectPaused, onDeferred), mode === "manual" ? "image-update" : "auto-update");
+                () => this.performReservedAutoUpdate(status, watched, mode, respectPaused, onDeferred, workflowBatch), mode === "manual" ? "image-update" : "auto-update");
         } catch (error) {
             if (error instanceof Error && error.message.startsWith("Another operation is active on this stack")) {
                 onDeferred?.();
@@ -2476,6 +2517,7 @@ export class ImageWatcher {
         mode: "immediate" | "scheduled" | "manual",
         respectPaused: boolean,
         onDeferred?: () => void,
+        workflowBatch?: AutomaticWorkflowBatch,
     ): Promise<boolean> {
         const key = `${status.stack}::${status.image}`;
         const { composePath, project, configFiles, workingDir, envFiles } = watched;
@@ -2519,6 +2561,12 @@ export class ImageWatcher {
         return false;
       }
     } /* eslint-enable @stylistic/indent */
+            if (mode !== "manual") {
+                const result = await this.performAutomaticWorkflow(status, watched, mode, workflowBatch, onDeferred);
+                if (result !== null) {
+                    return result;
+                }
+            }
             const { services, recreateArgs } = await this.resolveImageUpdatePlan(
                 composePath,
                 status.image,
@@ -2661,6 +2709,12 @@ export class ImageWatcher {
 
             return !retirementDeferred;
         } catch (e) {
+            if (e instanceof UpdateWorkflowDeferredError) {
+                workflowBatch?.deferred.add(status.stack);
+                onDeferred?.();
+                console.info("[ImageWatcher] Update workflow deferred:", status.stack);
+                return false;
+            }
             const errMsg = e instanceof Error ? e.message : String(e);
             console.error(
                 "[ImageWatcher] Auto-update failed:",
@@ -2684,6 +2738,162 @@ export class ImageWatcher {
         } finally {
             this._updatingImages.delete(key);
             reservation.release();
+        }
+    }
+
+    /** Uses the same workflow engine as stack Update, under the caller's stack and Docker reservations. */
+    private async performAutomaticWorkflow(
+        status: ImageStatus,
+        watched: WatchedComposeStack,
+        mode: "immediate" | "scheduled",
+        suppliedBatch?: AutomaticWorkflowBatch,
+        onDeferred?: () => void,
+    ): Promise<boolean | null> {
+        const invocation = composeExecInvocation(watched.composePath, [], watched.project, watched.configFiles, watched.workingDir, watched.envFiles);
+        const transport = rolloutTransport(invocation.args, invocation.cwd);
+        let model: WorkflowModel;
+        try {
+            model = JSON.parse(await transport.compose([ "config", "--format", "json" ], 30_000)) as WorkflowModel;
+        } catch {
+            throw new Error("Unable to read the Compose model for an automatic update workflow");
+        }
+        const workflow = parseUpdateWorkflow(model);
+        if (!workflow) {
+            return null;
+        }
+        const batch = suppliedBatch ?? automaticWorkflowBatch([ status ]);
+        batch.handled.add(status.stack);
+        if (!workflow.automatic) {
+            assertNoUpdateWorkflow(model);
+        }
+        if (!suppliedBatch && mode === "immediate") {
+            // A targeted five-minute check can discover one image first. Check its immediate
+            // siblings before entering maintenance, so the cycle does not restart the stack per image.
+            for (const image of new Set(workflow.services.map(service => String(model.services[service].image)))) {
+                const key = `${status.stack}::${image}`;
+                const entry = this.getAutoUpdateEntry(key);
+                if (image !== status.image && entry?.mode === "immediate" && !isUpdatePaused(entry.pause)) {
+                    const candidate = await this.checkOneImage(image, status.stack, watched);
+                    imageStatusStore.set(key, candidate);
+                    batch.candidates.push(candidate);
+                }
+            }
+        }
+        const candidates: ImageStatus[] = [];
+        for (const candidate of batch.candidates.filter(item => item.stack === status.stack && item.hasUpdate && !item.error)) {
+            // Registry state is process-local. A persisted due slot after restart must not
+            // install a digest the administrator ignored while this instance was offline.
+            const current = candidate.remoteDigest ? candidate : await this.checkOneImage(candidate.image, candidate.stack, watched);
+            if (current.error) {
+                batch.deferred.add(status.stack);
+                onDeferred?.();
+                return false;
+            }
+            candidates.push(current);
+        }
+        if (batch.policySignatures && candidates.some(candidate => {
+            const key = `${candidate.stack}::${candidate.image}`;
+            const entry = this.getAutoUpdateEntry(key);
+            return JSON.stringify([ entry?.mode, entry?.time ]) !== batch.policySignatures!.get(key);
+        })) {
+            throw new UpdateWorkflowDeferredError();
+        }
+        const policy = (candidate: ImageStatus) => this.getAutoUpdateEntry(`${candidate.stack}::${candidate.image}`) ??
+            (isMandatoryManagedUpdate(candidate) ? { mode: "immediate" as const } : undefined);
+        const policies = new Map<string, string>();
+        const selected = candidates.filter(candidate => {
+            const key = `${candidate.stack}::${candidate.image}`;
+            const entry = policy(candidate);
+            if (!candidate.hasUpdate || candidate.error || !entry || entry.mode === "off" || entry.mode === "ignored" || isUpdatePaused(entry.pause) ||
+                (candidate.remoteDigest && this.settings.ignoredDigests?.[key]?.includes(candidate.remoteDigest))) {
+                return false;
+            }
+            policies.set(key, JSON.stringify(entry));
+            return true;
+        });
+        if (!selected.length) {
+            return false;
+        }
+        const selectedImages = new Set(selected.map(candidate => candidate.image));
+        for (const image of selectedImages) {
+            const matches = findComposeServicesByImage(model, image);
+            if (!matches.length || matches.some(service => !workflow.services.includes(service))) {
+                throw new Error("Automatic update workflow must include every service using a selected image");
+            }
+            if (matches.some(service => composeLabelIsFalse(model.services[service].labels as Record<string, unknown> | undefined, LABEL_IMAGEUPDATES_CHECK))) {
+                throw new Error("Automatic update workflow cannot update an image excluded by a service label");
+            }
+        }
+        const pullServices = workflow.services.filter(service => selectedImages.has(String(model.services[service].image)));
+        const validate = async () => {
+            const window = await automaticImageUpdateWindowPolicy();
+            if (BackupManager.getInstance().isBackupRunActive() || BackupManager.getInstance().isRestoreRunActive() ||
+                !this.settings.enabled || isUpdatePaused(this.settings.globalUpdatePause) || (window.window && !window.open) ||
+                selected.some(candidate => {
+                    const key = `${candidate.stack}::${candidate.image}`;
+                    const entry = policy(candidate);
+                    return JSON.stringify(entry) !== policies.get(key) || isUpdatePaused(entry?.pause) ||
+                        Boolean(candidate.remoteDigest && this.settings.ignoredDigests?.[key]?.includes(candidate.remoteDigest));
+                })) {
+                throw new UpdateWorkflowDeferredError();
+            }
+        };
+        await validate();
+        await portabaseFor(this.dataDir).beforeUpdate(status.stack);
+        const snapshots = await capturePostUpdateSnapshot(transport.compose, transport.docker, workflow.services);
+        const changed = () => snapshots.filter(snapshot => snapshot.targetImageId && snapshot.targetImageId !== snapshot.oldImageId);
+        const audit = async (phase: string, success = true) => AuditLogger.getInstance().log({
+            action: "stack.update_workflow" + (phase ? ".phase" : ""),
+            category: "stack",
+            targetType: "stack",
+            target: status.stack,
+            username: "ImageWatcher",
+            status: success ? "success" : "failure",
+            metadata: { mode,
+                ...(phase ? { phase } : {}) },
+        });
+        try {
+            await runUpdateWorkflow({ ...transport,
+                model,
+                workflow,
+                journal: workflowJournalPath(this.dataDir, invocation.cwd),
+                pullServices,
+                validate,
+                onPulled: async images => {
+                    for (const snapshot of snapshots) {
+                        snapshot.targetImageId = images.get(snapshot.service);
+                    }
+                    await this.retainPostUpdateImages(changed(), { ...watched,
+                        name: status.stack });
+                },
+                progress: phase => audit(phase),
+            });
+            await this.touchUpdatedStackMetadata(status.stack, watched);
+            await this.retainPostUpdateImages(await verifiedPostUpdateSnapshots(changed(), transport.compose, transport.docker), { ...watched,
+                name: status.stack }, true);
+            await audit("");
+            for (const candidate of selected) {
+                const key = `${candidate.stack}::${candidate.image}`;
+                const current = await this.checkOneImage(candidate.image, candidate.stack, watched);
+                imageStatusStore.set(key, current);
+                // A newer registry build may have appeared during this pinned workflow. The
+                // verified target is authoritative; the next scan can queue that newer build.
+                await this._recordUpdateHistory({ timestamp: new Date().toISOString(),
+                    stack: candidate.stack,
+                    image: candidate.image,
+                    oldDigest: candidate.localDigest ?? "",
+                    newDigest: current.localDigest ?? "",
+                    mode,
+                    success: true,
+                    verification: "verified" });
+                batch.completed.add(key);
+            }
+            return batch.completed.has(`${status.stack}::${status.image}`);
+        } catch (error) {
+            if (!(error instanceof UpdateWorkflowDeferredError)) {
+                await audit("", false);
+            }
+            throw error;
         }
     }
 

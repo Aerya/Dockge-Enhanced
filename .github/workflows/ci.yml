@@ -87,9 +87,9 @@ jobs:
         if: steps.docs.outputs.docs_only != 'true'
         run: npx tsx --test backend/stack-file-history.test.ts backend/stack-git-service.test.ts common/env-form.test.ts frontend/src/configuration-tools-ui.test.js
 
-      - name: Tests des workflows de mise à jour manuelle
+      - name: Tests des workflows de mise à jour
         if: steps.docs.outputs.docs_only != 'true'
-        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts backend/manual-update-queue.test.ts backend/manual-update-queue-integration.test.ts
+        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts backend/manual-update-queue.test.ts backend/manual-update-queue-integration.test.ts backend/automatic-update-workflow.integration.test.ts
 
       - name: Tests de l’aperçu des versions d’images
         if: steps.docs.outputs.docs_only != 'true'
