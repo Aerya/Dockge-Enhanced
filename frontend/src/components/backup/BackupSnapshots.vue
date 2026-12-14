@@ -604,9 +604,18 @@ async function cleanup(apply: boolean) {
     const token = apply ? plan.value?.token : undefined;
     plan.value = null;
     try {
-        const res = await api("POST", "/backup/retention/cleanup", { hosts: selectedHosts.value,
+        const requestPlan = () => api("POST", "/backup/retention/cleanup", { hosts: selectedHosts.value,
             token });
-        if (!res.ok) {
+        const missing = (ids: string[]) => {
+            const known = new Set(snapshots.value.map(snapshot => snapshot.id));
+            return ids.some(id => !known.has(id));
+        };
+        let res = await requestPlan();
+        if (!apply && res.ok && missing(res.data.ids)) {
+            await loadSnapshots();
+            res = await requestPlan();
+        }
+        if (!res.ok || (!apply && missing(res.data.ids))) {
             showToast(t("watcher.backup.cleanup.failed"), false);
         } else if (apply) {
             await loadSnapshots();
