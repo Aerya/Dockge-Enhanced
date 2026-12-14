@@ -729,7 +729,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 - Modo de compatibilidad Synology : json-file (3 × 10 MB). [Modo de compatibilidad Synology](docs/self-update-recovery.es.md)
 - Cola de actualizaciones manuales por instancia, con mensajes en el terminal, rechazo de duplicados y protecciones conservadas.
-- Flujos de actualización manual：hooks de contenedor, grupos ordenados de servicios, comprobaciones de disponibilidad y diarios de fallos。[→](docs/update-workflows.es.md).
+- Flujos opcionales de stack: hooks, servicios ordenados, disponibilidad y diarios de recuperación; automatización explícita que respeta políticas y horarios de imágenes. [→](docs/update-workflows.es.md).
 
 - **Comparar vulnerabilidades de imágenes** — Antes del despliegue, compare la imagen en ejecución con el destino actual de su tag: CVE ya no detectadas, nuevas y persistentes. Solo para administradores, bajo demanda y con confirmación; ambos análisis usan las mismas bases. Requiere escáner temporal, disco y descargas. No despliega ni cambia las actualizaciones automáticas; una CVE ausente no garantiza una corrección. Actualice también las instancias vinculadas.
 

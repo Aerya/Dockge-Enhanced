@@ -727,7 +727,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 - Synology 兼容模式 : json-file (3 × 10 MB). [Synology 兼容模式](docs/self-update-recovery.zh-CN.md)
 - 每个实例的手动更新队列，提供终端状态提示、重复请求检查，并保留现有保护机制。
-- 可选的 stack 手动更新工作流：容器 hooks、按顺序执行的服务组、就绪检查及失败日志。[→](docs/update-workflows.zh-CN.md).
+- 可选 stack 更新工作流：容器 hooks、有序服务、就绪检查及恢复日志；显式启用的自动执行遵守镜像策略和计划。[→](docs/update-workflows.zh-CN.md)。
 
 - **比较镜像漏洞** — 部署前比较运行中的镜像与其标签当前指向的目标：不再检测到、新增和持续存在的 CVE。仅管理员可在确认后按需执行；两次扫描使用相同数据库。需要临时扫描器、磁盘空间和下载。不会部署或改变自动更新；未检测到某项 CVE 不保证已修复。关联实例也需更新。
 

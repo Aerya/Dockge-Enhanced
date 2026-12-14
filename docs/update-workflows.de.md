@@ -1,4 +1,4 @@
-# Manuelle Update-Workflows
+# Stack-Update-Workflows
 
 [English](update-workflows.md) · [Français](update-workflows.fr.md) · [Deutsch](update-workflows.de.md) · [Español](update-workflows.es.md) · [简体中文](update-workflows.zh-CN.md)
 
@@ -18,8 +18,18 @@ Der Workflow prüft laufende Container einzelner Replikate mit Images, lädt Ima
 
 ## Umfang und Wiederherstellung
 
-Zunächst nur manuelles Stack-Update auf der ausführenden Instanz; verknüpfte Agents ebenfalls aktualisieren. Dienst-Updates, ImageWatcher einschließlich manueller Image-Updates und API/Webhook-Updates lehnen konfigurierte Workflows ab; Überwachung bleibt aktiv. Start, Stop, Restart, Recreate, geplante Lebenszyklusaktionen und direkte Docker-Befehle behalten ihre Bedeutung und führen keine Hooks aus. Kollidierende Zeitpläne/Auto-Heal deaktivieren und externe Backup-Skripte koordinieren. Bestehende interne Stack-/Docker-Reservierungen bleiben erhalten; keine automatische externe Host-Sperre oder Datenbanksicherung.
+Stack-**Update** führt den Workflow auf der ausführenden Instanz aus. Automatischer ImageWatcher-Aufruf erfordert `automatic: true`; ohne Feld oder mit `false` bleibt die manuelle Sperre erhalten. Einzelservice-, manuelle ImageWatcher- und API/Webhook-Updates bleiben gesperrt. Start, Stop, Restart, Recreate, geplante Lebenszyklusaktionen und direkte Docker-Befehle behalten ihre Bedeutung ohne Hooks. Verknüpfte Agents ebenfalls aktualisieren. Konfliktierende Zeitpläne/Auto-Heal abschalten und externe Backups koordinieren; kein impliziter Host-Lock oder Datenbank-Dump.
 
 Nur Administratoren sollten Hooks bearbeiten. Ein delegiertes Update-Recht für den gesamten Stack autorisiert dessen konfigurierten Workflow einschließlich anderer Dienst-Hooks; einzelne Dienstrechte umgehen ihn nicht. Das Nextcloud-Beispiel verweigert einen bestehenden Wartungsmodus und vermerkt den Eigentümer. Der Image-Entrypoint übernimmt unterstützte Upgrades; vorher Kompatibilität und Backups prüfen.
 
 Der letzte Vorgang liegt mit Modus 0600 unter `/app/data/update-workflows/<SHA256-des-absoluten-Stack-Pfads>.json`. Fehlgeschlagene/unfertige Journale sperren Wiederholungen; `running` bedeutet nach Neustart unterbrochen. Container, Logs, Backups, Phase und Nextcloud-Marker `config/.dockge-update-owner` prüfen. Erst nach bewusster Wiederherstellung das zugehörige Journal und den Marker entfernen. Niemals beim Start automatisch löschen oder den Wartungsmodus aufheben. Abgeschlossene Journale werden ersetzt und sammeln sich nicht an. Vollständige Wiederherstellung testen; Image-Aufbewahrung ist keine Datenwiederherstellung.
+
+## Automatische Updates und externe Koordination
+
+`automatic: true` in die bestehende vollständige `x-dockge-update`-Definition aufnehmen und unter **Images** die Image-Richtlinien einstellen, etwa Scheduled um `03:00` in der Instanz-Zeitzone. Eine gespeicherte Uhrzeit macht Immediate nicht zu Scheduled. Unabhängig von der Anwendung nutzt die Automatik dieselben Hooks, Reihenfolge, Prüfungen, Image-Aufbewahrung, Stack-Sperre und Docker-Reservierung wie manuelles Update.
+
+Fällige Images einer Stack werden zusammen ausgeführt. Off, Ignored, pausierte, per Digest übersprungene oder erst später fällige Images werden nicht aktualisiert: ihre Workflow-Dienste bleiben auf die tatsächlich laufenden Image-IDs fixiert, auch wenn der lokale Tag bereits verschoben wurde. **Alle Dienste in `services` werden dennoch der Reihe nach neu erstellt**; Dienste außerhalb bleiben unberührt. Alle Dienste eines ausgewählten Images und alle Namespace-Abhängigen müssen enthalten sein; gemeinsame Referenzen werden einmal aufgelöst. Stacks ohne Erweiterung behalten ihr Verhalten. Kein neuer Einzelservice-/manueller ImageWatcher-/API-/Webhook-Umgehungsweg.
+
+Die optionale Liste `preflight` verwendet das argv/user/workingDir/timeout-Format von `before`. Prüfungen müssen schreibgeschützt, wiederholbar und zweimal sicher ausführbar sein: vor dem Pull und unmittelbar vor `before`. Exit `75` meldet einen belegten externen Vorgang: keine Wartungs-/Neuerstellungs-/Fehler-Hooks und kein fehlerhaftes Journal. Andere Fehler brechen mit bereinigter Ausgabe ab. Durch Prüfung oder Sperre verschobene Aufgaben bleiben fällig und werden in späteren Minuten, auch nach Neustart, erneut versucht. Echte Workflow-Fehler/Unterbrechungen verlangen weiterhin bewusste Wiederherstellung.
+
+Eine Probe allein **ist kein Mutex**: ein Backup könnte danach starten. Anwendungsspezifischer Before-Hook und Backup müssen über eine gemeinsame Sperre oder ein Besitzprotokoll auch Container-Ersetzungen koordinieren. Nur benötigte Sperr-/Statusdateien einbinden; keine Host-Shell und kein Anwendungs-Docker-Socket. Native Backups/Wiederherstellungen verschieben automatische Workflows ebenfalls. Auch Backup um 02:00 und Update um 03:00 brauchen diese Koordination.

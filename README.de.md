@@ -726,7 +726,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 - Synology-Kompatibilitätsmodus : json-file (3 × 10 MB). [Synology-Kompatibilitätsmodus](docs/self-update-recovery.de.md)
 - Manuelle Update-Warteschlange pro Instanz mit Terminalmeldungen, Ablehnung doppelter Anfragen und unveränderten Schutzmaßnahmen.
-- Optionale manuelle Stack-Workflows: Container-Hooks, geordnete Dienste, Bereitschaft und Fehlerjournale. [→](docs/update-workflows.de.md).
+- Optionale Stack-Workflows: Hooks, geordnete Dienste, Bereitschaft und Wiederherstellungsjournale; explizite Automatik beachtet Image-Richtlinien und Zeitpläne. [→](docs/update-workflows.de.md).
 
 - **Schwachstellen von Images vergleichen** — Vor der Bereitstellung das laufende Image mit dem aktuellen Ziel seines Tags vergleichen: nicht mehr, neu und weiterhin erkannte CVEs. Nur für Administratoren, auf Anfrage mit Bestätigung; beide Analysen verwenden dieselben Datenbanken. Temporärer Scanner, Speicherplatz und Downloads erforderlich. Keine Bereitstellung oder Änderung automatischer Updates; fehlende CVEs garantieren keine Behebung. Verknüpfte Instanzen ebenfalls aktualisieren.
 

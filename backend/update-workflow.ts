@@ -1,4 +1,4 @@
-/** Opt-in, manual stack updates. Commands run in service containers, never on the host. */
+/** Opt-in, coordinated stack updates. Commands run in service containers, never on the host. */
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -17,6 +17,8 @@ export interface UpdateHook { service: string;
     workingDir?: string;
     timeoutSeconds: number }
 export interface UpdateWorkflow {
+    automatic: boolean;
+    preflight: UpdateHook[];
     services: string[];
     stop: string[];
     before: UpdateHook[];
@@ -80,7 +82,10 @@ export function parseUpdateWorkflow(model: WorkflowModel): UpdateWorkflow | null
     if (!object(value) || value.version !== 1 || !object(model.services)) {
         throw new Error("Update workflow: expected version 1 and a resolved Compose model");
     }
-    fields(value, [ "version", "services", "stop", "before", "readiness", "after", "failure" ]);
+    fields(value, [ "version", "automatic", "preflight", "services", "stop", "before", "readiness", "after", "failure" ]);
+    if (value.automatic !== undefined && typeof value.automatic !== "boolean") {
+        throw new Error("Update workflow: automatic must be a boolean");
+    }
     const services = names(value.services);
     const stop = names(value.stop ?? [], true);
     if (stop.some(service => !services.includes(service))) {
@@ -97,13 +102,15 @@ export function parseUpdateWorkflow(model: WorkflowModel): UpdateWorkflow | null
         }
         return [ service, parsed ];
     }));
-    const workflow = { services,
+    const workflow = { automatic: value.automatic === true,
+        preflight: hooks(value.preflight),
+        services,
         stop,
         readiness,
         before: hooks(value.before),
         after: hooks(value.after),
         failure: hooks(value.failure) };
-    const referenced = new Set([ ...services, ...workflow.before.map(h => h.service), ...workflow.after.map(h => h.service), ...workflow.failure.map(h => h.service) ]);
+    const referenced = new Set([ ...services, ...workflow.preflight.map(h => h.service), ...workflow.before.map(h => h.service), ...workflow.after.map(h => h.service), ...workflow.failure.map(h => h.service) ]);
     for (const name of referenced) {
         const service = model.services[name];
         const deploy = service?.deploy as { replicas?: unknown } | undefined;
@@ -136,12 +143,21 @@ interface Container { Id: string;
         Paused?: boolean;
         Health?: { Status: string } };
     Config: { Labels: Record<string, string> } }
+export class UpdateWorkflowDeferredError extends Error {
+    constructor() {
+        super("Update workflow deferred before application changes; retry when the external operation finishes");
+    }
+}
+
 interface WorkflowOptions {
     compose: ComposeRun;
     docker: DockerRun;
     model: WorkflowModel;
     workflow: UpdateWorkflow;
     journal: string;
+    /** Only these services may pull new images; other workflow services retain their running image IDs. */
+    pullServices?: readonly string[];
+    validate?: () => Promise<void>;
     onPulled?: (images: ReadonlyMap<string, string>) => Promise<void>;
     progress?: (phase: string) => Promise<void>;
 }
@@ -152,8 +168,10 @@ export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void>
     if (typeof model.name !== "string" || !/^[a-z0-9][a-z0-9_-]*$/.test(model.name)) {
         throw new Error("Update workflow: invalid Compose project");
     }
+    let previousJournal: string | undefined;
     try {
-        const previous = JSON.parse(await readFile(journal, "utf8"));
+        previousJournal = await readFile(journal, "utf8");
+        const previous = JSON.parse(previousJournal);
         if (previous.state !== "completed") {
             throw new Error("Previous update workflow failed or was interrupted; inspect the journal and recover the application before removing that journal to retry");
         }
@@ -203,20 +221,56 @@ export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void>
             ...(h.user ? [ "--user", h.user ] : []), ...(h.workingDir ? [ "--workdir", h.workingDir ] : []),
             current.Id, "timeout", "-s", "KILL", String(seconds), ...h.command ], (seconds + 5) * 1000);
     };
+    const preflight = async () => {
+        for (const h of workflow.preflight) {
+            try {
+                await execute(h);
+            } catch (error) {
+                const result = error as { code?: unknown;
+                    exitCode?: unknown };
+                const code = result?.code ?? result?.exitCode;
+                if (code === 75) {
+                    throw new UpdateWorkflowDeferredError();
+                }
+                // eslint-disable-next-line preserve-caught-error -- Transport errors can contain secrets; do not attach a cause.
+                throw new Error("Update workflow preflight failed (hook output hidden)");
+            }
+        }
+    };
+    // Preflight checks are read-only. Run before worker checks: a backup may have stopped a worker.
+    await preflight();
+    const selected = options.pullServices ?? workflow.services;
+    if (!selected.length || new Set(selected).size !== selected.length || selected.some(service => !workflow.services.includes(service))) {
+        throw new Error("Update workflow: invalid image update selection");
+    }
+    const selectedImages = new Set(selected.map(service => model.services[service].image));
+    if (workflow.services.some(service => selectedImages.has(model.services[service].image) && !selected.includes(service))) {
+        throw new Error("Update workflow: services sharing an image must be selected together");
+    }
+    const runningImages = new Map<string, string>();
     const allHooks = [ ...workflow.before, ...Object.values(workflow.readiness), ...workflow.after, ...workflow.failure ];
     // Never wake stopped workers, and require container-side timeout before any hook.
     for (const service of new Set([ ...workflow.services, ...allHooks.map(h => h.service) ])) {
         const current = await container(service);
+        if (!/^sha256:[a-f0-9]{64}$/.test(current.Image)) {
+            throw new Error("Update workflow: cannot identify the running image");
+        }
+        runningImages.set(service, current.Image);
         await docker([ "exec", current.Id, "timeout", "-s", "KILL", "5", "true" ], 10_000);
     }
     let beforeStarted = false;
+    await options.validate?.();
     await step("pull");
     try {
-        await compose([ "pull", ...workflow.services ], 15 * 60_000);
+        await compose([ "pull", ...selected ], 15 * 60_000);
         const expected = new Map<string, string>();
         const byImage = new Map<string, string>();
         for (const service of workflow.services) {
             const image = String(model.services[service].image);
+            if (!selected.includes(service)) {
+                expected.set(service, runningImages.get(service)!);
+                continue;
+            }
             if (!byImage.has(image)) {
                 const id = (await docker([ "image", "inspect", "--format", "{{.Id}}", image ], 15_000)).trim();
                 if (!/^sha256:[a-f0-9]{64}$/.test(id)) {
@@ -236,6 +290,10 @@ export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void>
             pull_policy: "never" }])) });
         await writeFile(overridePath, override, { mode: 0o600 });
         await options.onPulled?.(expected);
+        await options.validate?.();
+        await preflight();
+        await options.validate?.();
+        await assertUnchanged();
         await step("before");
         beforeStarted = true;
         for (const h of workflow.before) {
@@ -284,7 +342,16 @@ export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void>
         await verifyTargets();
         await step("verified");
         await persist("completed");
-    } catch {
+    } catch (error) {
+        if (!beforeStarted && error instanceof UpdateWorkflowDeferredError) {
+            if (previousJournal === undefined) {
+                await unlink(journal);
+            } else {
+                await writeFile(journal + ".tmp", previousJournal, { mode: 0o600 });
+                await rename(journal + ".tmp", journal);
+            }
+            throw error;
+        }
         const failedPhase = phase;
         // Success hooks never run as a finally handler. Failure hooks are explicit
         // admin policy and may report/recover, but do not make the update successful.
@@ -298,6 +365,7 @@ export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void>
         phase = failedPhase;
         await persist("failed");
         // Transport errors may contain argv, environment or hook output: do not relay them.
+        // eslint-disable-next-line preserve-caught-error -- Transport errors can contain secrets; do not attach a cause.
         throw new Error("Update workflow failed during " + failedPhase + "; inspect application state before retrying (hook output hidden)");
     } finally {
         // Fixed per-stack filename also bounds leftovers after a backend crash.

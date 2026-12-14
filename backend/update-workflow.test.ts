@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import yaml from "yaml";
-import { assertNoUpdateWorkflow, parseUpdateWorkflow, runUpdateWorkflow, workflowJournalPath, type WorkflowModel } from "./update-workflow";
+import { assertNoUpdateWorkflow, parseUpdateWorkflow, runUpdateWorkflow, workflowJournalPath, UpdateWorkflowDeferredError, type WorkflowModel } from "./update-workflow";
 import type { ComposeRun, DockerRun } from "./service-rollout";
 
 const imageId = "sha256:" + "a".repeat(64);
@@ -81,6 +81,13 @@ test("strict schema rejects unknown fields, shell strings, missing checks and in
             configuration(value).before = [ check("missing") ];
         },
         value => {
+            configuration(value).preflight = [ check("missing") ];
+        },
+        value => {
+            configuration(value).preflight = [{ service: "app",
+                command: "probe-backup" }];
+        },
+        value => {
             configuration(value).readiness = { app: check("cron"),
                 cron: check("cron") };
         },
@@ -125,7 +132,9 @@ async function fixture(t: test.TestContext) {
         wrongImage: false,
         replicas: false,
         changed: false,
-        readinessFailures: 0 };
+        readinessFailures: 0,
+        preserved: [] as string[],
+        exitCode: 1 };
     const compose: ComposeRun = async (args, _timeout, override) => {
         if (args[0] === "config") {
             return JSON.stringify(controls.changed ? { ...value,
@@ -147,7 +156,7 @@ async function fixture(t: test.TestContext) {
             assert.ok(args.includes("--no-deps"));
             assert.ok(args.includes("--pull"));
             const pinned = JSON.parse(await readFile(override!, "utf8"));
-            assert.equal(pinned.services[service].image, imageId);
+            assert.equal(pinned.services[service].image, controls.preserved.includes(service) ? oldImageId : imageId);
             assert.equal(pinned.services[service].pull_policy, "never");
             replaced.add(service);
             running.set(service, true);
@@ -163,7 +172,7 @@ async function fixture(t: test.TestContext) {
         if (args[0] === "inspect") {
             const service = Object.keys(ids).find(name => ids[name as keyof typeof ids] === args[1])!;
             return JSON.stringify([{ Id: args[1],
-                Image: replaced.has(service) && !controls.wrongImage ? imageId : oldImageId,
+                Image: replaced.has(service) && !controls.wrongImage && !controls.preserved.includes(service) ? imageId : oldImageId,
                 State: { Running: running.get(service) },
                 Config: { Labels: { "com.docker.compose.project": controls.wrongProject ? "other" : "example",
                     "com.docker.compose.service": service } } }]);
@@ -181,7 +190,7 @@ async function fixture(t: test.TestContext) {
             assert.ok(args.includes("KILL"));
             assert.ok(args.some(arg => arg.startsWith("DOCKGE_UPDATE_ID=")));
             if (command === controls.fail) {
-                throw new Error("secret-command-output");
+                throw Object.assign(new Error("secret-command-output"), { code: controls.exitCode });
             }
             if (command === "ready" && controls.readinessFailures-- > 0) {
                 throw new Error("not ready yet");
@@ -191,7 +200,7 @@ async function fixture(t: test.TestContext) {
         throw new Error("Unexpected Docker operation");
     };
     const journal = workflowJournalPath(directory, "/stacks/example");
-    const run = () => runUpdateWorkflow({ compose,
+    const run = (options: Partial<Parameters<typeof runUpdateWorkflow>[0]> = {}) => runUpdateWorkflow({ compose,
         docker,
         model: value,
         workflow: parseUpdateWorkflow(value)!,
@@ -202,7 +211,8 @@ async function fixture(t: test.TestContext) {
         },
         progress: async phase => {
             events.push("phase:" + phase);
-        } });
+        },
+        ...options });
     const state = async () => JSON.parse(await readFile(journal, "utf8"));
     return { run,
         events,
@@ -318,4 +328,93 @@ test("real Compose resolves and retains the documented extension without a Docke
     const resolved = JSON.parse(result.stdout) as WorkflowModel;
     assert.deepEqual(parseUpdateWorkflow(resolved)?.services, [ "app", "cron" ]);
     assert.equal(parseUpdateWorkflow(resolved)?.before[0].user, "www-data");
+});
+
+test("automatic workflows require an explicit boolean opt-in and preserve the manual default", () => {
+    const value = model();
+    assert.equal(parseUpdateWorkflow(value)!.automatic, false);
+    configuration(value).automatic = true;
+    assert.equal(parseUpdateWorkflow(value)!.automatic, true);
+    assert.throws(() => assertNoUpdateWorkflow(value), /stack Update button/);
+    for (const invalid of [ "true", 1, null, {}]) {
+        configuration(value).automatic = invalid;
+        assert.throws(() => parseUpdateWorkflow(value), /automatic must be a boolean/);
+    }
+});
+
+test("partial image selection pins unchanged workflow services to their running IDs", async t => {
+    const f = await fixture(t);
+    configuration(f.value).services = [ "app", "web", "cron" ];
+    (configuration(f.value).readiness as Record<string, unknown>).web = check("web");
+    f.controls.preserved = [ "app", "cron" ];
+    await f.run({ pullServices: [ "web" ],
+        onPulled: async images => {
+            assert.equal(images.get("app"), oldImageId);
+            assert.equal(images.get("cron"), oldImageId);
+            assert.equal(images.get("web"), imageId);
+        } });
+    assert.ok(f.events.includes("pull:web"));
+    assert.ok(!f.events.some(event => event.startsWith("pull:") && event !== "pull:web"));
+    assert.deepEqual([ ...f.replaced ], [ "app", "web", "cron" ]);
+    assert.equal((await f.state()).state, "completed");
+});
+
+test("selection cannot split a shared image group or target a service outside the workflow", async t => {
+    for (const pullServices of [[ "app" ], [ "web" ], [], [ "app", "cron", "cron" ]]) {
+        const f = await fixture(t);
+        await assert.rejects(f.run({ pullServices }), /selection|sharing an image/);
+        assert.ok(!f.events.some(event => event.startsWith("pull:")));
+    }
+});
+
+test("busy preflight defers before pulling, worker checks, journaling or mutation", async t => {
+    const f = await fixture(t);
+    configuration(f.value).preflight = [ check("app", "backup-idle") ];
+    f.controls.fail = "backup-idle";
+    f.controls.exitCode = 75;
+    f.running.set("cron", false);
+    await assert.rejects(f.run(), UpdateWorkflowDeferredError);
+    assert.deepEqual(f.events, [ "backup-idle" ]);
+    await assert.rejects(readFile(f.journal), { code: "ENOENT" });
+});
+
+test("preflight failures hide output and do not run application or failure hooks", async t => {
+    const f = await fixture(t);
+    configuration(f.value).preflight = [ check("app", "backup-idle") ];
+    f.controls.fail = "backup-idle";
+    await assert.rejects(f.run(), error => error instanceof Error &&
+        /preflight failed/.test(error.message) && !/secret/.test(error.message));
+    assert.deepEqual(f.events, [ "backup-idle" ]);
+});
+
+test("a policy change during pull restores the previous journal and permits a safe retry", async t => {
+    const f = await fixture(t);
+    await f.run();
+    const previous = await readFile(f.journal, "utf8");
+    f.events.length = 0;
+    let checks = 0;
+    await assert.rejects(f.run({ validate: async () => {
+        if (++checks === 2) {
+            throw new UpdateWorkflowDeferredError();
+        }
+    } }), UpdateWorkflowDeferredError);
+    assert.equal(await readFile(f.journal, "utf8"), previous);
+    assert.ok(!f.events.includes("maintenance-on"));
+    assert.ok(!f.events.includes("notify-failure"));
+    await f.run();
+});
+
+test("late preflight contention leaves no failed journal and permits a later update", async t => {
+    const f = await fixture(t);
+    configuration(f.value).preflight = [ check("app", "backup-idle") ];
+    await assert.rejects(f.run({ onPulled: async () => {
+        f.controls.fail = "backup-idle";
+        f.controls.exitCode = 75;
+    } }), UpdateWorkflowDeferredError);
+    assert.ok(!f.events.includes("maintenance-on"));
+    assert.ok(!f.events.includes("notify-failure"));
+    await assert.rejects(readFile(f.journal), { code: "ENOENT" });
+    f.controls.fail = "";
+    await f.run();
+    assert.equal((await f.state()).state, "completed");
 });
