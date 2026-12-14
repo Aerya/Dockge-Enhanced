@@ -64,6 +64,10 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Restic-Aufbewahrung und Zugriffstest** — Die einmalige Bereinigung des primären Repositorys bietet eine Vorschau. Nur frühere Container dieser Installation auswählen. Geplante Snapshots folgen der gespeicherten Richtlinie in UTC, die zwei neuesten Update-Sicherungen bleiben separat erhalten. Die Bestätigung löscht manuelle und beim Speichern erstellte Sicherungen. Nicht zugeordnete Einträge bleiben erhalten. Zuerst eine Wiederherstellung testen. Der Zugriffstest liest die Konfiguration, wiederholt einen Timeout nach 60 Sekunden einmal und erhält aktive Sperren.
+
+**Seitennavigation für Restic-Snapshots** — Der Browser zeigt standardmäßig 10 Einträge pro Seite, wahlweise 20 oder 50. Filter gelten für die gesamte Liste und Direktlinks öffnen die passende Seite.
+
 **Restic-Kompressionsabhängigkeit aktualisiert** — Der Image-Build verwendet wie Restic 0.20.0 `klauspost/compress` 1.20.3, statt auf 1.18.7 zurückzustufen. Dies behebt den Trivy-Befund CVE-2026-116591, ohne die Sicherheitsprüfung zu deaktivieren.
 
 **Sichere Git-Operationen in übergeordneten Repositorys** — Stacks in einem übergeordneten Git-Repository, auch in verschachtelten Verzeichnissen, können sichere Dateien committen, während ignorierte `.env`-Dateien ausgeschlossen bleiben. Staging sowie Diffs mit und ohne Staging verwenden gemeinsame rekursive Ausschlüsse ohne Beachtung der Groß-/Kleinschreibung für Umgebungsdateien, `secret/`, `secrets/` und Dateien mit den Endungen `.pem`, `.key`, `.p12` oder `.pfx`. Andere sensible Dateien (etwa `id_rsa`) müssen ausdrücklich in `.gitignore` ausgeschlossen werden. Ignorierregeln schützen keine bereits von Git verfolgten Dateien: Diese vor Nutzung des Werkzeugs in einem separaten Commit aus der Versionsverwaltung entfernen und benötigte lokale Kopien behalten. Frühere Historie bleibt erhalten; offengelegte Zugangsdaten erneuern. Commit und Dockge-Speichern verwenden dieselbe Stack-Sperre. Laufende Git-Merges, Cherry-Picks, Reverts oder Rebases werden vor dem Staging abgelehnt; den vollständigen Index prüfen und die Operation mit Git beenden oder abbrechen. Umgebungsvorlagen wie `.env.example` sind ebenfalls vom automatischen Staging und von Diffs ausgeschlossen. Commits bleiben auf den ausgewählten Stack beschränkt und erhalten bereits vorgemerkte Änderungen außerhalb des Stacks. Bestehende `.gitignore`-Dateien bleiben unverändert; sensible Dateien werden niemals zwangsweise hinzugefügt.
@@ -709,7 +713,8 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Initialisierung nur fehlender Repositories; Zugriffs-, Netzwerk- und Passwortfehler blockieren die Initialisierung
 - Normale Aufbewahrung und eigene Aufbewahrung für Self-Update-Backups
 - Sicheres Zurücksetzen von Local-, SFTP-, S3- und REST-Repositories, wobei das alte Repository zur Wiederherstellung erhalten bleibt
-- Snapshot-Browser mit Vorschau und Diffs, selektive Wiederherstellung und Wiederherstellung pro Stack
+- Snapshot-Browser mit Vorschau und Diffs, selektive Wiederherstellung und Wiederherstellung pro Stack (10 / 20 / 50)
+- Bereinigungsvorschau nach Host und Filter für Update-Sicherungen
 - Wiederherstellungstests nach geplanten Backups, `restic check`, Backup-Verlauf und Warnungen bei überfälligen Backups
 - Optionales Zerobyte: Verbindung zu einer bestehenden Instanz oder dedizierte verwaltete Compose-Installation, ergänzend zu Restic oder für geplante Backups, mit getrennten Repositories
 - Geführte Erstellung von Zerobyte-Quellen, -Repositories und -Jobs; neue Jobs bleiben bis zur Prüfung deaktiviert, bestehende Jobs können nach Bestätigung migriert werden

@@ -94,6 +94,7 @@ export interface Settings {
 export type BackupTrigger = "scheduled" | "manual" | "on-save";
 
 export interface Snapshot {
+    hostname?: string;
     id: string;
     short_id: string;
     time: string;

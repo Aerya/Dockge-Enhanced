@@ -65,6 +65,10 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Rétention et contrôle d’accès Restic** — Le dépôt principal propose une simulation de nettoyage ponctuel. Sélectionnez uniquement les anciens conteneurs de cette installation. La politique enregistrée utilise les périodes calendaires UTC pour les snapshots planifiés et préserve séparément les deux dernières sauvegardes avant mise à jour. La confirmation supprime les sauvegardes manuelles et à l’enregistrement. Les entrées non classées sont conservées. Testez une restauration avant de confirmer. Le contrôle lit la configuration du dépôt et réessaie une fois après un délai de 60 secondes. Les verrous actifs sont préservés.
+
+**Pagination des snapshots Restic** — Le navigateur affiche 10 snapshots par page par défaut, au choix 20 ou 50. Les filtres portent sur toute la liste et les liens directs ouvrent la bonne page.
+
 **Dépendance de compression Restic actualisée** — La construction des images utilise `klauspost/compress` 1.20.3, comme Restic 0.20.0, au lieu de la rétrograder en 1.18.7. Cela corrige l’alerte Trivy CVE-2026-116591 sans désactiver le contrôle de sécurité.
 
 **Outils Git dans les dépôts parents** — Les stacks situées dans un dépôt Git parent, y compris dans des dossiers imbriqués, peuvent committer les fichiers sûrs tout en excluant les fichiers `.env` ignorés. L’ajout et les diffs indexés/non indexés partagent des exclusions récursives insensibles à la casse pour les fichiers d’environnement, `secret/`, `secrets/` et les fichiers terminant par `.pem`, `.key`, `.p12` ou `.pfx`. Les autres fichiers sensibles (par exemple `id_rsa`) doivent être exclus explicitement dans `.gitignore`. Ces règles ne protègent pas les fichiers déjà suivis par Git : retirer leur suivi dans un commit séparé avant d’utiliser cet outil, en conservant les copies locales nécessaires. Cela n’efface pas l’historique ; renouveler les identifiants exposés. Le commit partage le verrou de stack avec les sauvegardes Dockge. Une fusion, un cherry-pick, un revert ou un rebase Git en cours est refusé avant tout ajout à l’index ; inspecter l’index complet et terminer ou annuler cette opération avec Git. Les modèles d’environnement tels que `.env.example` sont également exclus de l’ajout automatique et des diffs. Les commits restent limités à la stack sélectionnée et préservent les changements indexés en dehors de celle-ci. Les fichiers `.gitignore` existants sont conservés ; aucun fichier sensible n’est ajouté de force.
@@ -710,7 +714,8 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Initialisation des seuls dépôts manquants, avec blocage en cas d’erreur d’accès, de réseau ou de mot de passe
 - Rétention ordinaire et rétention dédiée aux sauvegardes de self-update
 - Réinitialisation sécurisée des dépôts Local, SFTP, S3 et REST, en conservant l’ancien dépôt pour la récupération
-- Navigateur de snapshots avec aperçus et diffs, restauration sélective et restauration par stack
+- Navigateur de snapshots avec aperçus et diffs, restauration sélective et restauration par stack (10 / 20 / 50)
+- Simulation du nettoyage par hôte et filtre des sauvegardes avant mise à jour
 - Tests de restauration après les sauvegardes planifiées, `restic check`, historique et alertes de sauvegarde en retard
 - Zerobyte facultatif : connexion à une instance existante ou installation Compose gérée dédiée, en complément de Restic ou pour les sauvegardes planifiées, avec des dépôts séparés
 - Création guidée des sources, dépôts et jobs Zerobyte ; les nouveaux jobs restent désactivés jusqu’à vérification, et les jobs existants peuvent être migrés après confirmation
