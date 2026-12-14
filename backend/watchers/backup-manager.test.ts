@@ -446,7 +446,7 @@ test("limite la rétention à l’identité stable de l’installation", () => {
     assert.deepEqual(args.slice(3), [
         "--host", "dockge-0123456789abcdef",
         "--keep-last", "10", "--keep-daily", "7", "--keep-weekly", "4", "--keep-monthly", "3",
-        "--tag", "dockge-enhanced", "--prune",
+        "--tag", "dockge-enhanced", "--keep-tag", "self-update", "--prune",
     ]);
 });
 
@@ -512,4 +512,88 @@ test("self-update retention forgets only expired snapshots without repository-wi
         await fs.rm(directory, { recursive: true,
             force: true });
     }
+});
+
+test("le nettoyage ne touche que les hôtes confirmés et protège les deux mises à jour", async () => {
+    const { planSnapshotCleanup } = await import("./restic-retention");
+    const current = "dockge-0123456789abcdef";
+    const legacy = "123456789abc";
+    const policy = { keepLast: 1,
+        keepDaily: 1,
+        keepWeekly: 1,
+        keepMonthly: 1 };
+    const fixtures = [ "scheduled", "manual", "on-save", "scheduled", "self-update", "self-update", "self-update", "old", "manual", "manual" ].map((tag, i) => ({
+        id: String(i).repeat(64),
+        short_id: String(i).repeat(8),
+        hostname: i === 8 ? "abcdef012345" : i < 2 ? current : legacy,
+        time: new Date(Date.UTC(2026, 11, 12 - i)).toISOString(),
+        tags: i === 9 ? [ "manual" ] : [ "dockge-enhanced", tag ],
+        paths: [ "/data" ],
+    }));
+    const ids = (indices: number[]) => indices.map(i => fixtures[i].id);
+    assert.deepEqual(planSnapshotCleanup(fixtures, current, [], policy), ids([ 1 ]));
+    assert.deepEqual(planSnapshotCleanup(fixtures, current, [ legacy ], policy), ids([ 1, 2, 3, 6 ]));
+    assert.deepEqual(planSnapshotCleanup(fixtures, current, [ legacy ], { ...policy,
+        keepDaily: 2 }), ids([ 1, 2, 6 ]));
+    assert.throws(() => planSnapshotCleanup(fixtures, current, [ "*" ], policy));
+    assert.throws(() => planSnapshotCleanup(fixtures.slice(1), current, [], policy));
+});
+
+test("la vérification Restic réessaie uniquement après expiration et distingue les erreurs", async () => {
+    const manager = new BackupManager();
+    manager.settings.destinations = [{ label: "fixture",
+        enabled: true,
+        type: "s3",
+        resticPassword: "fixture" }];
+    let attempts = 0;
+    let code = 0;
+    Object.defineProperty(manager, "resticFor", { value: async (_dest: unknown, args: string[], _env: unknown, _codes: unknown, timeout: number) => {
+        attempts++;
+        assert.deepEqual(args, [ "cat", "config" ]);
+        assert.equal(timeout, 60_000);
+        if (attempts === 1 || code) {
+            throw Object.assign(new Error("failure"), { killed: !code,
+                code });
+        }
+        return "{}";
+    } });
+    assert.equal((await manager.getRepositoryStatuses())[0].state, "ready");
+    assert.equal(attempts, 2);
+    code = 12;
+    assert.match((await manager.getRepositoryStatuses())[0].detail ?? "", /incorrect/);
+    code = 11;
+    assert.match((await manager.getRepositoryStatuses())[0].detail ?? "", /verrouillé/);
+    assert.equal(attempts, 4);
+});
+
+test("une simulation périmée ou rejouée ne supprime aucun snapshot", async () => {
+    const manager = new BackupManager();
+    const hostname = "dockge-0123456789abcdef";
+    const rows = [ "scheduled", "manual" ].map((tag, i) => ({
+        id: String(i).repeat(64),
+        tags: [ "dockge-enhanced", tag ],
+        hostname,
+        time: "2026-12-01T10:00:00Z",
+    }));
+    const calls: string[][] = [];
+    manager.settings.destinations = [{ label: "fixture",
+        type: "local",
+        enabled: true,
+        resticPassword: "fixture" }];
+    Object.defineProperty(manager, "getResticHostId", { value: async () => hostname });
+    Object.defineProperty(manager, "resticFor", { value: async (_dest: unknown, args: string[]) => {
+        if (args[0] === "forget") {
+            calls.push(args);
+        }
+        return JSON.stringify(args[0] === "cat" ? { id: "a".repeat(64) } : rows);
+    } });
+    const first = await manager.cleanupSnapshots([]);
+    rows[1].id = "f".repeat(64);
+    await assert.rejects(manager.cleanupSnapshots([], first.token));
+    assert.equal(calls.length, 0);
+    const second = await manager.cleanupSnapshots([]);
+    assert.ok(second.token);
+    await manager.cleanupSnapshots([], second.token);
+    await assert.rejects(manager.cleanupSnapshots([], second.token));
+    assert.deepEqual(calls, [[ "forget", rows[1].id ]]);
 });
