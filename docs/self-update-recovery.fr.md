@@ -57,6 +57,8 @@ Sans métadonnées Compose (par exemple template Unraid ou installation gérée 
 
 ## Mode de compatibilité Synology
 
+**Délai maximal de démarrage** — Le sidecar attend jusqu’à 15 minutes en mode de compatibilité Synology et 3 minutes ailleurs. Une valeur fixe de 1 à 30 minutes reste prioritaire si le mode change. Après la mise à jour, Dockge-Enhanced doit démarrer et rester prêt pendant 15 secondes dans ce délai. Le même délai s’applique au retour arrière.
+
 Utilise json-file avec rotation (3 fichiers de 10 Mo) pour Dockge-Enhanced et son updater lors des prochaines mises à jour et récupérations. Indépendant du mode faible consommation du monitoring. Ne modifie ni le moteur Docker ni les autres stacks.
 
 Le pilote actuel ne change pas immédiatement : le conteneur doit être recréé. Son premier arrêt utilise encore l’ancien pilote et peut nécessiter une récupération manuelle si Docker est déjà bloqué. Désactiver cette option conserve le conteneur courant ; la prochaine mise à jour reprend la configuration de journaux du Compose d’origine. Les journaux restent accessibles dans Dockge ; leur affichage dans Container Manager peut différer.

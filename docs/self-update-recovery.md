@@ -57,6 +57,8 @@ Without Compose metadata (for example an Unraid template or another management t
 
 ## Synology compatibility mode
 
+**Startup timeout** — The sidecar waits up to 15 minutes in Synology compatibility mode and 3 minutes otherwise. A fixed value of 1 to 30 minutes takes precedence across mode changes. Time for Dockge-Enhanced to start and remain ready for 15 seconds after an update. The same limit applies to rollback.
+
 Uses json-file with rotation (3 files of 10 MB) for Dockge-Enhanced and its updater on subsequent updates and recoveries. Independent of monitoring low-power mode. Does not change the Docker daemon or other stacks.
 
 The current driver does not change immediately: the container must be recreated. Its first stop still uses the old driver and may require manual recovery if Docker is already stuck. Disabling this option leaves the current container unchanged; the next update uses the original Compose logging configuration. Logs remain accessible in Dockge; their display in Container Manager may differ.

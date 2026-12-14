@@ -249,9 +249,11 @@ test("Synology preference survives partial settings saves and enters the update 
     const manager = SelfUpdateManager.getInstance() as unknown as {
         saveSettings(value: unknown): Promise<{ synologyCompatibility: boolean }>;
         buildPlan(inspected: unknown, id: string, target: string, previous: string, repository: string): Promise<{ synologyCompatibility: boolean;
+            startupTimeoutMinutes: number | null;
             targetImage: string }>;
     };
-    await manager.saveSettings({ synologyCompatibility: true });
+    await manager.saveSettings({ synologyCompatibility: true,
+        startupTimeoutMinutes: 21 });
     const saved = await manager.saveSettings({ mode: "manual" });
     assert.equal(saved.synologyCompatibility, true);
     const inspected = { Id: "a".repeat(64),
@@ -263,4 +265,5 @@ test("Synology preference survives partial settings saves and enters the update 
     await manager.saveSettings({ synologyCompatibility: false });
     const disabled = await manager.buildPlan(inspected, "c".repeat(32), plan.targetImage, inspected.Config.Image, "aerya/dockge-enhanced");
     assert.equal(disabled.synologyCompatibility, false);
+    assert.equal(disabled.startupTimeoutMinutes, 21);
 });

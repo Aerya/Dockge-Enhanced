@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Délai maximal de démarrage** — Le sidecar attend jusqu’à 15 minutes en mode de compatibilité Synology et 3 minutes ailleurs. Une valeur fixe de 1 à 30 minutes reste prioritaire si le mode change. Après la mise à jour, Dockge-Enhanced doit démarrer et rester prêt pendant 15 secondes dans ce délai. Le même délai s’applique au retour arrière.
+
 **Mises à jour automatiques via les workflows de stack** — Merci à [@sjg2203](https://github.com/sjg2203) pour la [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772) ! Avec `automatic: true` dans `x-dockge-update`, ImageWatcher exécute le workflow de la stack pour les mises à jour immédiates et planifiées. Il regroupe les images à mettre à jour en une seule exécution et conserve les versions en cours des autres images.
 
 **Rétention et contrôle d’accès Restic** — Le dépôt principal propose une simulation de nettoyage ponctuel. Sélectionnez uniquement les anciens conteneurs de cette installation. La politique enregistrée utilise les périodes calendaires UTC pour les snapshots planifiés et préserve séparément les deux dernières sauvegardes avant mise à jour. La confirmation supprime les sauvegardes manuelles et à l’enregistrement. Les entrées non classées sont conservées. Testez une restauration avant de confirmer. Le contrôle lit la configuration du dépôt et réessaie une fois après un délai de 60 secondes. Les verrous actifs sont préservés.
@@ -727,7 +729,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Mises à jour & ImageWatcher
 
-- Mode de compatibilité Synology : json-file (3 × 10 MB). [Mode de compatibilité Synology](docs/self-update-recovery.fr.md)
+- Mode de compatibilité Synology : json-file (3 × 10 MB). Délai maximal de démarrage (1–30 min). [Mode de compatibilité Synology](docs/self-update-recovery.fr.md)
 - File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées.
 - Workflows de stack facultatifs : hooks, groupes ordonnés, disponibilité et journaux de récupération ; automatisation explicite respectant politiques et horaires des images. [→](docs/update-workflows.fr.md).
 

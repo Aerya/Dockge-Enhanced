@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**启动超时时间** — 在 Synology 兼容模式下，辅助容器最多等待 15 分钟，其他模式下为 3 分钟。手动设置的 1 至 30 分钟在切换模式后仍然优先。 更新后，Dockge-Enhanced 需要在此时间内启动并保持就绪 15 秒。回滚时也使用相同的时限。
+
 **通过工作流自动更新堆栈** — 感谢 [@sjg2203](https://github.com/sjg2203) 提交 [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)！在 `x-dockge-update` 中设置 `automatic: true` 后，ImageWatcher 会在立即更新和定时更新时执行堆栈工作流。需要更新的镜像会在一次运行中统一更新，其他镜像则保持当前运行的版本。
 
 **Restic 保留和访问检查** — 主仓库支持一次性清理预览。只选择本实例的旧容器。按保存的策略和 UTC 日历周期保留计划快照，另保留最近两次更新前的备份。确认后删除手动及保存时的备份，保留未分类快照。确认前请先测试恢复。检查会读取仓库配置，在 60 秒超时后重试一次，并保留活动锁。
@@ -727,7 +729,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### 更新与 ImageWatcher
 
-- Synology 兼容模式 : json-file (3 × 10 MB). [Synology 兼容模式](docs/self-update-recovery.zh-CN.md)
+- Synology 兼容模式 : json-file (3 × 10 MB). 启动超时时间 (1–30 min). [Synology 兼容模式](docs/self-update-recovery.zh-CN.md)
 - 每个实例的手动更新队列，提供终端状态提示、重复请求检查，并保留现有保护机制。
 - 可选 stack 更新工作流：容器 hooks、有序服务、就绪检查及恢复日志；显式启用的自动执行遵守镜像策略和计划。[→](docs/update-workflows.zh-CN.md)。
 

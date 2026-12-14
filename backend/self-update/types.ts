@@ -26,6 +26,7 @@ export interface SelfUpdateStageTiming {
 export interface SelfUpdateSettings {
     mode: SelfUpdateMode;
     synologyCompatibility: boolean;
+    startupTimeoutMinutes: number | null;
     backupProvider: "restic" | "zerobyte" | "external";
     zerobyteJobId: string;
     zerobyteDataPath: string;
@@ -41,6 +42,7 @@ export interface SelfUpdateSettings {
 export interface SelfUpdatePlan {
     version: 1;
     synologyCompatibility?: boolean;
+    startupTimeoutMinutes?: number | null;
     id: string;
     issuedAt: string;
     expiresAt: string;

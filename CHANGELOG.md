@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-14 — Startup timeout** — The sidecar waits up to 15 minutes in Synology compatibility mode and 3 minutes otherwise. A fixed value of 1 to 30 minutes takes precedence across mode changes.
+
 **2026-12-14 — Automatic stack update workflows** — Thanks to [@sjg2203](https://github.com/sjg2203) for [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! With `automatic: true` under `x-dockge-update`, ImageWatcher runs the stack’s workflow for immediate and scheduled updates. It groups images due for an update into a single run and keeps other images at their running versions.
 
 **2026-12-14 — Restic retention and access checks** — The primary repository has a one-time cleanup preview. Select only old container IDs belonging to this installation. The saved schedule policy uses UTC calendar periods and keeps the two latest update backups separately. Manual and on-save snapshots are removed on confirmation. Unclassified entries are preserved. Verify a restore before confirming. The access check reads the repository configuration and retries a timeout once after 60 seconds. Active locks stay in place.

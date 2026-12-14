@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Zeitlimit für den Start** — Der Sidecar wartet im Synology-Kompatibilitätsmodus bis zu 15 Minuten, sonst 3 Minuten. Ein fester Wert von 1 bis 30 Minuten hat auch nach einem Moduswechsel Vorrang. Zeit für den Start von Dockge-Enhanced und 15 Sekunden stabile Betriebsbereitschaft nach dem Update. Beim Rollback gilt dasselbe Zeitlimit.
+
 **Automatische Stack-Updates per Workflow** — Danke an [@sjg2203](https://github.com/sjg2203) für [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! Mit `automatic: true` unter `x-dockge-update` führt ImageWatcher den Stack-Workflow für sofortige und geplante Updates aus. Alle fälligen Images werden in einem Durchlauf aktualisiert. Die übrigen Images behalten ihre laufende Version.
 
 **Restic-Aufbewahrung und Zugriffstest** — Die einmalige Bereinigung des primären Repositorys bietet eine Vorschau. Nur frühere Container dieser Installation auswählen. Geplante Snapshots folgen der gespeicherten Richtlinie in UTC, die zwei neuesten Update-Sicherungen bleiben separat erhalten. Die Bestätigung löscht manuelle und beim Speichern erstellte Sicherungen. Nicht zugeordnete Einträge bleiben erhalten. Zuerst eine Wiederherstellung testen. Der Zugriffstest liest die Konfiguration, wiederholt einen Timeout nach 60 Sekunden einmal und erhält aktive Sperren.
@@ -726,7 +728,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Updates & ImageWatcher
 
-- Synology-Kompatibilitätsmodus : json-file (3 × 10 MB). [Synology-Kompatibilitätsmodus](docs/self-update-recovery.de.md)
+- Synology-Kompatibilitätsmodus : json-file (3 × 10 MB). Zeitlimit für den Start (1–30 min). [Synology-Kompatibilitätsmodus](docs/self-update-recovery.de.md)
 - Manuelle Update-Warteschlange pro Instanz mit Terminalmeldungen, Ablehnung doppelter Anfragen und unveränderten Schutzmaßnahmen.
 - Optionale Stack-Workflows: Hooks, geordnete Dienste, Bereitschaft und Wiederherstellungsjournale; explizite Automatik beachtet Image-Richtlinien und Zeitpläne. [→](docs/update-workflows.de.md).
 

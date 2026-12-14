@@ -90,3 +90,12 @@ test("Synology compatibility is opt-in and accepts only a boolean", () => {
     }
     assert.equal(normalizeSelfUpdateSettings({ synologyCompatibility: true }).synologyCompatibility, true);
 });
+
+test("startup timeout accepts whole minutes or falls back to automatic mode", () => {
+    for (const value of [ null, undefined, "15", true, 0, 1.5, 31 ]) {
+        assert.equal(normalizeSelfUpdateSettings({ startupTimeoutMinutes: value }).startupTimeoutMinutes, null);
+    }
+    for (const value of [ 1, 30 ]) {
+        assert.equal(normalizeSelfUpdateSettings({ startupTimeoutMinutes: value }).startupTimeoutMinutes, value);
+    }
+});
