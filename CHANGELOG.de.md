@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-14 — Automatische Stack-Updates per Workflow** — Danke an [@sjg2203](https://github.com/sjg2203) für [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! Mit `automatic: true` unter `x-dockge-update` führt ImageWatcher den Stack-Workflow für sofortige und geplante Updates aus. Alle fälligen Images werden in einem Durchlauf aktualisiert. Die übrigen Images behalten ihre laufende Version.
+
 **2026-12-14 — Restic-Aufbewahrung und Zugriffstest** — Die einmalige Bereinigung des primären Repositorys bietet eine Vorschau. Nur frühere Container dieser Installation auswählen. Geplante Snapshots folgen der gespeicherten Richtlinie in UTC, die zwei neuesten Update-Sicherungen bleiben separat erhalten. Die Bestätigung löscht manuelle und beim Speichern erstellte Sicherungen. Nicht zugeordnete Einträge bleiben erhalten. Zuerst eine Wiederherstellung testen. Der Zugriffstest liest die Konfiguration, wiederholt einen Timeout nach 60 Sekunden einmal und erhält aktive Sperren.
 
 **2026-12-14 — Seitennavigation für Restic-Snapshots** — Der Browser zeigt standardmäßig 10 Einträge pro Seite, wahlweise 20 oder 50. Filter gelten für die gesamte Liste und Direktlinks öffnen die passende Seite.
