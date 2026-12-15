@@ -79,7 +79,8 @@ if(args[0]==='compose'){
 }else if(args[0]==='inspect')console.log(JSON.stringify([container(args[1])]));
 else if(args[0]==='container')console.log(args.slice(args.indexOf('--format')+2).map(id=>JSON.stringify(container(id))).join('\\n'));
 else if(args[0]==='image'){
- if(args[1]==='tag')state.tags={...state.tags,[args[3]]:args[2]};
+ if(args[1]==='ls')console.log(state.tags?.[args.at(-1)]||old);
+ else if(args[1]==='tag')state.tags={...state.tags,[args[3]]:args[2]};
  else if(args.includes('{{json .}}')){
   const digests=Object.values(state.pullRefs||{}).map(ref=>ref.split('@')[0]+'@'+(fs.existsSync(path.join(root,'wrong-pulled-digest'))?${JSON.stringify(ignoredManifest)}:ref.split('@')[1]));
   if(fs.existsSync(path.join(root,'stale-digest-alias')))digests.push(...Object.values(state.pullRefs||{}).map(ref=>ref.split('@')[0]+'@'+${JSON.stringify(ignoredManifest)}));
@@ -208,6 +209,18 @@ test("Recreate without an override keeps the verified image after an automatic u
     assert.equal((await f.runtime()).images.database, targetId);
 });
 
+test("a different local tag on a shared daemon defers the whole group before maintenance", async t => {
+    const f = await fixture(t);
+    await fs.writeFile(path.join(root, "runtime.json"), JSON.stringify({ images: {},
+        stopped: [],
+        pulled: [],
+        tags: { "example/gateway:stable": "sha256:" + "e".repeat(64) } }));
+    await f.run();
+    assert.ok(!(await f.commands()).some(args => args[1] === "tag" || args.includes("before") || args.includes("up")));
+    assert.equal(f.watcher.settings.pendingAutoUpdates.length, 2);
+    await assert.rejects(fs.readFile(journal), { code: "ENOENT" });
+});
+
 test("a different scheduled slot remains pending and its service keeps the running image", async t => {
     const f = await fixture(t);
     f.watcher.settings.autoUpdateConfig[key("example/gateway:stable")] = { mode: "scheduled",
@@ -283,7 +296,6 @@ test("a hook failure leaves recovery state and blocks future automatic retries b
     await fs.writeFile(path.join(root, "hook-fails"), "");
     await f.run();
     assert.equal(JSON.parse(await fs.readFile(journal, "utf8")).state, "failed");
-    assert.ok(!(await f.commands()).some(args => args[1] === "tag"));
     const before = (await f.commands()).filter(args => args.includes("pull")).length;
     await fs.rm(path.join(root, "hook-fails"));
     f.watcher.settings.pendingAutoUpdates = [ key("example/database:stable") ];

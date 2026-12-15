@@ -320,6 +320,32 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
         await writeFile(overridePath, override, { mode: 0o600 });
         await options.onPulled?.(expected);
         await options.validate?.();
+        if (options.pullImages) {
+            // Tags are daemon-wide. Never replace a third image selected by another
+            // stack. Check the whole group before changing any local references.
+            const pending = new Map<string, string>();
+            for (const [ reference, id ] of byImage) {
+                if (reference.includes("@") || reference.startsWith("sha256:")) {
+                    continue;
+                }
+                const tag = /:[^/:]+$/.test(reference) ? reference : reference + ":latest";
+                const current = (await docker([ "image", "ls", "--no-trunc", "--quiet", tag ], 15_000)).trim();
+                if (current === id) {
+                    continue;
+                }
+                if (current && !selected.some(service => model.services[service].image === reference && runningImages.get(service) === current)) {
+                    throw new UpdateWorkflowDeferredError();
+                }
+                pending.set(tag, id);
+            }
+            // Publish before maintenance so an interrupted migration cannot leave
+            // the old Compose tag pointing at a pre-migration image.
+            await options.validate?.();
+            await assertUnchanged();
+            for (const [ tag, id ] of pending) {
+                await docker([ "image", "tag", id, tag ], 15_000);
+            }
+        }
         await preflight();
         await options.validate?.();
         await assertUnchanged();
@@ -377,17 +403,6 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
             await execute(h);
         }
         await verifyTargets();
-        // Digest pulls leave the Compose tag stale. Publish only verified targets
-        // after successful hooks, once per selected reference, for later recreates.
-        if (options.pullImages) {
-            await assertUnchanged();
-            for (const [ reference, id ] of byImage) {
-                if (!reference.includes("@") && !reference.startsWith("sha256:")) {
-                    await step("tag");
-                    await docker([ "image", "tag", id, reference ], 15_000);
-                }
-            }
-        }
         await step("verified");
         await persist("completed");
     } catch (error) {

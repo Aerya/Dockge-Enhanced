@@ -173,7 +173,7 @@ async function fixture(t: test.TestContext) {
         calls.push({ args,
             timeout });
         if (args[0] === "image") {
-            return imageId;
+            return args[1] === "ls" ? oldImageId : imageId;
         }
         if (args[0] === "inspect") {
             const service = Object.keys(ids).find(name => ids[name as keyof typeof ids] === args[1])!;
