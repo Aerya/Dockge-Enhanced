@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-15 — Schutz bei automatischen Updates** ([PR #776](https://github.com/Aerya/Dockge-Enhanced/pull/776)) — Der optionale Hook `preflight` läuft vor dem Download per freigegebenem Digest und nach der Manifestprüfung erneut, noch vor den `before`-Hooks. Vor der Wartung werden die Compose-Tags für spätere Neuerstellungen auf die geprüften Images gesetzt. Verweist ein Tag auf ein drittes Image, wird die Gruppe zurückgestellt. Zurückgestellte geplante Updates werden minütlich erneut versucht, sofern die Regeln dies zulassen. Sofortige warten auf die nächste aktivierte gezielte Prüfung oder den Gesamtscan. Native Backups/Wiederherstellungen und Workflows schließen sich im Prozess aus; externe Backups brauchen weiter gemeinsame Sperren über Container-Ersetzungen hinweg. Fehler/Unterbrechungen erfordern bewusste Wiederherstellung. Hosting-Instanzen und Agents vor neuen Feldern aktualisieren.
+
 **2026-12-14 — Zeitlimit für den Start** — Der Sidecar wartet im Synology-Kompatibilitätsmodus bis zu 15 Minuten, sonst 3 Minuten. Ein fester Wert von 1 bis 30 Minuten hat auch nach einem Moduswechsel Vorrang.
 
 **2026-12-14 — Automatische Stack-Updates per Workflow** — Danke an [@sjg2203](https://github.com/sjg2203) für [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! Mit `automatic: true` unter `x-dockge-update` führt ImageWatcher den Stack-Workflow für sofortige und geplante Updates aus. Alle fälligen Images werden in einem Durchlauf aktualisiert. Die übrigen Images behalten ihre laufende Version.

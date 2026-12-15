@@ -1,3 +1,4 @@
+import { tryReserveApplicationData } from "../application-data-operation";
 import { coverageHostPath, coverageDestination, type CoverageEvidence } from "../backup-coverage-policy";
 import { isZerobyteApplicationBackupActive } from "../integrations/zerobyte-coordination";
 /**
@@ -1912,7 +1913,12 @@ export class BackupManager {
         if (this.repositoryResetting) {
             throw new Error("Local Restic repository reset in progress");
         }
+        const applicationAdmission = tryReserveApplicationData("backup");
+        if (!applicationAdmission) {
+            throw new Error("Application update in progress; native backup deferred");
+        }
         if (!this.backupRunLock.acquire(this.settings.preventConcurrentBackups)) {
+            applicationAdmission.release();
             this.recordBlockedBackup(opts.trigger ?? (opts.tag === "on-save" ? "on-save" : "manual"));
             throw new BackupAlreadyRunningError();
         }
@@ -1920,6 +1926,7 @@ export class BackupManager {
             return await this.runBackupUnlocked(opts);
         } finally {
             this.backupRunLock.release();
+            applicationAdmission.release();
         }
     }
 
@@ -3076,6 +3083,10 @@ export class BackupManager {
             return { restored: 0,
                 errors: [] };
         }
+        const applicationAdmission = tryReserveApplicationData("restore");
+        if (!applicationAdmission) {
+            throw new Error("Application update in progress; native restore deferred");
+        }
         this.restoreRunLock.acquire(false);
         try {
             const safeSnapshotId = assertSafeResticId(snapshotId);
@@ -3095,6 +3106,7 @@ export class BackupManager {
             }
         } finally {
             this.restoreRunLock.release();
+            applicationAdmission.release();
         }
     }
 
