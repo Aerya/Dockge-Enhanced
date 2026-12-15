@@ -560,6 +560,7 @@ test("a worker stopping during pull is deferred without being restarted", async 
     const f = await fixture(t);
     await fs.writeFile(path.join(root, "stop-on-pull"), "");
     await f.run();
+    assert.ok(!(await f.commands()).some(args => args[1] === "tag"));
     assert.ok(!(await f.commands()).some(args => args.includes("before") || args.includes("up")));
     assert.equal(f.watcher.settings.pendingAutoUpdates.length, 2);
     await assert.rejects(fs.readFile(journal), { code: "ENOENT" });

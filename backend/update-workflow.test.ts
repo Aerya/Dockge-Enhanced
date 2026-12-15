@@ -435,6 +435,17 @@ test("automatic pull uses the approved manifest reference and then immutable con
         [[ "image", "tag", imageId, "example/app:stable" ]]);
 });
 
+test("implicit and explicit latest cannot select different manifests for the same tag", async t => {
+    const f = await fixture(t);
+    f.value.services.app.image = "example/app";
+    f.value.services.cron.image = "example/app:latest";
+    await assert.rejects(f.run({ pullImages: new Map([
+        [ "app", "example/app@sha256:" + "c".repeat(64) ],
+        [ "cron", "example/app@sha256:" + "d".repeat(64) ],
+    ]) }), /invalid immutable pull selection/);
+    assert.ok(!f.events.some(event => event.startsWith("pull:")));
+});
+
 test("an exited worker after pull is deferred without maintenance or an implicit restart", async t => {
     const f = await fixture(t);
     await assert.rejects(f.run({ onPulled: async () => {

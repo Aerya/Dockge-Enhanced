@@ -259,13 +259,22 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
     if (!selected.length || new Set(selected).size !== selected.length || selected.some(service => !workflow.services.includes(service))) {
         throw new Error("Update workflow: invalid image update selection");
     }
-    const selectedImages = new Set(selected.map(service => model.services[service].image));
-    if (workflow.services.some(service => selectedImages.has(model.services[service].image) && !selected.includes(service))) {
+    const imageKey = (service: string) => {
+        const ref = String(model.services[service].image);
+        if (!options.pullImages || ref.includes("@") || ref.startsWith("sha256:")) {
+            return ref;
+        }
+        const tagged = /:[^/:]+$/.test(ref) ? ref : ref + ":latest";
+        const short = tagged.replace(/^(?:index\.)?docker\.io\//, "");
+        return short.includes("/") ? short : "library/" + short;
+    };
+    const selectedImages = new Set(selected.map(imageKey));
+    if (workflow.services.some(service => selectedImages.has(imageKey(service)) && !selected.includes(service))) {
         throw new Error("Update workflow: services sharing an image must be selected together");
     }
     if (options.pullImages && (options.pullImages.size !== selected.length || selected.some(service =>
         !/^[^\s]+@sha256:[a-f0-9]{64}$/.test(options.pullImages!.get(service) ?? "")) ||
-        selected.some(service => selected.some(other => model.services[service].image === model.services[other].image &&
+        selected.some(service => selected.some(other => imageKey(service) === imageKey(other) &&
             options.pullImages!.get(service) !== options.pullImages!.get(other))))) {
         throw new Error("Update workflow: invalid immutable pull selection");
     }
@@ -320,10 +329,10 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
         await writeFile(overridePath, override, { mode: 0o600 });
         await options.onPulled?.(expected);
         await options.validate?.();
+        const pending = new Map<string, string>();
         if (options.pullImages) {
             // Tags are daemon-wide. Never replace a third image selected by another
             // stack. Check the whole group before changing any local references.
-            const pending = new Map<string, string>();
             for (const [ reference, id ] of byImage) {
                 if (reference.includes("@") || reference.startsWith("sha256:")) {
                     continue;
@@ -338,13 +347,6 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
                 }
                 pending.set(tag, id);
             }
-            // Publish before maintenance so an interrupted migration cannot leave
-            // the old Compose tag pointing at a pre-migration image.
-            await options.validate?.();
-            await assertUnchanged();
-            for (const [ tag, id ] of pending) {
-                await docker([ "image", "tag", id, tag ], 15_000);
-            }
         }
         await preflight();
         await options.validate?.();
@@ -356,6 +358,11 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
             }
         } catch {
             throw new UpdateWorkflowDeferredError();
+        }
+        // No deferral checks may follow publication. Keep the old tags intact
+        // when preflight, policy or worker checks defer this attempt.
+        for (const [ tag, id ] of pending) {
+            await docker([ "image", "tag", id, tag ], 15_000);
         }
         await step("before");
         beforeStarted = true;
