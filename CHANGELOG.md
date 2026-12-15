@@ -1,8 +1,8 @@
 # Dockge Enhanced Changelog
 
-**2026-12-14 — Startup timeout** — The sidecar waits up to 15 minutes in Synology compatibility mode and 3 minutes otherwise. A fixed value of 1 to 30 minutes takes precedence across mode changes.
-
 **2026-12-15 — Automatic update safeguards** ([PR #776](https://github.com/Aerya/Dockge-Enhanced/pull/776)) — The optional `preflight` hook runs before the pull and again after manifest verification, before the `before` hooks. Images are pulled by approved digest. Before maintenance, Compose tags are set to the verified images for future recreates. A tag pointing to a third image defers the group. Scheduled retries run on minute ticks while policy allows. Immediate deferrals retry at the next enabled targeted check or full scan, not every minute. Native backup/restore and workflows exclude each other in-process; external backups still need shared ownership across container replacement. Failed/interrupted workflows require deliberate recovery. Upgrade hosting instances and agents before saving the new fields.
+
+**2026-12-14 — Startup timeout** — The sidecar waits up to 15 minutes in Synology compatibility mode and 3 minutes otherwise. A fixed value of 1 to 30 minutes takes precedence across mode changes.
 
 **2026-12-14 — Automatic stack update workflows** — Thanks to [@sjg2203](https://github.com/sjg2203) for [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! With `automatic: true` under `x-dockge-update`, ImageWatcher runs the stack’s workflow for immediate and scheduled updates. It groups images due for an update into a single run and keeps other images at their running versions.
 
