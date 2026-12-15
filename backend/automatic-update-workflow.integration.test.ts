@@ -73,14 +73,14 @@ if(args[0]==='compose'){
  else if(args.includes('stop'))state.stopped.push(...args.slice(args.indexOf('60')+1));
  else if(args.includes('up')){
   const name=args.at(-1),files=args.flatMap((a,i)=>a==='-f'?[args[i+1]]:[]),override=files.find(f=>f.endsWith('.override.json'));
-  if(!override)process.exit(9);
-  state.images[name]=JSON.parse(fs.readFileSync(override,'utf8')).services[name].image;
+  state.images[name]=override?JSON.parse(fs.readFileSync(override,'utf8')).services[name].image:(state.tags?.[model.services[name].image]||old);
   state.stopped=state.stopped.filter(n=>n!==name);
  }else process.exit(6);
 }else if(args[0]==='inspect')console.log(JSON.stringify([container(args[1])]));
 else if(args[0]==='container')console.log(args.slice(args.indexOf('--format')+2).map(id=>JSON.stringify(container(id))).join('\\n'));
 else if(args[0]==='image'){
- if(args.includes('{{json .}}')){
+ if(args[1]==='tag')state.tags={...state.tags,[args[3]]:args[2]};
+ else if(args.includes('{{json .}}')){
   const digests=Object.values(state.pullRefs||{}).map(ref=>ref.split('@')[0]+'@'+(fs.existsSync(path.join(root,'wrong-pulled-digest'))?${JSON.stringify(ignoredManifest)}:ref.split('@')[1]));
   if(fs.existsSync(path.join(root,'stale-digest-alias')))digests.push(...Object.values(state.pullRefs||{}).map(ref=>ref.split('@')[0]+'@'+${JSON.stringify(ignoredManifest)}));
   console.log(JSON.stringify({Id:target,RepoDigests:digests,Os:'linux',Architecture:'amd64'}));
@@ -195,6 +195,19 @@ test("03:00 groups due images into one generic workflow and pins off-policy imag
     assert.equal(activeDockerUpdateOperation(), null);
 });
 
+test("Recreate without an override keeps the verified image after an automatic update", async t => {
+    const f = await fixture(t);
+    const { rolloutTransport } = await import("./service-rollout");
+    const { compose } = rolloutTransport([ "compose" ], directory);
+    const recreate = () => compose([ "up", "-d", "--force-recreate", "--remove-orphans", "database" ], 15_000);
+    await recreate();
+    assert.equal((await f.runtime()).images.database, oldId);
+    await f.run();
+    assert.equal((await f.runtime()).images.database, targetId);
+    await recreate();
+    assert.equal((await f.runtime()).images.database, targetId);
+});
+
 test("a different scheduled slot remains pending and its service keeps the running image", async t => {
     const f = await fixture(t);
     f.watcher.settings.autoUpdateConfig[key("example/gateway:stable")] = { mode: "scheduled",
@@ -270,6 +283,7 @@ test("a hook failure leaves recovery state and blocks future automatic retries b
     await fs.writeFile(path.join(root, "hook-fails"), "");
     await f.run();
     assert.equal(JSON.parse(await fs.readFile(journal, "utf8")).state, "failed");
+    assert.ok(!(await f.commands()).some(args => args[1] === "tag"));
     const before = (await f.commands()).filter(args => args.includes("pull")).length;
     await fs.rm(path.join(root, "hook-fails"));
     f.watcher.settings.pendingAutoUpdates = [ key("example/database:stable") ];

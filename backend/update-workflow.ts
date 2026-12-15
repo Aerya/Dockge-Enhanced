@@ -377,6 +377,17 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
             await execute(h);
         }
         await verifyTargets();
+        // Digest pulls leave the Compose tag stale. Publish only verified targets
+        // after successful hooks, once per selected reference, for later recreates.
+        if (options.pullImages) {
+            await assertUnchanged();
+            for (const [ reference, id ] of byImage) {
+                if (!reference.includes("@") && !reference.startsWith("sha256:")) {
+                    await step("tag");
+                    await docker([ "image", "tag", id, reference ], 15_000);
+                }
+            }
+        }
         await step("verified");
         await persist("completed");
     } catch (error) {

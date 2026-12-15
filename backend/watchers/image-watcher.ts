@@ -2893,7 +2893,7 @@ export class ImageWatcher {
                         const imageId = images.get(service)!;
                         const info = await getLocalImageInfo(candidate.image, imageId);
                         // Inspect the immutable config ID, never the mutable tag. An approved
-                        // manifest must be tied to the artifact actually pulled before any hook.
+                        // manifest must be tied to the artifact actually pulled before maintenance hooks.
                         if (info.imageId !== imageId || !info.repoDigests.includes(candidate.remoteDigest) ||
                             this.settings.ignoredDigests?.[`${candidate.stack}::${candidate.image}`]?.includes(candidate.remoteDigest)) {
                             throw new UpdateWorkflowDeferredError();

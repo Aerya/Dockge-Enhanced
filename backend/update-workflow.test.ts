@@ -430,7 +430,9 @@ test("automatic pull uses the approved manifest reference and then immutable con
     const approved = "example/app@sha256:" + "c".repeat(64);
     await f.run({ pullImages: new Map([[ "app", approved ], [ "cron", approved ]]) });
     assert.deepEqual(f.events.filter(event => event.startsWith("pull-reference:")), [ "pull-reference:" + approved, "pull-reference:" + approved ]);
-    assert.ok(f.calls.filter(call => call.args[0] === "image").every(call => call.args.at(-1) === approved));
+    assert.ok(f.calls.filter(call => call.args[0] === "image" && call.args[1] === "inspect").every(call => call.args.at(-1) === approved));
+    assert.deepEqual(f.calls.filter(call => call.args[1] === "tag").map(call => call.args),
+        [[ "image", "tag", imageId, "example/app:stable" ]]);
 });
 
 test("an exited worker after pull is deferred without maintenance or an implicit restart", async t => {
