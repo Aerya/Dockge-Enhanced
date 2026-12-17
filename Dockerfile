@@ -1,5 +1,5 @@
 # ─── Stage 1 : build ─────────────────────────────────────────────
-FROM golang:1.27.4-alpine AS restic-builder
+FROM golang:1.27.5-alpine AS restic-builder
 
 # eMudhra: refresh both the CA sources and the generated bundle.
 RUN apk add --no-cache --upgrade ca-certificates ca-certificates-bundle \
@@ -11,7 +11,7 @@ ARG COMPRESS_VERSION=1.20.3
 WORKDIR /src
 RUN wget -qO- "https://github.com/restic/restic/archive/refs/tags/v${RESTIC_VERSION}.tar.gz" \
     | tar -xz --strip-components=1 \
-    && go get "google.golang.org/grpc@v${GRPC_VERSION}" "golang.org/x/net@v0.62.0" "github.com/klauspost/compress@v${COMPRESS_VERSION}" \
+    && go get "google.golang.org/grpc@v${GRPC_VERSION}" "golang.org/x/net@v0.64.0" "github.com/klauspost/compress@v${COMPRESS_VERSION}" \
     && go run build.go
 
 # ─── Stage 2 : build de l'application ─────────────────────────────────
