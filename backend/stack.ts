@@ -297,7 +297,7 @@ export function resolveStackPath(stacksDir: string, stackName: string): string {
         throw new ValidationError("Invalid stack name");
     }
     const root = path.resolve(stacksDir);
-    const resolved = path.resolve(root, stackName);
+    const resolved = path.resolve(root, path.basename(stackName));
     if (path.dirname(resolved) !== root) {
         throw new ValidationError("Invalid stack path");
     }
