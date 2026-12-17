@@ -6,7 +6,9 @@ import { RELEASE_NEWS, getUnreadReleaseNews, sanitizeSeenReleaseNewsIds, getInit
 test("les nouvelles annonces sont courtes, traduites et visibles au premier passage", () => {
     const additions = RELEASE_NEWS.filter(release => release.id === "2026-12-16-manual-image-workflows" || release.id === "2026-12-14-automatic-update-workflows" || release.id === "2026-12-10-portabase-panel" || release.id === "2026-12-10-unified-network-map" || release.id === "2026-12-05-image-build-age" || release.id === "2026-12-04-rollback-image-cleanup" || release.id === "2026-12-02-manual-update-queue" || release.id.startsWith("2026-11-14-image-") || release.id === "2026-11-16-crash-container-identity" || release.id === "2026-11-18-trivy-long-intervals" || release.id === "2026-11-24-global-image-auto-update" || release.id === "2026-11-26-stack-secrets" || release.id === "2026-11-26-bitwarden-profile-fix" || release.id === "2026-11-27-onepassword-list-secrets" || release.id === "2026-11-27-host-management-beta");
     assert.ok(additions.length > 0);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(null)), [ additions.at(-1) ]);
+    const manualWorkflowId = "2026-12-16-manual-image-workflows";
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(null)).map(release => release.id), [ manualWorkflowId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds("2026-12-05-image-build-age")).map(release => release.id), [ manualWorkflowId ]);
     for (const locale of [ "en", "fr", "de", "es", "zh-CN" ]) {
         const messages = JSON.parse(readFileSync(new URL(`./lang/${locale}.json`, import.meta.url), "utf8"));
         for (const addition of additions) {

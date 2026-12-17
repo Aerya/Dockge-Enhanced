@@ -323,6 +323,8 @@ export interface ImageStatus {
 }
 
 export interface RollbackEntry {
+    /** Retained for workflow recovery and unavailable to ordinary rollback actions. */
+    workflowRecovery?: true;
     composeBaseArgs?: string[];
     key: string; // "stack::image"
     image: string; // ex: "nginx:latest"
@@ -2912,13 +2914,13 @@ export class ImageWatcher {
                         snapshot.targetImageId = images.get(snapshot.service);
                     }
                     await this.retainPostUpdateImages(changed(), { ...watched,
-                        name: status.stack });
+                        name: status.stack }, false, true);
                 },
                 progress: phase => audit(phase),
             });
             await this.touchUpdatedStackMetadata(status.stack, watched);
             await this.retainPostUpdateImages(await verifiedPostUpdateSnapshots(changed(), transport.compose, transport.docker), { ...watched,
-                name: status.stack }, true);
+                name: status.stack }, true, true);
             await audit("");
             for (const candidate of selected) {
                 const key = `${candidate.stack}::${candidate.image}`;
@@ -3097,12 +3099,13 @@ export class ImageWatcher {
     }
 
     /** Shared by manual stack/service actions and automatic ImageWatcher updates. */
-    async retainPostUpdateImages(snapshots: PostUpdateSnapshot[], watched: WatchedComposeStack & { name: string }, completed = false): Promise<void> {
+    async retainPostUpdateImages(snapshots: PostUpdateSnapshot[], watched: WatchedComposeStack & { name: string }, completed = false, workflowRecovery = false): Promise<void> {
         const now = Date.now();
         for (const snapshot of snapshots) {
             if (snapshot.policy.rollback) {
                 const identity = createHash("sha256").update(JSON.stringify([ watched.name, snapshot.image, snapshot.service ])).digest("hex");
                 await this.saveRollbackEntry({ key: `post-update::${identity.slice(0, 40)}`,
+                    ...(workflowRecovery ? { workflowRecovery: true } : {}),
                     image: snapshot.image,
                     stack: watched.name,
                     composePath: watched.composePath,
@@ -3228,6 +3231,9 @@ export class ImageWatcher {
         if (!entry) {
             throw new Error("Aucune entrée de rollback pour cette image");
         }
+        if (entry.workflowRecovery) {
+            throw new Error("This image is retained for workflow recovery");
+        }
         if (new Date() > new Date(entry.expiresAt)) {
             rollbackStore.delete(key);
             await this.saveRollbackRegistry();
@@ -3303,6 +3309,9 @@ export class ImageWatcher {
         const entry = rollbackStore.get(key);
         if (!entry) {
             return;
+        }
+        if (entry.workflowRecovery) {
+            throw new Error("This image is retained for workflow recovery");
         }
         if (!tryStartDockerCleanup()) {
             throw new Error("Une autre opération Docker est en cours");

@@ -151,9 +151,11 @@ async function fixture(t: test.TestContext) {
         audit.push(event);
         await callbacks.audit?.(event);
     } }));
-    const retained: unknown[] = [];
-    t.mock.method(watcher, "retainPostUpdateImages", async (snapshots: unknown) => {
-        retained.push(snapshots);
+    const retained: { completed: boolean;
+        workflowRecovery: boolean }[] = [];
+    t.mock.method(watcher, "retainPostUpdateImages", async (_snapshots: unknown, _watched: unknown, completed = false, workflowRecovery = false) => {
+        retained.push({ completed,
+            workflowRecovery });
     });
     internal.touchUpdatedStackMetadata = async () => {};
     internal.checkOneImage = async image => ({ ...status(image),
@@ -417,6 +419,12 @@ for (const automatic of [ false, true ]) {
         assert.equal(commands.filter(args => args.includes("before")).length, 1);
         assert.equal(commands.filter(args => args.includes("after")).length, 1);
         assert.deepEqual((await f.runtime()).pulled, [ "frontend", "worker" ]);
+        assert.deepEqual(f.retained, [
+            { completed: false,
+                workflowRecovery: true },
+            { completed: true,
+                workflowRecovery: true },
+        ]);
         assert.deepEqual((await f.runtime()).images, { database: oldId,
             frontend: targetId,
             gateway: oldId,
