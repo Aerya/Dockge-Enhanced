@@ -201,7 +201,7 @@ export class WatcherRouter extends Router {
 
         router.get("/image/rollback", (_req: Request, res: Response) => {
             res.json({ ok: true,
-                data: [ ...rollbackStore.values() ] });
+                data: [ ...rollbackStore.values() ].filter(entry => !entry.workflowRecovery) });
         });
 
         router.post("/image/rollback", async (req: Request, res: Response) => {

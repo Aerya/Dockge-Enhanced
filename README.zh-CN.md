@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**通过堆栈工作流手动更新镜像** — 对于已配置工作流的堆栈，即使未设置 `automatic: true`，镜像页面的更新按钮也会执行维护检查和钩子。只为共享所选镜像的服务升级该镜像。工作流中的其他服务使用当前版本重新创建。备份锁和忽略的摘要仍然有效。为工作流恢复保留的镜像不提供单独回滚。
+
 **已停止容器筛选** — 在堆栈中，筛选器会隐藏状态为 exited、created 或 dead 的容器。运行中的副本仍然可见。编辑时会显示所有服务。日志和堆栈状态不受影响。
 
 **Compose 端口和变量** — 数字端口（如 3000）与带引号的端口显示一致。嵌套列表中的变量也会被解析，包括使用长语法的端口和卷。服务器会在响应中标明验证错误。 感谢 [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
@@ -742,7 +744,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 - Synology 兼容模式 : json-file (3 × 10 MB). 启动超时时间 (1–30 min). [Synology 兼容模式](docs/self-update-recovery.zh-CN.md)
 - 每个实例的手动更新队列，提供终端状态提示、重复请求检查，并保留现有保护机制。
-- 可选 stack 更新工作流：容器 hooks、有序服务、就绪检查及恢复日志；显式启用的自动执行遵守镜像策略和计划。[→](docs/update-workflows.zh-CN.md)。
+- 可选 stack 更新工作流：容器 hooks、有序服务、就绪检查及恢复日志；镜像页面手动更新通过工作流更新所选镜像；显式启用的自动执行遵守镜像策略和计划。[→](docs/update-workflows.zh-CN.md)。
 
 - **比较镜像漏洞** — 部署前比较运行中的镜像与其标签当前指向的目标：不再检测到、新增和持续存在的 CVE。仅管理员可在确认后按需执行；两次扫描使用相同数据库。需要临时扫描器、磁盘空间和下载。不会部署或改变自动更新；未检测到某项 CVE 不保证已修复。关联实例也需更新。
 

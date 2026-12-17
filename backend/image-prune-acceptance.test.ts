@@ -248,6 +248,40 @@ test("chaque image examinée a une raison et les anciens keeps sont réconcilié
             assert.equal(await manager.removeImageSafely(id(20)), true);
         });
 
+        await t.test("expired workflow recovery images remain protected until the journal is resolved", async () => {
+            const { workflowJournalPath } = await import("./update-workflow");
+            const key = "workflow::expired";
+            const [ repository, tag ] = rollbackTagFromKey(key).split(":");
+            const workingDir = path.join(directory, "external-project");
+            const journal = workflowJournalPath(directory, workingDir);
+            fs.mkdirSync(path.dirname(journal), { recursive: true });
+            fs.writeFileSync(path.join(directory, "rollback-registry.json"), JSON.stringify([{
+                key,
+                oldImageId: id(21),
+                expiresAt: created(48),
+                workflowRecovery: true,
+                composePath: path.join(directory, "other-dir", "compose.yaml"),
+                workingDir,
+            }]));
+            fs.writeFileSync(scenarioPath, JSON.stringify({ rows: [ row(21, repository, tag) ],
+                containers: [] }));
+            for (const contents of [ "{\"state\":\"running\"}", "{\"state\":\"failed\"}", "{invalid" ]) {
+                fs.writeFileSync(journal, contents);
+                assert.deepEqual(await reconcileRollbackKeepTags(directory), []);
+                await assert.rejects(manager.assertImageRemovalAllowed(id(21), { key,
+                    imageId: id(21),
+                    stack: "example",
+                    services: [ "app" ] }), /protégée/);
+            }
+
+            fs.writeFileSync(journal, "{\"state\":\"completed\"}");
+            assert.ok(await manager.assertImageRemovalAllowed(id(21)));
+
+            fs.unlinkSync(journal);
+            assert.ok(await manager.assertImageRemovalAllowed(id(21)));
+            assert.deepEqual(await reconcileRollbackKeepTags(directory), [ rollbackTagFromKey(key) ]);
+        });
+
         const keepRow = (number: number, key: string) => {
             const [ repository, tag ] = rollbackTagFromKey(key).split(":");
             return row(number, repository, tag, 2_200);

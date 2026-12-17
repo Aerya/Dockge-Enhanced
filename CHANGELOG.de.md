@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-17 — Manuelle Image-Updates über Stack-Workflows** — Bei Stacks mit Workflow führt die Update-Schaltfläche unter Images auch ohne `automatic: true` Wartungsprüfungen und Hooks aus. Nur das gewählte Image wird für die Dienste aktualisiert, die es verwenden. Andere Workflow-Dienste werden mit ihren laufenden Versionen neu erstellt. Backup-Sperren und übersprungene Digests bleiben wirksam. Für die Workflow-Wiederherstellung reservierte Images sind vom Einzel-Rollback ausgeschlossen.
+
 **2026-12-17 — Filter für gestoppte Container** — Der Filter blendet Container im Zustand exited, created oder dead im Stack aus. Aktive Replikate bleiben sichtbar. Beim Bearbeiten sind alle Dienste sichtbar. Protokolle und Stack-Status bleiben unverändert.
 
 **2026-12-17 — Ports und Variablen in Compose** — Numerische Ports wie 3000 erscheinen genauso wie Ports in Anführungszeichen. Variablen werden auch in verschachtelten Listen aufgelöst, etwa bei Ports und Volumes in Langform. Der Server kennzeichnet Validierungsfehler in seinen Antworten. Danke an [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).

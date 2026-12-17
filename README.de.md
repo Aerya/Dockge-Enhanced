@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Manuelle Image-Updates über Stack-Workflows** — Bei Stacks mit Workflow führt die Update-Schaltfläche unter Images auch ohne `automatic: true` Wartungsprüfungen und Hooks aus. Nur das gewählte Image wird für die Dienste aktualisiert, die es verwenden. Andere Workflow-Dienste werden mit ihren laufenden Versionen neu erstellt. Backup-Sperren und übersprungene Digests bleiben wirksam. Für die Workflow-Wiederherstellung reservierte Images sind vom Einzel-Rollback ausgeschlossen.
+
 **Filter für gestoppte Container** — Der Filter blendet Container im Zustand exited, created oder dead im Stack aus. Aktive Replikate bleiben sichtbar. Beim Bearbeiten sind alle Dienste sichtbar. Protokolle und Stack-Status bleiben unverändert.
 
 **Ports und Variablen in Compose** — Numerische Ports wie 3000 erscheinen genauso wie Ports in Anführungszeichen. Variablen werden auch in verschachtelten Listen aufgelöst, etwa bei Ports und Volumes in Langform. Der Server kennzeichnet Validierungsfehler in seinen Antworten. Danke an [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
@@ -741,7 +743,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 - Synology-Kompatibilitätsmodus : json-file (3 × 10 MB). Zeitlimit für den Start (1–30 min). [Synology-Kompatibilitätsmodus](docs/self-update-recovery.de.md)
 - Manuelle Update-Warteschlange pro Instanz mit Terminalmeldungen, Ablehnung doppelter Anfragen und unveränderten Schutzmaßnahmen.
-- Optionale Stack-Workflows: Hooks, geordnete Dienste, Bereitschaft und Wiederherstellungsjournale; explizite Automatik beachtet Image-Richtlinien und Zeitpläne. [→](docs/update-workflows.de.md).
+- Optionale Stack-Workflows: Hooks, geordnete Dienste, Bereitschaft und Wiederherstellungsjournale; manuelle Updates unter Images nutzen den Workflow für das gewählte Image; explizite Automatik beachtet Image-Richtlinien und Zeitpläne. [→](docs/update-workflows.de.md).
 
 - **Schwachstellen von Images vergleichen** — Vor der Bereitstellung das laufende Image mit dem aktuellen Ziel seines Tags vergleichen: nicht mehr, neu und weiterhin erkannte CVEs. Nur für Administratoren, auf Anfrage mit Bestätigung; beide Analysen verwenden dieselben Datenbanken. Temporärer Scanner, Speicherplatz und Downloads erforderlich. Keine Bereitstellung oder Änderung automatischer Updates; fehlende CVEs garantieren keine Behebung. Verknüpfte Instanzen ebenfalls aktualisieren.
 

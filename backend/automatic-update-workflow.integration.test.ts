@@ -151,9 +151,11 @@ async function fixture(t: test.TestContext) {
         audit.push(event);
         await callbacks.audit?.(event);
     } }));
-    const retained: unknown[] = [];
-    t.mock.method(watcher, "retainPostUpdateImages", async (snapshots: unknown) => {
-        retained.push(snapshots);
+    const retained: { completed: boolean;
+        workflowRecovery: boolean }[] = [];
+    t.mock.method(watcher, "retainPostUpdateImages", async (_snapshots: unknown, _watched: unknown, completed = false, workflowRecovery = false) => {
+        retained.push({ completed,
+            workflowRecovery });
     });
     internal.touchUpdatedStackMetadata = async () => {};
     internal.checkOneImage = async image => ({ ...status(image),
@@ -402,11 +404,142 @@ test("stopped workflow workers are never started by an automatic update", async 
     assert.ok(!(await f.commands()).some(args => args.includes("pull") || args.includes("up") || args.includes("before")));
 });
 
-test("manual per-image update remains guarded even when the workflow allows automation", async t => {
+for (const automatic of [ false, true ]) {
+    test(`Images Update runs the complete workflow for a shared, manual-only image (automatic=${automatic})`, async t => {
+        const f = await fixture(t);
+        const model = definition();
+        model["x-dockge-update"].automatic = automatic;
+        await fs.writeFile(watched.composePath, JSON.stringify(model));
+        f.watcher.settings.enabled = false;
+        f.watcher.settings.globalUpdatePause = { enabled: true,
+            until: null };
+        imageStatusStore.set(key("example/frontend:stable"), status("example/frontend:stable"));
+        assert.equal(await f.watcher.manualUpdate(key("example/frontend:stable")), true);
+        const commands = await f.commands();
+        assert.equal(commands.filter(args => args.includes("before")).length, 1);
+        assert.equal(commands.filter(args => args.includes("after")).length, 1);
+        assert.deepEqual((await f.runtime()).pulled, [ "frontend", "worker" ]);
+        assert.deepEqual(f.retained, [
+            { completed: false,
+                workflowRecovery: true },
+            { completed: true,
+                workflowRecovery: true },
+        ]);
+        assert.deepEqual((await f.runtime()).images, { database: oldId,
+            frontend: targetId,
+            gateway: oldId,
+            worker: targetId });
+        assert.equal(JSON.parse(await fs.readFile(journal, "utf8")).state, "completed");
+        assert.equal(updateHistoryStore.length, 1);
+        assert.equal(updateHistoryStore[0].mode, "manual");
+        assert.equal(updateHistoryStore[0].newDigest, targetManifest);
+        assert.equal(updateHistoryStore[0].verification, "verified");
+        assert.equal(activeDockerUpdateOperation(), null);
+    });
+}
+
+test("manual Images Update selects no immediate or scheduled siblings", async t => {
     const f = await fixture(t);
-    f.watcher.settings.autoUpdateConfig[key("example/database:stable")] = { mode: "immediate" };
-    assert.equal(await f.internal.performAutoUpdate(status("example/database:stable"), watched, "manual"), false);
+    f.watcher.settings.autoUpdateConfig[key("example/gateway:stable")] = { mode: "immediate" };
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), true);
+    assert.deepEqual((await f.runtime()).pulled, [ "database" ]);
+    assert.equal((await f.runtime()).images.gateway, oldId);
+});
+
+test("manual Images Update defers on the external backup preflight and can be retried", async t => {
+    const f = await fixture(t);
+    await fs.writeFile(path.join(root, "backup-busy"), "");
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
+    assert.ok(!(await f.commands()).some(args => args.includes("pull") || args.includes("before") || args.includes("up")));
+    await assert.rejects(fs.readFile(journal), { code: "ENOENT" });
+    await fs.rm(path.join(root, "backup-busy"));
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), true);
+});
+
+test("manual Images Update cannot bypass native backup admission", async t => {
+    const f = await fixture(t);
+    const { tryReserveApplicationData } = await import("./application-data-operation");
+    const admission = tryReserveApplicationData("backup")!;
+    try {
+        assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
+        assert.ok(!(await f.commands()).some(args => args.includes("pull") || args.includes("before") || args.includes("up")));
+        await assert.rejects(fs.readFile(journal), { code: "ENOENT" });
+    } finally {
+        admission.release();
+    }
+});
+
+test("manual Images Update honours ignored images and skipped digests", async t => {
+    const f = await fixture(t);
+    f.watcher.settings.autoUpdateConfig[key("example/database:stable")] = { mode: "ignored" };
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
+    f.watcher.settings.autoUpdateConfig[key("example/database:stable")] = { mode: "off" };
+    f.watcher.settings.ignoredDigests[key("example/database:stable")] = [ targetManifest ];
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
     assert.ok(!(await f.commands()).some(args => args.includes("pull") || args.includes("before")));
+});
+
+test("manual batch Images Update keeps paused images unchanged", async t => {
+    const f = await fixture(t);
+    f.watcher.settings.autoUpdateConfig[key("example/database:stable")] = { mode: "off",
+        pause: { enabled: true,
+            until: null } };
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable"), true), false);
+    assert.ok(!(await f.commands()).some(args => args.includes("pull") || args.includes("before")));
+});
+
+test("manual Images Update leaves stopped workers stopped and does not pull", async t => {
+    const f = await fixture(t);
+    await fs.writeFile(path.join(root, "runtime.json"), JSON.stringify({ images: {},
+        stopped: [ "worker" ],
+        pulled: [] }));
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
+    assert.ok(!(await f.commands()).some(args => args.includes("pull") || args.includes("before") || args.includes("up")));
+});
+
+test("manual Images Update rejects a selected image outside the workflow group", async t => {
+    const f = await fixture(t);
+    const model = definition();
+    model["x-dockge-update"].services = model["x-dockge-update"].services.filter(service => service !== "gateway");
+    delete model["x-dockge-update"].readiness.gateway;
+    await fs.writeFile(watched.composePath, JSON.stringify(model));
+    assert.equal(await f.watcher.manualUpdate(key("example/gateway:stable")), false);
+    assert.ok(!(await f.commands()).some(args => args.includes("pull") || args.includes("before")));
+});
+
+test("manual Images Update refuses an unapproved artifact before maintenance", async t => {
+    const f = await fixture(t);
+    await fs.writeFile(path.join(root, "wrong-pulled-digest"), "");
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
+    assert.ok(!(await f.commands()).some(args => args.includes("before") || args.includes("stop") || args.includes("up")));
+    await assert.rejects(fs.readFile(journal), { code: "ENOENT" });
+});
+
+test("a changed workflow cannot start under a previous batch approval", async t => {
+    const f = await fixture(t);
+    const imageKey = key("example/database:stable");
+    const admission = f.watcher as unknown as { captureBatchModels(keys: string[]): Promise<Map<string, string>> };
+    const models = await admission.captureBatchModels([ imageKey ]);
+    const expected = models.get("library");
+    assert.ok(expected);
+    const changed = definition();
+    changed["x-dockge-update"].before = [ check("frontend", "other") ];
+    await fs.writeFile(watched.composePath, JSON.stringify(changed));
+    assert.equal(await f.watcher.manualUpdate(imageKey, true, expected), false);
+    assert.ok(!(await f.commands()).some(args => args.includes("exec") || args.includes("pull")));
+    assert.deepEqual(f.retained, []);
+});
+
+test("manual Images Update cannot bypass a failed recovery journal", async t => {
+    const f = await fixture(t);
+    await fs.writeFile(path.join(root, "hook-fails"), "");
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
+    assert.equal(JSON.parse(await fs.readFile(journal, "utf8")).state, "failed");
+    const before = (await f.commands()).filter(args => args.includes("pull")).length;
+    await fs.rm(path.join(root, "hook-fails"));
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
+    assert.equal((await f.commands()).filter(args => args.includes("pull")).length, before);
+    assert.ok(updateHistoryStore.every(entry => !entry.error?.includes("secret-output")));
 });
 
 test("a persisted due slot survives a watcher restart and honours ignored remote digests", async t => {
@@ -560,6 +693,7 @@ test("a worker stopping during pull is deferred without being restarted", async 
     const f = await fixture(t);
     await fs.writeFile(path.join(root, "stop-on-pull"), "");
     await f.run();
+    assert.deepEqual(f.retained, []);
     assert.ok(!(await f.commands()).some(args => args[1] === "tag"));
     assert.ok(!(await f.commands()).some(args => args.includes("before") || args.includes("up")));
     assert.equal(f.watcher.settings.pendingAutoUpdates.length, 2);
@@ -649,4 +783,14 @@ test("historical RepoDigest aliases do not override an approved immutable pull",
     await f.run();
     assert.equal(f.watcher.settings.pendingAutoUpdates.length, 0);
     assert.ok(updateHistoryStore.every(entry => entry.newDigest === targetManifest));
+});
+
+test("manual workflows cannot recreate Dockge via another selected image", async t => {
+    const f = await fixture(t);
+    const changed = definition();
+    changed.services.gateway.image = "ghcr.io/aerya/dockge-enhanced:latest";
+    await fs.writeFile(watched.composePath, JSON.stringify(changed));
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
+    assert.ok(!(await f.commands()).some(args => args.includes("pull") || args.includes("exec")));
+    assert.deepEqual(f.retained, []);
 });

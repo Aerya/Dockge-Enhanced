@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-12-17 — Actualizaciones manuales de imágenes mediante flujos de stack** — En stacks con un flujo configurado, el botón de actualización de Images ejecuta las comprobaciones y los hooks de mantenimiento incluso sin `automatic: true`. Solo se actualiza la imagen elegida para los servicios que la comparten. Los demás servicios del flujo se recrean con sus versiones actuales. Se respetan los bloqueos de copia y los digests omitidos. Las imágenes reservadas para recuperar el flujo se excluyen de la reversión individual.
+
 **2026-12-17 — Filtro de contenedores detenidos** — En un stack, el filtro oculta los contenedores en estado exited, created o dead. Las réplicas activas siguen visibles. Al editar se muestran todos los servicios. Los registros y el estado del stack no cambian.
 
 **2026-12-17 — Puertos y variables de Compose** — Los puertos numéricos como 3000 se muestran igual que los escritos entre comillas. Las variables también se resuelven en listas anidadas, incluidos los puertos y volúmenes con sintaxis larga. El servidor identifica los errores de validación en sus respuestas. Gracias a [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).

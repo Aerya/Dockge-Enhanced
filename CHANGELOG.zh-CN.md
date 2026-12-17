@@ -1,5 +1,7 @@
 # Dockge Enhanced 更新日志
 
+**2026-12-17 — 通过堆栈工作流手动更新镜像** — 对于已配置工作流的堆栈，即使未设置 `automatic: true`，镜像页面的更新按钮也会执行维护检查和钩子。只为共享所选镜像的服务升级该镜像。工作流中的其他服务使用当前版本重新创建。备份锁和忽略的摘要仍然有效。为工作流恢复保留的镜像不提供单独回滚。
+
 **2026-12-17 — 已停止容器筛选** — 在堆栈中，筛选器会隐藏状态为 exited、created 或 dead 的容器。运行中的副本仍然可见。编辑时会显示所有服务。日志和堆栈状态不受影响。
 
 **2026-12-17 — Compose 端口和变量** — 数字端口（如 3000）与带引号的端口显示一致。嵌套列表中的变量也会被解析，包括使用长语法的端口和卷。服务器会在响应中标明验证错误。 感谢 [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).

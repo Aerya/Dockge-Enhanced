@@ -385,8 +385,10 @@ test("le lot manuel exclut l'auto-mise à jour et les images non applicables", (
   }), false);
 });
 
-test("le lot manuel traite les images en série et s'arrête au premier échec", async () => {
+test("le lot manuel traite les images en série et s'arrête au premier échec", async t => {
   const watcher = ImageWatcher.getInstance();
+  t.mock.method(watcher as unknown as { captureBatchModels(): Promise<Map<string, string>> }, "captureBatchModels",
+    async () => new Map([ [ "a", "first" ], [ "b", "second" ], [ "c", "third" ] ]));
   const originalUpdate = watcher.manualUpdate;
   const previous = new Map(imageStatusStore);
   const calls: string[] = [];
@@ -412,7 +414,8 @@ test("le lot manuel traite les images en série et s'arrête au premier échec",
     stack: "c",
     image: "three:latest",
   });
-  watcher.manualUpdate = async (key, respectPaused) => {
+  watcher.manualUpdate = async (key, respectPaused, batchModel) => {
+    assert.equal(batchModel, key.startsWith("a::") ? "first" : "second");
     assert.equal(respectPaused, true);
     calls.push(key);
     return key !== "b::two:latest";

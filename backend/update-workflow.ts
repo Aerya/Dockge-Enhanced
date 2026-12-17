@@ -162,6 +162,7 @@ interface WorkflowOptions {
     pullImages?: ReadonlyMap<string, string>;
     beforePull?: () => Promise<void>;
     validate?: () => Promise<void>;
+    beforePublish?: (operation: string) => Promise<void>;
     onPulled?: (images: ReadonlyMap<string, string>) => Promise<void>;
     progress?: (phase: string) => Promise<void>;
 }
@@ -348,16 +349,23 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
                 pending.set(tag, id);
             }
         }
-        await preflight();
-        await options.validate?.();
-        await assertUnchanged();
-        // A worker that exited during a slow pull must not be silently restarted.
-        try {
-            for (const service of workflow.services) {
-                await container(service);
+        const checkAdmission = async () => {
+            await preflight();
+            await options.validate?.();
+            await assertUnchanged();
+            try {
+                for (const service of workflow.services) {
+                    await container(service);
+                }
+            } catch {
+                throw new UpdateWorkflowDeferredError();
             }
-        } catch {
-            throw new UpdateWorkflowDeferredError();
+        };
+        await checkAdmission();
+        if (options.beforePublish) {
+            await options.beforePublish(operation);
+            // Retention can wait on Docker. Do not rely on stale policy or worker state.
+            await checkAdmission();
         }
         // No deferral checks may follow publication. Keep the old tags intact
         // when preflight, policy or worker checks defer this attempt.
