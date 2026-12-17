@@ -1,4 +1,6 @@
 {
+    "watcher.status.updateNowConfirm": "要更新 {image} 嗎？若已設定工作流程，可能會執行維護掛鉤並重新啟動流程中的服務，即使其映像檔未變更。",
+    "releaseNews.item.manualImageWorkflows": "在設有工作流程的堆疊中，手動更新會執行掛鉤並重新建立群組內的服務。每一步只更新選取的映像檔。備份鎖仍有效。",
     "releaseNews.item.discoveredStackServiceStatus": "DDEV 等已偵測但尚未接管的 Compose 專案在 Stack 根目錄中沒有對應目錄時，不再反覆觸發 spawn docker ENOENT 錯誤。已接管的外部 Stack 使用已登記的目錄、專案名稱和 Compose 檔案查詢服務狀態。",
     "releaseNews.item.selfUpdateDiskAndImageSafety": "自我更新會在備份或下載前檢查 Docker 儲存空間；無法驗證時自動更新將延期。任一階段消失的 updater 都會被偵測到，下載超過 20 分鐘仍在執行時會提示檢查。超過 48 小時的舊版未使用 Enhanced 映像會被清理，目前、回復、復原和已排除映像仍受保護。",
     "releaseNews.item.registryDnsFallback": "ImageWatcher 現支援選用的備援 DNS：優先使用系統 DNS，僅在解析失敗時嘗試 Quad9、Cloudflare 或自訂 IPv4/IPv6 伺服器。可在 Watcher > 映像中檢查 A/AAAA、耗時及診斷；不修改主機或 Docker Engine 的 DNS。",
@@ -1671,7 +1673,7 @@
     "updates.images.heading": "Docker 映像檔更新",
     "updates.images.description": "使用現有的堆疊更新與回復流程，逐一更新可用映像檔；不包含 Dockge-Enhanced 本身。",
     "updates.images.start": "更新所有可用映像檔（{count}）",
-    "updates.images.confirm": "逐一更新 {count} 個可用映像檔？首次失敗時將停止。",
+    "updates.images.confirm": "逐一更新 {count} 個可用映像檔？首次失敗時將停止。 若已設定工作流程，可能會執行維護掛鉤並重新啟動流程中的服務，即使其映像檔未變更。",
     "updates.images.progress": "已更新 {completed}/{total} · 目前：{image}",
     "updates.images.failed": "更新 {completed}/{total} 後停止：{error}",
     "updates.images.done": "已完成 {count} 個映像檔更新。",

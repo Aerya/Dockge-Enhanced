@@ -69,7 +69,7 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 **Adresses IPv6 des conteneurs** — Les réseaux Docker et la cartographie affichent les IPv4 et IPv6 disponibles pour chaque conteneur.
 
-**Mises à jour manuelles des images via les workflows de stack** — Le bouton de mise à jour des images exécute le workflow de maintenance de la stack : contrôles préalables, coordination des workers, vérification de disponibilité et hooks de succès. Seuls l’image choisie et les services qui la partagent sont mis à niveau ; les autres services du workflow sont recréés avec leur version en cours. L’action manuelle ne nécessite pas `automatic: true`. Les verrous de sauvegarde, digests ignorés et protections de récupération restent actifs. Vérifiez la confirmation avant de continuer.
+**Mises à jour manuelles des images via les workflows de stack** — Sur les stacks dotées d’un workflow, le bouton de mise à jour dans Images lance les vérifications et les hooks de maintenance, même sans `automatic: true`. Seule l’image choisie est mise à niveau pour les services qui la partagent. Les autres services du workflow sont recréés avec leur version actuelle. Les verrous de sauvegarde et les digests ignorés restent respectés. Les images réservées à la récupération du workflow sont exclues du retour arrière individuel.
 
 **Délai maximal de démarrage** — Le sidecar attend jusqu’à 15 minutes en mode de compatibilité Synology et 3 minutes ailleurs. Une valeur fixe de 1 à 30 minutes reste prioritaire si le mode change. Après la mise à jour, Dockge-Enhanced doit démarrer et rester prêt pendant 15 secondes dans ce délai. Le même délai s’applique au retour arrière.
 

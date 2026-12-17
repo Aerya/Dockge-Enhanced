@@ -68,7 +68,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 **Container IPv6 addresses** — Docker networks and the topology view show each container’s available IPv4 and IPv6 addresses.
 
-**Manual image updates through stack workflows** — The Images Update button runs the stack’s configured maintenance workflow, including preflight, worker coordination, readiness and success hooks. Only the selected image and services sharing it are upgraded; other workflow services are recreated with their running image versions. Manual use does not require `automatic: true`. Backup locks, skipped digests and failed-workflow recovery remain enforced. Review the confirmation before updating.
+**Manual image updates through stack workflows** — On stacks with a workflow, Update in Images runs maintenance checks and hooks even without `automatic: true`. Only the selected image is upgraded for the services sharing it. Other workflow services are recreated with their running versions. Backup locks and skipped digests remain in effect. Images retained for workflow recovery are excluded from individual rollback.
 
 **Startup timeout** — The sidecar waits up to 15 minutes in Synology compatibility mode and 3 minutes otherwise. A fixed value of 1 to 30 minutes takes precedence across mode changes. Time for Dockge-Enhanced to start and remain ready for 15 seconds after an update. The same limit applies to rollback.
 

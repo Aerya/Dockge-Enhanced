@@ -68,7 +68,7 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 **Direcciones IPv6 de los contenedores** — Las redes Docker y la topología muestran las direcciones IPv4 e IPv6 disponibles de cada contenedor.
 
-**Actualizaciones manuales de imágenes mediante flujos de stack** — El botón de actualización de Images ejecuta el flujo de mantenimiento de la stack, incluidas las comprobaciones previas, la coordinación de workers y los hooks de disponibilidad y éxito. Solo se actualizan la imagen elegida y los servicios que la comparten; los demás servicios se recrean con sus versiones en ejecución. La acción manual no requiere `automatic: true`. Se mantienen los bloqueos de copias, los digests omitidos y la recuperación tras fallos. Revise la confirmación antes de actualizar.
+**Actualizaciones manuales de imágenes mediante flujos de stack** — En stacks con un flujo configurado, el botón de actualización de Images ejecuta las comprobaciones y los hooks de mantenimiento incluso sin `automatic: true`. Solo se actualiza la imagen elegida para los servicios que la comparten. Los demás servicios del flujo se recrean con sus versiones actuales. Se respetan los bloqueos de copia y los digests omitidos. Las imágenes reservadas para recuperar el flujo se excluyen de la reversión individual.
 
 **Tiempo máximo de arranque** — El sidecar espera hasta 15 minutos en modo de compatibilidad Synology y 3 minutos en los demás casos. Un valor fijo de 1 a 30 minutos prevalece aunque cambie el modo. Tiempo para que Dockge-Enhanced arranque y permanezca listo durante 15 segundos tras la actualización. El mismo límite se aplica a la reversión.
 

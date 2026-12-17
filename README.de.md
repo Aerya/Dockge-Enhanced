@@ -68,7 +68,7 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 **IPv6-Adressen der Container** — Docker-Netzwerke und Topologie zeigen die verfügbaren IPv4- und IPv6-Adressen jedes Containers an.
 
-**Manuelle Image-Updates über Stack-Workflows** — Die Update-Schaltfläche unter Images führt den Wartungs-Workflow des Stacks mit Vorprüfungen, Worker-Koordination, Bereitschaftsprüfung und Erfolgs-Hooks aus. Nur das ausgewählte Image und die Dienste, die es teilen, werden aktualisiert; andere Workflow-Dienste werden mit ihren laufenden Image-Versionen neu erstellt. Manuelle Updates benötigen kein `automatic: true`. Backup-Sperren, übersprungene Digests und Wiederherstellung nach fehlgeschlagenen Workflows bleiben geschützt. Bestätigung vor dem Update prüfen.
+**Manuelle Image-Updates über Stack-Workflows** — Bei Stacks mit Workflow führt die Update-Schaltfläche unter Images auch ohne `automatic: true` Wartungsprüfungen und Hooks aus. Nur das gewählte Image wird für die Dienste aktualisiert, die es verwenden. Andere Workflow-Dienste werden mit ihren laufenden Versionen neu erstellt. Backup-Sperren und übersprungene Digests bleiben wirksam. Für die Workflow-Wiederherstellung reservierte Images sind vom Einzel-Rollback ausgeschlossen.
 
 **Zeitlimit für den Start** — Der Sidecar wartet im Synology-Kompatibilitätsmodus bis zu 15 Minuten, sonst 3 Minuten. Ein fester Wert von 1 bis 30 Minuten hat auch nach einem Moduswechsel Vorrang. Zeit für den Start von Dockge-Enhanced und 15 Sekunden stabile Betriebsbereitschaft nach dem Update. Beim Rollback gilt dasselbe Zeitlimit.
 
