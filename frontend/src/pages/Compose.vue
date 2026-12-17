@@ -432,6 +432,11 @@
                     </button>
 
                     <div v-show="containersExpanded" id="stack-containers">
+                        <label v-if="!isEditMode" class="form-check mb-2">
+                            <input v-model="hideStoppedContainers" type="checkbox" class="form-check-input" />
+                            <span class="form-check-label">{{ $t("hideStoppedContainers") }}</span>
+                            <span v-if="hideStoppedContainers" class="ms-1" aria-live="polite">({{ containerView.instances.length }}/{{ containerInstances.length }})</span>
+                        </label>
                         <div v-if="$root.compactInterface && !isEditMode" class="compact-service-head" aria-hidden="true">
                             <span>{{ $t('interfaceDensity.service') }}</span>
                             <span>{{ $t('interfaceDensity.image') }}</span>
@@ -455,12 +460,13 @@
                         <div ref="containerList">
                             <Container
                                 v-for="(service, name) in jsonConfig.services"
+                                v-show="!containerView.hiddenServices.has(name)"
                                 :key="name"
                                 :name="name"
                                 :is-edit-mode="isEditMode"
                                 :first="name === Object.keys(jsonConfig.services)[0]"
                                 :status="serviceStatusList[name]?.state"
-                                :instances="containerInstances.filter((instance) => instance.service === name)"
+                                :instances="containerView.instances.filter((instance) => instance.service === name)"
                                 :ports="serviceStatusList[name]?.ports"
                                 :started-at="serviceStatusList[name]?.startedAt ?? null"
                                 :image-update="imageUpdateForService(name)"
@@ -948,6 +954,7 @@ import StackURLsInput from "../components/StackURLsInput.vue";
 import { stackURLLinks } from "../../../common/stack-urls";
 import { applyComposeTemplates, DEFAULT_COMPOSE_ENV } from "../../../common/compose-templates";
 import CodeMirror from "vue-codemirror6";
+import { containerVisibility } from "../container-visibility";
 import ContainerLogTabs from "../components/ContainerLogTabs.vue";
 import { prepareComposeTimezone } from "../../../common/compose-timezone";
 import { yaml } from "@codemirror/lang-yaml";
@@ -1044,6 +1051,7 @@ export default {
     beforeRouteUpdate(to, from, next) {
         this.showNetworkRestart = false;
         this.containersExpanded = true;
+        this.hideStoppedContainers = false;
         this.showStackResourceHistory = false;
         this.exitConfirm(next);
     },
@@ -1176,6 +1184,7 @@ export default {
             volumeUsage: [],
             volumeUsageLoading: false,
             containersExpanded: true,
+            hideStoppedContainers: false,
             autoUpdateSaving: {},
             remoteAutoUpdateLoaded: false,
             remoteAutoUpdateState: {
@@ -1266,9 +1275,12 @@ export default {
         stackDisplayName() {
             return this.stack.displayName || this.stack.name;
         },
+        containerView() {
+            return containerVisibility(this.containerInstances, this.hideStoppedContainers, this.isEditMode);
+        },
         unmatchedContainerInstances() {
             const services = this.jsonConfig.services || {};
-            return this.containerInstances.filter((instance) => !Object.prototype.hasOwnProperty.call(services, instance.service));
+            return this.containerView.instances.filter((instance) => !Object.prototype.hasOwnProperty.call(services, instance.service));
         },
         renderedReadme() {
             return renderStackReadme(this.stack.readme || "");

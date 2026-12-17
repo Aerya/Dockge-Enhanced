@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**已停止容器筛选** — 在堆栈中，筛选器会隐藏状态为 exited、created 或 dead 的容器。运行中的副本仍然可见。编辑时会显示所有服务。日志和堆栈状态不受影响。
+
 **Compose 端口和变量** — 数字端口（如 3000）与带引号的端口显示一致。嵌套列表中的变量也会被解析，包括使用长语法的端口和卷。服务器会在响应中标明验证错误。 感谢 [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
 
 **Compose 覆盖文件** — 编辑器保留原生堆栈当前使用的覆盖文件名 (`compose.override.yml`、`compose.override.yaml`、`docker-compose.override.yml`、`docker-compose.override.yaml`)。若存在多个文件，列表中排在最前的文件优先，编辑器会阻止删除该文件。 如果编辑期间生效的文件发生变化，请重新加载堆栈后再保存或部署。额外的本地覆盖文件会阻止冷副本同步和激活。降级后，若要恢复文件名不是 `compose.override.yaml` 的历史版本，请使用支持全部四种文件名的代理。
@@ -662,6 +664,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### Stack 管理
 
+- 隐藏已停止的容器
 - 部署进度：实际阶段、有大小限制的控制台和明确重试。
 
 - 应用目录（测试版）：将社区模板导入可编辑草稿，显示来源和安全提示。 [应用目录（测试版）](docs/application-catalog.zh-CN.md).

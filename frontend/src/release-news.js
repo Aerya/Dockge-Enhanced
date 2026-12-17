@@ -693,6 +693,7 @@ export const RELEASE_NEWS = [
     { id: "2026-12-05-image-build-age", items: [ "releaseNews.item.imageBuildAge" ] },
     { id: "2026-12-17-compose-overrides-ipv6", items: [ "releaseNews.item.overrideNames", "releaseNews.item.networkIPv6" ] },
     { id: "2026-12-17-compose-port-variables", items: [ "releaseNews.item.composePortVariables" ] },
+    { id: "2026-12-17-container-filter", items: [ "releaseNews.item.containerFilter" ] },
 ];
 
 function currentReleaseNewsIds() {

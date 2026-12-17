@@ -1,4 +1,6 @@
 {
+    "hideStoppedContainers": "Hide stopped containers",
+    "releaseNews.item.containerFilter": "In a stack, the filter hides containers in the exited, created or dead state. Active replicas stay visible. Editing shows all services. Logs and stack status are unaffected.",
     "multipleOverridesHint": "Multiple overrides exist. Only the displayed file is edited. Deletion is blocked to avoid activating another file.",
     "releaseNews.item.overrideNames": "The editor recognizes all four Compose override filenames and keeps the existing name.",
     "releaseNews.item.networkIPv6": "Docker networks and the topology view show each container’s available IPv4 and IPv6 addresses.",

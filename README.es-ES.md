@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Filtro de contenedores detenidos** — En un stack, el filtro oculta los contenedores en estado exited, created o dead. Las réplicas activas siguen visibles. Al editar se muestran todos los servicios. Los registros y el estado del stack no cambian.
+
 **Puertos y variables de Compose** — Los puertos numéricos como 3000 se muestran igual que los escritos entre comillas. Las variables también se resuelven en listas anidadas, incluidos los puertos y volúmenes con sintaxis larga. El servidor identifica los errores de validación en sus respuestas. Gracias a [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
 
 **Archivos override de Compose** — El editor conserva el nombre del archivo activo en las stacks nativas (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si hay varios archivos, el primero de esta lista tiene prioridad y el editor impide borrarlo. Si cambia el archivo activo durante la edición, vuelva a cargar la stack antes de guardar o desplegar. Un archivo override local adicional bloquea la sincronización y activación de una réplica en frío. Tras volver a una versión anterior, use un agente compatible con los cuatro nombres para restaurar revisiones guardadas con un nombre distinto de `compose.override.yaml`.
@@ -664,6 +666,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Gestión de stacks
 
+- Ocultar contenedores detenidos
 - Progreso de despliegues con etapas reales, consola limitada y reintento explícito.
 
 - Catálogo de aplicaciones (BETA): plantillas comunitarias importadas como borradores editables, con procedencia y advertencias. [Catálogo de aplicaciones (BETA)](docs/application-catalog.es.md).
