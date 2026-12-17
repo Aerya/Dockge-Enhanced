@@ -515,6 +515,21 @@ test("manual Images Update refuses an unapproved artifact before maintenance", a
     await assert.rejects(fs.readFile(journal), { code: "ENOENT" });
 });
 
+test("a changed workflow cannot start under a previous batch approval", async t => {
+    const f = await fixture(t);
+    const imageKey = key("example/database:stable");
+    const admission = f.watcher as unknown as { captureBatchModels(keys: string[]): Promise<Map<string, string>> };
+    const models = await admission.captureBatchModels([ imageKey ]);
+    const expected = models.get("library");
+    assert.ok(expected);
+    const changed = definition();
+    changed["x-dockge-update"].before = [ check("frontend", "other") ];
+    await fs.writeFile(watched.composePath, JSON.stringify(changed));
+    assert.equal(await f.watcher.manualUpdate(imageKey, true, expected), false);
+    assert.ok(!(await f.commands()).some(args => args.includes("exec") || args.includes("pull")));
+    assert.deepEqual(f.retained, []);
+});
+
 test("manual Images Update cannot bypass a failed recovery journal", async t => {
     const f = await fixture(t);
     await fs.writeFile(path.join(root, "hook-fails"), "");
@@ -678,6 +693,7 @@ test("a worker stopping during pull is deferred without being restarted", async 
     const f = await fixture(t);
     await fs.writeFile(path.join(root, "stop-on-pull"), "");
     await f.run();
+    assert.deepEqual(f.retained, []);
     assert.ok(!(await f.commands()).some(args => args[1] === "tag"));
     assert.ok(!(await f.commands()).some(args => args.includes("before") || args.includes("up")));
     assert.equal(f.watcher.settings.pendingAutoUpdates.length, 2);

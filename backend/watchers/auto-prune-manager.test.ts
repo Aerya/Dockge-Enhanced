@@ -5,6 +5,8 @@ import * as os from "node:os";
 import * as path from "node:path";
 import {
     activeRollbackImageIds,
+    activeRollbackTags,
+    rollbackTagFromKey,
     AutoPruneManager,
     AutoPruneSettings,
     dueAutoPruneTasks,
@@ -406,4 +408,36 @@ test("les anciennes images Enhanced réutilisent l'inventaire initial", () => {
     const body = source.slice(start, end);
     assert.match(body, /inventory\.inspectedById/);
     assert.doesNotMatch(body, /execFileAsync\("docker", \[ "image", "inspect"/);
+});
+
+test("les images et tags du workflow restent protégés après expiration jusqu’à récupération", async t => {
+    const { workflowJournalPath } = await import("../update-workflow");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "workflow-recovery-"));
+    t.after(() => fs.rmSync(dir, { recursive: true,
+        force: true }));
+    const journal = workflowJournalPath(dir, dir);
+    fs.mkdirSync(path.dirname(journal));
+    const key = "workflow::test";
+    fs.writeFileSync(path.join(dir, "rollback-registry.json"), JSON.stringify([{ key,
+        workflowRecovery: true,
+        workflowOperation: "original",
+        composePath: path.join(dir, "compose.yaml"),
+        expiresAt: new Date(0).toISOString(),
+        oldImageId: previousId }]));
+    const check = (expected: boolean) => {
+        assert.equal(activeRollbackImageIds(dir).has(previousId), expected);
+        assert.equal(activeRollbackTags(dir).has(rollbackTagFromKey(key)), expected);
+    };
+    for (const state of [ "running", "failed", "completed" ]) {
+        fs.writeFileSync(journal, JSON.stringify({ state,
+            operation: "original" }));
+        check(state !== "completed");
+    }
+    fs.writeFileSync(journal, JSON.stringify({ state: "running",
+        operation: "later" }));
+    check(false);
+    fs.writeFileSync(journal, "{");
+    check(true);
+    fs.unlinkSync(journal);
+    check(false);
 });

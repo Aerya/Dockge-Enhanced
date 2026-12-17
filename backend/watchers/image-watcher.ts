@@ -67,7 +67,7 @@ import { composeLabelIsFalse, LABEL_IMAGEUPDATES_CHECK } from "../../common/comp
 import { prepareRollout, type ComposeRun } from "../service-rollout";
 import { withStackMutation } from "../stack-mutation";
 import { finishDockerCleanup, isDockerCleanupActive, tryStartDockerCleanup } from "../docker-operation-state";
-import { reconcileRollbackKeepTags, rollbackTagFromKey as rollbackTag } from "./auto-prune-manager";
+import { pendingWorkflowRecovery, reconcileRollbackKeepTags, rollbackTagFromKey as rollbackTag } from "./auto-prune-manager";
 import { resolveDataDir } from "../data-dir";
 import { withStackMetadataWriteLock } from "../stack-metadata-lock";
 import { isSelfUpdateActive } from "../self-update/policy";
@@ -325,6 +325,7 @@ export interface ImageStatus {
 export interface RollbackEntry {
     /** Retained for workflow recovery and unavailable to ordinary rollback actions. */
     workflowRecovery?: true;
+    workflowOperation?: string;
     composeBaseArgs?: string[];
     key: string; // "stack::image"
     image: string; // ex: "nginx:latest"
@@ -1296,7 +1297,12 @@ function automaticWorkflowBatch(candidates: ImageStatus[], policySignatures?: Re
         deferred: new Set() };
 }
 
+function batchModelId(cwd: string, args: string[], model: WorkflowModel): string {
+    return createHash("sha256").update(JSON.stringify([ cwd, args, model ])).digest("hex");
+}
+
 export interface WatchedComposeStack {
+    batchModel?: string;
     composeBaseArgs?: string[];
     composePath: string;
     isExternal?: boolean;
@@ -1808,14 +1814,45 @@ export class ImageWatcher {
     return { ...this.manualBatch };
   }
 
+  private async captureBatchModels(keys: string[]): Promise<Map<string, string>> {
+    const stacks = await collectWatchedComposeStacks(STACKS_DIR, this.externalStacks);
+    const models = new Map<string, string>();
+    for (const key of keys) {
+      const stack = key.split("::")[0];
+      if (models.has(stack)) {
+        continue;
+      }
+      const watched = stacks.get(stack);
+      if (!watched) {
+        throw new Error("Stack unavailable during batch admission");
+      }
+      const invocation = composeExecInvocation(watched.composePath, [], watched.project, watched.configFiles, watched.workingDir, watched.envFiles);
+      try {
+        const transport = rolloutTransport(invocation.args, invocation.cwd);
+        const model = JSON.parse(await transport.compose([ "config", "--format", "json" ], 30_000));
+        models.set(stack, batchModelId(invocation.cwd, invocation.args, model));
+      } catch {
+        throw new Error("Cannot verify Compose configuration for batch update");
+      }
+    }
+    return models;
+  }
+
   private async runManualUpdateBatch(keys: string[]): Promise<void> {
     try {
+      // Bind all queued targets before the first update. Never persist resolved
+      // configuration or let a later edit silently authorize different hooks.
+      const models = await this.captureBatchModels(keys);
       for (const key of keys) {
         this.manualBatch.current = key;
         if (BackupManager.getInstance().isBackupRunActive() || BackupManager.getInstance().isRestoreRunActive()) {
           throw new Error("A Restic backup or restore started during the batch");
         }
-        const success = await this.manualUpdate(key, true);
+        const expected = models.get(key.split("::")[0]);
+        if (!expected) {
+          throw new Error("Missing batch configuration");
+        }
+        const success = await this.manualUpdate(key, true, expected);
         if (!success) {
           throw new Error(`Update failed, stack paused, or already in progress: ${key}`);
         }
@@ -2773,6 +2810,9 @@ export class ImageWatcher {
         } catch {
             throw new Error("Unable to read the Compose model for an image update workflow");
         }
+        if (watched.batchModel && batchModelId(invocation.cwd, invocation.args, model) !== watched.batchModel) {
+            throw new Error("Compose changed since batch admission. Review the stack and restart the batch.");
+        }
         const workflow = parseUpdateWorkflow(model);
         if (!workflow) {
             return null;
@@ -2885,6 +2925,7 @@ export class ImageWatcher {
                 ...(phase ? { phase } : {}) },
         });
         try {
+            let recoveryOperation: string | undefined;
             await runUpdateWorkflow({ ...transport,
                 model,
                 workflow,
@@ -2913,14 +2954,17 @@ export class ImageWatcher {
                     for (const snapshot of snapshots) {
                         snapshot.targetImageId = images.get(snapshot.service);
                     }
+                },
+                beforePublish: async operation => {
+                    recoveryOperation = operation;
                     await this.retainPostUpdateImages(changed(), { ...watched,
-                        name: status.stack }, false, true);
+                        name: status.stack }, false, true, operation);
                 },
                 progress: phase => audit(phase),
             });
             await this.touchUpdatedStackMetadata(status.stack, watched);
             await this.retainPostUpdateImages(await verifiedPostUpdateSnapshots(changed(), transport.compose, transport.docker), { ...watched,
-                name: status.stack }, true, true);
+                name: status.stack }, true, true, recoveryOperation);
             await audit("");
             for (const candidate of selected) {
                 const key = `${candidate.stack}::${candidate.image}`;
@@ -3013,7 +3057,7 @@ export class ImageWatcher {
 
     // ── Manual update (on-demand from UI) ─────────────────────────────
 
-    async manualUpdate(key: string, respectPaused = false): Promise<boolean> {
+    async manualUpdate(key: string, respectPaused = false, batchModel?: string): Promise<boolean> {
         const sepIdx = key.indexOf("::");
         if (sepIdx === -1) {
             throw new Error("Invalid key format — expected 'stack::image'");
@@ -3039,7 +3083,8 @@ export class ImageWatcher {
             throw new Error(`Stack "${stack}" not found`);
         }
 
-        return this.performAutoUpdate(status, watched, "manual", respectPaused);
+        return this.performAutoUpdate(status, { ...watched,
+            batchModel }, "manual", respectPaused);
     }
 
     // ── Rollback ──────────────────────────────────────────────────────
@@ -3099,13 +3144,14 @@ export class ImageWatcher {
     }
 
     /** Shared by manual stack/service actions and automatic ImageWatcher updates. */
-    async retainPostUpdateImages(snapshots: PostUpdateSnapshot[], watched: WatchedComposeStack & { name: string }, completed = false, workflowRecovery = false): Promise<void> {
+    async retainPostUpdateImages(snapshots: PostUpdateSnapshot[], watched: WatchedComposeStack & { name: string }, completed = false, workflowRecovery = false, workflowOperation?: string): Promise<void> {
         const now = Date.now();
         for (const snapshot of snapshots) {
             if (snapshot.policy.rollback) {
                 const identity = createHash("sha256").update(JSON.stringify([ watched.name, snapshot.image, snapshot.service ])).digest("hex");
-                await this.saveRollbackEntry({ key: `post-update::${identity.slice(0, 40)}`,
-                    ...(workflowRecovery ? { workflowRecovery: true } : {}),
+                await this.saveRollbackEntry({ key: `${workflowRecovery ? "workflow" : "post-update"}::${identity.slice(0, 40)}`,
+                    ...(workflowRecovery ? { workflowRecovery: true,
+                        workflowOperation } : {}),
                     image: snapshot.image,
                     stack: watched.name,
                     composePath: watched.composePath,
@@ -3197,7 +3243,7 @@ export class ImageWatcher {
             const now = new Date();
             let changed = false;
             for (const [ key, entry ] of rollbackStore) {
-                if (new Date(entry.expiresAt) <= now) {
+                if (new Date(entry.expiresAt) <= now && !pendingWorkflowRecovery(entry, this.dataDir)) {
                     rollbackStore.delete(key);
                     changed = true;
                 }

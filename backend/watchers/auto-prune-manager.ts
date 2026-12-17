@@ -11,6 +11,7 @@
  */
 
 import path from "path";
+import { workflowJournalPath } from "../update-workflow";
 import { retainedPostUpdateImageIds, type ReleasedRollback } from "../post-update-cleanup";
 import { isPendingPullProtected } from "./pending-image-pulls";
 import * as fs from "node:fs";
@@ -383,6 +384,30 @@ export function recoveryImageIds(stateDir = SELF_UPDATE_DIR): Set<string> {
     return ids;
 }
 
+interface RecoveryEntry {
+    workflowRecovery?: boolean;
+    workflowOperation?: string;
+    workingDir?: string;
+    composePath?: string;
+    expiresAt?: string;
+}
+
+/** A failed or interrupted maintenance operation can outlive normal retention. */
+export function pendingWorkflowRecovery(entry: RecoveryEntry, dataDir: string): boolean {
+    if (!entry.workflowRecovery || !entry.composePath) {
+        return false;
+    }
+    const filename = workflowJournalPath(dataDir, entry.workingDir || path.dirname(entry.composePath));
+    try {
+        const journal = JSON.parse(fs.readFileSync(filename, "utf8"));
+        return journal.state !== "completed" &&
+            (!entry.workflowOperation || !journal.operation || entry.workflowOperation === journal.operation);
+    } catch (error) {
+        // Only deliberate removal after recovery releases an unfinished journal.
+        return (error as NodeJS.ErrnoException).code !== "ENOENT";
+    }
+}
+
 export function activeRollbackImageIds(dataDir = DATA_DIR, now = Date.now(), released?: ReleasedRollback): Set<string> {
     const ids = new Set<string>(retainedPostUpdateImageIds(dataDir, now, released).map(normalizeImageId));
     try {
@@ -393,7 +418,7 @@ export function activeRollbackImageIds(dataDir = DATA_DIR, now = Date.now(), rel
         }>;
         for (const entry of entries) {
             const expiresAt = Date.parse(entry.expiresAt ?? "");
-            if ((!released || entry.key !== released.key) && Number.isFinite(expiresAt) && expiresAt > now
+            if ((!released || entry.key !== released.key) && (expiresAt > now || pendingWorkflowRecovery(entry, dataDir))
                 && /^sha256:[a-f0-9]{64}$/i.test(entry.oldImageId ?? "")) {
                 ids.add(normalizeImageId(entry.oldImageId!));
             }
@@ -420,7 +445,7 @@ export function activeRollbackTags(dataDir = DATA_DIR, now = Date.now(), release
             return tags;
         }
         for (const entry of entries) {
-            if (entry.key && entry.key !== released?.key && Date.parse(entry.expiresAt ?? "") > now) {
+            if (entry.key && entry.key !== released?.key && (Date.parse(entry.expiresAt ?? "") > now || pendingWorkflowRecovery(entry, dataDir))) {
                 tags.add(rollbackTagFromKey(entry.key));
             }
         }

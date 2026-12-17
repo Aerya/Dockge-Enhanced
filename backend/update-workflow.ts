@@ -162,6 +162,7 @@ interface WorkflowOptions {
     pullImages?: ReadonlyMap<string, string>;
     beforePull?: () => Promise<void>;
     validate?: () => Promise<void>;
+    beforePublish?: (operation: string) => Promise<void>;
     onPulled?: (images: ReadonlyMap<string, string>) => Promise<void>;
     progress?: (phase: string) => Promise<void>;
 }
@@ -359,6 +360,7 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
         } catch {
             throw new UpdateWorkflowDeferredError();
         }
+        await options.beforePublish?.(operation);
         // No deferral checks may follow publication. Keep the old tags intact
         // when preflight, policy or worker checks defer this attempt.
         for (const [ tag, id ] of pending) {
