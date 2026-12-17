@@ -14,6 +14,7 @@ export interface GlobalSearchResult {
     type: GlobalSearchResultType;
     title: string;
     stackName?: string;
+    overrideFileName?: string;
     source?: "compose" | "override" | "env";
     line?: number;
     excerpt?: string;
@@ -73,6 +74,7 @@ interface StackSearchDocument {
     status: number;
     compose: string;
     override: string;
+    overrideFileName?: string;
     envEntries: EnvEntry[];
 }
 
@@ -300,11 +302,13 @@ async function getStackSearchDocuments(server: DockgeServer): Promise<StackSearc
     const stacks = await Stack.getStackList(server, false);
     const documents = await Promise.all([ ...stacks.entries() ].map(async ([ stackName, stack ]) => {
         try {
-            const data = await stack.toJSON("") as { composeYAML?: string; composeENV?: string; composeOverrideYAML?: string; isExternal?: boolean };
+            const data = await stack.toJSON("") as { composeYAML?: string; composeENV?: string; composeOverrideYAML?: string; isExternal?: boolean;
+                composeOverrideFileName?: string };
             return {
                 stackName,
                 status: stack.status,
                 compose: data.composeYAML ?? "",
+                overrideFileName: data.composeOverrideFileName,
                 override: data.isExternal ? "" : (data.composeOverrideYAML ?? ""),
                 envEntries: extractEnvEntries(data.composeENV ?? ""),
             };
@@ -511,6 +515,7 @@ export async function runGlobalSearchV2(server: DockgeServer, requestInput: Glob
                                 title: document.stackName,
                                 stackName: document.stackName,
                                 source: sourceDocument.source,
+                                overrideFileName: document.overrideFileName,
                                 line: match.line,
                                 excerpt: match.excerpt,
                                 status: document.status,

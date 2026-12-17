@@ -1,4 +1,7 @@
 {
+    "multipleOverridesHint": "Mehrere Override-Dateien vorhanden. Nur die angezeigte Datei wird bearbeitet. Das Löschen ist gesperrt, damit keine andere Datei aktiv wird.",
+    "releaseNews.item.overrideNames": "Der Editor erkennt alle vier Compose-Override-Dateinamen und behält den vorhandenen Namen bei.",
+    "releaseNews.item.networkIPv6": "Docker-Netzwerke und Topologie zeigen die verfügbaren IPv4- und IPv6-Adressen jedes Containers an.",
     "releaseNews.item.imageBuildAge": "Die Image-Liste bezeichnet das Alter seit dem Build ausdrücklich. Es entspricht weder dem Download noch der Bereitstellung oder dem Beginn der Rollback-Aufbewahrung.",
     "watcher.rollback.deleteConfirm": "Altes Image für {image} in {stack} löschen? Dadurch entfällt diese Rollback-Option. Unabhängige Schutzregeln für das Image gelten weiterhin.",
     "releaseNews.item.rollbackImageCleanup": "Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image. Ablehnungen und Fehler bleiben sichtbar. Die tägliche Bereinigung von Enhanced-Images ab 48 Stunden funktioniert auch mit vereinheitlichter Bereinigung. Verwendete Images, andere Rollbacks, Wiederherstellungsimages und Ausschlüsse bleiben geschützt.",
@@ -1219,7 +1222,7 @@
     "composeYamlRepairError": "Einzug konnte nicht automatisch repariert werden: {error}",
     "composeYamlAlreadyFormatted": "Compose-YAML ist bereits korrekt formatiert.",
     "composeYamlFormatError": "YAML konnte nicht formatiert werden: {error}",
-    "composeOverrideHint": "Optionale Override-Datei (compose.override.yaml). Docker Compose führt diese automatisch mit der Haupt-Compose-Datei zusammen.",
+    "composeOverrideHint": "Optionale Override-Datei. Docker Compose führt diese automatisch mit der Haupt-Compose-Datei zusammen.",
     "deleteStackRemoveFiles": "Stack-Dateien von der Festplatte löschen",
     "deleteStackRemoveFilesHint": "Wenn nicht ausgewählt, werden Container gestoppt und entfernt, aber die Dateien auf der Festplatte behalten (der Stack bleibt bearbeitbar).",
     "deleteStackForce": "Erzwungen löschen, selbst wenn das Herunterfahren fehlschlägt",

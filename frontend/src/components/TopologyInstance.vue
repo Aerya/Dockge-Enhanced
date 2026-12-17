@@ -28,12 +28,20 @@
                     <summary><strong>{{ entry.name }}</strong> · {{ entry.containers.length }} {{ $t('topology.containers') }}</summary>
                     <div class="topology-graph">
                         <div><h4>{{ $t('topology.networks') }}</h4><div v-for="name in entry.networks" :key="name" class="topology-node">{{ name }}</div></div>
-                        <div><h4>{{ $t('topology.containers') }}</h4><div v-for="c in entry.containers" :key="c.id" class="topology-node"><button class="btn btn-link p-0 text-start" @click="selectContainer(c)">{{ c.name }}</button><small>{{ c.service }} · {{ c.state }}</small><router-link v-if="route(c)" :to="route(c)" class="small">Stack ↗</router-link></div></div>
+                        <div>
+                            <h4>{{ $t('topology.containers') }}</h4>
+                            <div v-for="c in entry.containers" :key="c.id" class="topology-node">
+                                <button class="btn btn-link p-0 text-start" @click="selectContainer(c)">{{ c.name }}</button>
+                                <small>{{ c.service }} · {{ c.state }}</small>
+                                <small v-for="net in c.networks" :key="net.name">{{ networkLabel(net) }}</small>
+                                <router-link v-if="route(c)" :to="route(c)" class="small">Stack ↗</router-link>
+                            </div>
+                        </div>
                         <div><h4>{{ $t('topology.ports') }}</h4><div v-for="c in entry.containers.filter(c => c.ports.length)" :key="c.id" class="topology-node"><strong>{{ c.name }}</strong><div v-for="(port, i) in c.ports" :key="i" class="small"><a v-if="portUrl(port)" :href="portUrl(port)" target="_blank" rel="noopener noreferrer">{{ port.address }}:{{ port.published }}</a><span v-else>{{ port.address }}:{{ port.published }}</span> → {{ port.target }}/{{ port.protocol }}</div></div></div>
                     </div>
                 </details>
             </div>
-            <div v-if="selected" class="small mt-3 topology-detail" aria-live="polite">{{ selected }}</div>
+            <div v-if="selected" class="small mt-3 topology-detail text-break" aria-live="polite">{{ selected }}</div>
             <div v-if="containers.some(c => c.routes?.length)" class="small mt-3">
                 <h4 class="h6">{{ $t('topology.routes') }}</h4>
                 <p class="text-secondary">{{ $t('topology.routesHint') }}</p>
@@ -52,7 +60,7 @@ import NetworkConnections from "./NetworkConnections.vue";
 import TopologyObservation from "./TopologyObservation.vue";
 import { topologyOwner } from "../../../common/docker-topology";
 import { safeServiceUrl } from "../../../common/service-links";
-import { topologyPortUrl, topologyRoute } from "../topology";
+import { networkLabel, topologyPortUrl, topologyRoute } from "../topology";
 export default {
     components: { NetworkConnections,
         TopologyObservation },
@@ -145,6 +153,7 @@ export default {
         this.observer?.disconnect();
     },
     methods: {
+        networkLabel,
         safeRoute(value) {
             return safeServiceUrl(value) || undefined;
         },
@@ -156,7 +165,7 @@ export default {
         },
         selectContainer(c) {
             const owner = topologyOwner(c, this.snapshot.containers);
-            this.selected = [ c.name, c.stack || this.$t("topology.unmanaged"), owner ? this.$t("topology.shared") + ": " + owner.name : c.mode, ...c.networks.map(n => n.name + " " + n.ip) ].join(" · ");
+            this.selected = [ c.name, c.stack || this.$t("topology.unmanaged"), owner ? this.$t("topology.shared") + ": " + owner.name : c.mode, ...c.networks.map(networkLabel) ].join(" · ");
         },
         observe() {
             this.observer?.disconnect();

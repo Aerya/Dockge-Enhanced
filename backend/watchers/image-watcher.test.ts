@@ -33,6 +33,7 @@ import {
     resolveAutomaticImageUpdateAction,
     extractWatchableImagesFromComposeModel,
     confirmedMissingImmediateTargets,
+    inspectImagesForImmediateTarget,
     imageCheckErrorMessage,
     isSelfUpdateBlockingImageMutations,
     isRetryableRegistryError,
@@ -792,4 +793,20 @@ test("HTTP 429 suspend la surveillance ciblée selon Retry-After sans toucher au
     assert.equal(registryRateLimitCooldownMs(503, null), 0);
     assert.equal(registryRateLimitCooldownMs(429, null), 600_000);
     assert.equal(registryRateLimitCooldownMs(429, "900"), 900_000);
+});
+
+test("an invalid or incomplete Compose model never retires immediate targets", async t => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "dockge-immediate-"));
+    t.after(() => fs.rm(dir, { recursive: true,
+        force: true }));
+    const composePath = path.join(dir, "compose.yaml");
+    const settings = { "demo::app:latest": { mode: "immediate" as const } };
+    for (const raw of [ "maintenance", "", "services: []", "services: {web: {image: other}}\ninclude: [missing.yaml]" ]) {
+        await fs.writeFile(composePath, raw);
+        const images = await inspectImagesForImmediateTarget({ composePath });
+        assert.equal(images, undefined);
+        assert.deepEqual(confirmedMissingImmediateTargets(settings, new Map([[ "demo", { images } ]])), []);
+    }
+    await fs.writeFile(composePath, "services: {web: {image: other:latest}}");
+    assert.deepEqual(await inspectImagesForImmediateTarget({ composePath }), new Set([ "other:latest" ]));
 });

@@ -67,6 +67,10 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 **Ports et variables Compose** — Les ports numériques comme 3000 s’affichent comme ceux entre guillemets. Les variables sont aussi résolues dans les listes imbriquées, notamment pour les ports et volumes en syntaxe longue. Le serveur identifie les erreurs de validation dans ses réponses. Merci à [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
 
+**Fichiers override de Compose** — L’éditeur conserve le nom du fichier actif sur les stacks natives (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si plusieurs fichiers existent, le premier de cette liste est prioritaire et sa suppression est bloquée. Si le fichier actif change pendant l’édition, rechargez la stack avant d’enregistrer ou de déployer. Un override local supplémentaire bloque la synchronisation et l’activation d’une réplique froide. Après une rétrogradation, utilisez un agent compatible avec les quatre noms pour restaurer une révision enregistrée sous un autre nom que `compose.override.yaml`.
+
+**Adresses IPv6 des conteneurs** — Les réseaux Docker et la cartographie affichent les IPv4 et IPv6 disponibles pour chaque conteneur.
+
 **Délai maximal de démarrage** — Le sidecar attend jusqu’à 15 minutes en mode de compatibilité Synology et 3 minutes ailleurs. Une valeur fixe de 1 à 30 minutes reste prioritaire si le mode change. Après la mise à jour, Dockge-Enhanced doit démarrer et rester prêt pendant 15 secondes dans ce délai. Le même délai s’applique au retour arrière.
 
 **Mises à jour automatiques via les workflows de stack** — Merci à [@sjg2203](https://github.com/sjg2203) pour la [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772) ! Avec `automatic: true` dans `x-dockge-update`, ImageWatcher exécute le workflow de la stack pour les mises à jour immédiates et planifiées. Il regroupe les images à mettre à jour en une seule exécution et conserve les versions en cours des autres images.
@@ -692,7 +696,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 - **Nom du fichier Compose par défaut** — COMPOSE_FILENAME choisit compose.yaml (par défaut), compose.yml, docker-compose.yaml ou docker-compose.yml uniquement pour les nouvelles stacks. Les stacks existantes et adoptées conservent leurs fichiers. Les autres noms et chemins sont refusés.
 - limites CPU/RAM facultatives par service — Modifie uniquement le brouillon. Enregistrez, puis déployez/recréez explicitement pour appliquer aux conteneurs ; les conteneurs actifs ne sont pas modifiés ici.
-- Éditeurs Compose, `compose.override.yaml` et `.env` avec surlignage des variables, repli, recherche et plein écran
+- Éditeurs Compose, `compose.override.{yml,yaml}` / `docker-compose.override.{yml,yaml}` et `.env` avec surlignage des variables, repli, recherche et plein écran
 - Modèles Compose et `.env` par défaut validés, appliqués aux nouvelles stacks uniquement
 - Liens HTTP/HTTPS nommés pour les stacks
 - Action Corriger / formater le YAML, conservation des valeurs entre guillemets et des modes octaux `tmpfs`
@@ -793,7 +797,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 ### Ressources Docker
 - **Cartographie Docker** — `/topology` · TCP/UDP Collecte facultative par instance, réservée aux administrateurs. Débits approximatifs calculés depuis les compteurs Docker ; espaces réseau partagés/host indisponibles. Historique limité à 30 échantillons en mémoire. Les détails hôte nécessitent un espace réseau Linux natif identifié et un socket Docker local ; outils ou permissions manquants restent signalés. Aucun test actif, changement de privilèges ou configuration VPN. Les interfaces WireGuard ne prouvent pas la santé des tunnels.
 - Images, volumes, réseaux et conteneurs non gérés, avec recherche — Âge depuis le build.
-- Gestion des réseaux `bridge`, `macvlan` et `ipvlan`
+- Gestion des réseaux `bridge`, `macvlan` et `ipvlan` avec IPv4 et IPv6 par conteneur
 - Nettoyage manuel et automatique unifié des images, réseaux, volumes et caches de build, avec aperçus, exclusions et historique
 - Bilans de nettoyage Discord/Apprise compacts et traduits, avec nom d’instance et détails complets conservés dans l’historique
 - Rattrapage exact des échéances et classification par Image ID
