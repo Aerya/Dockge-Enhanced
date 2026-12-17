@@ -579,8 +579,12 @@ export class Stack {
         if (this.isExternal) {
             return [];
         }
+        const directory = resolveStackPath(this.server.stacksDir, this.name);
+        if (fs.lstatSync(directory, { throwIfNoEntry: false })?.isSymbolicLink()) {
+            throw new ValidationError("Invalid stack path");
+        }
         return composeOverrideNames.filter(name => {
-            const stat = fs.lstatSync(path.join(this.path, name), { throwIfNoEntry: false });
+            const stat = fs.lstatSync(path.join(directory, name), { throwIfNoEntry: false });
             if (stat && !stat.isFile()) {
                 throw new ValidationError("Compose override must be a regular file: " + name);
             }

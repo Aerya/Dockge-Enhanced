@@ -78,6 +78,10 @@ test("native overrides follow Compose priority, preserve names and keep history 
     for (const name of names) {
         await fs.writeFile(path.join(dir, name), yaml + "# " + name);
     }
+    const deferred = new Stack(server, "../demo", undefined, undefined, true);
+    assert.throws(() => deferred.composeOverrideYAML, /Invalid stack name/);
+    await fs.symlink(dir, path.join(root, "alias"));
+    assert.throws(() => new Stack(server, "alias").composeOverrideFileName, /Invalid stack path/);
     const empty = new Stack(server, "demo");
     empty.setComposeContent(yaml + "# changed", "", "");
     await assert.rejects(empty.save(false), /another override/);
