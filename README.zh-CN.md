@@ -63,11 +63,13 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**通过堆栈工作流手动更新镜像** — 对于已配置工作流的堆栈，即使未设置 `automatic: true`，镜像页面的更新按钮也会执行维护检查和钩子。只为共享所选镜像的服务升级该镜像。工作流中的其他服务使用当前版本重新创建。备份锁和忽略的摘要仍然有效。为工作流恢复保留的镜像不提供单独回滚。
+
+**Compose 端口和变量** — 数字端口（如 3000）与带引号的端口显示一致。嵌套列表中的变量也会被解析，包括使用长语法的端口和卷。服务器会在响应中标明验证错误。 感谢 [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
+
 **Compose 覆盖文件** — 编辑器保留原生堆栈当前使用的覆盖文件名 (`compose.override.yml`、`compose.override.yaml`、`docker-compose.override.yml`、`docker-compose.override.yaml`)。若存在多个文件，列表中排在最前的文件优先，编辑器会阻止删除该文件。 如果编辑期间生效的文件发生变化，请重新加载堆栈后再保存或部署。额外的本地覆盖文件会阻止冷副本同步和激活。降级后，若要恢复文件名不是 `compose.override.yaml` 的历史版本，请使用支持全部四种文件名的代理。
 
 **容器 IPv6 地址** — Docker 网络和拓扑视图显示每个容器可用的 IPv4 和 IPv6 地址。
-
-**通过堆栈工作流手动更新镜像** — 对于已配置工作流的堆栈，即使未设置 `automatic: true`，镜像页面的更新按钮也会执行维护检查和钩子。只为共享所选镜像的服务升级该镜像。工作流中的其他服务使用当前版本重新创建。备份锁和忽略的摘要仍然有效。为工作流恢复保留的镜像不提供单独回滚。
 
 **启动超时时间** — 在 Synology 兼容模式下，辅助容器最多等待 15 分钟，其他模式下为 3 分钟。手动设置的 1 至 30 分钟在切换模式后仍然优先。 更新后，Dockge-Enhanced 需要在此时间内启动并保持就绪 15 秒。回滚时也使用相同的时限。
 

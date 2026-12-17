@@ -1,10 +1,12 @@
 # Dockge Enhanced Changelog
 
+**2026-12-17 — Manual image updates through stack workflows** — On stacks with a workflow, Update in Images runs maintenance checks and hooks even without `automatic: true`. Only the selected image is upgraded for the services sharing it. Other workflow services are recreated with their running versions. Backup locks and skipped digests remain in effect. Images retained for workflow recovery are excluded from individual rollback.
+
+**2026-12-17 — Compose ports and variables** — Numeric ports such as 3000 now display like quoted ports. Variables also resolve inside nested lists, including long-form ports and volumes. The server identifies validation errors in its replies. Thanks to [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
+
 **2026-12-17 — Compose override files** — The editor keeps the active filename for native stacks (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). If several files exist, the first one in this list takes precedence and cannot be deleted in the editor. If the active file changes during editing, reload the stack before saving or deploying. An extra local override blocks cold replica synchronization and activation. After a downgrade, use an agent that supports all four names to restore a revision saved under a name other than `compose.override.yaml`.
 
 **2026-12-17 — Container IPv6 addresses** — Docker networks and the topology view show each container’s available IPv4 and IPv6 addresses.
-
-**2026-12-17 — Manual image updates through stack workflows** — On stacks with a workflow, Update in Images runs maintenance checks and hooks even without `automatic: true`. Only the selected image is upgraded for the services sharing it. Other workflow services are recreated with their running versions. Backup locks and skipped digests remain in effect. Images retained for workflow recovery are excluded from individual rollback.
 
 **2026-12-15 — Automatic update safeguards** ([PR #776](https://github.com/Aerya/Dockge-Enhanced/pull/776)) — The optional `preflight` hook runs before the pull and again after manifest verification, before the `before` hooks. Images are pulled by approved digest. Before maintenance, Compose tags are set to the verified images for future recreates. A tag pointing to a third image defers the group. Deferred scheduled updates retry on minute ticks while policy allows. Immediate deferrals retry at the next enabled targeted check or full scan, not every minute. Native backup/restore and workflows exclude each other in-process; external backups still need shared ownership across container replacement. Failed/interrupted workflows require deliberate recovery. Upgrade hosting instances and agents before saving the new fields.
 

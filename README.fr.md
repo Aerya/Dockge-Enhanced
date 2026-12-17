@@ -65,11 +65,13 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Mises à jour manuelles des images via les workflows de stack** — Sur les stacks dotées d’un workflow, le bouton de mise à jour dans Images lance les vérifications et les hooks de maintenance, même sans `automatic: true`. Seule l’image choisie est mise à niveau pour les services qui la partagent. Les autres services du workflow sont recréés avec leur version actuelle. Les verrous de sauvegarde et les digests ignorés restent respectés. Les images réservées à la récupération du workflow sont exclues du retour arrière individuel.
+
+**Ports et variables Compose** — Les ports numériques comme 3000 s’affichent comme ceux entre guillemets. Les variables sont aussi résolues dans les listes imbriquées, notamment pour les ports et volumes en syntaxe longue. Le serveur identifie les erreurs de validation dans ses réponses. Merci à [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
+
 **Fichiers override de Compose** — L’éditeur conserve le nom du fichier actif sur les stacks natives (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si plusieurs fichiers existent, le premier de cette liste est prioritaire et sa suppression est bloquée. Si le fichier actif change pendant l’édition, rechargez la stack avant d’enregistrer ou de déployer. Un override local supplémentaire bloque la synchronisation et l’activation d’une réplique froide. Après une rétrogradation, utilisez un agent compatible avec les quatre noms pour restaurer une révision enregistrée sous un autre nom que `compose.override.yaml`.
 
 **Adresses IPv6 des conteneurs** — Les réseaux Docker et la cartographie affichent les IPv4 et IPv6 disponibles pour chaque conteneur.
-
-**Mises à jour manuelles des images via les workflows de stack** — Sur les stacks dotées d’un workflow, le bouton de mise à jour dans Images lance les vérifications et les hooks de maintenance, même sans `automatic: true`. Seule l’image choisie est mise à niveau pour les services qui la partagent. Les autres services du workflow sont recréés avec leur version actuelle. Les verrous de sauvegarde et les digests ignorés restent respectés. Les images réservées à la récupération du workflow sont exclues du retour arrière individuel.
 
 **Délai maximal de démarrage** — Le sidecar attend jusqu’à 15 minutes en mode de compatibilité Synology et 3 minutes ailleurs. Une valeur fixe de 1 à 30 minutes reste prioritaire si le mode change. Après la mise à jour, Dockge-Enhanced doit démarrer et rester prêt pendant 15 secondes dans ce délai. Le même délai s’applique au retour arrière.
 

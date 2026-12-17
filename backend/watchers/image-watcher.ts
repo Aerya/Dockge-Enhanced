@@ -1206,7 +1206,7 @@ function extractImagesFromComposeYaml(composePath: string): string[] {
  * Resolve an image list for removing a stale immediate target. Unlike a normal
  * scan, an unreadable Compose file is deliberately reported as unknown.
  */
-async function inspectImagesForImmediateTarget(watched: WatchedComposeStack): Promise<ReadonlySet<string> | undefined> {
+export async function inspectImagesForImmediateTarget(watched: WatchedComposeStack): Promise<ReadonlySet<string> | undefined> {
     const command = composeExecInvocation(
         watched.composePath,
         [ "config", "--format", "json" ],
@@ -1218,28 +1218,15 @@ async function inspectImagesForImmediateTarget(watched: WatchedComposeStack): Pr
     try {
         const stdout = await docker(command.args, { cwd: command.cwd,
             timeout: 30000 });
-        return new Set(extractWatchableImagesFromComposeModel(JSON.parse(stdout) as { services?: unknown }));
-    } catch {
-        try {
-            await fs.access(watched.composePath);
-            let raw = await fs.readFile(watched.composePath, "utf8");
-            let fileEnv: Record<string, string> = {};
-            try {
-                fileEnv = parseDotenv(await fs.readFile(path.join(path.dirname(watched.composePath), ".env")));
-            } catch {
-                /* .env optionnel */
-            }
-            raw = envsubstYAML(raw, { ...fileEnv,
-                ...Object.fromEntries(
-                    Object.entries(process.env).filter(
-                        (entry): entry is [string, string] => typeof entry[1] === "string",
-                    ),
-                ) });
-            const model = yaml.load(raw) as { services?: unknown };
-            return new Set(extractWatchableImagesFromComposeModel(model));
-        } catch {
+        const model = JSON.parse(stdout);
+        if (!model?.services || typeof model.services !== "object" || Array.isArray(model.services)) {
             return undefined;
         }
+        return new Set(extractWatchableImagesFromComposeModel(model));
+    } catch {
+        // A partial YAML fallback cannot prove absence (overrides, includes,
+        // interpolation). Keep pauses and ignored digests until Compose succeeds.
+        return undefined;
     }
 }
 

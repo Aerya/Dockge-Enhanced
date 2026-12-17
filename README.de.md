@@ -64,11 +64,13 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Manuelle Image-Updates über Stack-Workflows** — Bei Stacks mit Workflow führt die Update-Schaltfläche unter Images auch ohne `automatic: true` Wartungsprüfungen und Hooks aus. Nur das gewählte Image wird für die Dienste aktualisiert, die es verwenden. Andere Workflow-Dienste werden mit ihren laufenden Versionen neu erstellt. Backup-Sperren und übersprungene Digests bleiben wirksam. Für die Workflow-Wiederherstellung reservierte Images sind vom Einzel-Rollback ausgeschlossen.
+
+**Ports und Variablen in Compose** — Numerische Ports wie 3000 erscheinen genauso wie Ports in Anführungszeichen. Variablen werden auch in verschachtelten Listen aufgelöst, etwa bei Ports und Volumes in Langform. Der Server kennzeichnet Validierungsfehler in seinen Antworten. Danke an [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
+
 **Compose-Override-Dateien** — Der Editor behält bei nativen Stacks den aktiven Dateinamen bei (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Bei mehreren Dateien hat die erste in dieser Liste Vorrang und kann im Editor nicht gelöscht werden. Wechselt die aktive Datei während der Bearbeitung, laden Sie den Stack vor dem Speichern oder Bereitstellen neu. Eine zusätzliche lokale Override-Datei blockiert die Synchronisierung und Aktivierung eines kalten Replikats. Verwenden Sie nach einem Downgrade für Revisionen mit anderen Namen als `compose.override.yaml` einen Agenten, der alle vier Namen unterstützt.
 
 **IPv6-Adressen der Container** — Docker-Netzwerke und Topologie zeigen die verfügbaren IPv4- und IPv6-Adressen jedes Containers an.
-
-**Manuelle Image-Updates über Stack-Workflows** — Bei Stacks mit Workflow führt die Update-Schaltfläche unter Images auch ohne `automatic: true` Wartungsprüfungen und Hooks aus. Nur das gewählte Image wird für die Dienste aktualisiert, die es verwenden. Andere Workflow-Dienste werden mit ihren laufenden Versionen neu erstellt. Backup-Sperren und übersprungene Digests bleiben wirksam. Für die Workflow-Wiederherstellung reservierte Images sind vom Einzel-Rollback ausgeschlossen.
 
 **Zeitlimit für den Start** — Der Sidecar wartet im Synology-Kompatibilitätsmodus bis zu 15 Minuten, sonst 3 Minuten. Ein fester Wert von 1 bis 30 Minuten hat auch nach einem Moduswechsel Vorrang. Zeit für den Start von Dockge-Enhanced und 15 Sekunden stabile Betriebsbereitschaft nach dem Update. Beim Rollback gilt dasselbe Zeitlimit.
 
