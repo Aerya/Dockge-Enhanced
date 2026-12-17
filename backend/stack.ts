@@ -1,5 +1,5 @@
 import { portabaseFor } from "./integrations/portabase-manager";
-import { composeInvocation, managedComposeEnvFiles } from "./compose-invocation";
+import { composeInvocation, composeOverrideNames, managedComposeEnvFiles } from "./compose-invocation";
 import { DockgeServer } from "./dockge-server";
 import { resolvedStackUrls } from "./stack-url-environment";
 import { resolveContainerShell, withShellCreation } from "./container-shell";
@@ -290,7 +290,7 @@ export function resolveHostMountPoint(mountInfo: string, target: string): string
 // Nom du fichier d'override compose. Docker Compose le fusionne automatiquement
 // avec le fichier principal lorsqu'il est présent dans le dossier de la stack
 // (découverte automatique, sans `-f` explicite).
-const COMPOSE_OVERRIDE_FILE = "compose.override.yaml";
+const defaultOverrideName = "compose.override.yaml";
 
 export function resolveStackPath(stacksDir: string, stackName: string): string {
     if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(stackName)) {
@@ -408,11 +408,14 @@ export class Stack {
                 readmeUnavailable = true;
             }
         }
+        const overrides = this.nativeOverrides();
         return {
             ...obj,
             composeYAML: this.composeYAML,
             composeENV: this.composeENV,
             composeOverrideYAML: this.composeOverrideYAML,
+            composeOverrideFileName: this.isExternal ? undefined : (overrides[0] ?? defaultOverrideName),
+            multipleOverrides: overrides.length > 1,
             stackUrls: await this.getResolvedUrls(),
             note: metadata.note,
             readme,
@@ -572,14 +575,28 @@ export class Stack {
         return this._composeENV;
     }
 
+    private nativeOverrides(): string[] {
+        if (this.isExternal) {
+            return [];
+        }
+        return composeOverrideNames.filter(name => {
+            const stat = fs.lstatSync(path.join(this.path, name), { throwIfNoEntry: false });
+            if (stat && !stat.isFile()) {
+                throw new ValidationError("Compose override must be a regular file: " + name);
+            }
+            return Boolean(stat);
+        });
+    }
+
+    get composeOverrideFileName(): string {
+        return this.nativeOverrides()[0] ?? defaultOverrideName;
+    }
+
     get composeOverrideYAML() : string {
         if (this.isExternal) return "";
         if (this._composeOverrideYAML === undefined) {
-            try {
-                this._composeOverrideYAML = fs.readFileSync(path.join(this.path, COMPOSE_OVERRIDE_FILE), "utf-8");
-            } catch (e) {
-                this._composeOverrideYAML = "";
-            }
+            const file = this.nativeOverrides()[0];
+            this._composeOverrideYAML = file ? fs.readFileSync(path.join(this.path, file), "utf-8") : "";
         }
         return this._composeOverrideYAML;
     }
@@ -596,8 +613,30 @@ export class Stack {
         const files = this.isExternal ? [
             ...(this._externalConfigFiles?.length ? this._externalConfigFiles : [ this._configFilePath ?? path.join(this.path, this._composeFileName) ]),
             ...(this._externalEnvFiles?.length ? this._externalEnvFiles : [ path.join(this.path, ".env") ]),
-        ] : [ path.join(this.path, this._composeFileName), path.join(this.path, ".env"), path.join(this.path, COMPOSE_OVERRIDE_FILE) ];
+        ] : [ path.join(this.path, this._composeFileName), path.join(this.path, ".env"), path.join(this.path, this.composeOverrideFileName) ];
         return Object.fromEntries(files.map(file => [ path.resolve(file), path.resolve(file) ]));
+    }
+
+    async restoreConfiguration(id: string): Promise<void> {
+        const paths = this.configurationFiles;
+        const history = this.fileHistory;
+        if (!this.isExternal) {
+            const overrides = this.nativeOverrides();
+            const { files } = await history.get(id);
+            if (!overrides.length) {
+                // A cleared override no longer has a discoverable name. Only allow
+                // known paths in this stack, never a path supplied by a revision.
+                const original = composeOverrideNames.map(name => path.resolve(this.path, name))
+                    .find(file => Object.hasOwn(files, file));
+                if (original) {
+                    delete paths[path.resolve(this.path, defaultOverrideName)];
+                    paths[original] = original;
+                }
+            } else if (overrides.length > 1 && files[path.resolve(this.path, overrides[0])] === null) {
+                throw new Error("configTools.filesChanged");
+            }
+        }
+        await history.restore(paths, id);
     }
 
     get fileHistory(): StackFileHistory {
@@ -609,7 +648,7 @@ export class Stack {
         return path.join(this.server.config.dataDir, "external-stack-meta", `${this.name}.json`);
     }
 
-    setComposeContent(composeYAML: string, composeENV: string, composeOverrideYAML = "") : void {
+    setComposeContent(composeYAML: string, composeENV: string, composeOverrideYAML?: string) : void {
         this._composeYAML = composeYAML;
         this._composeENV = composeENV;
         // External stacks preserve the exact Compose `-f` chain discovered at adoption.
@@ -664,6 +703,12 @@ export class Stack {
             }
         }
 
+        const overrides = this.nativeOverrides();
+        const overridePath = path.join(dir, overrides[0] ?? defaultOverrideName);
+        if (overrides.length > 1 && this.composeOverrideYAML.trim() === "") {
+            throw new ValidationError("Cannot clear an override while another override would become active");
+        }
+
         if (!isAdd) {
             await this.fileHistory.capture(this.configurationFiles, "save");
         }
@@ -686,11 +731,10 @@ export class Stack {
             });
         }
 
-        // Native stacks keep Dockge's implicit compose.override.yaml behaviour.
+        // Native stacks keep Dockge's implicit override behaviour.
         // External stacks preserve their exact discovered `-f` chain and never create,
         // rewrite or remove an implicit override behind the user's back.
         if (!this.isExternal) {
-            const overridePath = path.join(dir, COMPOSE_OVERRIDE_FILE);
             if (this.composeOverrideYAML.trim() !== "") {
                 await fsAsync.writeFile(overridePath, this.composeOverrideYAML);
             } else if (await fileExists(overridePath)) {
@@ -1820,7 +1864,7 @@ export class Stack {
         const options = this.getComposeOptions("config");
         const envFiles = options.flatMap((value, index) => value === "--env-file" ? [ path.resolve(this.path, options[index + 1]) ] : []);
         const configFiles = this._externalConfigFiles?.length ? this._externalConfigFiles :
-            [ path.join(this.path, this._composeFileName), ...(fs.existsSync(path.join(this.path, COMPOSE_OVERRIDE_FILE)) ? [ path.join(this.path, COMPOSE_OVERRIDE_FILE) ] : []) ];
+            [ path.join(this.path, this._composeFileName), ...this.nativeOverrides().slice(0, 1).map(file => path.join(this.path, file)) ];
         await ImageWatcher.getInstance().retainPostUpdateImages(snapshots.filter(snapshot => snapshot.targetImageId && snapshot.targetImageId !== snapshot.oldImageId), {
             name: this.name,
             composePath: configFiles[0],

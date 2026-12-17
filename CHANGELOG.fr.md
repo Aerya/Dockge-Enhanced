@@ -1,5 +1,9 @@
 # Changelog Dockge Enhanced
 
+**2026-12-17 — Fichiers override de Compose** — L’éditeur conserve le nom du fichier actif sur les stacks natives (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si plusieurs fichiers existent, le premier de cette liste est prioritaire et sa suppression est bloquée.
+
+**2026-12-17 — Adresses IPv6 des conteneurs** — Les réseaux Docker et la cartographie affichent les IPv4 et IPv6 disponibles pour chaque conteneur.
+
 **2026-12-15 — Protection des mises à jour automatiques** ([PR #776](https://github.com/Aerya/Dockge-Enhanced/pull/776)) — Le hook facultatif `preflight` s’exécute avant le téléchargement par digest approuvé, puis après vérification du manifeste, avant les hooks `before`. Avant la maintenance, les tags Compose sont associés aux images vérifiées pour les prochaines recréations. Si un tag désigne une troisième image, tout le groupe est reporté. Les mises à jour planifiées reportées sont retentées chaque minute si les règles le permettent. Pour leur part, les reports immédiats attendent le prochain contrôle ciblé activé ou scan complet. Sauvegardes/restaurations natives et workflows s’excluent dans le processus ; les sauvegardes externes exigent toujours un protocole partagé pendant le remplacement des conteneurs. Un échec ou une interruption exige une récupération volontaire. Mettez à jour instances hôtes et agents avant d’enregistrer les nouveaux champs.
 
 **2026-12-14 — Délai maximal de démarrage** — Le sidecar attend jusqu’à 15 minutes en mode de compatibilité Synology et 3 minutes ailleurs. Une valeur fixe de 1 à 30 minutes reste prioritaire si le mode change.

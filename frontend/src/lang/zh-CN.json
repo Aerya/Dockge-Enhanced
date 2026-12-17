@@ -1,4 +1,7 @@
 {
+    "multipleOverridesHint": "存在多个覆盖文件。仅编辑当前显示的文件。为避免激活其他文件，已禁止删除。",
+    "releaseNews.item.overrideNames": "编辑器识别四种 Compose 覆盖文件名并保留原文件名。",
+    "releaseNews.item.networkIPv6": "Docker 网络和拓扑视图显示每个容器可用的 IPv4 和 IPv6 地址。",
     "releaseNews.item.imageBuildAge": "镜像列表明确显示构建距今的时间，而非下载、部署或开始保留以供回滚以来的时间。",
     "watcher.rollback.deleteConfirm": "删除 {stack} 中 {image} 的旧镜像？此操作将移除此回滚选项。镜像的其他保护规则仍然有效。",
     "releaseNews.item.rollbackImageCleanup": "删除回滚时会在确认后真正删除旧镜像，并显示拒绝操作或错误。启用统一清理后，超过 48 小时的 Enhanced 镜像仍会每日清理。正在使用的镜像、其他回滚、恢复镜像和排除项仍受保护。",
@@ -1209,7 +1212,7 @@
     "close": "关闭",
     "collapseContainers": "收起容器列表",
     "composeCollapse": "收起Compose面板",
-    "composeOverrideHint": "可选的覆盖文件（compose.override.yaml）。Docker Compose会自动将其合并到主compose文件之上。",
+    "composeOverrideHint": "可选的覆盖文件。Docker Compose会自动将其合并到主compose文件之上。",
     "composeResize": "调整日志和Compose列的宽度",
     "composeRestore": "恢复Compose面板",
     "confirmLeaveStack": "你正在编辑一个堆栈，确定要离开吗？",

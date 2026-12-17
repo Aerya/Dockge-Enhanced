@@ -63,3 +63,53 @@ test("new filename is validated, persisted and rediscovered without renaming exi
             force: true });
     }
 });
+
+test("native overrides follow Compose priority, preserve names and keep history before deletion", async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "dockge-override-"));
+    t.after(() => fs.rm(root, { recursive: true,
+        force: true }));
+    const server = { stacksDir: root,
+        config: { dataDir: root } } as DockgeServer;
+    const yaml = "services:\n  app:\n    image: busybox\n";
+    const dir = path.join(root, "demo");
+    await fs.mkdir(dir);
+    await fs.writeFile(path.join(dir, "compose.yaml"), yaml);
+    const names = [ "compose.override.yml", "compose.override.yaml", "docker-compose.override.yml", "docker-compose.override.yaml" ];
+    for (const name of names) {
+        await fs.writeFile(path.join(dir, name), yaml + "# " + name);
+    }
+    const empty = new Stack(server, "demo");
+    empty.setComposeContent(yaml + "# changed", "", "");
+    await assert.rejects(empty.save(false), /another override/);
+    assert.equal(await fs.readFile(path.join(dir, "compose.yaml"), "utf8"), yaml);
+    for (const name of names) {
+        const stack = new Stack(server, "demo");
+        const file = path.join(dir, name);
+        assert.equal(stack.composeOverrideFileName, name);
+        assert.equal(stack.composeOverrideYAML, yaml + "# " + name);
+        assert.equal(stack.configurationFiles[file], file);
+        stack.setComposeContent(yaml, "", yaml + "# updated");
+        await stack.save(false);
+        assert.equal(await fs.readFile(file, "utf8"), yaml + "# updated");
+        const revisions = await stack.fileHistory.list();
+        assert.equal((await stack.fileHistory.get(revisions[0].id)).files[file], yaml + "# " + name);
+        if (name !== names.at(-1)) {
+            await fs.unlink(file);
+        } else {
+            stack.setComposeContent(yaml, "", "");
+            await stack.save(false);
+            await assert.rejects(fs.stat(file), { code: "ENOENT" });
+            const deleted = (await stack.fileHistory.list())[0];
+            await new Stack(server, "demo").restoreConfiguration(deleted.id);
+            assert.equal(await fs.readFile(file, "utf8"), yaml + "# updated");
+            await fs.unlink(file);
+        }
+    }
+    const fresh = new Stack(server, "demo");
+    assert.equal(fresh.composeOverrideFileName, "compose.override.yaml");
+    fresh.setComposeContent(yaml, "", yaml);
+    await fresh.save(false);
+    assert.equal(await fs.readFile(path.join(dir, "compose.override.yaml"), "utf8"), yaml);
+    await fs.symlink(path.join(dir, "compose.yaml"), path.join(dir, "compose.override.yml"));
+    await assert.rejects(fresh.save(false), /regular file/);
+});

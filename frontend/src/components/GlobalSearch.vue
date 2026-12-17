@@ -144,7 +144,7 @@
                                     </span>
                                     <span v-if="result.stackName && result.type !== 'stack'" class="global-search-result__meta">{{ result.stackName }}</span>
                                     <span v-if="result.source" class="global-search-result__meta">
-                                        {{ sourceLabel(result.source) }}<template v-if="result.line"> · {{ $t("globalSearch.line", { line: result.line }) }}</template>
+                                        {{ sourceLabel(result.source, result.overrideFileName) }}<template v-if="result.line"> · {{ $t("globalSearch.line", { line: result.line }) }}</template>
                                     </span>
                                     <span v-if="result.historical" class="global-search-result__badge">{{ $t("globalSearch.historical") }} · {{ shortSnapshot(result.snapshotId) }}</span>
                                     <span v-if="result.diagnostic" class="global-search-result__badge">{{ diagnosticLabel(result) }}</span>
@@ -178,6 +178,7 @@ type BackendResult = {
     type: Exclude<ResultType, "config">;
     title: string;
     stackName?: string;
+    overrideFileName?: string;
     source?: "compose" | "override" | "env";
     line?: number;
     excerpt?: string;
@@ -613,8 +614,8 @@ export default defineComponent({
         typeIcon(type: ResultType) {
             return ({ stack: "layer-group", compose: "code-branch", env: "key", backup: "archive", config: "cog" } as Record<ResultType, string>)[type];
         },
-        sourceLabel(source: string) {
-            return source === "override" ? "compose.override.yaml" : source === "env" ? ".env" : "compose.yaml";
+        sourceLabel(source: string, overrideFileName?: string) {
+            return source === "override" ? (overrideFileName || "compose.override.yaml") : source === "env" ? ".env" : "compose.yaml";
         },
     },
 });

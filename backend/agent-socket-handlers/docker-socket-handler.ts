@@ -132,7 +132,7 @@ export class DockerSocketHandler extends AgentSocketHandler {
                         return mergedStackConfiguration(stack);
                     }
                     if (value.action === "restore" && value.confirmed === true && typeof value.id === "string") {
-                        await stack.fileHistory.restore(stack.configurationFiles, value.id);
+                        await stack.restoreConfiguration(value.id);
                         await AuditLogger.getInstance().logFromSocket(socket, {
                             action: "stack.files.restore",
                             category: "stack",
@@ -1632,7 +1632,7 @@ export class DockerSocketHandler extends AgentSocketHandler {
         });
     }
 
-    async saveStack(server : DockgeServer, name : unknown, composeYAML : unknown, composeENV : unknown, isAdd : unknown, composeOverrideYAML : unknown = "") : Promise<Stack> {
+    async saveStack(server : DockgeServer, name : unknown, composeYAML : unknown, composeENV : unknown, isAdd : unknown, composeOverrideYAML : unknown = undefined) : Promise<Stack> {
         // Check types
         if (typeof(name) !== "string") {
             throw new ValidationError("Name must be a string");

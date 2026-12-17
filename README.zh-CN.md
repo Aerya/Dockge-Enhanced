@@ -63,6 +63,10 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**Compose 覆盖文件** — 编辑器保留原生堆栈当前使用的覆盖文件名 (`compose.override.yml`、`compose.override.yaml`、`docker-compose.override.yml`、`docker-compose.override.yaml`)。若存在多个文件，列表中排在最前的文件优先，编辑器会阻止删除该文件。
+
+**容器 IPv6 地址** — Docker 网络和拓扑视图显示每个容器可用的 IPv4 和 IPv6 地址。
+
 **启动超时时间** — 在 Synology 兼容模式下，辅助容器最多等待 15 分钟，其他模式下为 3 分钟。手动设置的 1 至 30 分钟在切换模式后仍然优先。 更新后，Dockge-Enhanced 需要在此时间内启动并保持就绪 15 秒。回滚时也使用相同的时限。
 
 **通过工作流自动更新堆栈** — 感谢 [@sjg2203](https://github.com/sjg2203) 提交 [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)！在 `x-dockge-update` 中设置 `automatic: true` 后，ImageWatcher 会在立即更新和定时更新时执行堆栈工作流。需要更新的镜像会在一次运行中统一更新，其他镜像则保持当前运行的版本。
@@ -690,7 +694,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 - **默认 Compose 文件名** — COMPOSE_FILENAME 仅为新建 Stack 选择 compose.yaml（默认）、compose.yml、docker-compose.yaml 或 docker-compose.yml。现有和已接管的 Stack 保留原文件名。其他名称和路径将被拒绝。
 - 可选的服务级 CPU/RAM 限制 — 本 PR 中准备的功能，尚未正式发布。 仅修改草稿。请保存后明确部署或重建，才能应用到容器；此处不会修改运行中的容器。
-- Compose、`compose.override.yaml` 和 `.env` 编辑器，支持变量高亮、折叠、搜索和全屏
+- Compose、`compose.override.{yml,yaml}` / `docker-compose.override.{yml,yaml}` 和 `.env` 编辑器，支持变量高亮、折叠、搜索和全屏
 - 经过校验的默认 Compose 和 `.env` 模板，仅用于新建 Stack
 - Stack 的命名 HTTP/HTTPS 链接
 - “修复 / 格式化 YAML”操作，保留带引号的值和 `tmpfs` 八进制模式
@@ -791,7 +795,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 ### Docker 资源
 - **Docker 拓扑** — `/topology` · TCP/UDP 按实例选择启用，仅限管理员。速率由 Docker 计数器差值估算；共享及 host 网络命名空间不可用。内存最多保留 30 个样本。主机详情需要确认原生 Linux 网络命名空间和本地 Docker socket；缺少工具或权限会明确提示。无主动探测、提权或 VPN 配置更改。WireGuard 接口不代表隧道健康。
 - 镜像、卷、网络和未管理容器，并支持搜索 — 镜像构建距今。
-- 管理 `bridge`、`macvlan` 和 `ipvlan` 网络
+- 管理 `bridge`、`macvlan` 和 `ipvlan` 网络，显示每个容器的 IPv4 和 IPv6 地址
 - 统一的手动和自动清理，覆盖镜像、网络、卷和构建缓存，提供预览、排除项和历史
 - 简洁且本地化的 Discord/Apprise 清理报告，显示实例名称，并在历史记录中保留完整详情 [→](docs/apprise-notifications.zh-CN.md).
 - 精确补执行计划，按 Image ID 分类

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { topologyPortUrl, topologyRoute } from "./topology";
+import { networkLabel, topologyPortUrl, topologyRoute } from "./topology";
 import type { TopologySnapshot, TopologyContainer } from "../../common/docker-topology";
 const snapshot: TopologySnapshot = { capturedAt: "",
     containers: [],
@@ -38,4 +38,17 @@ test("stack and container navigation preserve remote identity and do not invent 
     assert.equal(topologyRoute(c, "remote:5001", true), "/container/demo/abcdef/remote%3A5001");
     assert.equal(topologyRoute({ ...c,
         stack: "" }, ""), null);
+});
+
+test("network details support old agents, IPv6-only networks and dual stack", () => {
+    assert.equal(networkLabel({ name: "web",
+        ip: "192.0.2.1" }), "web 192.0.2.1");
+    assert.equal(networkLabel({ name: "web",
+        ip: "",
+        ipv6: "2001:db8::1" }), "web 2001:db8::1");
+    assert.equal(networkLabel({ name: "web",
+        ip: "192.0.2.1",
+        ipv6: "2001:db8::1" }), "web 192.0.2.1 2001:db8::1");
+    assert.equal(networkLabel({ name: "web",
+        ip: "" }), "web");
 });

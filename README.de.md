@@ -64,6 +64,10 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Compose-Override-Dateien** — Der Editor behält bei nativen Stacks den aktiven Dateinamen bei (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Bei mehreren Dateien hat die erste in dieser Liste Vorrang und kann im Editor nicht gelöscht werden.
+
+**IPv6-Adressen der Container** — Docker-Netzwerke und Topologie zeigen die verfügbaren IPv4- und IPv6-Adressen jedes Containers an.
+
 **Zeitlimit für den Start** — Der Sidecar wartet im Synology-Kompatibilitätsmodus bis zu 15 Minuten, sonst 3 Minuten. Ein fester Wert von 1 bis 30 Minuten hat auch nach einem Moduswechsel Vorrang. Zeit für den Start von Dockge-Enhanced und 15 Sekunden stabile Betriebsbereitschaft nach dem Update. Beim Rollback gilt dasselbe Zeitlimit.
 
 **Automatische Stack-Updates per Workflow** — Danke an [@sjg2203](https://github.com/sjg2203) für [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! Mit `automatic: true` unter `x-dockge-update` führt ImageWatcher den Stack-Workflow für sofortige und geplante Updates aus. Alle fälligen Images werden in einem Durchlauf aktualisiert. Die übrigen Images behalten ihre laufende Version.
@@ -689,7 +693,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 - **Standardname der Compose-Datei** — COMPOSE_FILENAME wählt compose.yaml (Standard), compose.yml, docker-compose.yaml oder docker-compose.yml nur für neue Stacks. Bestehende und übernommene Stacks behalten ihre Dateinamen. Andere Namen und Pfade werden abgelehnt.
 - optionale CPU-/RAM-Limits pro Dienst — Ändert nur den Entwurf. Speichern Sie und führen Sie anschließend ausdrücklich eine Bereitstellung/Neuerstellung aus. Laufende Container werden hier nicht verändert.
-- Editoren für Compose, `compose.override.yaml` und `.env` mit Variablenhervorhebung, Faltung, Suche und Vollbildmodus
+- Editoren für Compose, `compose.override.{yml,yaml}` / `docker-compose.override.{yml,yaml}` und `.env` mit Variablenhervorhebung, Faltung, Suche und Vollbildmodus
 - Geprüfte Standardvorlagen für Compose und `.env`, nur für neue Stacks
 - Benannte HTTP/HTTPS-Links für Stacks
 - Aktion „YAML reparieren / formatieren“, Erhalt von Werten in Anführungszeichen und oktalen `tmpfs`-Modi
@@ -790,7 +794,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 ### Docker-Ressourcen
 - **Docker-Topologie** — `/topology` · TCP/UDP Optionale Erfassung je Instanz nur für Administratoren. Ungefähre Datenraten aus Docker-Zählern; gemeinsame und Host-Netzwerkräume nicht verfügbar. Bis zu 30 Messungen im Arbeitsspeicher. Hostdetails erfordern einen nachgewiesenen nativen Linux-Netzwerkraum und lokalen Docker-Socket; fehlende Werkzeuge oder Rechte bleiben erkennbar. Keine aktiven Prüfungen, zusätzlichen Rechte oder VPN-Änderungen. WireGuard-Schnittstellen belegen keine Tunnelgesundheit.
 - Images, Volumes, Netzwerke und nicht verwaltete Container, mit Suche — Alter seit dem Image-Build.
-- Verwaltung von `bridge`-, `macvlan`- und `ipvlan`-Netzwerken
+- Verwaltung von `bridge`-, `macvlan`- und `ipvlan`-Netzwerken mit IPv4 und IPv6 pro Container
 - Einheitliche manuelle und automatische Bereinigung für Images, Netzwerke, Volumes und Build-Cache, mit Vorschau, Ausschlüssen und Verlauf
 - Kompakte, übersetzte Discord/Apprise-Bereinigungsberichte mit Instanzname und vollständigen Details im Verlauf
 - Exakte Aufhol-Zeitplanung und Klassifizierung nach Image-ID

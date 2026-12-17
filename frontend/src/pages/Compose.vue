@@ -721,12 +721,13 @@
                     <!-- Do not expose Dockge's implicit compose.override.yaml editor for them. -->
                     <div v-if="!stack.isExternal && (isEditMode || globalSearchFocusSource === 'override')">
                         <div class="editor-header mb-3 compose-tight">
-                            <h4 class="mb-0">compose.override.yaml</h4>
+                            <h4 class="mb-0">{{ stack.composeOverrideFileName || "compose.override.yaml" }}</h4>
                             <button type="button" class="btn btn-sm btn-normal editor-fullscreen-btn" :title="$t('toggleFullscreen')" @click="toggleFullscreen('override')">
                                 <font-awesome-icon :icon="fullscreenEditor === 'override' ? 'compress' : 'expand'" />
                             </button>
                         </div>
                         <div class="form-text mb-2">{{ $t("composeOverrideHint") }}</div>
+                        <div v-if="stack.multipleOverrides" class="alert alert-warning">{{ $t("multipleOverridesHint") }}</div>
                         <div class="shadow-box mb-3 compose-tight compose-box editor-box" :class="{'edit-mode' : isEditMode, 'editor-fullscreen': fullscreenEditor === 'override'}">
                             <button v-if="fullscreenEditor === 'override'" type="button" class="btn btn-sm btn-normal editor-fullscreen-close" :title="$t('toggleFullscreen')" @click="toggleFullscreen('override')">
                                 <font-awesome-icon icon="compress" />

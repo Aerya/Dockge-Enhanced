@@ -3,6 +3,9 @@ import fs from "node:fs";
 import { isDeepStrictEqual } from "node:util";
 import { acceptedComposeFileNames } from "../common/util-common";
 
+// Docker Compose discovery order differs from the primary file order.
+export const composeOverrideNames = [ "compose.override.yml", "compose.override.yaml", "docker-compose.override.yml", "docker-compose.override.yaml" ] as const;
+
 /** Keep Compose's own discovery (.env, COMPOSE_FILE and default overrides). */
 export function composeInvocation(composePath: string, args: string[], project?: string, configFiles?: string[], workingDir?: string, envFiles?: string[], relativeFiles = true) {
     const cwd = path.resolve(workingDir ?? path.dirname(composePath));
@@ -55,7 +58,7 @@ export async function composePrefixWithOverride(
             files = configured.split(value("COMPOSE_PATH_SEPARATOR") || path.delimiter);
         } else {
             const base = [ "compose.yaml", "compose.yml", "docker-compose.yml", "docker-compose.yaml" ].find(file => fs.existsSync(path.join(cwd, file)));
-            const extra = [ "compose.override.yml", "compose.override.yaml", "docker-compose.override.yml", "docker-compose.override.yaml" ].find(file => fs.existsSync(path.join(cwd, file)));
+            const extra = composeOverrideNames.find(file => fs.existsSync(path.join(cwd, file)));
             if (!base) {
                 throw new Error("Compose file chain unavailable for rollout");
             }
