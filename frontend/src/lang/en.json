@@ -2657,7 +2657,7 @@
     "updates.images.heading": "Container image updates",
     "updates.images.description": "Update available images one at a time using the existing stack update and rollback workflow. Dockge-Enhanced itself is excluded.",
     "updates.images.start": "Update all available images ({count})",
-    "updates.images.confirm": "Update {count} available container images, one at a time? The batch stops on the first failure. Configured workflows may run maintenance hooks and restart their services even when those services keep their current images.",
+    "updates.images.confirm": "Update {count} available container images, one at a time? The batch stops on the first failure. Configured workflows may run maintenance hooks and recreate their services even when those services keep their current images.",
     "updates.images.progress": "Updated {completed}/{total} · Current: {image}",
     "updates.images.failed": "Stopped after {completed}/{total} updates: {error}",
     "updates.images.done": "{count} image updates completed.",

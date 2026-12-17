@@ -2653,7 +2653,7 @@
     "updates.images.heading": "Mises à jour des images Docker",
     "updates.images.description": "Met à jour les images disponibles une par une, avec le mécanisme de stack et de retour arrière existant. Dockge-Enhanced lui-même est exclu.",
     "updates.images.start": "Tout mettre à jour ({count})",
-    "updates.images.confirm": "Mettre à jour {count} images disponibles, une par une ? Le lot s'arrêtera au premier échec. Si un workflow est configuré, ses hooks de maintenance peuvent s’exécuter et ses services redémarrer, même si leur image ne change pas.",
+    "updates.images.confirm": "Mettre à jour {count} images disponibles, une par une ? Le lot s'arrêtera au premier échec. Si un workflow est configuré, ses hooks de maintenance peuvent s’exécuter et les services du groupe être recréés, même si leur image ne change pas.",
     "updates.images.progress": "{completed}/{total} mises à jour · En cours : {image}",
     "updates.images.failed": "Arrêt après {completed}/{total} mises à jour : {error}",
     "updates.images.done": "{count} images mises à jour.",

@@ -784,3 +784,13 @@ test("historical RepoDigest aliases do not override an approved immutable pull",
     assert.equal(f.watcher.settings.pendingAutoUpdates.length, 0);
     assert.ok(updateHistoryStore.every(entry => entry.newDigest === targetManifest));
 });
+
+test("manual workflows cannot recreate Dockge via another selected image", async t => {
+    const f = await fixture(t);
+    const changed = definition();
+    changed.services.gateway.image = "ghcr.io/aerya/dockge-enhanced:latest";
+    await fs.writeFile(watched.composePath, JSON.stringify(changed));
+    assert.equal(await f.watcher.manualUpdate(key("example/database:stable")), false);
+    assert.ok(!(await f.commands()).some(args => args.includes("pull") || args.includes("exec")));
+    assert.deepEqual(f.retained, []);
+});

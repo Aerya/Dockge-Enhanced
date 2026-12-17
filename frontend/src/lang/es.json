@@ -1475,7 +1475,7 @@
     "updates.images.heading": "Actualizaciones de imágenes Docker",
     "updates.images.description": "Actualiza las imágenes disponibles una por una mediante el flujo de stacks y reversión existente. Dockge-Enhanced queda excluido.",
     "updates.images.start": "Actualizar todas ({count})",
-    "updates.images.confirm": "¿Actualizar {count} imágenes disponibles una por una? El lote se detendrá ante el primer error. Los flujos configurados pueden ejecutar hooks de mantenimiento y reiniciar sus servicios aunque sus imágenes no cambien.",
+    "updates.images.confirm": "¿Actualizar {count} imágenes disponibles una por una? El lote se detendrá ante el primer error. Los flujos configurados pueden ejecutar hooks de mantenimiento y recrear sus servicios aunque sus imágenes no cambien.",
     "updates.images.progress": "Actualizadas {completed}/{total} · Actual: {image}",
     "updates.images.failed": "Detenido tras {completed}/{total} actualizaciones: {error}",
     "updates.images.done": "{count} imágenes actualizadas.",

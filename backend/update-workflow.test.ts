@@ -455,3 +455,31 @@ test("an exited worker after pull is deferred without maintenance or an implicit
     assert.ok(!f.events.some(event => event.startsWith("up:")));
     await assert.rejects(readFile(f.journal), { code: "ENOENT" });
 });
+
+test("worker exit during recovery retention defers before publication", async t => {
+    const f = await fixture(t);
+    await assert.rejects(f.run({ beforePublish: async () => {
+        f.running.set("cron", false);
+    } }), UpdateWorkflowDeferredError);
+    assert.ok(!f.events.includes("maintenance-on"));
+    assert.ok(!f.calls.some(call => call.args[1] === "tag"));
+    await assert.rejects(readFile(f.journal), { code: "ENOENT" });
+});
+
+test("policy changes during recovery retention defer before publication", async t => {
+    const f = await fixture(t);
+    let ignored = false;
+    await assert.rejects(f.run({
+        beforePublish: async () => {
+            ignored = true;
+        },
+        validate: async () => {
+            if (ignored) {
+                throw new UpdateWorkflowDeferredError();
+            }
+        },
+    }), UpdateWorkflowDeferredError);
+    assert.ok(!f.events.includes("maintenance-on"));
+    assert.ok(!f.calls.some(call => call.args[1] === "tag"));
+    await assert.rejects(readFile(f.journal), { code: "ENOENT" });
+});

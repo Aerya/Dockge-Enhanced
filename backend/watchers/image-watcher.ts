@@ -2804,6 +2804,9 @@ export class ImageWatcher {
         if (!workflow) {
             return null;
         }
+        if (workflow.services.some(service => isDockgeEnhancedImage(String(model.services[service].image)))) {
+            throw new Error(SELF_UPDATE_REQUIRED);
+        }
         batch.handled.add(status.stack);
         if (mode !== "manual" && !workflow.automatic) {
             assertNoUpdateWorkflow(model);
@@ -3135,7 +3138,11 @@ export class ImageWatcher {
         const now = Date.now();
         for (const snapshot of snapshots) {
             if (snapshot.policy.rollback) {
-                const identity = createHash("sha256").update(JSON.stringify([ watched.name, snapshot.image, snapshot.service ])).digest("hex");
+                const parts = [ watched.name, snapshot.image, snapshot.service ];
+                if (workflowRecovery) {
+                    parts.push(path.resolve(watched.workingDir ?? path.dirname(watched.composePath)), workflowOperation ?? "");
+                }
+                const identity = createHash("sha256").update(JSON.stringify(parts)).digest("hex");
                 await this.saveRollbackEntry({ key: `${workflowRecovery ? "workflow" : "post-update"}::${identity.slice(0, 40)}`,
                     ...(workflowRecovery ? { workflowRecovery: true,
                         workflowOperation } : {}),
