@@ -1,3 +1,4 @@
+import { atomicWriteJson } from "../self-update/state-file";
 import { portabaseFor } from "../integrations/portabase-manager";
 import { composeInvocation, managedComposeEnvFiles } from "../compose-invocation";
 import { rolloutTransport } from "../service-rollout";
@@ -3187,12 +3188,13 @@ export class ImageWatcher {
         }
     }
 
+    private rollbackWrites: Promise<void> = Promise.resolve();
+
     private async saveRollbackRegistry(): Promise<void> {
-        await fs.mkdir(this.dataDir, { recursive: true });
-        await fs.writeFile(
-            this.rollbackPath,
-            JSON.stringify([ ...rollbackStore.values() ], null, 2),
-        );
+        const entries = [ ...rollbackStore.values() ];
+        const write = this.rollbackWrites.then(() => atomicWriteJson(this.rollbackPath, entries));
+        this.rollbackWrites = write.catch(() => {});
+        await write;
     }
 
     private async saveRollbackEntry(entry: RollbackEntry): Promise<void> {
