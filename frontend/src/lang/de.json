@@ -1,4 +1,6 @@
 {
+    "hideStoppedContainers": "Gestoppte Container ausblenden",
+    "releaseNews.item.containerFilter": "Der Filter blendet Container im Zustand exited, created oder dead im Stack aus. Aktive Replikate bleiben sichtbar. Beim Bearbeiten sind alle Dienste sichtbar. Protokolle und Stack-Status bleiben unverändert.",
     "multipleOverridesHint": "Mehrere Override-Dateien vorhanden. Nur die angezeigte Datei wird bearbeitet. Das Löschen ist gesperrt, damit keine andere Datei aktiv wird.",
     "releaseNews.item.overrideNames": "Der Editor erkennt alle vier Compose-Override-Dateinamen und behält den vorhandenen Namen bei.",
     "releaseNews.item.networkIPv6": "Docker-Netzwerke und Topologie zeigen die verfügbaren IPv4- und IPv6-Adressen jedes Containers an.",

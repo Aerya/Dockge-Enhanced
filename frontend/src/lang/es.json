@@ -1,4 +1,6 @@
 {
+    "hideStoppedContainers": "Ocultar contenedores detenidos",
+    "releaseNews.item.containerFilter": "En un stack, el filtro oculta los contenedores en estado exited, created o dead. Las réplicas activas siguen visibles. Al editar se muestran todos los servicios. Los registros y el estado del stack no cambian.",
     "watcher.backup.filter.self-update": "Actualización automática",
     "watcher.backup.filter.legacy": "Sin clasificar",
     "watcher.backup.cleanup.heading": "Limpiar el repositorio principal",

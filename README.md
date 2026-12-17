@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Stopped container filter** — In a stack, the filter hides containers in the exited, created or dead state. Active replicas stay visible. Editing shows all services. Logs and stack status are unaffected.
+
 **Compose ports and variables** — Numeric ports such as 3000 now display like quoted ports. Variables also resolve inside nested lists, including long-form ports and volumes. The server identifies validation errors in its replies. Thanks to [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
 
 **Compose override files** — The editor keeps the active filename for native stacks (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). If several files exist, the first one in this list takes precedence and cannot be deleted in the editor. If the active file changes during editing, reload the stack before saving or deploying. An extra local override blocks cold replica synchronization and activation. After a downgrade, use an agent that supports all four names to restore a revision saved under a name other than `compose.override.yaml`.
@@ -661,6 +663,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Stack management
 
+- Hide stopped containers
 - Deployment progress with real stages, bounded console and explicit retry.
 
 - Application catalog (BETA): community templates imported into editable drafts, with provenance and safety warnings. [Application catalog (BETA)](docs/application-catalog.md).
