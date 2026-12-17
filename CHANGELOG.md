@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-17 — Compose ports and variables** — Numeric ports such as 3000 now display like quoted ports. Variables also resolve inside nested lists, including long-form ports and volumes. The server identifies validation errors in its replies. Thanks to [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
+
 **2026-12-15 — Automatic update safeguards** ([PR #776](https://github.com/Aerya/Dockge-Enhanced/pull/776)) — The optional `preflight` hook runs before the pull and again after manifest verification, before the `before` hooks. Images are pulled by approved digest. Before maintenance, Compose tags are set to the verified images for future recreates. A tag pointing to a third image defers the group. Deferred scheduled updates retry on minute ticks while policy allows. Immediate deferrals retry at the next enabled targeted check or full scan, not every minute. Native backup/restore and workflows exclude each other in-process; external backups still need shared ownership across container replacement. Failed/interrupted workflows require deliberate recovery. Upgrade hosting instances and agents before saving the new fields.
 
 **2026-12-14 — Startup timeout** — The sidecar waits up to 15 minutes in Synology compatibility mode and 3 minutes otherwise. A fixed value of 1 to 30 minutes takes precedence across mode changes.

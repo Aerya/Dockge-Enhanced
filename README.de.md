@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Ports und Variablen in Compose** — Numerische Ports wie 3000 erscheinen genauso wie Ports in Anführungszeichen. Variablen werden auch in verschachtelten Listen aufgelöst, etwa bei Ports und Volumes in Langform. Der Server kennzeichnet Validierungsfehler in seinen Antworten. Danke an [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
+
 **Zeitlimit für den Start** — Der Sidecar wartet im Synology-Kompatibilitätsmodus bis zu 15 Minuten, sonst 3 Minuten. Ein fester Wert von 1 bis 30 Minuten hat auch nach einem Moduswechsel Vorrang. Zeit für den Start von Dockge-Enhanced und 15 Sekunden stabile Betriebsbereitschaft nach dem Update. Beim Rollback gilt dasselbe Zeitlimit.
 
 **Automatische Stack-Updates per Workflow** — Danke an [@sjg2203](https://github.com/sjg2203) für [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! Mit `automatic: true` unter `x-dockge-update` führt ImageWatcher den Stack-Workflow für sofortige und geplante Updates aus. Alle fälligen Images werden in einem Durchlauf aktualisiert. Die übrigen Images behalten ihre laufende Version.

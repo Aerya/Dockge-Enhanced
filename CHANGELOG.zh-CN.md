@@ -1,5 +1,7 @@
 # Dockge Enhanced 更新日志
 
+**2026-12-17 — Compose 端口和变量** — 数字端口（如 3000）与带引号的端口显示一致。嵌套列表中的变量也会被解析，包括使用长语法的端口和卷。服务器会在响应中标明验证错误。 感谢 [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
+
 **2026-12-15 — 自动更新保护措施** ([PR #776](https://github.com/Aerya/Dockge-Enhanced/pull/776)) — 可选的 `preflight` 钩子在按已批准的摘要下载镜像前执行一次，验证清单后、执行 `before` 钩子前再执行一次。维护前，本地 Compose 标签指向已验证的镜像，供后续重建使用。如果标签指向第三个镜像，则推迟整组更新。仅在策略允许时每分钟重试已推迟的计划任务。立即任务在下次启用的定向检查或完整扫描时重试。原生备份/恢复与工作流在进程内互斥；外部备份仍须在容器替换期间共享锁或所有权协议。失败/中断仍需人工恢复。保存新字段前先更新托管实例及代理。
 
 **2026-12-14 — 启动超时时间** — 在 Synology 兼容模式下，辅助容器最多等待 15 分钟，其他模式下为 3 分钟。手动设置的 1 至 30 分钟在切换模式后仍然优先。

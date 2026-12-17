@@ -63,6 +63,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**Compose 端口和变量** — 数字端口（如 3000）与带引号的端口显示一致。嵌套列表中的变量也会被解析，包括使用长语法的端口和卷。服务器会在响应中标明验证错误。 感谢 [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
+
 **启动超时时间** — 在 Synology 兼容模式下，辅助容器最多等待 15 分钟，其他模式下为 3 分钟。手动设置的 1 至 30 分钟在切换模式后仍然优先。 更新后，Dockge-Enhanced 需要在此时间内启动并保持就绪 15 秒。回滚时也使用相同的时限。
 
 **通过工作流自动更新堆栈** — 感谢 [@sjg2203](https://github.com/sjg2203) 提交 [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)！在 `x-dockge-update` 中设置 `automatic: true` 后，ImageWatcher 会在立即更新和定时更新时执行堆栈工作流。需要更新的镜像会在一次运行中统一更新，其他镜像则保持当前运行的版本。

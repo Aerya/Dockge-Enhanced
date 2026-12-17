@@ -1,7 +1,7 @@
 /*
  * Common utilities for backend and frontend
  */
-import yaml, { Document, Pair, Scalar } from "yaml";
+import yaml, { Document, visit } from "yaml";
 import { DotenvParseOutput } from "dotenv";
 import { portLinkIpLiteral } from "./port-link-settings";
 
@@ -409,7 +409,7 @@ function formatDockerPortHostname(hostname: string): string {
     return trimmed;
 }
 
-export function parseDockerPort(input : string | DockerPortObject, hostname : string) {
+export function parseDockerPort(input : string | number | DockerPortObject, hostname : string) {
     // Compose long syntax:
     // ports:
     //   - mode: ingress
@@ -455,7 +455,9 @@ export function parseDockerPort(input : string | DockerPortObject, hostname : st
         };
     }
 
-    // Preserve the existing string behaviour exactly.
+    if (typeof input === "number" && Number.isInteger(input) && input > 0 && input <= 65535) {
+        input = String(input);
+    }
     if (typeof input !== "string") {
         return {
             url: "",
@@ -540,7 +542,7 @@ export function parseDockerPort(input : string | DockerPortObject, hostname : st
         display: display,
     };
 }
-export function parseDockerPortLink(input: string | DockerPortObject, hostname: string, addressMode = "hostname") {
+export function parseDockerPortLink(input: string | number | DockerPortObject, hostname: string, addressMode = "hostname") {
     const parsed = parseDockerPort(input, hostname);
     if (addressMode !== "ip") {
         return parsed;
@@ -605,38 +607,13 @@ export function envsubst(string : string, variables : LooseObject) : string {
  */
 export function envsubstYAML(content : string, env : DotenvParseOutput) : string {
     const doc = yaml.parseDocument(content);
-    if (doc.contents) {
-        // @ts-ignore
-        for (const item of doc.contents.items) {
-            traverseYAML(item, env);
+    visit(doc, (key, node) => {
+        if (key === "key") {
+            return visit.SKIP;
         }
-    }
+        if (yaml.isScalar(node) && typeof node.value === "string") {
+            node.value = envsubst(node.value, env);
+        }
+    });
     return doc.toString();
-}
-
-/**
- * Used for envsubstYAML(...)
- * @param pair
- * @param env
- */
-function traverseYAML(pair : Pair, env : DotenvParseOutput) : void {
-    // @ts-ignore
-    if (pair.value && pair.value.items) {
-        // @ts-ignore
-        for (const item of pair.value.items) {
-            if (item instanceof Pair) {
-                traverseYAML(item, env);
-            } else if (item instanceof Scalar) {
-                let value = item.value as unknown;
-
-                if (typeof(value) === "string") {
-                    item.value = envsubst(value, env);
-                }
-            }
-        }
-    // @ts-ignore
-    } else if (pair.value && typeof(pair.value.value) === "string") {
-        // @ts-ignore
-        pair.value.value = envsubst(pair.value.value, env);
-    }
 }
