@@ -64,6 +64,10 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Compose override files** — The editor keeps the active filename for native stacks (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). If several files exist, the first one in this list takes precedence and cannot be deleted in the editor. If the active file changes during editing, reload the stack before saving or deploying. An extra local override blocks cold replica synchronization and activation. After a downgrade, use an agent that supports all four names to restore a revision saved under a name other than `compose.override.yaml`.
+
+**Container IPv6 addresses** — Docker networks and the topology view show each container’s available IPv4 and IPv6 addresses.
+
 **Startup timeout** — The sidecar waits up to 15 minutes in Synology compatibility mode and 3 minutes otherwise. A fixed value of 1 to 30 minutes takes precedence across mode changes. Time for Dockge-Enhanced to start and remain ready for 15 seconds after an update. The same limit applies to rollback.
 
 **Automatic stack update workflows** — Thanks to [@sjg2203](https://github.com/sjg2203) for [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! With `automatic: true` under `x-dockge-update`, ImageWatcher runs the stack’s workflow for immediate and scheduled updates. It groups images due for an update into a single run and keeps other images at their running versions.
@@ -689,7 +693,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 - **Default Compose filename** — COMPOSE_FILENAME selects compose.yaml (default), compose.yml, docker-compose.yaml or docker-compose.yml for new stacks only. Existing and adopted stacks keep their filenames. Other names and paths are rejected.
 - optional per-service CPU/RAM limits — Only edits the draft. Save, then explicitly deploy/recreate to apply to containers; running containers are not changed here.
-- Compose, `compose.override.yaml` and `.env` editors with variable highlighting, folding, search and fullscreen mode
+- Compose, `compose.override.{yml,yaml}` / `docker-compose.override.{yml,yaml}` and `.env` editors with variable highlighting, folding, search and fullscreen mode
 - Validated default Compose and `.env` templates for new stacks only
 - Named HTTP/HTTPS links for stacks
 - Fix / format YAML action, preserved quoted scalars and `tmpfs` octal modes
@@ -790,7 +794,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 ### Docker resources
 - **Docker topology** — `/topology` · TCP/UDP Opt-in, administrator-only collection per instance. Rates are approximate Docker counter differences; shared/host namespaces are unavailable. History holds up to 30 samples in memory. Host details require a proven native Linux namespace and local Docker socket; missing tools or permissions remain unavailable. No active probes, privilege changes or VPN configuration. WireGuard interfaces do not establish tunnel health.
 - Images, volumes, networks and unmanaged containers, with search — Image build age.
-- `bridge`, `macvlan` and `ipvlan` network management
+- `bridge`, `macvlan` and `ipvlan` network management with IPv4 and IPv6 per container
 - Unified manual and automatic cleanup for images, networks, volumes and build cache, with previews, exclusions and history
 - Compact, translated Discord/Apprise cleanup reports with instance name and full details retained in history
 - Exact catch-up scheduling and Image-ID based classification

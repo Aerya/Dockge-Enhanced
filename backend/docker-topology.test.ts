@@ -79,6 +79,7 @@ const raw = (id: string) => ({ id,
     state: "running",
     mode: "bridge",
     networks: { shared: { IPAddress: "192.0.2.2",
+        GlobalIPv6Address: "2001:db8::2",
         MacAddress: "not-returned" } },
     ports: { "80/tcp": [{ HostIp: "0.0.0.0",
         HostPort: "8080" }],
@@ -113,6 +114,9 @@ test("bounded selective inspection, explicit partial result and no secret projec
         return targets.map(id => JSON.stringify(raw(id))).join("\n");
     });
     assert.equal(snapshot.containers.length, 34);
+    assert.deepEqual(snapshot.containers[0].networks, [{ name: "shared",
+        ip: "192.0.2.2",
+        ipv6: "2001:db8::2" }]);
     assert.equal(snapshot.unavailable, 1);
     assert.equal(calls.filter(c => c[0] === "ps").length, 1);
     assert.ok(calls.filter(c => c[0] === "container").every(c => c.length <= 20));

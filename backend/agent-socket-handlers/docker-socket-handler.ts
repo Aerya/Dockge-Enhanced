@@ -132,7 +132,7 @@ export class DockerSocketHandler extends AgentSocketHandler {
                         return mergedStackConfiguration(stack);
                     }
                     if (value.action === "restore" && value.confirmed === true && typeof value.id === "string") {
-                        await stack.fileHistory.restore(stack.configurationFiles, value.id);
+                        await stack.restoreConfiguration(value.id);
                         await AuditLogger.getInstance().logFromSocket(socket, {
                             action: "stack.files.restore",
                             category: "stack",
@@ -1632,7 +1632,7 @@ export class DockerSocketHandler extends AgentSocketHandler {
         });
     }
 
-    async saveStack(server : DockgeServer, name : unknown, composeYAML : unknown, composeENV : unknown, isAdd : unknown, composeOverrideYAML : unknown = "") : Promise<Stack> {
+    async saveStack(server : DockgeServer, name : unknown, composeYAML : unknown, composeENV : unknown, isAdd : unknown, composeOverrideYAML : unknown = undefined) : Promise<Stack> {
         // Check types
         if (typeof(name) !== "string") {
             throw new ValidationError("Name must be a string");
@@ -1646,6 +1646,17 @@ export class DockerSocketHandler extends AgentSocketHandler {
         if (isAdd !== undefined && typeof(isAdd) !== "boolean") {
             throw new ValidationError("isAdd must be a boolean");
         }
+        // Old clients send a string or omit the override argument altogether.
+        let expectedOverride: string | undefined;
+        if (composeOverrideYAML && typeof composeOverrideYAML === "object") {
+            const draft = composeOverrideYAML as { activeOverride?: unknown;
+                yaml?: unknown };
+            if (isAdd || typeof draft.activeOverride !== "string" || typeof draft.yaml !== "string") {
+                throw new ValidationError("Invalid Compose override draft");
+            }
+            expectedOverride = draft.activeOverride;
+            composeOverrideYAML = draft.yaml;
+        }
         if (composeOverrideYAML !== undefined && typeof(composeOverrideYAML) !== "string") {
             throw new ValidationError("Compose override YAML must be a string");
         }
@@ -1657,7 +1668,7 @@ export class DockerSocketHandler extends AgentSocketHandler {
             stack = await Stack.getStack(server, name);
             stack.setComposeContent(composeYAML, composeENV, composeOverrideYAML as string | undefined);
         }
-        await stack.save(isAdd as boolean);
+        await stack.save(isAdd as boolean, expectedOverride);
         return stack;
     }
 

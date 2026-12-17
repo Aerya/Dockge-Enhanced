@@ -721,12 +721,13 @@
                     <!-- Do not expose Dockge's implicit compose.override.yaml editor for them. -->
                     <div v-if="!stack.isExternal && (isEditMode || globalSearchFocusSource === 'override')">
                         <div class="editor-header mb-3 compose-tight">
-                            <h4 class="mb-0">compose.override.yaml</h4>
+                            <h4 class="mb-0">{{ stack.composeOverrideFileName || "compose.override.yaml" }}</h4>
                             <button type="button" class="btn btn-sm btn-normal editor-fullscreen-btn" :title="$t('toggleFullscreen')" @click="toggleFullscreen('override')">
                                 <font-awesome-icon :icon="fullscreenEditor === 'override' ? 'compress' : 'expand'" />
                             </button>
                         </div>
                         <div class="form-text mb-2">{{ $t("composeOverrideHint") }}</div>
+                        <div v-if="stack.multipleOverrides" class="alert alert-warning">{{ $t("multipleOverridesHint") }}</div>
                         <div class="shadow-box mb-3 compose-tight compose-box editor-box" :class="{'edit-mode' : isEditMode, 'editor-fullscreen': fullscreenEditor === 'override'}">
                             <button v-if="fullscreenEditor === 'override'" type="button" class="btn btn-sm btn-normal editor-fullscreen-close" :title="$t('toggleFullscreen')" @click="toggleFullscreen('override')">
                                 <font-awesome-icon icon="compress" />
@@ -2440,6 +2441,16 @@ export default {
             });
         },
 
+        overrideDraft() {
+            const yaml = this.stack.composeOverrideYAML ?? "";
+            // Older agents only accept the original string argument.
+            if (this.isAdd || typeof this.stack.activeOverride !== "string") {
+                return yaml;
+            }
+            return { activeOverride: this.stack.activeOverride,
+                yaml };
+        },
+
         async deployStack() {
             this.processing = true;
 
@@ -2477,7 +2488,7 @@ export default {
             }
             this.bindTerminal();
 
-            this.$root.emitAgent(this.stack.endpoint, "deployStack", this.stack.name, this.stack.composeYAML, this.stack.composeENV, this.isAdd, this.stack.composeOverrideYAML ?? "", (res) => {
+            this.$root.emitAgent(this.stack.endpoint, "deployStack", this.stack.name, this.stack.composeYAML, this.stack.composeENV, this.isAdd, this.overrideDraft(), (res) => {
                 this.processing = false;
                 this.$root.toastRes(res);
 
@@ -2490,6 +2501,9 @@ export default {
                     this.selfUpdateEditPromptPending = false;
                     this.showSelfUpdateEditDialog = false;
                     this.isEditMode = false;
+                    if (!this.isAdd) {
+                        this.loadStack();
+                    }
                     this.$router.push(this.url);
                 }
             });
@@ -2507,7 +2521,7 @@ export default {
                 return;
             }
 
-            this.$root.emitAgent(this.stack.endpoint, "saveStack", this.stack.name, this.stack.composeYAML, this.stack.composeENV, this.isAdd, this.stack.composeOverrideYAML ?? "", (res) => {
+            this.$root.emitAgent(this.stack.endpoint, "saveStack", this.stack.name, this.stack.composeYAML, this.stack.composeENV, this.isAdd, this.overrideDraft(), (res) => {
                 this.processing = false;
                 this.$root.toastRes(res);
 
@@ -2521,6 +2535,9 @@ export default {
                     this.selfUpdateEditDeferUntil = 0;
                     this.showSelfUpdateEditDialog = false;
                     this.isEditMode = false;
+                    if (!this.isAdd) {
+                        this.loadStack();
+                    }
                     this.$router.push(this.url);
                 }
             });

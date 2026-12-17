@@ -13,6 +13,7 @@ export interface TopologyContainer {
     networks: Array<{
         name: string;
         ip: string;
+        ipv6?: string;
     }>;
     ports: Array<{
         address: string;
