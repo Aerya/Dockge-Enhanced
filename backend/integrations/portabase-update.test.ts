@@ -67,6 +67,24 @@ test("ImageWatcher shared update handler stops before Docker rollout on backup f
     const root = await fs.mkdtemp(path.join(os.tmpdir(), "portabase-watcher-"));
     t.after(() => fs.rm(root, { recursive: true,
         force: true }));
+    // Manual updates read the Compose model before falling back to the ordinary rollout.
+    const previousPath = process.env.PATH;
+    t.after(() => {
+        if (previousPath === undefined) {
+            delete process.env.PATH;
+        } else {
+            process.env.PATH = previousPath;
+        }
+    });
+    await fs.writeFile(path.join(root, "docker"), `#!/bin/sh
+case "$*" in
+    "compose "*" config --format json")
+        printf '%s\\n' '{"name":"example","services":{"app":{"image":"example:latest"}}}'
+        ;;
+    *) exit 1 ;;
+esac
+`, { mode: 0o700 });
+    process.env.PATH = [ root, previousPath ].filter(Boolean).join(path.delimiter);
     let attempts = 0;
     t.mock.method(portabaseFor(root), "beforeUpdate", async () => {
         attempts++;
