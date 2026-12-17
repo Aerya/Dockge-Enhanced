@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-17 — Ports und Variablen in Compose** — Numerische Ports wie 3000 erscheinen genauso wie Ports in Anführungszeichen. Variablen werden auch in verschachtelten Listen aufgelöst, etwa bei Ports und Volumes in Langform. Der Server kennzeichnet Validierungsfehler in seinen Antworten. Danke an [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
+
 **2026-12-17 — Compose-Override-Dateien** — Der Editor behält bei nativen Stacks den aktiven Dateinamen bei (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Bei mehreren Dateien hat die erste in dieser Liste Vorrang und kann im Editor nicht gelöscht werden. Wechselt die aktive Datei während der Bearbeitung, laden Sie den Stack vor dem Speichern oder Bereitstellen neu. Eine zusätzliche lokale Override-Datei blockiert die Synchronisierung und Aktivierung eines kalten Replikats. Verwenden Sie nach einem Downgrade für Revisionen mit anderen Namen als `compose.override.yaml` einen Agenten, der alle vier Namen unterstützt.
 
 **2026-12-17 — IPv6-Adressen der Container** — Docker-Netzwerke und Topologie zeigen die verfügbaren IPv4- und IPv6-Adressen jedes Containers an.
