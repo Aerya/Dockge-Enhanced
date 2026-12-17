@@ -2441,6 +2441,16 @@ export default {
             });
         },
 
+        overrideDraft() {
+            const yaml = this.stack.composeOverrideYAML ?? "";
+            // Older agents only accept the original string argument.
+            if (this.isAdd || typeof this.stack.activeOverride !== "string") {
+                return yaml;
+            }
+            return { activeOverride: this.stack.activeOverride,
+                yaml };
+        },
+
         async deployStack() {
             this.processing = true;
 
@@ -2478,7 +2488,7 @@ export default {
             }
             this.bindTerminal();
 
-            this.$root.emitAgent(this.stack.endpoint, "deployStack", this.stack.name, this.stack.composeYAML, this.stack.composeENV, this.isAdd, this.stack.composeOverrideYAML ?? "", (res) => {
+            this.$root.emitAgent(this.stack.endpoint, "deployStack", this.stack.name, this.stack.composeYAML, this.stack.composeENV, this.isAdd, this.overrideDraft(), (res) => {
                 this.processing = false;
                 this.$root.toastRes(res);
 
@@ -2491,6 +2501,9 @@ export default {
                     this.selfUpdateEditPromptPending = false;
                     this.showSelfUpdateEditDialog = false;
                     this.isEditMode = false;
+                    if (!this.isAdd) {
+                        this.loadStack();
+                    }
                     this.$router.push(this.url);
                 }
             });
@@ -2508,7 +2521,7 @@ export default {
                 return;
             }
 
-            this.$root.emitAgent(this.stack.endpoint, "saveStack", this.stack.name, this.stack.composeYAML, this.stack.composeENV, this.isAdd, this.stack.composeOverrideYAML ?? "", (res) => {
+            this.$root.emitAgent(this.stack.endpoint, "saveStack", this.stack.name, this.stack.composeYAML, this.stack.composeENV, this.isAdd, this.overrideDraft(), (res) => {
                 this.processing = false;
                 this.$root.toastRes(res);
 
@@ -2522,6 +2535,9 @@ export default {
                     this.selfUpdateEditDeferUntil = 0;
                     this.showSelfUpdateEditDialog = false;
                     this.isEditMode = false;
+                    if (!this.isAdd) {
+                        this.loadStack();
+                    }
                     this.$router.push(this.url);
                 }
             });

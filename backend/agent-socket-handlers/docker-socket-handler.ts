@@ -1646,6 +1646,17 @@ export class DockerSocketHandler extends AgentSocketHandler {
         if (isAdd !== undefined && typeof(isAdd) !== "boolean") {
             throw new ValidationError("isAdd must be a boolean");
         }
+        // Old clients send a string or omit the override argument altogether.
+        let expectedOverride: string | undefined;
+        if (composeOverrideYAML && typeof composeOverrideYAML === "object") {
+            const draft = composeOverrideYAML as { activeOverride?: unknown;
+                yaml?: unknown };
+            if (isAdd || typeof draft.activeOverride !== "string" || typeof draft.yaml !== "string") {
+                throw new ValidationError("Invalid Compose override draft");
+            }
+            expectedOverride = draft.activeOverride;
+            composeOverrideYAML = draft.yaml;
+        }
         if (composeOverrideYAML !== undefined && typeof(composeOverrideYAML) !== "string") {
             throw new ValidationError("Compose override YAML must be a string");
         }
@@ -1657,7 +1668,7 @@ export class DockerSocketHandler extends AgentSocketHandler {
             stack = await Stack.getStack(server, name);
             stack.setComposeContent(composeYAML, composeENV, composeOverrideYAML as string | undefined);
         }
-        await stack.save(isAdd as boolean);
+        await stack.save(isAdd as boolean, expectedOverride);
         return stack;
     }
 

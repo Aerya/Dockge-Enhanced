@@ -415,6 +415,7 @@ export class Stack {
             composeENV: this.composeENV,
             composeOverrideYAML: this.composeOverrideYAML,
             composeOverrideFileName: this.isExternal ? undefined : (overrides[0] ?? defaultOverrideName),
+            activeOverride: this.isExternal ? undefined : (overrides[0] ?? ""),
             multipleOverrides: overrides.length > 1,
             stackUrls: await this.getResolvedUrls(),
             note: metadata.note,
@@ -680,7 +681,7 @@ export class Stack {
      * @param isAdd
      */
     @stackMutation
-    async save(isAdd : boolean) {
+    async save(isAdd : boolean, expectedOverride?: string) {
         requireLocalRuntime();
         this.validate();
 
@@ -708,6 +709,10 @@ export class Stack {
         }
 
         const overrides = this.nativeOverrides();
+        // The client identifies the file it saw, never the path to write.
+        if (expectedOverride !== undefined && expectedOverride !== (overrides[0] ?? "")) {
+            throw new ValidationError("Compose override selection changed. Reload the stack before saving.");
+        }
         const overridePath = path.join(dir, overrides[0] ?? defaultOverrideName);
         if (overrides.length > 1 && this.composeOverrideYAML.trim() === "") {
             throw new ValidationError("Cannot clear an override while another override would become active");

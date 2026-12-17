@@ -64,7 +64,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
-**Compose override files** — The editor keeps the active filename for native stacks (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). If several files exist, the first one in this list takes precedence and cannot be deleted in the editor.
+**Compose override files** — The editor keeps the active filename for native stacks (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). If several files exist, the first one in this list takes precedence and cannot be deleted in the editor. If the active file changes during editing, reload the stack before saving or deploying. An extra local override blocks cold replica synchronization and activation. After a downgrade, use an agent that supports all four names to restore a revision saved under a name other than `compose.override.yaml`.
 
 **Container IPv6 addresses** — Docker networks and the topology view show each container’s available IPv4 and IPv6 addresses.
 

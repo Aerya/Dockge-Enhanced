@@ -65,7 +65,7 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
-**Fichiers override de Compose** — L’éditeur conserve le nom du fichier actif sur les stacks natives (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si plusieurs fichiers existent, le premier de cette liste est prioritaire et sa suppression est bloquée.
+**Fichiers override de Compose** — L’éditeur conserve le nom du fichier actif sur les stacks natives (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si plusieurs fichiers existent, le premier de cette liste est prioritaire et sa suppression est bloquée. Si le fichier actif change pendant l’édition, rechargez la stack avant d’enregistrer ou de déployer. Un override local supplémentaire bloque la synchronisation et l’activation d’une réplique froide. Après une rétrogradation, utilisez un agent compatible avec les quatre noms pour restaurer une révision enregistrée sous un autre nom que `compose.override.yaml`.
 
 **Adresses IPv6 des conteneurs** — Les réseaux Docker et la cartographie affichent les IPv4 et IPv6 disponibles pour chaque conteneur.
 

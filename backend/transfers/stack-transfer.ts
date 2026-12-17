@@ -5,7 +5,8 @@ import { execFile } from "../buffered-process";
 import { promisify } from "node:util";
 import yaml from "yaml";
 import { DockgeServer } from "../dockge-server";
-import { Stack } from "../stack";
+import { resolveStackPath, Stack } from "../stack";
+import { composeOverrideNames } from "../compose-invocation";
 import { DockgeSocket, fileExists, ValidationError } from "../util-server";
 import { Settings } from "../settings";
 
@@ -527,11 +528,28 @@ async function writeTransferFiles(dir: string, request: Pick<StackTransferReques
     return mappedOverride;
 }
 
+// Transfers stage only compose.override.yaml. A different local override must
+// never shadow the synchronized file or become active after its removal.
+export async function assertReplicaOverrides(dir: string): Promise<void> {
+    for (const name of composeOverrideNames) {
+        const stat = await fsAsync.lstat(path.join(dir, name)).catch((error: NodeJS.ErrnoException) => {
+            if (error.code !== "ENOENT") {
+                throw error;
+            }
+            return null;
+        });
+        if (stat && (name !== "compose.override.yaml" || !stat.isFile())) {
+            throw new ValidationError("REPLICA_DRIFT: Unexpected replica override " + name);
+        }
+    }
+}
+
 export async function refreshImportedStackConfiguration(server: DockgeServer, targetName: string, request: Pick<StackTransferRequest, "composeYAML" | "composeENV" | "composeOverrideYAML" | "readme" | "mappings">): Promise<string> {
-    const targetDir = path.join(server.stacksDir, targetName);
+    const targetDir = resolveStackPath(server.stacksDir, targetName);
     if (!(await fileExists(targetDir))) {
         throw new ValidationError("Target replica stack does not exist");
     }
+    await assertReplicaOverrides(targetDir);
     const tempDir = path.join(server.stacksDir, `.dockge-replication-config-${Date.now()}-${Math.random().toString(16).slice(2)}`);
     const names = [ "compose.yaml", ".env", "compose.override.yaml", ...(request.readme !== undefined ? [ "README.md" ] : []) ];
     const previous = new Map<string, Buffer | null>();

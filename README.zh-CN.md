@@ -63,7 +63,7 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
-**Compose 覆盖文件** — 编辑器保留原生堆栈当前使用的覆盖文件名 (`compose.override.yml`、`compose.override.yaml`、`docker-compose.override.yml`、`docker-compose.override.yaml`)。若存在多个文件，列表中排在最前的文件优先，编辑器会阻止删除该文件。
+**Compose 覆盖文件** — 编辑器保留原生堆栈当前使用的覆盖文件名 (`compose.override.yml`、`compose.override.yaml`、`docker-compose.override.yml`、`docker-compose.override.yaml`)。若存在多个文件，列表中排在最前的文件优先，编辑器会阻止删除该文件。 如果编辑期间生效的文件发生变化，请重新加载堆栈后再保存或部署。额外的本地覆盖文件会阻止冷副本同步和激活。降级后，若要恢复文件名不是 `compose.override.yaml` 的历史版本，请使用支持全部四种文件名的代理。
 
 **容器 IPv6 地址** — Docker 网络和拓扑视图显示每个容器可用的 IPv4 和 IPv6 地址。
 

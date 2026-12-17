@@ -1,6 +1,6 @@
 # Changelog de Dockge Enhanced
 
-**2026-12-17 — Archivos override de Compose** — El editor conserva el nombre del archivo activo en las stacks nativas (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si hay varios archivos, el primero de esta lista tiene prioridad y el editor impide borrarlo.
+**2026-12-17 — Archivos override de Compose** — El editor conserva el nombre del archivo activo en las stacks nativas (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si hay varios archivos, el primero de esta lista tiene prioridad y el editor impide borrarlo. Si cambia el archivo activo durante la edición, vuelva a cargar la stack antes de guardar o desplegar. Un archivo override local adicional bloquea la sincronización y activación de una réplica en frío. Tras volver a una versión anterior, use un agente compatible con los cuatro nombres para restaurar revisiones guardadas con un nombre distinto de `compose.override.yaml`.
 
 **2026-12-17 — Direcciones IPv6 de los contenedores** — Las redes Docker y la topología muestran las direcciones IPv4 e IPv6 disponibles de cada contenedor.
 
