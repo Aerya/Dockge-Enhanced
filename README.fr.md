@@ -67,6 +67,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 **Mises à jour manuelles des images via les workflows de stack** — Sur les stacks dotées d’un workflow, le bouton de mise à jour dans Images lance les vérifications et les hooks de maintenance, même sans `automatic: true`. Seule l’image choisie est mise à niveau pour les services qui la partagent. Les autres services du workflow sont recréés avec leur version actuelle. Les verrous de sauvegarde et les digests ignorés restent respectés. Les images réservées à la récupération du workflow sont exclues du retour arrière individuel.
 
+**Filtre des conteneurs arrêtés** — Dans une stack, le filtre masque les conteneurs en état exited, created ou dead. Les répliques actives restent visibles. L’édition affiche tous les services et le filtre ne change ni les journaux ni l’état de la stack.
+
 **Ports et variables Compose** — Les ports numériques comme 3000 s’affichent comme ceux entre guillemets. Les variables sont aussi résolues dans les listes imbriquées, notamment pour les ports et volumes en syntaxe longue. Le serveur identifie les erreurs de validation dans ses réponses. Merci à [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
 
 **Fichiers override de Compose** — L’éditeur conserve le nom du fichier actif sur les stacks natives (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si plusieurs fichiers existent, le premier de cette liste est prioritaire et sa suppression est bloquée. Si le fichier actif change pendant l’édition, rechargez la stack avant d’enregistrer ou de déployer. Un override local supplémentaire bloque la synchronisation et l’activation d’une réplique froide. Après une rétrogradation, utilisez un agent compatible avec les quatre noms pour restaurer une révision enregistrée sous un autre nom que `compose.override.yaml`.
@@ -664,6 +666,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Gestion des stacks
 
+- Masquer les conteneurs arrêtés
 - Suivi des déploiements : étapes réelles, console bornée et relance explicite.
 
 - Catalogue d’applications (BÊTA) : modèles communautaires importés dans des brouillons éditables, avec provenance et avertissements. [Catalogue d’applications (BÊTA)](docs/application-catalog.fr.md).

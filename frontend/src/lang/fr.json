@@ -1,4 +1,6 @@
 {
+    "hideStoppedContainers": "Masquer les conteneurs arrêtés",
+    "releaseNews.item.containerFilter": "Dans une stack, le filtre masque les conteneurs en état exited, created ou dead. Les répliques actives restent visibles. L’édition affiche tous les services et le filtre ne change ni les journaux ni l’état de la stack.",
     "multipleOverridesHint": "Plusieurs fichiers override existent. Seul le fichier affiché est modifié. Sa suppression est bloquée pour éviter d’activer un autre fichier.",
     "releaseNews.item.overrideNames": "L’éditeur reconnaît les quatre noms de fichiers override de Compose et conserve le nom existant.",
     "releaseNews.item.networkIPv6": "Les réseaux Docker et la cartographie affichent les IPv4 et IPv6 disponibles pour chaque conteneur.",

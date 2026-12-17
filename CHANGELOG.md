@@ -2,6 +2,8 @@
 
 **2026-12-17 — Manual image updates through stack workflows** — On stacks with a workflow, Update in Images runs maintenance checks and hooks even without `automatic: true`. Only the selected image is upgraded for the services sharing it. Other workflow services are recreated with their running versions. Backup locks and skipped digests remain in effect. Images retained for workflow recovery are excluded from individual rollback.
 
+**2026-12-17 — Stopped container filter** — In a stack, the filter hides containers in the exited, created or dead state. Active replicas stay visible. Editing shows all services. Logs and stack status are unaffected.
+
 **2026-12-17 — Compose ports and variables** — Numeric ports such as 3000 now display like quoted ports. Variables also resolve inside nested lists, including long-form ports and volumes. The server identifies validation errors in its replies. Thanks to [@Manoj7ar](https://github.com/Manoj7ar) (Dockge [#1019](https://github.com/louislam/dockge/pull/1019), [#1020](https://github.com/louislam/dockge/pull/1020), [#1021](https://github.com/louislam/dockge/pull/1021)).
 
 **2026-12-17 — Compose override files** — The editor keeps the active filename for native stacks (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). If several files exist, the first one in this list takes precedence and cannot be deleted in the editor. If the active file changes during editing, reload the stack before saving or deploying. An extra local override blocks cold replica synchronization and activation. After a downgrade, use an agent that supports all four names to restore a revision saved under a name other than `compose.override.yaml`.

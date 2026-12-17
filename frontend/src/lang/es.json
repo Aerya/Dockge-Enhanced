@@ -1,4 +1,6 @@
 {
+    "hideStoppedContainers": "Ocultar contenedores detenidos",
+    "releaseNews.item.containerFilter": "En un stack, el filtro oculta los contenedores en estado exited, created o dead. Las réplicas activas siguen visibles. Al editar se muestran todos los servicios. Los registros y el estado del stack no cambian.",
     "releaseNews.item.manualImageWorkflows": "En stacks con un flujo configurado, la actualización manual desde Images ejecuta los hooks y recrea los servicios del grupo. Cada paso solo actualiza la imagen elegida. Los bloqueos de copia siguen activos.",
     "watcher.backup.filter.self-update": "Actualización automática",
     "watcher.backup.filter.legacy": "Sin clasificar",

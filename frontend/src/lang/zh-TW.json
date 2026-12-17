@@ -1,4 +1,6 @@
 {
+    "hideStoppedContainers": "隱藏已停止的容器",
+    "releaseNews.item.containerFilter": "在堆疊中，篩選器會隱藏狀態為 exited、created 或 dead 的容器。執行中的副本仍然可見。編輯時會顯示所有服務。日誌和堆疊狀態不受影響。",
     "watcher.status.updateNowConfirm": "要更新 {image} 嗎？若已設定工作流程，可能會執行維護掛鉤並重新啟動流程中的服務，即使其映像檔未變更。",
     "releaseNews.item.manualImageWorkflows": "在設有工作流程的堆疊中，手動更新會執行掛鉤並重新建立群組內的服務。每一步只更新選取的映像檔。備份鎖仍有效。",
     "releaseNews.item.discoveredStackServiceStatus": "DDEV 等已偵測但尚未接管的 Compose 專案在 Stack 根目錄中沒有對應目錄時，不再反覆觸發 spawn docker ENOENT 錯誤。已接管的外部 Stack 使用已登記的目錄、專案名稱和 Compose 檔案查詢服務狀態。",

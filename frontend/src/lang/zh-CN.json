@@ -1,4 +1,6 @@
 {
+    "hideStoppedContainers": "隐藏已停止的容器",
+    "releaseNews.item.containerFilter": "在堆栈中，筛选器会隐藏状态为 exited、created 或 dead 的容器。运行中的副本仍然可见。编辑时会显示所有服务。日志和堆栈状态不受影响。",
     "multipleOverridesHint": "存在多个覆盖文件。仅编辑当前显示的文件。为避免激活其他文件，已禁止删除。",
     "releaseNews.item.overrideNames": "编辑器识别四种 Compose 覆盖文件名并保留原文件名。",
     "releaseNews.item.networkIPv6": "Docker 网络和拓扑视图显示每个容器可用的 IPv4 和 IPv6 地址。",
