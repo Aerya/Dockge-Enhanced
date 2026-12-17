@@ -1,5 +1,9 @@
 export const RELEASE_NEWS = [
     {
+        id: "2026-12-16-manual-image-workflows",
+        items: [ "releaseNews.item.manualImageWorkflows" ],
+    },
+    {
         id: "2026-12-14-automatic-update-workflows",
         items: [ "releaseNews.item.automaticUpdateWorkflows" ],
     },

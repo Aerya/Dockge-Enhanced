@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Manuelle Image-Updates über Stack-Workflows** — Die Update-Schaltfläche unter Images führt den Wartungs-Workflow des Stacks mit Vorprüfungen, Worker-Koordination, Bereitschaftsprüfung und Erfolgs-Hooks aus. Nur das ausgewählte Image und die Dienste, die es teilen, werden aktualisiert; andere Workflow-Dienste werden mit ihren laufenden Image-Versionen neu erstellt. Manuelle Updates benötigen kein `automatic: true`. Backup-Sperren, übersprungene Digests und Wiederherstellung nach fehlgeschlagenen Workflows bleiben geschützt. Bestätigung vor dem Update prüfen.
+
 **Zeitlimit für den Start** — Der Sidecar wartet im Synology-Kompatibilitätsmodus bis zu 15 Minuten, sonst 3 Minuten. Ein fester Wert von 1 bis 30 Minuten hat auch nach einem Moduswechsel Vorrang. Zeit für den Start von Dockge-Enhanced und 15 Sekunden stabile Betriebsbereitschaft nach dem Update. Beim Rollback gilt dasselbe Zeitlimit.
 
 **Automatische Stack-Updates per Workflow** — Danke an [@sjg2203](https://github.com/sjg2203) für [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772)! Mit `automatic: true` unter `x-dockge-update` führt ImageWatcher den Stack-Workflow für sofortige und geplante Updates aus. Alle fälligen Images werden in einem Durchlauf aktualisiert. Die übrigen Images behalten ihre laufende Version.
@@ -732,7 +734,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 - Synology-Kompatibilitätsmodus : json-file (3 × 10 MB). Zeitlimit für den Start (1–30 min). [Synology-Kompatibilitätsmodus](docs/self-update-recovery.de.md)
 - Manuelle Update-Warteschlange pro Instanz mit Terminalmeldungen, Ablehnung doppelter Anfragen und unveränderten Schutzmaßnahmen.
-- Optionale Stack-Workflows: Hooks, geordnete Dienste, Bereitschaft und Wiederherstellungsjournale; explizite Automatik beachtet Image-Richtlinien und Zeitpläne. [→](docs/update-workflows.de.md).
+- Optionale Stack-Workflows: Hooks, geordnete Dienste, Bereitschaft und Wiederherstellungsjournale; manuelle Updates unter Images nutzen den Workflow für das gewählte Image; explizite Automatik beachtet Image-Richtlinien und Zeitpläne. [→](docs/update-workflows.de.md).
 
 - **Schwachstellen von Images vergleichen** — Vor der Bereitstellung das laufende Image mit dem aktuellen Ziel seines Tags vergleichen: nicht mehr, neu und weiterhin erkannte CVEs. Nur für Administratoren, auf Anfrage mit Bestätigung; beide Analysen verwenden dieselben Datenbanken. Temporärer Scanner, Speicherplatz und Downloads erforderlich. Keine Bereitstellung oder Änderung automatischer Updates; fehlende CVEs garantieren keine Behebung. Verknüpfte Instanzen ebenfalls aktualisieren.
 

@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.manualImageWorkflows": "Image-Updates führen den Stack-Workflow für das gewählte Image und seine Dienste mit Wartung und Bereitschaftsprüfungen aus. Andere Images behalten ihre Version. Backup-Sperren und Wiederherstellungsschutz bleiben aktiv. Bestätigung prüfen.",
     "releaseNews.item.imageBuildAge": "Die Image-Liste bezeichnet das Alter seit dem Build ausdrücklich. Es entspricht weder dem Download noch der Bereitstellung oder dem Beginn der Rollback-Aufbewahrung.",
     "watcher.rollback.deleteConfirm": "Altes Image für {image} in {stack} löschen? Dadurch entfällt diese Rollback-Option. Unabhängige Schutzregeln für das Image gelten weiterhin.",
     "releaseNews.item.rollbackImageCleanup": "Das Löschen eines Rollbacks entfernt nach Bestätigung das alte Image. Ablehnungen und Fehler bleiben sichtbar. Die tägliche Bereinigung von Enhanced-Images ab 48 Stunden funktioniert auch mit vereinheitlichter Bereinigung. Verwendete Images, andere Rollbacks, Wiederherstellungsimages und Ausschlüsse bleiben geschützt.",
@@ -1897,6 +1898,7 @@
     "watcher.status.ignoreVersionDone": "✅ Version ignoriert – keine Benachrichtigungen mehr, bis eine neuere Release erscheint",
     "watcher.status.clearIgnoredDone": "✅ Überwachung fortgesetzt",
     "watcher.status.updateNow": "Jetzt aktualisieren",
+    "watcher.status.updateNowConfirm": "{image} aktualisieren? Hat dieser Stack einen Update-Workflow, werden dessen Wartungs-Hooks ausgeführt und alle Workflow-Dienste neu erstellt. Nur das ausgewählte Image wird aktualisiert; andere behalten ihre laufende Version.",
     "watcher.status.updateNowDone": "✅ Image aktualisiert und Container neu erstellt",
     "watcher.status.updateNowFailed": "Update fehlgeschlagen",
     "watcher.trivy.heading": "Sicherheits-Scan (Trivy)",

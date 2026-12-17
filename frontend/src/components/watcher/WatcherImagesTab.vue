@@ -1195,6 +1195,9 @@ async function toggleAutoUpdatePause(s: ImageStatus) {
 }
 
 async function updateNow(s: ImageStatus) {
+    if (!window.confirm(t("watcher.status.updateNowConfirm", { image: s.image }))) {
+        return;
+    }
     const key = `${s.stack}::${s.image}`;
     updatingKey.value = key;
     try {

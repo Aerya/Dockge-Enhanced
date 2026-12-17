@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.manualImageWorkflows": "镜像更新现在为所选镜像及共享服务执行堆栈工作流，包括维护和就绪检查。其他镜像保持当前版本。备份锁和恢复保护仍有效。更新前请查看确认信息。",
     "releaseNews.item.imageBuildAge": "镜像列表明确显示构建距今的时间，而非下载、部署或开始保留以供回滚以来的时间。",
     "watcher.rollback.deleteConfirm": "删除 {stack} 中 {image} 的旧镜像？此操作将移除此回滚选项。镜像的其他保护规则仍然有效。",
     "releaseNews.item.rollbackImageCleanup": "删除回滚时会在确认后真正删除旧镜像，并显示拒绝操作或错误。启用统一清理后，超过 48 小时的 Enhanced 镜像仍会每日清理。正在使用的镜像、其他回滚、恢复镜像和排除项仍受保护。",
@@ -2191,6 +2192,7 @@
     "watcher.status.clearIgnored": "恢复跟踪",
     "watcher.status.clearIgnoredDone": "✅ 已恢复跟踪",
     "watcher.status.updateNow": "立即更新",
+    "watcher.status.updateNowConfirm": "更新 {image}？如果此堆栈配置了更新工作流，将执行维护 hooks 并重新创建所有工作流服务。仅升级所选镜像，其他镜像保留当前运行版本。",
     "watcher.status.updateNowDone": "✅ 镜像已更新，容器已重建",
     "watcher.status.updateNowFailed": "更新失败",
     "watcher.status.error": "错误",

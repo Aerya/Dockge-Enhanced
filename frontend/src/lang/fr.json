@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.manualImageWorkflows": "La mise à jour depuis Images exécute le workflow de stack pour l’image choisie et ses services partagés, avec maintenance et contrôles. Les autres images gardent leur version. Verrous de sauvegarde et récupération restent actifs. Vérifiez la confirmation.",
     "releaseNews.item.imageBuildAge": "La liste des images indique explicitement l’âge depuis le build. Cette durée ne correspond ni au téléchargement, ni au déploiement, ni au début de la conservation pour rollback.",
     "watcher.rollback.deleteConfirm": "Supprimer l’ancienne image de {image} dans {stack} ? Cette action retire cette possibilité de rollback. Les protections indépendantes de l’image restent appliquées.",
     "releaseNews.item.rollbackImageCleanup": "Le bouton de suppression du rollback efface réellement l’ancienne image après confirmation. Les refus et erreurs restent visibles. Le nettoyage quotidien des images d’Enhanced de plus de 48 h fonctionne aussi avec le nettoyage unifié. Les images utilisées, les autres rollbacks, la récupération et les exclusions restent protégés.",
@@ -1858,6 +1859,7 @@
     "watcher.status.ignoreVersionDone": "✅ Version ignorée — aucune notification jusqu'à la prochaine release",
     "watcher.status.clearIgnoredDone": "✅ Surveillance reprise",
     "watcher.status.updateNow": "Mettre à jour",
+    "watcher.status.updateNowConfirm": "Mettre à jour {image} ? Si cette stack possède un workflow de mise à jour, ses hooks de maintenance sont exécutés et tous ses services sont recréés. Seule l’image choisie est mise à niveau ; les autres conservent leur version en cours.",
     "watcher.status.updateNowDone": "✅ Image mise à jour et conteneur recréé",
     "watcher.status.updateNowFailed": "Échec de la mise à jour",
     "watcher.trivy.heading": "Scan de sécurité (Trivy)",

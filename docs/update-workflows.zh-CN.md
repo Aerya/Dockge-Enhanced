@@ -18,7 +18,7 @@
 
 ## 范围与恢复
 
-Stack **Update** 在托管实例执行已配置的工作流。ImageWatcher 自动执行需要管理员显式设置 `automatic: true`；省略或设为 `false` 时仍仅允许手动执行。单服务、手动镜像和 API/webhook 更新仍拒绝工作流。Start、Stop、Restart、Recreate、计划生命周期操作及直接 Docker 命令保留原意，不执行 hooks。关联代理也须更新。停用冲突的计划/自动修复并协调外部备份；不会隐式添加主机锁或数据库备份。
+Stack **Update** 在托管实例执行已配置的工作流。ImageWatcher 自动执行需要管理员显式设置 `automatic: true`；省略或设为 `false` 时仍仅允许手动执行。从**镜像**页面手动更新时，会为所选镜像执行工作流，无需 `automatic: true`；其他工作流镜像保持当前运行版本。单服务和堆栈 API/webhook 更新仍被拒绝。Start、Stop、Restart、Recreate、计划生命周期操作及直接 Docker 命令保留原意，不执行 hooks。关联代理也须更新。停用冲突的计划/自动修复并协调外部备份；不会隐式添加主机锁或数据库备份。
 
 只有管理员应修改 hooks。整个 stack 的 Update 权限会委派已配置的工作流，包括其他服务的 hooks；单服务权限不能绕过工作流。Nextcloud 示例拒绝已有的维护窗口，并记录维护模式的所有者。镜像 entrypoint 处理受支持的迁移；使用前检查兼容性和备份。
 
@@ -28,7 +28,7 @@ Stack **Update** 在托管实例执行已配置的工作流。ImageWatcher 自�
 
 在现有完整 `x-dockge-update` 中加入 `automatic: true`，然后在 **Images** 设置镜像策略，例如按实例时区选择 **已计划** `03:00`。保存时间并不会把 **立即**变为**已计划**。此功能适用于任意应用，复用手动 Update 的 hooks、顺序、就绪检查、镜像保留、stack 锁和 Docker 预留。
 
-同一 stack 已到期的镜像合并为一次工作流。Off、Ignored、暂停、跳过的 digest 及尚未到期的镜像不会升级：对应服务固定为实际运行的镜像 ID，即使本地标签已改变。**`services` 中所有服务仍会按顺序重建**，组外服务不变。包含共享选中镜像的所有服务及 namespace 依赖；共享引用仅解析一次。没有扩展的 stacks 保持原有行为，单服务/手动镜像/API/webhook 不会获得绕过方式。
+同一 stack 已到期的镜像合并为一次工作流。Off、Ignored、暂停、跳过的 digest 及尚未到期的镜像不会升级：对应服务固定为实际运行的镜像 ID，即使本地标签已改变。**`services` 中所有服务仍会按顺序重建**，组外服务不变。包含共享选中镜像的所有服务及 namespace 依赖；共享引用仅解析一次。没有扩展的 stacks 保持原有行为，手动镜像更新通过同一工作流引擎执行，仅选择请求的镜像。单服务和堆栈 API/webhook 不会获得绕过方式。
 
 可选 `preflight` 列表使用与 `before` 相同的 argv/user/workingDir/timeout 格式。检查必须只读、可重复，且可安全执行两次：下载前以及 `before` 前。退出码 `75` 表示外部操作繁忙：不执行维护/重建/失败 hooks，也不留下失败日志。其他错误会终止本次尝试并隐藏敏感输出。被检查或锁推迟的已计划任务仍然到期，会在后续分钟重试，重启后也可继续。真实的工作流失败/中断仍需人工恢复。
 

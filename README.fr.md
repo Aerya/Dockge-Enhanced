@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Mises à jour manuelles des images via les workflows de stack** — Le bouton de mise à jour des images exécute le workflow de maintenance de la stack : contrôles préalables, coordination des workers, vérification de disponibilité et hooks de succès. Seuls l’image choisie et les services qui la partagent sont mis à niveau ; les autres services du workflow sont recréés avec leur version en cours. L’action manuelle ne nécessite pas `automatic: true`. Les verrous de sauvegarde, digests ignorés et protections de récupération restent actifs. Vérifiez la confirmation avant de continuer.
+
 **Délai maximal de démarrage** — Le sidecar attend jusqu’à 15 minutes en mode de compatibilité Synology et 3 minutes ailleurs. Une valeur fixe de 1 à 30 minutes reste prioritaire si le mode change. Après la mise à jour, Dockge-Enhanced doit démarrer et rester prêt pendant 15 secondes dans ce délai. Le même délai s’applique au retour arrière.
 
 **Mises à jour automatiques via les workflows de stack** — Merci à [@sjg2203](https://github.com/sjg2203) pour la [PR #772](https://github.com/Aerya/Dockge-Enhanced/pull/772) ! Avec `automatic: true` dans `x-dockge-update`, ImageWatcher exécute le workflow de la stack pour les mises à jour immédiates et planifiées. Il regroupe les images à mettre à jour en une seule exécution et conserve les versions en cours des autres images.
@@ -733,7 +735,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 - Mode de compatibilité Synology : json-file (3 × 10 MB). Délai maximal de démarrage (1–30 min). [Mode de compatibilité Synology](docs/self-update-recovery.fr.md)
 - File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées.
-- Workflows de stack facultatifs : hooks, groupes ordonnés, disponibilité et journaux de récupération ; automatisation explicite respectant politiques et horaires des images. [→](docs/update-workflows.fr.md).
+- Workflows de stack facultatifs : hooks, groupes ordonnés, disponibilité et journaux de récupération ; mise à jour manuelle depuis Images via le workflow pour l’image choisie ; automatisation explicite respectant politiques et horaires des images. [→](docs/update-workflows.fr.md).
 
 - **Comparer les vulnérabilités des images** — Avant déploiement, comparez l’image exécutée à la cible actuelle de son tag : CVE non détectées dans la cible, nouvelles et persistantes. Réservé aux administrateurs, à la demande avec confirmation ; les deux scans utilisent les mêmes bases. Scanner temporaire, espace disque et téléchargements nécessaires. Aucun déploiement ni changement des mises à jour automatiques ; une CVE absente ne garantit pas un correctif. Mettez aussi les instances liées à jour.
 

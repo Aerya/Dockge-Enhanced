@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.manualImageWorkflows": "La actualización desde Images ejecuta el flujo de stack para la imagen elegida y sus servicios, con mantenimiento y comprobaciones. Otras imágenes conservan su versión. Se mantienen bloqueos y recuperación. Revise la confirmación.",
     "watcher.backup.filter.self-update": "Actualización automática",
     "watcher.backup.filter.legacy": "Sin clasificar",
     "watcher.backup.cleanup.heading": "Limpiar el repositorio principal",
@@ -1791,6 +1792,7 @@
     "watcher.status.ignoreVersion": "Omitir esta versión",
     "watcher.status.clearIgnored": "Reanudar",
     "watcher.status.updateNow": "Actualizar ahora",
+    "watcher.status.updateNowConfirm": "¿Actualizar {image}? Si la stack tiene un flujo de actualización, se ejecutan sus hooks de mantenimiento y se recrean todos sus servicios. Solo se actualiza la imagen elegida; las demás conservan su versión en ejecución.",
     "releaseNews.item.stackDailyOpsPolish": "Las operaciones de stacks son más fluidas: los bind mounts de directorios que falten pueden prepararse en el host, el modo Inmediato lanza una comprobación dirigida al instante, los reinicios correctos recargan su estado real y el historial CPU/RAM usa un gráfico más compacto inspirado en PowerWatch.",
     "watcher.kula.description": "Supervisión ligera de CPU, RAM, discos, red y contenedores.",
     "watcher.dozzle.description": "Consulta en tiempo real de los registros de contenedores Docker.",

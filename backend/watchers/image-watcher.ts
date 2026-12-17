@@ -2572,11 +2572,9 @@ export class ImageWatcher {
         return false;
       }
     } /* eslint-enable @stylistic/indent */
-            if (mode !== "manual") {
-                const result = await this.performAutomaticWorkflow(status, watched, mode, workflowBatch, onDeferred);
-                if (result !== null) {
-                    return result;
-                }
+            const result = await this.performImageWorkflow(status, watched, mode, workflowBatch, onDeferred, respectPaused);
+            if (result !== null) {
+                return result;
             }
             const { services, recreateArgs } = await this.resolveImageUpdatePlan(
                 composePath,
@@ -2753,12 +2751,13 @@ export class ImageWatcher {
     }
 
     /** Uses the same workflow engine as stack Update, under the caller's stack and Docker reservations. */
-    private async performAutomaticWorkflow(
+    private async performImageWorkflow(
         status: ImageStatus,
         watched: WatchedComposeStack,
-        mode: "immediate" | "scheduled",
+        mode: "immediate" | "scheduled" | "manual",
         suppliedBatch?: AutomaticWorkflowBatch,
         onDeferred?: () => void,
+        respectPaused = false,
     ): Promise<boolean | null> {
         const initialEntry = this.getAutoUpdateEntry(`${status.stack}::${status.image}`);
         const batch = suppliedBatch ?? automaticWorkflowBatch([ status ], new Map([
@@ -2770,14 +2769,14 @@ export class ImageWatcher {
         try {
             model = JSON.parse(await transport.compose([ "config", "--format", "json" ], 30_000)) as WorkflowModel;
         } catch {
-            throw new Error("Unable to read the Compose model for an automatic update workflow");
+            throw new Error("Unable to read the Compose model for an image update workflow");
         }
         const workflow = parseUpdateWorkflow(model);
         if (!workflow) {
             return null;
         }
         batch.handled.add(status.stack);
-        if (!workflow.automatic) {
+        if (mode !== "manual" && !workflow.automatic) {
             assertNoUpdateWorkflow(model);
         }
         if ((!suppliedBatch || batch.discoverImmediate) && mode === "immediate") {
@@ -2819,7 +2818,11 @@ export class ImageWatcher {
         const selected = candidates.filter(candidate => {
             const key = `${candidate.stack}::${candidate.image}`;
             const entry = policy(candidate);
-            if (!candidate.hasUpdate || candidate.error || !entry || entry.mode === "off" || entry.mode === "ignored" || isUpdatePaused(entry.pause) ||
+            // A deliberate image update works with automatic updates disabled. It
+            // selects this image only; automatic runs still group eligible siblings.
+            if (!candidate.hasUpdate || candidate.error || entry?.mode === "ignored" ||
+                (mode !== "manual" && (!entry || entry.mode === "off")) ||
+                ((mode !== "manual" || respectPaused) && isUpdatePaused(entry?.pause)) ||
                 (candidate.remoteDigest && this.settings.ignoredDigests?.[key]?.includes(candidate.remoteDigest))) {
                 return false;
             }
@@ -2833,10 +2836,10 @@ export class ImageWatcher {
         for (const image of selectedImages) {
             const matches = findComposeServicesByImage(model, image);
             if (!matches.length || matches.some(service => !workflow.services.includes(service))) {
-                throw new Error("Automatic update workflow must include every service using a selected image");
+                throw new Error("Image update workflow must include every service using a selected image");
             }
             if (matches.some(service => composeLabelIsFalse(model.services[service].labels as Record<string, unknown> | undefined, LABEL_IMAGEUPDATES_CHECK))) {
-                throw new Error("Automatic update workflow cannot update an image excluded by a service label");
+                throw new Error("Image update workflow cannot update an image excluded by a service label");
             }
         }
         const pullServices = workflow.services.filter(service => selectedImages.has(String(model.services[service].image)));
@@ -2852,13 +2855,14 @@ export class ImageWatcher {
             return [ service, `${repository}@${candidate.remoteDigest}` ];
         }));
         const validate = async () => {
-            const window = await automaticImageUpdateWindowPolicy();
+            const window = mode !== "manual" ? await automaticImageUpdateWindowPolicy() : undefined;
             if (BackupManager.getInstance().isBackupRunActive() || BackupManager.getInstance().isRestoreRunActive() ||
-                !this.settings.enabled || isUpdatePaused(this.settings.globalUpdatePause) || (window.window && !window.open) ||
+                (mode !== "manual" && (!this.settings.enabled || isUpdatePaused(this.settings.globalUpdatePause) || (window?.window && !window.open))) ||
                 selected.some(candidate => {
                     const key = `${candidate.stack}::${candidate.image}`;
                     const entry = policy(candidate);
-                    return JSON.stringify(entry) !== policies.get(key) || isUpdatePaused(entry?.pause) ||
+                    return JSON.stringify(entry) !== policies.get(key) ||
+                        ((mode !== "manual" || respectPaused) && isUpdatePaused(entry?.pause)) ||
                         Boolean([ candidate.remoteDigest, ...(targets.get(candidate.image)?.repoDigests ?? []) ]
                             .some(digest => this.settings.ignoredDigests?.[key]?.includes(digest)));
                 })) {
