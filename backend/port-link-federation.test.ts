@@ -5,6 +5,10 @@ import { createServer } from "node:http";
 import { AddressInfo } from "node:net";
 import { Server } from "socket.io";
 import { io } from "socket.io-client";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import type { DockgeServer } from "./dockge-server";
 import { Stack } from "./stack";
 import { Settings } from "./settings";
 import { parseDockerPortLink, resolveEndpointHostname } from "../common/util-common";
@@ -12,8 +16,14 @@ import { parseDockerPortLink, resolveEndpointHostname } from "../common/util-com
 test("linked stack responses retain each hosting instance's port preference across Socket.IO", async (t) => {
     const store = new AsyncLocalStorage<Record<string, string>>();
     t.mock.method(Settings, "get", async (key: string) => store.getStore()?.[key] || "");
-    // Exercise the real Stack serializer without filesystem or Docker operations.
-    const stack = Object.create(Stack.prototype) as Stack;
+    // Serialize a real native stack without accessing the host's stacks or Docker.
+    const stacksDir = await mkdtemp(path.join(tmpdir(), "dockge-linked-"));
+    t.after(() => rm(stacksDir, { recursive: true,
+        force: true }));
+    const directory = path.join(stacksDir, "fixture");
+    await mkdir(directory);
+    await writeFile(path.join(directory, "docker-compose.override.yml"), "services: {}");
+    const stack = new Stack({ stacksDir } as DockgeServer, "fixture", "services: {}", "");
     t.mock.method(stack, "toSimpleJSON", (endpoint: string) => ({ name: "fixture",
         endpoint }));
     t.mock.method(stack as unknown as { readMeta(): Promise<object> }, "readMeta", async () => ({}));
@@ -53,6 +63,9 @@ test("linked stack responses retain each hosting instance's port preference acro
     });
     for (const [ index, expected ] of [ "192.0.2.10", "agent-two", "192.0.2.12", "legacy-name" ].entries()) {
         const response = await client.timeout(2000).emitWithAck("fixtureStack", index);
+        assert.equal(response.composeOverrideFileName, "docker-compose.override.yml");
+        assert.equal(response.composeOverrideYAML, "services: {}");
+        assert.equal(response.multipleOverrides, false);
         const host = resolveEndpointHostname(response.endpoint, undefined, "192.0.2.99", "http:", response.configuredPrimaryHostname, response.portLinkAddressMode, response.portLinkIp);
         assert.equal(host, expected);
         assert.equal(new URL(parseDockerPortLink("55480:80", host, response.portLinkAddressMode).url).hostname, expected);

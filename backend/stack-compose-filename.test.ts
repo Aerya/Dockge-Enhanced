@@ -63,3 +63,113 @@ test("new filename is validated, persisted and rediscovered without renaming exi
             force: true });
     }
 });
+
+test("native overrides follow Compose priority, preserve names and keep history before deletion", async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "dockge-override-"));
+    t.after(() => fs.rm(root, { recursive: true,
+        force: true }));
+    const server = { stacksDir: root,
+        config: { dataDir: root } } as DockgeServer;
+    const yaml = "services:\n  app:\n    image: busybox\n";
+    const dir = path.join(root, "demo");
+    await fs.mkdir(dir);
+    await fs.writeFile(path.join(dir, "compose.yaml"), yaml);
+    const names = [ "compose.override.yml", "compose.override.yaml", "docker-compose.override.yml", "docker-compose.override.yaml" ];
+    for (const name of names) {
+        await fs.writeFile(path.join(dir, name), yaml + "# " + name);
+    }
+    const deferred = new Stack(server, "../demo", undefined, undefined, true);
+    assert.throws(() => deferred.composeOverrideYAML, /Invalid stack name/);
+    await fs.symlink(dir, path.join(root, "alias"));
+    assert.throws(() => new Stack(server, "alias").composeOverrideFileName, /Invalid stack path/);
+    const empty = new Stack(server, "demo");
+    empty.setComposeContent(yaml + "# changed", "", "");
+    await assert.rejects(empty.save(false), /another override/);
+    assert.equal(await fs.readFile(path.join(dir, "compose.yaml"), "utf8"), yaml);
+    for (const name of names) {
+        const stack = new Stack(server, "demo");
+        const file = path.join(dir, name);
+        assert.equal(stack.composeOverrideFileName, name);
+        assert.equal(stack.composeOverrideYAML, yaml + "# " + name);
+        assert.equal(stack.configurationFiles[file], file);
+        stack.setComposeContent(yaml, "", yaml + "# updated");
+        await stack.save(false);
+        assert.equal(await fs.readFile(file, "utf8"), yaml + "# updated");
+        const revisions = await stack.fileHistory.list();
+        assert.equal((await stack.fileHistory.get(revisions[0].id)).files[file], yaml + "# " + name);
+        if (name !== names.at(-1)) {
+            await fs.unlink(file);
+        } else {
+            stack.setComposeContent(yaml, "", "");
+            await stack.save(false);
+            await assert.rejects(fs.stat(file), { code: "ENOENT" });
+            const deleted = (await stack.fileHistory.list())[0];
+            await new Stack(server, "demo").restoreConfiguration(deleted.id);
+            assert.equal(await fs.readFile(file, "utf8"), yaml + "# updated");
+            await fs.unlink(file);
+        }
+    }
+    const fresh = new Stack(server, "demo");
+    assert.equal(fresh.composeOverrideFileName, "compose.override.yaml");
+    fresh.setComposeContent(yaml, "", yaml);
+    await fresh.save(false);
+    assert.equal(await fs.readFile(path.join(dir, "compose.override.yaml"), "utf8"), yaml);
+    await fs.symlink(path.join(dir, "compose.yaml"), path.join(dir, "compose.override.yml"));
+    await assert.rejects(fresh.save(false), /regular file/);
+});
+
+test("the shared save and deploy boundary rejects stale overrides before writing any file", async t => {
+    const { DockerSocketHandler } = await import("./agent-socket-handlers/docker-socket-handler");
+    const handler = new DockerSocketHandler();
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "dockge-draft-"));
+    t.after(() => fs.rm(root, { recursive: true,
+        force: true }));
+    const server = { stacksDir: root,
+        config: { dataDir: root },
+        externalStacks: { get: async () => null } } as unknown as DockgeServer;
+    const yaml = "services: {}\n";
+    const dir = path.join(root, "demo");
+    await fs.mkdir(dir);
+    await fs.writeFile(path.join(dir, "compose.yaml"), yaml);
+    await fs.writeFile(path.join(dir, ".env"), "ORIGINAL=yes");
+    const active = path.join(dir, "compose.override.yml");
+    await fs.writeFile(active, yaml + "# replacement");
+    for (const activeOverride of [ "", "compose.override.yaml", "../outside" ]) {
+        await assert.rejects(handler.saveStack(server, "demo", yaml + "# draft", "", false, { activeOverride,
+            yaml }), /selection changed/);
+    }
+    assert.equal(await fs.readFile(active, "utf8"), yaml + "# replacement");
+    assert.equal(await fs.readFile(path.join(dir, "compose.yaml"), "utf8"), yaml);
+    assert.equal(await fs.readFile(path.join(dir, ".env"), "utf8"), "ORIGINAL=yes");
+    assert.deepEqual(await new Stack(server, "demo").fileHistory.list(), []);
+    await handler.saveStack(server, "demo", yaml, "", false);
+    assert.equal(await fs.readFile(active, "utf8"), yaml + "# replacement");
+    await handler.saveStack(server, "demo", yaml, "", false, { activeOverride: "compose.override.yml",
+        yaml: "" });
+    await assert.rejects(fs.stat(active), { code: "ENOENT" });
+    await assert.rejects(handler.saveStack(server, "demo", yaml, "", false, { activeOverride: "compose.override.yml",
+        yaml }), /selection changed/);
+});
+
+test("cold replicas reject alternate overrides before synchronization or activation", async t => {
+    const { activateStackReplicaTarget, inspectStackReplicaDrift } = await import("./transfers/stack-replication-target");
+    const { assertReplicaOverrides } = await import("./transfers/stack-transfer");
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "dockge-replica-"));
+    t.after(() => fs.rm(root, { recursive: true,
+        force: true }));
+    const dir = path.join(root, "demo");
+    await fs.mkdir(dir);
+    const server = { stacksDir: root } as DockgeServer;
+    await fs.writeFile(path.join(dir, ".dockge-replica.json"), JSON.stringify({ version: 1,
+        replicaId: "replica01" }));
+    await fs.writeFile(path.join(dir, "compose.override.yaml"), "services: {}");
+    await assertReplicaOverrides(dir);
+    for (const name of [ "compose.override.yml", "docker-compose.override.yml", "docker-compose.override.yaml" ]) {
+        await fs.writeFile(path.join(dir, name), "");
+        const drift = await inspectStackReplicaDrift(server, "demo", "replica01");
+        assert.ok(drift.drifted);
+        assert.match(drift.reason ?? "", /Unexpected replica override/);
+        await assert.rejects(activateStackReplicaTarget(server, {} as never, "demo", "replica01"), /Unexpected replica override/);
+        await fs.unlink(path.join(dir, name));
+    }
+});

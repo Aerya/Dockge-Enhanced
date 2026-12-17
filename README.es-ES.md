@@ -64,6 +64,10 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Archivos override de Compose** — El editor conserva el nombre del archivo activo en las stacks nativas (`compose.override.yml`, `compose.override.yaml`, `docker-compose.override.yml`, `docker-compose.override.yaml`). Si hay varios archivos, el primero de esta lista tiene prioridad y el editor impide borrarlo. Si cambia el archivo activo durante la edición, vuelva a cargar la stack antes de guardar o desplegar. Un archivo override local adicional bloquea la sincronización y activación de una réplica en frío. Tras volver a una versión anterior, use un agente compatible con los cuatro nombres para restaurar revisiones guardadas con un nombre distinto de `compose.override.yaml`.
+
+**Direcciones IPv6 de los contenedores** — Las redes Docker y la topología muestran las direcciones IPv4 e IPv6 disponibles de cada contenedor.
+
 **Actualizaciones manuales de imágenes mediante flujos de stack** — El botón de actualización de Images ejecuta el flujo de mantenimiento de la stack, incluidas las comprobaciones previas, la coordinación de workers y los hooks de disponibilidad y éxito. Solo se actualizan la imagen elegida y los servicios que la comparten; los demás servicios se recrean con sus versiones en ejecución. La acción manual no requiere `automatic: true`. Se mantienen los bloqueos de copias, los digests omitidos y la recuperación tras fallos. Revise la confirmación antes de actualizar.
 
 **Tiempo máximo de arranque** — El sidecar espera hasta 15 minutos en modo de compatibilidad Synology y 3 minutos en los demás casos. Un valor fijo de 1 a 30 minutos prevalece aunque cambie el modo. Tiempo para que Dockge-Enhanced arranque y permanezca listo durante 15 segundos tras la actualización. El mismo límite se aplica a la reversión.
@@ -694,7 +698,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 - **Nombre predeterminado del archivo Compose** — COMPOSE_FILENAME permite elegir compose.yaml (predeterminado), compose.yml, docker-compose.yaml o docker-compose.yml solo para stacks nuevos. Los stacks existentes y adoptados conservan sus archivos. Se rechazan otros nombres y rutas.
 - límites opcionales de CPU/RAM por servicio — Solo modifica el borrador. Guarde y despliegue/recree explícitamente para aplicarlo a los contenedores; los contenedores activos no se modifican aquí.
-- Editores de Compose, `compose.override.yaml` y `.env` con resaltado de variables, plegado, búsqueda y pantalla completa
+- Editores de Compose, `compose.override.{yml,yaml}` / `docker-compose.override.{yml,yaml}` y `.env` con resaltado de variables, plegado, búsqueda y pantalla completa
 - Plantillas Compose y `.env` por defecto validadas, aplicadas solo a los stacks nuevos
 - Enlaces HTTP/HTTPS con nombre para los stacks
 - Acción Corregir / formatear YAML, conservación de valores entre comillas y de los modos octales de `tmpfs`
@@ -795,7 +799,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 ### Recursos Docker
 - **Topología Docker** — `/topology` · TCP/UDP Recopilación opcional por instancia, solo para administradores. Tasas aproximadas desde contadores Docker; espacios compartidos/host no disponibles. Hasta 30 muestras en memoria. Los detalles del host requieren un espacio Linux nativo comprobado y un socket Docker local; se indican las herramientas o permisos ausentes. Sin sondeos activos, privilegios adicionales ni cambios VPN. Las interfaces WireGuard no demuestran la salud del túnel.
 - Imágenes, volúmenes, redes y contenedores no gestionados, con búsqueda — Antigüedad desde el build.
-- Gestión de redes `bridge`, `macvlan` e `ipvlan`
+- Gestión de redes `bridge`, `macvlan` e `ipvlan` con IPv4 e IPv6 por contenedor
 - Limpieza manual y automática unificada de imágenes, redes, volúmenes y caché de compilación, con vistas previas, exclusiones e historial
 - Informes de limpieza Discord/Apprise breves y traducidos, con nombre de instancia y detalles completos en el historial
 - Recuperación exacta de las ejecuciones perdidas y clasificación por Image ID

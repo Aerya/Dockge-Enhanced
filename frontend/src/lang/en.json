@@ -1,4 +1,7 @@
 {
+    "multipleOverridesHint": "Multiple overrides exist. Only the displayed file is edited. Deletion is blocked to avoid activating another file.",
+    "releaseNews.item.overrideNames": "The editor recognizes all four Compose override filenames and keeps the existing name.",
+    "releaseNews.item.networkIPv6": "Docker networks and the topology view show each container’s available IPv4 and IPv6 addresses.",
     "releaseNews.item.manualImageWorkflows": "Images Update now runs configured stack workflows for the selected image, including shared services, maintenance hooks and readiness. Other images keep their running versions. Backup locks and recovery guards still apply. Review the confirmation before updating.",
     "releaseNews.item.imageBuildAge": "The image list now labels the build age explicitly. It does not indicate when the image was downloaded or deployed, or when rollback retention began.",
     "watcher.rollback.deleteConfirm": "Delete the old image for {image} in {stack}? This removes this rollback option. Independent image protections still apply.",
@@ -1064,7 +1067,7 @@
     "composeYamlRepairError": "Unable to repair indentation automatically: {error}",
     "composeYamlAlreadyFormatted": "Compose YAML is already correctly formatted.",
     "composeYamlFormatError": "Unable to format YAML: {error}",
-    "composeOverrideHint": "Optional override file (compose.override.yaml). Docker Compose automatically merges it on top of the main compose file.",
+    "composeOverrideHint": "Optional override file. Docker Compose automatically merges it on top of the main compose file.",
     "deleteStackRemoveFiles": "Delete stack files from disk",
     "deleteStackRemoveFilesHint": "If unchecked, containers are stopped and removed but the files are kept on disk (the stack stays editable).",
     "deleteStackForce": "Force delete even if shutdown fails",

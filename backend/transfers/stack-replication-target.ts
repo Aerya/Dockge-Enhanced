@@ -3,9 +3,10 @@ import { promises as fs } from "node:fs";
 import yaml from "yaml";
 import { createHash } from "node:crypto";
 import { DockgeServer } from "../dockge-server";
-import { Stack } from "../stack";
+import { resolveStackPath, Stack } from "../stack";
 import { DockgeSocket, fileExists, ValidationError } from "../util-server";
 import {
+    assertReplicaOverrides,
     createImportedStackStorage,
     deployAndVerifyImportedStack,
     importStackTransfer,
@@ -80,6 +81,7 @@ async function assertStopped(server: DockgeServer, targetName: string): Promise<
 }
 
 async function configFingerprint(server: DockgeServer, targetName: string): Promise<string> {
+    await assertReplicaOverrides(resolveStackPath(server.stacksDir, targetName));
     const hash = createHash("sha256");
     for (const name of [ "compose.yaml", ".env", "compose.override.yaml" ]) {
         hash.update(name);
@@ -116,6 +118,7 @@ export async function inspectStackReplicaDrift(server: DockgeServer, targetName:
             reason: "Replica metadata is missing or does not match" };
     }
     try {
+        await assertReplicaOverrides(resolveStackPath(server.stacksDir, targetName));
         await assertStopped(server, targetName);
     } catch (error) {
         return { drifted: true,
@@ -226,7 +229,10 @@ export async function activateStackReplicaTarget(server: DockgeServer, socket: D
     if (marker.activatedAt) {
         return { activatedAt: marker.activatedAt };
     }
-    await assertStopped(server, targetName);
+    const drift = await inspectStackReplicaDrift(server, targetName, replicaId);
+    if (drift.drifted) {
+        throw new ValidationError("REPLICA_DRIFT: " + drift.reason);
+    }
     try {
         if (marker.restored === false) {
             await createImportedStackStorage(server, targetName);

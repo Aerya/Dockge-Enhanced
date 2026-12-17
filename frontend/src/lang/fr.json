@@ -1,4 +1,7 @@
 {
+    "multipleOverridesHint": "Plusieurs fichiers override existent. Seul le fichier affiché est modifié. Sa suppression est bloquée pour éviter d’activer un autre fichier.",
+    "releaseNews.item.overrideNames": "L’éditeur reconnaît les quatre noms de fichiers override de Compose et conserve le nom existant.",
+    "releaseNews.item.networkIPv6": "Les réseaux Docker et la cartographie affichent les IPv4 et IPv6 disponibles pour chaque conteneur.",
     "releaseNews.item.manualImageWorkflows": "La mise à jour depuis Images exécute le workflow de stack pour l’image choisie et ses services partagés, avec maintenance et contrôles. Les autres images gardent leur version. Verrous de sauvegarde et récupération restent actifs. Vérifiez la confirmation.",
     "releaseNews.item.imageBuildAge": "La liste des images indique explicitement l’âge depuis le build. Cette durée ne correspond ni au téléchargement, ni au déploiement, ni au début de la conservation pour rollback.",
     "watcher.rollback.deleteConfirm": "Supprimer l’ancienne image de {image} dans {stack} ? Cette action retire cette possibilité de rollback. Les protections indépendantes de l’image restent appliquées.",
@@ -1064,7 +1067,7 @@
     "composeYamlRepairError": "Impossible de corriger automatiquement l’indentation : {error}",
     "composeYamlAlreadyFormatted": "Le YAML Compose est déjà correctement formaté.",
     "composeYamlFormatError": "Impossible de formater le YAML : {error}",
-    "composeOverrideHint": "Fichier d'override optionnel (compose.override.yaml). Docker Compose le fusionne automatiquement par-dessus le fichier compose principal.",
+    "composeOverrideHint": "Fichier d'override optionnel. Docker Compose le fusionne automatiquement par-dessus le fichier compose principal.",
     "deleteStackRemoveFiles": "Supprimer les fichiers de la stack du disque",
     "deleteStackRemoveFilesHint": "Si décoché, les conteneurs sont arrêtés et supprimés mais les fichiers sont conservés sur le disque (la stack reste éditable).",
     "deleteStackForce": "Forcer la suppression même en cas d'échec de l'arrêt",

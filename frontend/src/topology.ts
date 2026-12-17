@@ -34,3 +34,9 @@ export function topologyRoute(container: TopologyContainer, endpoint: string, de
     return details ? "/container/" + encodeURIComponent(container.stack) + "/" + encodeURIComponent(container.id) + suffix
         : "/compose/" + encodeURIComponent(container.stack) + suffix;
 }
+
+export function networkLabel(network: { name: string;
+    ip?: string;
+    ipv6?: string }): string {
+    return [ network.name, network.ip, network.ipv6 ].filter(Boolean).join(" ");
+}

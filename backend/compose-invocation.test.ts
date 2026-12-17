@@ -15,7 +15,7 @@ const run = (args: string[], cwd: string) => execFileSync("docker", args, { cwd,
     encoding: "utf8",
     timeout: 30_000 });
 
-for (const variant of [ "none", "compose.override.yaml", "compose.override.yml", "docker-compose.override.yml", "explicit", "dotenv" ]) {
+for (const variant of [ "none", "compose.override.yaml", "compose.override.yml", "docker-compose.override.yml", "docker-compose.override.yaml", "explicit", "dotenv" ]) {
     test(`real Compose preserves effective configuration through update commands: ${variant}`, async t => {
         const root = await mkdtemp(path.join(os.tmpdir(), "compose-update-"));
         t.after(() => rm(root, { recursive: true,

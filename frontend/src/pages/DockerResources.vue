@@ -760,7 +760,10 @@
                                     <div v-if="network.containers.length === 0" class="text-muted">—</div>
                                     <div v-for="container in network.containers" :key="container.id" class="d-flex align-items-center gap-2 mb-1">
                                         <span class="badge bg-secondary">{{ container.name }}</span>
-                                        <small class="text-muted">{{ container.ipv4 }}</small>
+                                        <small class="text-muted text-break">
+                                            <span v-if="container.ipv4" class="d-block">{{ container.ipv4 }}</span>
+                                            <span v-if="container.ipv6" class="d-block">{{ container.ipv6 }}</span>
+                                        </small>
                                         <button class="btn btn-sm btn-outline-warning py-0" @click="disconnectNetwork(network, container)">
                                             {{ $t("dockerResources.networks.disconnect") }}
                                         </button>

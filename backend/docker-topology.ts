@@ -21,7 +21,8 @@ interface InspectedTopologyRow {
     service?: string;
     state?: string;
     mode?: string;
-    networks?: Record<string, { IPAddress?: string }>;
+    networks?: Record<string, { IPAddress?: string;
+        GlobalIPv6Address?: string }>;
     ports?: Record<string, Array<{ HostIp: string;
         HostPort: string }> | null>;
     driver?: string;
@@ -103,7 +104,8 @@ export async function collectTopology(names: Map<string, {
                 state: String(c.state),
                 mode: String(c.mode),
                 networks: Object.entries(c.networks || {}).map(([ name, value ]) => ({ name,
-                    ip: String(value.IPAddress || "") })),
+                    ip: String(value.IPAddress || ""),
+                    ipv6: String(value.GlobalIPv6Address || "") })),
                 ports: Object.entries(c.ports || {}).flatMap(([ target, bindings ]) => (Array.isArray(bindings) ? bindings : []).map(binding => ({
                     address: String(binding.HostIp || ""),
                     published: Number(binding.HostPort),
