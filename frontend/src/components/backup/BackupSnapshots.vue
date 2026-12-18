@@ -408,30 +408,30 @@ const loadingSnapshotStats = ref(false);
 const snapshotFilters: SnapshotFilter[] = ["all", "scheduled", "on-save", "manual", "self-update", "legacy"];
 const snapshotFilter = ref<SnapshotFilter>("all");
 const loadingSnaps = ref(false);
-const expandedSnapshot  = ref<string | null>(null);
-const snapshotFiles     = ref<SnapshotFile[]>([]);
-const selectedFiles     = ref<Set<string>>(new Set());
-const loadingFiles      = ref(false);
-const restoring         = ref(false);
+const expandedSnapshot = ref<string | null>(null);
+const snapshotFiles = ref<SnapshotFile[]>([]);
+const selectedFiles = ref<Set<string>>(new Set());
+const loadingFiles = ref(false);
+const restoring = ref(false);
 const preview = ref<PreviewState>({
     open: false,
     snapId: "",
     filePath: "",
     fileName: "",
     snapshotContent: "",
-    diskContent:  null,
-    prevContent:  null,
+    diskContent: null,
+    prevContent: null,
     loading: false,
     tab: "preview",
 });
-const expandedStacks    = ref<Set<string>>(new Set());
-const expandedFolders   = ref<Set<string>>(new Set());
+const expandedStacks = ref<Set<string>>(new Set());
+const expandedFolders = ref<Set<string>>(new Set());
 
 // ─── Lazy-browse des dossiers volumes ────────────────────────────
 interface BrowseEntry { name: string; path: string; type: "file" | "dir"; size: number; mtime: string }
-const browseCache   = ref<Record<string, BrowseEntry[]>>({});   // clé = snapshotId::path
+const browseCache = ref<Record<string, BrowseEntry[]>>({});   // clé = snapshotId::path
 const browseLoading = ref<Record<string, boolean>>({});
-const browseOpen    = ref<Record<string, boolean>>({});
+const browseOpen = ref<Record<string, boolean>>({});
 
 function bKey(snapId: string, p: string) { return `${snapId}::${p}`; }
 
@@ -457,7 +457,7 @@ function fileIcon(file: SnapshotFile): string {
 
 // ─── Arborescence des fichiers d'un snapshot ─────────────────────
 
-interface VolFolder  { name: string; files: SnapshotFile[] }
+interface VolFolder { name: string; files: SnapshotFile[] }
 interface StackGroup { name: string; directFiles: SnapshotFile[]; volRootFiles: SnapshotFile[]; volFolders: VolFolder[]; totalCount: number }
 
 const stackGroups = computed<StackGroup[]>(() => {
@@ -553,8 +553,8 @@ async function openPreview(snapId: string, f: SnapshotFile) {
         const res = await api("GET", url);
         if (res.ok) {
             preview.value.snapshotContent = res.data.snapshot ?? "";
-            preview.value.diskContent     = res.data.disk ?? null;
-            preview.value.prevContent     = res.data.prev ?? null;
+            preview.value.diskContent = res.data.disk ?? null;
+            preview.value.prevContent = res.data.prev ?? null;
         } else {
             showToast(`❌ ${res.message}`, false);
             preview.value.open = false;

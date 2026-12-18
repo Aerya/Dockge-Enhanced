@@ -1790,10 +1790,10 @@ async function saveAutoPrune() {
     savingPrune.value = true;
     try {
         await api("POST", "auto-prune/settings", {
-            danglingEnabled:       autoPrune.value.danglingEnabled,
+            danglingEnabled: autoPrune.value.danglingEnabled,
             danglingIntervalHours: autoPrune.value.danglingIntervalHours,
-            unusedEnabled:         autoPrune.value.unusedEnabled,
-            unusedIntervalHours:   autoPrune.value.unusedIntervalHours,
+            unusedEnabled: autoPrune.value.unusedEnabled,
+            unusedIntervalHours: autoPrune.value.unusedIntervalHours,
         });
         await loadAutoPrune();
     } finally {

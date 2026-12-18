@@ -20,10 +20,10 @@ import { isRolloutDraining, hasPendingRollout, withStackMutation } from "../stac
 import { log } from "../log";
 import { resolveDataDir } from "../data-dir";
 
-const DATA_DIR              = resolveDataDir();
-const SETTINGS_PATH         = path.join(DATA_DIR, "monitoring-settings.json");
-const CRASH_EVENTS_PATH     = path.join(DATA_DIR, "crash-events.json");
-const HEALTH_EVENTS_PATH    = path.join(DATA_DIR, "health-events.json");
+const DATA_DIR = resolveDataDir();
+const SETTINGS_PATH = path.join(DATA_DIR, "monitoring-settings.json");
+const CRASH_EVENTS_PATH = path.join(DATA_DIR, "crash-events.json");
+const HEALTH_EVENTS_PATH = path.join(DATA_DIR, "health-events.json");
 const WATCHER_SETTINGS_PATH = path.join(DATA_DIR, "watcher-settings.json");
 
 export type HealthAutoHealMode = "notify" | "restart_container" | "restart_service" | "stack_aware";
@@ -108,12 +108,12 @@ export class MonitoringWatcher {
     settings: MonitoringSettings = { ...DEFAULT_SETTINGS };
 
     private server: DockgeServer | null = null;
-    private crashTimestamps:   Map<string, number[]> = new Map();
-    private crashCooldowns:    Map<string, number>   = new Map();
-    private healthCooldowns:   Map<string, number>   = new Map();
-    private recentCrashEvents: CrashEvent[]          = [];
-    private recentHealthEvents: HealthEvent[]        = [];
-    private exclusionsCache:   CrashExclusion[]      = [];
+    private crashTimestamps: Map<string, number[]> = new Map();
+    private crashCooldowns: Map<string, number> = new Map();
+    private healthCooldowns: Map<string, number> = new Map();
+    private recentCrashEvents: CrashEvent[] = [];
+    private recentHealthEvents: HealthEvent[] = [];
+    private exclusionsCache: CrashExclusion[] = [];
     private dockerEventProc: ReturnType<typeof spawn> | null = null;
     private dockerEventBuffer = "";
 
@@ -202,7 +202,7 @@ export class MonitoringWatcher {
             const rows = await R.getAll("SELECT container_name, expires_at FROM crash_exclusion") as { container_name: string; expires_at: string | null }[];
             this.exclusionsCache = rows.map(r => ({
                 containerName: r.container_name,
-                expiresAt:     r.expires_at ?? null,
+                expiresAt: r.expires_at ?? null,
             }));
         } catch {
             this.exclusionsCache = [];
@@ -316,15 +316,15 @@ export class MonitoringWatcher {
     private onContainerDie(name: string, id: string): void {
         if (this.isExcluded(name)) return;
 
-        const now       = Date.now();
-        const windowMs  = this.settings.crashLoopWindowMinutes * 60_000;
+        const now = Date.now();
+        const windowMs = this.settings.crashLoopWindowMinutes * 60_000;
 
         const ts = (this.crashTimestamps.get(id) ?? []).concat(now)
             .filter(t => now - t < windowMs);
         this.crashTimestamps.set(id, ts);
 
         if (ts.length >= this.settings.crashLoopThreshold) {
-            const lastAlert  = this.crashCooldowns.get(id) ?? 0;
+            const lastAlert = this.crashCooldowns.get(id) ?? 0;
             const cooldownMs = this.settings.crashLoopCooldownMinutes * 60_000;
             if (now - lastAlert >= cooldownMs) {
                 this.crashCooldowns.set(id, now);
@@ -332,10 +332,10 @@ export class MonitoringWatcher {
 
                 const event: CrashEvent = {
                     containerName: name,
-                    containerId:   id,
-                    restartCount:  ts.length,
+                    containerId: id,
+                    restartCount: ts.length,
                     windowMinutes: this.settings.crashLoopWindowMinutes,
-                    timestamp:     new Date().toISOString(),
+                    timestamp: new Date().toISOString(),
                 };
 
                 this.recentCrashEvents.unshift(event);
@@ -452,7 +452,7 @@ export class MonitoringWatcher {
 
     private async loadAppriseNotifier(): Promise<AppriseNotifier | null> {
         try {
-            const raw  = await fs.readFile(WATCHER_SETTINGS_PATH, "utf8");
+            const raw = await fs.readFile(WATCHER_SETTINGS_PATH, "utf8");
             const data = JSON.parse(raw) as Record<string, unknown>;
             const serverUrl = typeof data.appriseServerUrl === "string" ? data.appriseServerUrl : "";
             if (!serverUrl) return null;
@@ -469,9 +469,9 @@ export class MonitoringWatcher {
         const apprise = await this.loadAppriseNotifier();
         if (!discord && !apprise) return;
 
-        const hostname       = (await Settings.get("primaryHostname")) || "";
+        const hostname = (await Settings.get("primaryHostname")) || "";
         const hostnamePrefix = hostname ? `[${hostname}] ` : "";
-        const footerHost     = hostname ? ` - ${hostname}` : "";
+        const footerHost = hostname ? ` - ${hostname}` : "";
 
         const lang = await getNotificationLang();
         const locale = getNotificationLocale(lang);
@@ -506,9 +506,9 @@ export class MonitoringWatcher {
         const apprise = await this.loadAppriseNotifier();
         if (!discord && !apprise) return;
 
-        const hostname       = (await Settings.get("primaryHostname")) || "";
+        const hostname = (await Settings.get("primaryHostname")) || "";
         const hostnamePrefix = hostname ? `[${hostname}] ` : "";
-        const footerHost     = hostname ? ` - ${hostname}` : "";
+        const footerHost = hostname ? ` - ${hostname}` : "";
 
         const lang = await getNotificationLang();
         const locale = getNotificationLocale(lang);
@@ -581,7 +581,7 @@ export class MonitoringWatcher {
     }
 
     isExcluded(containerName: string): boolean {
-        const now  = Date.now();
+        const now = Date.now();
         const excl = this.exclusionsCache.find(e => e.containerName === containerName);
         if (!excl) return false;
         if (excl.expiresAt === null) return true;
@@ -589,7 +589,7 @@ export class MonitoringWatcher {
     }
 
     async getExclusions(): Promise<CrashExclusion[]> {
-        const now     = Date.now();
+        const now = Date.now();
         const expired = this.exclusionsCache.filter(
             e => e.expiresAt !== null && new Date(e.expiresAt).getTime() <= now,
         );

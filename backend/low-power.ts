@@ -30,14 +30,14 @@ export interface PollIntervals {
 }
 
 const NORMAL: PollIntervals = {
-    cpuSample:        3_000,
-    stackStats:       10_000,
+    cpuSample: 3_000,
+    stackStats: 10_000,
     serviceStatusTtl: 4_000,
 };
 
 const LOW_POWER: PollIntervals = {
-    cpuSample:        15_000,
-    stackStats:       60_000,
+    cpuSample: 15_000,
+    stackStats: 60_000,
     serviceStatusTtl: 25_000,
 };
 

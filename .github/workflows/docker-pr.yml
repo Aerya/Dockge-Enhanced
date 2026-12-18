@@ -89,8 +89,8 @@ jobs:
             -v "$PWD/.github/scripts/docker-runtime-smoke.cjs:/runtime-smoke.cjs:ro" \
             --entrypoint node "dockge-enhanced-updater-pr:$tag" /runtime-smoke.cjs --runtime-only
 
-      - name: Dérogation temporaire BusyBox ARM64 pour la PR 789
-        run: bash .github/scripts/busybox-789.sh "${{ matrix.platform == 'linux/arm64' && 'arm64' || 'amd64' }}"
+      - name: Dérogation temporaire BusyBox ARM64 pour la PR 786
+        run: bash .github/scripts/busybox-786.sh "${{ matrix.platform == 'linux/arm64' && 'arm64' || 'amd64' }}"
       - name: Scanner l’image construite
         run: |
           tag="${{ matrix.platform == 'linux/amd64' && 'amd64' || 'arm64' }}"

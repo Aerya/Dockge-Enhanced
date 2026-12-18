@@ -17,10 +17,10 @@ import { comparisonRunning } from "./trivy-comparison-runner";
 
 const execFileAsync = promisify(execFile);
 
-const DATA_DIR           = resolveDataDir();
-const SETTINGS_PATH      = path.join(DATA_DIR, "trivy-settings.json");
+const DATA_DIR = resolveDataDir();
+const SETTINGS_PATH = path.join(DATA_DIR, "trivy-settings.json");
 const WATCHER_SETTINGS_PATH = path.join(DATA_DIR, "watcher-settings.json");
-const STATUS_PATH   = path.join(DATA_DIR, "trivy-status.json");
+const STATUS_PATH = path.join(DATA_DIR, "trivy-status.json");
 
 type Severity = "UNKNOWN" | "LOW" | "MEDIUM" | "HIGH" | "CRITICAL";
 
@@ -177,8 +177,8 @@ export class TrivyScanner {
 
     async loadSettings(): Promise<void> {
         try {
-            const fs   = await import("fs/promises");
-            const raw  = await fs.readFile(SETTINGS_PATH, "utf8");
+            const fs = await import("fs/promises");
+            const raw = await fs.readFile(SETTINGS_PATH, "utf8");
             const data = JSON.parse(raw) as Record<string, unknown>;
             // Migration : ancien champ discordWebhook (string) → discordWebhooks (string[])
             if (typeof data.discordWebhook === "string" && !data.discordWebhooks) {
@@ -193,14 +193,14 @@ export class TrivyScanner {
 
     private async loadStatus(): Promise<void> {
         try {
-            const fs  = await import("fs/promises");
+            const fs = await import("fs/promises");
             const raw = await fs.readFile(STATUS_PATH, "utf8");
             const data = JSON.parse(raw) as Partial<ScanStatus>;
             this.scanStatus = {
                 running: false, // jamais "en cours" au démarrage
-                lastScanAt:    data.lastScanAt    ?? null,
-                scannedCount:  data.scannedCount  ?? 0,
-                lastResults:   data.lastResults   ?? [],
+                lastScanAt: data.lastScanAt ?? null,
+                scannedCount: data.scannedCount ?? 0,
+                lastResults: data.lastResults ?? [],
                 lastFullResults: data.lastFullResults ?? [],
             };
         } catch { /* pas encore de fichier de statut */ }
@@ -327,13 +327,13 @@ export class TrivyScanner {
                     .sort((a, b) => SEVERITY_LEVELS[b.Severity] - SEVERITY_LEVELS[a.Severity])
                     .filter((v, i, arr) => arr.findIndex(x => x.VulnerabilityID === v.VulnerabilityID) === i)
                     .map(v => ({
-                        id:        v.VulnerabilityID,
-                        pkg:       v.PkgName,
+                        id: v.VulnerabilityID,
+                        pkg: v.PkgName,
                         installed: v.InstalledVersion,
-                        fixed:     v.FixedVersion ?? "",
-                        severity:  v.Severity,
-                        url:       v.PrimaryURL ?? `https://nvd.nist.gov/vuln/detail/${v.VulnerabilityID}`,
-                        title:     v.Title ?? "",
+                        fixed: v.FixedVersion ?? "",
+                        severity: v.Severity,
+                        url: v.PrimaryURL ?? `https://nvd.nist.gov/vuln/detail/${v.VulnerabilityID}`,
+                        title: v.Title ?? "",
                     })),
             })),
         };
@@ -454,8 +454,8 @@ export class TrivyScanner {
     /** Charge l'AppriseNotifier : serverUrl partagé (watcher-settings) + URLs propres à Trivy */
     private async loadAppriseNotifier(): Promise<AppriseNotifier | null> {
         try {
-            const fsp  = await import("fs/promises");
-            const raw  = await fsp.readFile(WATCHER_SETTINGS_PATH, "utf8");
+            const fsp = await import("fs/promises");
+            const raw = await fsp.readFile(WATCHER_SETTINGS_PATH, "utf8");
             const data = JSON.parse(raw) as Record<string, unknown>;
             const serverUrl = typeof data.appriseServerUrl === "string" ? data.appriseServerUrl : "";
             if (!serverUrl) return null;
@@ -500,12 +500,12 @@ export class TrivyScanner {
     }
 
     private async sendImageAlert(discord: DiscordNotifier | null, apprise: AppriseNotifier | null, result: ScanResult): Promise<void> {
-        const lang   = await getNotificationLang();
+        const lang = await getNotificationLang();
         const locale = getNotificationLocale(lang);
-        const t      = (fr: string, en: string, es: string, zhCN: string) => notificationText(lang, fr, en, es, zhCN);
+        const t = (fr: string, en: string, es: string, zhCN: string) => notificationText(lang, fr, en, es, zhCN);
         const hostname: string = await Settings.get("primaryHostname") || "";
-        const hostnamePrefix   = hostname ? `[${hostname}] ` : "";
-        const footerHost       = hostname ? ` · ${hostname}` : "";
+        const hostnamePrefix = hostname ? `[${hostname}] ` : "";
+        const footerHost = hostname ? ` · ${hostname}` : "";
 
         const fields = [];
         const minLevel = SEVERITY_LEVELS[this.settings.minSeverityAlert];
@@ -559,7 +559,7 @@ export class TrivyScanner {
             await discord.sendEmbed({
                 title,
                 color: SEVERITY_COLORS[result.maxSeverity],
-                url:   uiUrl ?? undefined,
+                url: uiUrl ?? undefined,
                 description,
                 fields,
                 footer: `Dockge Enhanced — Trivy Scanner${footerHost} • ${new Date().toLocaleString(locale)}`,
@@ -570,19 +570,19 @@ export class TrivyScanner {
             const vulnBody = fields.map(f => `**${f.name}**\n${f.value}`).join("\n\n");
             await apprise.send({
                 title,
-                body:  `${description}\n\n${vulnBody}`.trim(),
-                type:  result.maxSeverity === "CRITICAL" ? "failure" : "warning",
+                body: `${description}\n\n${vulnBody}`.trim(),
+                type: result.maxSeverity === "CRITICAL" ? "failure" : "warning",
             });
         }
     }
 
     private async sendSummary(discord: DiscordNotifier | null, apprise: AppriseNotifier | null, results: ScanResult[]): Promise<void> {
-        const lang   = await getNotificationLang();
+        const lang = await getNotificationLang();
         const locale = getNotificationLocale(lang);
-        const t      = (fr: string, en: string, es: string, zhCN: string) => notificationText(lang, fr, en, es, zhCN);
+        const t = (fr: string, en: string, es: string, zhCN: string) => notificationText(lang, fr, en, es, zhCN);
         const hostname: string = await Settings.get("primaryHostname") || "";
-        const hostnamePrefix   = hostname ? `[${hostname}] ` : "";
-        const footerHost       = hostname ? ` · ${hostname}` : "";
+        const hostnamePrefix = hostname ? `[${hostname}] ` : "";
+        const footerHost = hostname ? ` · ${hostname}` : "";
 
         const minLevel = SEVERITY_LEVELS[this.settings.minSeverityAlert];
         const ignoredSet = new Set(this.settings.ignoredCVEs ?? []);
@@ -659,7 +659,7 @@ export class TrivyScanner {
             await discord.sendEmbed({
                 title,
                 color: hasCritical ? 0xef4444 : 0x22c55e,
-                url:   uiUrl ?? undefined,
+                url: uiUrl ?? undefined,
                 description,
                 fields: [
                     {
@@ -675,8 +675,8 @@ export class TrivyScanner {
         if (apprise) {
             await apprise.send({
                 title,
-                body:  `${description}\n\n**${t("Images scannées", "Scanned images", "Imágenes analizadas", "已扫描镜像")}**\n${imagesValue}`.trim(),
-                type:  hasCritical ? "failure" : "success",
+                body: `${description}\n\n**${t("Images scannées", "Scanned images", "Imágenes analizadas", "已扫描镜像")}**\n${imagesValue}`.trim(),
+                type: hasCritical ? "failure" : "success",
             });
         }
     }
