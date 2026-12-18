@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Exception de publication pour la seule PR 789. Les relances manuelles
+# Exception de publication pour la seule PR 786. Les relances manuelles
 # après disponibilité du paquet Alpine repassent tous les contrôles.
 [[ "$1" == arm64 ]] || exit 0
 case "$GITHUB_EVENT_NAME:$GITHUB_REF" in
-    pull_request:refs/pull/789/merge) ;;
+    pull_request:refs/pull/786/merge) ;;
     push:refs/heads/main)
-        [[ "$(git log -1 --format=%s)" == *'(#789)' ]] || exit 0
+        [[ "$(git log -1 --format=%s)" == *'(#786)' ]] || exit 0
         ;;
     *) exit 0 ;;
 esac
 [[ "$(date -u +%F)" < 2026-12-20 ]] || exit 0
 
-file="$RUNNER_TEMP/trivy-789.yaml"
+file="$RUNNER_TEMP/trivy-786.yaml"
 grep -qx 'vulnerabilities:' .trivyignore.yaml
 sed '/^vulnerabilities:$/r /dev/stdin' .trivyignore.yaml > "$file" <<'YAML'
   - id: CVE-2026-124747
@@ -21,4 +21,4 @@ sed '/^vulnerabilities:$/r /dev/stdin' .trivyignore.yaml > "$file" <<'YAML'
     statement: Alpine 3.25 aarch64 fournit encore BusyBox 1.38.0-r9. Reconstruire sans dérogation dès la disponibilité de r12 ou ultérieur.
 YAML
 echo "TRIVY_IGNORE_FILE=$file" >> "$GITHUB_ENV"
-echo "::warning::Temporary ARM64 BusyBox exception for CVE-2026-124747 (PR 789, expires 2026-12-20 UTC)"
+echo "::warning::Temporary ARM64 BusyBox exception for CVE-2026-124747 (PR 786, expires 2026-12-20 UTC)"
