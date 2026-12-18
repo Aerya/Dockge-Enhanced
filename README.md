@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Host paths for mounted volumes** — Under Mounted volumes, expand Host path below a volume name to see the full path on the Docker host. Use Copy path for volumes and bind mounts.
+
 **Manual image updates through stack workflows** — On stacks with a workflow, Update in Images runs maintenance checks and hooks even without `automatic: true`. Only the selected image is upgraded for the services sharing it. Other workflow services are recreated with their running versions. Backup locks and skipped digests remain in effect. Images retained for workflow recovery are excluded from individual rollback.
 
 **Stopped container filter** — In a stack, the filter hides containers in the exited, created or dead state. Active replicas stay visible. Editing shows all services. Logs and stack status are unaffected.
@@ -813,7 +815,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Read-only container file explorer with replica selection and bounded downloads.
 - Global multi-instance search (`Ctrl+K`) across stacks, Compose/`.env` files, Docker resources and recent Restic snapshots
 - Opt-in search in `.env` values, which are never returned or stored in history
-- Compact mounted-volume rows with sizes and a volume browser/editor for each container, even when the stack is stopped; bounded inspection batches preserve every container and mount. Optional sizes: `DOCKGE_DISABLE_VOLUME_USAGE=1` disables measurement on the hosting instance.
+- Compact mounted-volume rows with sizes and a volume browser/editor for each container, even when the stack is stopped; bounded inspection batches preserve every container and mount. Optional sizes: `DOCKGE_DISABLE_VOLUME_USAGE=1` disables measurement on the hosting instance. View and copy the full host path.
 - Optional root-restricted host file manager with chunked transfers, text editing and a file-log viewer
 
 ### Automation & audit

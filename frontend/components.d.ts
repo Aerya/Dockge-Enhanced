@@ -94,6 +94,7 @@ declare module 'vue' {
     Uptime: typeof import('./src/components/Uptime.vue')['default']
     Users: typeof import('./src/components/settings/Users.vue')['default']
     VolumeBrowser: typeof import('./src/components/VolumeBrowser.vue')['default']
+    VolumeHostPath: typeof import('./src/components/VolumeHostPath.vue')['default']
     WatcherHostsTab: typeof import('./src/components/watcher/WatcherHostsTab.vue')['default']
     WatcherImagesTab: typeof import('./src/components/watcher/WatcherImagesTab.vue')['default']
     WatcherNotificationsTab: typeof import('./src/components/watcher/WatcherNotificationsTab.vue')['default']

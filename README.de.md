@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Host-Pfade für eingebundene Volumes** — Unter Gemountete Volumes lässt sich der vollständige Pfad auf dem Docker-Host über Host-Pfad unter dem Volume-Namen einblenden. Pfad kopieren funktioniert auch bei Bind-Mounts.
+
 **Manuelle Image-Updates über Stack-Workflows** — Bei Stacks mit Workflow führt die Update-Schaltfläche unter Images auch ohne `automatic: true` Wartungsprüfungen und Hooks aus. Nur das gewählte Image wird für die Dienste aktualisiert, die es verwenden. Andere Workflow-Dienste werden mit ihren laufenden Versionen neu erstellt. Backup-Sperren und übersprungene Digests bleiben wirksam. Für die Workflow-Wiederherstellung reservierte Images sind vom Einzel-Rollback ausgeschlossen.
 
 **Filter für gestoppte Container** — Der Filter blendet Container im Zustand exited, created oder dead im Stack aus. Aktive Replikate bleiben sichtbar. Beim Bearbeiten sind alle Dienste sichtbar. Protokolle und Stack-Status bleiben unverändert.
@@ -813,7 +815,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Schreibgeschützter Container-Dateiexplorer mit Replikatauswahl und begrenzten Downloads.
 - Globale instanzübergreifende Suche (`Ctrl+K`) in Stacks, Compose-/`.env`-Dateien, Docker-Ressourcen und aktuellen Restic-Snapshots
 - Optionale Suche in `.env`-Werten, die nie zurückgegeben oder im Verlauf gespeichert werden
-- Kompakte Zeilen für eingebundene Volumes mit Größen und ein Volume-Browser/-Editor pro Container, auch bei gestopptem Stack; begrenzte Abfragegruppen erhalten alle Container und Mounts. Optionale Größen: `DOCKGE_DISABLE_VOLUME_USAGE=1` deaktiviert Messungen auf der zuständigen Instanz.
+- Kompakte Zeilen für eingebundene Volumes mit Größen und ein Volume-Browser/-Editor pro Container, auch bei gestopptem Stack; begrenzte Abfragegruppen erhalten alle Container und Mounts. Optionale Größen: `DOCKGE_DISABLE_VOLUME_USAGE=1` deaktiviert Messungen auf der zuständigen Instanz. Vollständigen Host-Pfad anzeigen und kopieren.
 - Optionaler, auf ein Wurzelverzeichnis beschränkter Host-Dateimanager mit stückweisen Übertragungen, Textbearbeitung und Anzeige von Dateiprotokollen
 
 ### Automatisierung & Audit

@@ -1,4 +1,9 @@
 {
+    "volumeHostPath": "Chemin sur l’hôte",
+    "volumeCopyPath": "Copier le chemin",
+    "volumePathCopied": "Chemin copié",
+    "volumePathCopyManual": "Sélectionnez le chemin et copiez-le manuellement.",
+    "releaseNews.item.volumeHostPath": "Dans Volumes montés, dépliez Chemin sur l’hôte sous le nom du volume pour voir son chemin complet sur le serveur Docker. Le bouton Copier le chemin fonctionne aussi pour les montages directs.",
     "hideStoppedContainers": "Masquer les conteneurs arrêtés",
     "releaseNews.item.containerFilter": "Dans une stack, le filtre masque les conteneurs en état exited, created ou dead. Les répliques actives restent visibles. L’édition affiche tous les services et le filtre ne change ni les journaux ni l’état de la stack.",
     "multipleOverridesHint": "Plusieurs fichiers override existent. Seul le fichier affiché est modifié. Sa suppression est bloquée pour éviter d’activer un autre fichier.",

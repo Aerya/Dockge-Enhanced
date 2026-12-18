@@ -1,4 +1,10 @@
 {
+    "volumeHostPath": "Ruta en el host",
+    "volumeCopyPath": "Copiar ruta",
+    "volumePathCopied": "Ruta copiada",
+    "volumePathCopyManual": "Selecciona la ruta y cópiala manualmente.",
+    "stackVolumeUsage": "Volúmenes montados",
+    "releaseNews.item.volumeHostPath": "En Volúmenes montados, despliega Ruta en el host bajo el nombre del volumen para ver la ruta completa en el servidor Docker. Copiar ruta también funciona con montajes de tipo bind.",
     "hideStoppedContainers": "Ocultar contenedores detenidos",
     "releaseNews.item.containerFilter": "En un stack, el filtro oculta los contenedores en estado exited, created o dead. Las réplicas activas siguen visibles. Al editar se muestran todos los servicios. Los registros y el estado del stack no cambian.",
     "releaseNews.item.manualImageWorkflows": "En stacks con un flujo configurado, la actualización manual desde Images ejecuta los hooks y recrea los servicios del grupo. Cada paso solo actualiza la imagen elegida. Los bloqueos de copia siguen activos.",
