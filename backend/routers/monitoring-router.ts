@@ -248,20 +248,20 @@ export class MonitoringRouter extends Router {
 
         router.get("/monitoring/overview", async (_req: Request, res: Response) => {
             // Backup
-            const history    = BackupManager.getInstance().getHistory();
+            const history = BackupManager.getInstance().getHistory();
             const lastBackup = history[0] ?? null;
             const ageMinutes = lastBackup
                 ? Math.floor((Date.now() - new Date(lastBackup.timestamp).getTime()) / 60_000)
                 : null;
 
             // Images with pending updates
-            const allStatuses    = [...imageStatusStore.values()];
-            const pendingImages  = allStatuses.filter(s => s.hasUpdate);
+            const allStatuses = [...imageStatusStore.values()];
+            const pendingImages = allStatuses.filter(s => s.hasUpdate);
 
             // Trivy
-            const trivyScanner   = TrivyScanner.getInstance();
-            const trivyStatus    = trivyScanner.getStatus();
-            const trivySettings  = trivyScanner.settings;
+            const trivyScanner = TrivyScanner.getInstance();
+            const trivyStatus = trivyScanner.getStatus();
+            const trivySettings = trivyScanner.settings;
             const criticalImages = (trivyStatus.lastResults ?? [])
                 .filter((r: { maxSeverity?: string }) =>
                     r.maxSeverity === "CRITICAL" || r.maxSeverity === "HIGH",
@@ -285,14 +285,14 @@ export class MonitoringRouter extends Router {
                         success: lastBackup?.success ?? null,
                     },
                     images: {
-                        pendingCount:  pendingImages.length,
+                        pendingCount: pendingImages.length,
                         pendingImages: pendingImages.map((s: { image: string; stack: string }) => ({
                             image: s.image,
                             stack: s.stack,
                         })),
                     },
                     trivy: {
-                        criticalCount:  criticalImages.length,
+                        criticalCount: criticalImages.length,
                         criticalImages: criticalImages.map((r: { image: string; stack: string; maxSeverity: string }) => ({
                             image: r.image,
                             stack: r.stack,

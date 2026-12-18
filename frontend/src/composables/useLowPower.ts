@@ -31,11 +31,11 @@ export function setLowPower(v: unknown): void {
 
 /** Intervalles de polling frontend (ms), selon le mode. */
 export const POLL = {
-    system:   (): number => (lowPowerMode.value ? 30_000 : 5_000),
-    stack:    (): number => (lowPowerMode.value ? 60_000 : 10_000),
-    image:    (): number => (lowPowerMode.value ? 30_000 : 15_000),
+    system: (): number => (lowPowerMode.value ? 30_000 : 5_000),
+    stack: (): number => (lowPowerMode.value ? 60_000 : 10_000),
+    image: (): number => (lowPowerMode.value ? 30_000 : 15_000),
     overview: (): number => (lowPowerMode.value ? 60_000 : 30_000),
-    service:  (): number => (lowPowerMode.value ? 30_000 : 5_000),
+    service: (): number => (lowPowerMode.value ? 30_000 : 5_000),
 };
 
 /** true si l'onglet est visible (toujours true hors contexte navigateur). */

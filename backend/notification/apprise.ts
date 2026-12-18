@@ -20,7 +20,7 @@ export type AppriseNotifType = "info" | "success" | "warning" | "failure";
 
 export interface AppriseOptions {
     title: string;
-    body:  string;
+    body: string;
     type?: AppriseNotifType;
 }
 
@@ -46,7 +46,7 @@ export function buildAppriseEndpoint(serverUrl: string): string {
 
 export class AppriseNotifier {
     private serverUrl: string;
-    private urls:      string[];
+    private urls: string[];
 
     /**
      * @param serverUrl  URL de base du serveur Apprise (ex: "http://apprise:8000")
@@ -54,7 +54,7 @@ export class AppriseNotifier {
      */
     constructor(serverUrl: string, urls: string[] = []) {
         this.serverUrl = serverUrl.trim();
-        this.urls      = urls.filter((url): url is string => typeof url === "string").map(url => url.trim()).filter(Boolean);
+        this.urls = urls.filter((url): url is string => typeof url === "string").map(url => url.trim()).filter(Boolean);
     }
 
     /** Stateless delivery requires both a server and explicit channel destinations. */
@@ -69,9 +69,9 @@ export class AppriseNotifier {
         const endpoint = buildAppriseEndpoint(this.serverUrl);
 
         const payload: Record<string, unknown> = {
-            title:  options.title,
-            body:   options.body,
-            type:   options.type ?? "info",
+            title: options.title,
+            body: options.body,
+            type: options.type ?? "info",
             format: "markdown",
         };
 

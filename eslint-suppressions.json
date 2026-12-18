@@ -64,17 +64,11 @@
     }
   },
   "backend/notification/apprise.ts": {
-    "@stylistic/no-multi-spaces": {
-      "count": 3
-    },
     "curly": {
       "count": 2
     }
   },
   "backend/notification/discord.ts": {
-    "@stylistic/no-multi-spaces": {
-      "count": 4
-    },
     "@stylistic/object-property-newline": {
       "count": 1
     },
@@ -136,9 +130,6 @@
     },
     "@stylistic/max-statements-per-line": {
       "count": 1
-    },
-    "@stylistic/no-multi-spaces": {
-      "count": 6
     },
     "@stylistic/object-property-newline": {
       "count": 16
@@ -377,9 +368,6 @@
     "@stylistic/max-statements-per-line": {
       "count": 1
     },
-    "@stylistic/no-multi-spaces": {
-      "count": 23
-    },
     "@stylistic/object-property-newline": {
       "count": 23
     },
@@ -426,9 +414,6 @@
   "backend/watchers/trivy-scanner.ts": {
     "@stylistic/brace-style": {
       "count": 2
-    },
-    "@stylistic/no-multi-spaces": {
-      "count": 19
     },
     "@stylistic/object-property-newline": {
       "count": 26
@@ -541,9 +526,6 @@
     "@stylistic/max-statements-per-line": {
       "count": 3
     },
-    "@stylistic/no-multi-spaces": {
-      "count": 12
-    },
     "@stylistic/object-property-newline": {
       "count": 23
     },
@@ -624,9 +606,6 @@
       "count": 6
     },
     "@stylistic/max-statements-per-line": {
-      "count": 2
-    },
-    "@stylistic/no-multi-spaces": {
       "count": 2
     },
     "@stylistic/object-property-newline": {

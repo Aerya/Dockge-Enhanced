@@ -344,11 +344,11 @@ export async function fetchLocalImageInfo(
             repo,
             build: buildMetadataFromConfig(image),
             platform:
-        os && architecture
-            ? { os,
-                architecture: normalizeArch(architecture),
-                variant }
-            : undefined,
+                os && architecture
+                    ? { os,
+                        architecture: normalizeArch(architecture),
+                        variant }
+                    : undefined,
         };
     } catch {
         return { digest: "",

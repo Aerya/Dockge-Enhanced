@@ -1133,11 +1133,11 @@ async function getLocalImageInfo(image: string, reference = image): Promise<Loca
             comparable: repoDigests.length > 0,
             source: repoDigests.length > 0 ? "repoDigest" : looseDigest ? "digest" : "none",
             platform:
-        os && architecture
-            ? { os,
-                architecture: normalizeArch(architecture),
-                variant }
-            : undefined,
+                os && architecture
+                    ? { os,
+                        architecture: normalizeArch(architecture),
+                        variant }
+                    : undefined,
         };
     } catch {
         return { digest: "",
@@ -3699,7 +3699,7 @@ export class ImageWatcher {
             return discordNotifier.sendEmbed({
                 title,
                 color:
-          autoUpdated.length > 0 && notAuto.length === 0 ? 0x22c55e : 0xf59e0b,
+                    autoUpdated.length > 0 && notAuto.length === 0 ? 0x22c55e : 0xf59e0b,
                 url: uiUrl ?? undefined,
                 description,
                 fields,
@@ -3715,9 +3715,9 @@ export class ImageWatcher {
                 title,
                 body: `${description}\n\n${imageLines}`.trim(),
                 type:
-          autoUpdated.length > 0 && notAuto.length === 0
-              ? "success"
-              : "warning",
+                    autoUpdated.length > 0 && notAuto.length === 0
+                        ? "success"
+                        : "warning",
             });
         }
         return false;

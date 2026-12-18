@@ -416,25 +416,25 @@ export default {
     data() {
         return {
             selfUpdate: {
-                available:     false,
+                available: false,
                 containerName: "dockge-enhanced",
-                repo:          "",
-                remoteDigest:  "",
-                automatic:     false,
-                operation:     { state: "idle", message: "" },
-                dismissed:     false,
-                copied:        false,
+                repo: "",
+                remoteDigest: "",
+                automatic: false,
+                operation: { state: "idle", message: "" },
+                dismissed: false,
+                copied: false,
             },
             remoteAnnouncements: [],
             remoteAnnouncementSessionDismissed: [],
-            systemStats:      null,
-            statsPoller:      null,
-            kulaUrl:          null,
-            dozzleUrl:        null,
-            powerWatchUrl:    null,
+            systemStats: null,
+            statsPoller: null,
+            kulaUrl: null,
+            dozzleUrl: null,
+            powerWatchUrl: null,
             powerWatchSnapshot: null,
             powerWatchHubUrl: null,
-            showReleaseNews:  false,
+            showReleaseNews: false,
             releaseNewsItems: [],
             releaseNewsPendingIds: [],
             showMobileNav: false,
@@ -545,7 +545,7 @@ export default {
         this.$root.getSocket().emit("setUILocale", localStorage.getItem("locale") ?? "en");
         // Poll system stats : cadence selon le mode + pause si onglet caché
         this.statsPoller = makePoller({
-            fetch:    () => Promise.all([ this.fetchSystemStats(), this.fetchKulaStatus(), this.fetchDozzleStatus(), this.fetchPowerWatchStatus(), this.checkSelfUpdate(), this.checkRemoteAnnouncements() ]),
+            fetch: () => Promise.all([ this.fetchSystemStats(), this.fetchKulaStatus(), this.fetchDozzleStatus(), this.fetchPowerWatchStatus(), this.checkSelfUpdate(), this.checkRemoteAnnouncements() ]),
             interval: POLL.system,
         });
         this.statsPoller.start();
@@ -721,10 +721,10 @@ export default {
                 const token = localStorage.getItem("token") ?? sessionStorage.getItem("token") ?? "";
                 const [settingsRes, statusRes] = await Promise.all([
                     fetch("/api/watcher/kula/settings", { headers: { "Authorization": `Bearer ${token}` } }),
-                    fetch("/api/watcher/kula/status",   { headers: { "Authorization": `Bearer ${token}` } }),
+                    fetch("/api/watcher/kula/status", { headers: { "Authorization": `Bearer ${token}` } }),
                 ]);
                 const settings = await settingsRes.json();
-                const status   = await statusRes.json();
+                const status = await statusRes.json();
                 if (settings.ok && settings.data?.enabled && status.status === "running") {
                     const s = settings.data;
                     this.kulaUrl = s.customUrl?.trim()

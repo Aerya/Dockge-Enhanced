@@ -69,11 +69,11 @@ export class DiscordNotifier {
         // le lien est inclus dans la description à la place
         if (options.description) embed.description = options.description;
         if (options.fields && options.fields.length > 0) embed.fields = options.fields;
-        if (options.footer)      embed.footer      = { text: options.footer };
-        if (options.thumbnail)   embed.thumbnail   = { url: options.thumbnail };
+        if (options.footer) embed.footer = { text: options.footer };
+        if (options.thumbnail) embed.thumbnail = { url: options.thumbnail };
 
         const payload = {
-            username:   "Dockge Enhanced",
+            username: "Dockge Enhanced",
             avatar_url: "https://raw.githubusercontent.com/Aerya/dockge-enhanced/main/frontend/public/icon-192x192.png",
             embeds: [embed],
         };
