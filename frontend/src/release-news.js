@@ -698,6 +698,7 @@ export const RELEASE_NEWS = [
         id: "2026-12-17-manual-image-workflows",
         items: [ "releaseNews.item.manualImageWorkflows" ],
     },
+    { id: "2026-12-18-volume-host-path", items: [ "releaseNews.item.volumeHostPath" ] },
 ];
 
 function currentReleaseNewsIds() {

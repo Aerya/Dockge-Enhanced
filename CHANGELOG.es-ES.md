@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-12-18 — Ruta de los volúmenes en el host** — En Volúmenes montados, despliega Ruta en el host bajo el nombre del volumen para ver la ruta completa en el servidor Docker. Copiar ruta también funciona con montajes de tipo bind.
+
 **2026-12-17 — Actualizaciones manuales de imágenes mediante flujos de stack** — En stacks con un flujo configurado, el botón de actualización de Images ejecuta las comprobaciones y los hooks de mantenimiento incluso sin `automatic: true`. Solo se actualiza la imagen elegida para los servicios que la comparten. Los demás servicios del flujo se recrean con sus versiones actuales. Se respetan los bloqueos de copia y los digests omitidos. Las imágenes reservadas para recuperar el flujo se excluyen de la reversión individual.
 
 **2026-12-17 — Filtro de contenedores detenidos** — En un stack, el filtro oculta los contenedores en estado exited, created o dead. Las réplicas activas siguen visibles. Al editar se muestran todos los servicios. Los registros y el estado del stack no cambian.

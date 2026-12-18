@@ -1,4 +1,9 @@
 {
+    "volumeHostPath": "主機路徑",
+    "volumeCopyPath": "複製路徑",
+    "volumePathCopied": "已複製路徑",
+    "volumePathCopyManual": "請選取路徑並手動複製。",
+    "releaseNews.item.volumeHostPath": "在已掛載資料卷中，展開卷名下方的主機路徑即可查看 Docker 主機上的完整路徑。複製路徑按鈕也適用於繫結掛載。",
     "hideStoppedContainers": "隱藏已停止的容器",
     "releaseNews.item.containerFilter": "在堆疊中，篩選器會隱藏狀態為 exited、created 或 dead 的容器。執行中的副本仍然可見。編輯時會顯示所有服務。日誌和堆疊狀態不受影響。",
     "watcher.status.updateNowConfirm": "要更新 {image} 嗎？若已設定工作流程，可能會執行維護掛鉤並重新建立流程中的服務，僅升級選取的映像檔。",
