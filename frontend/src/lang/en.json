@@ -1,4 +1,9 @@
 {
+    "volumeHostPath": "Host path",
+    "volumeCopyPath": "Copy path",
+    "volumePathCopied": "Path copied",
+    "volumePathCopyManual": "Select the path and copy it manually.",
+    "releaseNews.item.volumeHostPath": "Under Mounted volumes, expand Host path below a volume name to see the full path on the Docker host. Use Copy path for volumes and bind mounts.",
     "hideStoppedContainers": "Hide stopped containers",
     "releaseNews.item.containerFilter": "In a stack, the filter hides containers in the exited, created or dead state. Active replicas stay visible. Editing shows all services. Logs and stack status are unaffected.",
     "multipleOverridesHint": "Multiple overrides exist. Only the displayed file is edited. Deletion is blocked to avoid activating another file.",

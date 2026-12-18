@@ -15,6 +15,7 @@ const component = runInNewContext(descriptor.script.content.replace(/^import[\s\
     defineComponent, toRaw, addRolloutRelay, setComposeLabel, LABEL_ROLLOUT,
     FontAwesomeIcon: {}, VolumeBrowser: {}, ContainerFiles: {}, ContainerStatsBadge: {}, StackScheduleEditor: {}, ServiceResourceLimits: {}, PostUpdateOptions: {},
     AdvancedDeployment: {}, ImageVersionPreview: {},
+    VolumeHostPath: {},
     window: { confirm: () => confirmed, alert: message => alerts.push(message) },
 });
 

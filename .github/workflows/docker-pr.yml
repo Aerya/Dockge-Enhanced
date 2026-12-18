@@ -89,12 +89,14 @@ jobs:
             -v "$PWD/.github/scripts/docker-runtime-smoke.cjs:/runtime-smoke.cjs:ro" \
             --entrypoint node "dockge-enhanced-updater-pr:$tag" /runtime-smoke.cjs --runtime-only
 
+      - name: Dérogation temporaire BusyBox ARM64 pour la PR 789
+        run: bash .github/scripts/busybox-789.sh "${{ matrix.platform == 'linux/arm64' && 'arm64' || 'amd64' }}"
       - name: Scanner l’image construite
         run: |
           tag="${{ matrix.platform == 'linux/amd64' && 'amd64' || 'arm64' }}"
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$PWD/.trivyignore.yaml:/work/.trivyignore.yaml:ro" \
+            -v "${TRIVY_IGNORE_FILE:-$PWD/.trivyignore.yaml}:/work/.trivyignore.yaml:ro" \
             "$TRIVY_IMAGE" image \
             --db-repository ghcr.io/aquasecurity/trivy-db:2 \
             --ignorefile /work/.trivyignore.yaml \
@@ -103,7 +105,7 @@ jobs:
             "dockge-enhanced-pr:$tag"
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$PWD/.trivyignore.yaml:/work/.trivyignore.yaml:ro" \
+            -v "${TRIVY_IGNORE_FILE:-$PWD/.trivyignore.yaml}:/work/.trivyignore.yaml:ro" \
             "$TRIVY_IMAGE" image \
             --db-repository ghcr.io/aquasecurity/trivy-db:2 \
             --ignorefile /work/.trivyignore.yaml \

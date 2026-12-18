@@ -1,4 +1,9 @@
 {
+    "volumeHostPath": "Host-Pfad",
+    "volumeCopyPath": "Pfad kopieren",
+    "volumePathCopied": "Pfad kopiert",
+    "volumePathCopyManual": "Pfad auswählen und manuell kopieren.",
+    "releaseNews.item.volumeHostPath": "Unter Gemountete Volumes lässt sich der vollständige Pfad auf dem Docker-Host über Host-Pfad unter dem Volume-Namen einblenden. Pfad kopieren funktioniert auch bei Bind-Mounts.",
     "hideStoppedContainers": "Gestoppte Container ausblenden",
     "releaseNews.item.containerFilter": "Der Filter blendet Container im Zustand exited, created oder dead im Stack aus. Aktive Replikate bleiben sichtbar. Beim Bearbeiten sind alle Dienste sichtbar. Protokolle und Stack-Status bleiben unverändert.",
     "multipleOverridesHint": "Mehrere Override-Dateien vorhanden. Nur die angezeigte Datei wird bearbeitet. Das Löschen ist gesperrt, damit keine andere Datei aktiv wird.",

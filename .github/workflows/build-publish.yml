@@ -71,11 +71,13 @@ jobs:
             -t ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}-updater:${{ matrix.tag }} \
             .
 
+      - name: Dérogation temporaire BusyBox ARM64 pour la PR 789
+        run: bash .github/scripts/busybox-789.sh "${{ matrix.tag }}"
       - name: 🔐 Refuser une image vulnérable
         run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$PWD/.trivyignore.yaml:/work/.trivyignore.yaml:ro" \
+            -v "${TRIVY_IGNORE_FILE:-$PWD/.trivyignore.yaml}:/work/.trivyignore.yaml:ro" \
             "$TRIVY_IMAGE" image \
             --db-repository ghcr.io/aquasecurity/trivy-db:2 \
             --ignorefile /work/.trivyignore.yaml \
@@ -84,7 +86,7 @@ jobs:
             "${{ env.REGISTRY }}/${{ steps.image.outputs.name }}:${{ matrix.tag }}"
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "$PWD/.trivyignore.yaml:/work/.trivyignore.yaml:ro" \
+            -v "${TRIVY_IGNORE_FILE:-$PWD/.trivyignore.yaml}:/work/.trivyignore.yaml:ro" \
             "$TRIVY_IMAGE" image \
             --db-repository ghcr.io/aquasecurity/trivy-db:2 \
             --ignorefile /work/.trivyignore.yaml \

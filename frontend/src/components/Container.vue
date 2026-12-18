@@ -87,7 +87,7 @@
                     </div>
                     <div
                         v-for="volume in volumeUsage"
-                        :key="volume.source + volume.destination"
+                        :key="JSON.stringify([volume.source, volume.destination, volume.name])"
                         class="container-volume-row"
                         :title="volume.source"
                     >
@@ -95,7 +95,10 @@
                             <font-awesome-icon icon="folder-open" class="me-1" />{{ $t('volumeBrowse') }}
                         </button>
                         <code>{{ volume.destination }}</code>
-                        <span class="container-volume-name">{{ volume.type === "volume" ? (volume.name || volume.source) : volume.source }}</span>
+                        <VolumeHostPath
+                            :source="volume.source"
+                            :name="volume.type === 'volume' ? volume.name : ''"
+                        />
                         <strong>
                             <template v-if="volume.size !== null">{{ formatBytes(volume.size) }}</template>
                             <template v-else>{{ $t("notAvailableShort") }}</template>
@@ -343,6 +346,7 @@ import {
     setComposeLabel,
 } from "../../../common/compose-labels";
 import VolumeBrowser from "./VolumeBrowser.vue";
+import VolumeHostPath from "./VolumeHostPath.vue";
 import ImageVersionPreview from "./watcher/ImageVersionPreview.vue";
 import ContainerFiles from "./ContainerFiles.vue";
 import ContainerStatsBadge from "./ContainerStatsBadge.vue";
@@ -360,6 +364,7 @@ export default defineComponent({
         ImageVersionPreview,
         FontAwesomeIcon,
         VolumeBrowser,
+        VolumeHostPath,
         ContainerFiles,
         ContainerStatsBadge,
         StackScheduleEditor,
@@ -1018,11 +1023,6 @@ export default defineComponent({
 
         code {
             flex: 0 0 auto;
-        }
-
-        .container-volume-name {
-            min-width: 0;
-            overflow-wrap: anywhere;
         }
 
         strong {

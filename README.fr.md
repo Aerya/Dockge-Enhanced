@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Chemin des volumes sur l’hôte** — Dans Volumes montés, dépliez Chemin sur l’hôte sous le nom du volume pour voir son chemin complet sur le serveur Docker. Le bouton Copier le chemin fonctionne aussi pour les montages directs.
+
 **Mises à jour manuelles des images via les workflows de stack** — Sur les stacks dotées d’un workflow, le bouton de mise à jour dans Images lance les vérifications et les hooks de maintenance, même sans `automatic: true`. Seule l’image choisie est mise à niveau pour les services qui la partagent. Les autres services du workflow sont recréés avec leur version actuelle. Les verrous de sauvegarde et les digests ignorés restent respectés. Les images réservées à la récupération du workflow sont exclues du retour arrière individuel.
 
 **Filtre des conteneurs arrêtés** — Dans une stack, le filtre masque les conteneurs en état exited, created ou dead. Les répliques actives restent visibles. L’édition affiche tous les services et le filtre ne change ni les journaux ni l’état de la stack.
@@ -814,7 +816,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Explorateur des fichiers des conteneurs en lecture seule, choix du réplica et téléchargements bornés.
 - Recherche globale multi-instance (`Ctrl+K`) dans les stacks, fichiers Compose/`.env`, ressources Docker et snapshots Restic récents
 - Recherche facultative dans les valeurs `.env`, jamais renvoyées ni enregistrées dans l’historique
-- Lignes compactes des volumes montés avec leur taille, et navigateur/éditeur de volumes pour chaque conteneur, même lorsque la stack est arrêtée ; lecture par lots bornés conservant tous les conteneurs et montages. Tailles facultatives : `DOCKGE_DISABLE_VOLUME_USAGE=1` désactive les mesures sur l’instance hôte.
+- Lignes compactes des volumes montés avec leur taille, et navigateur/éditeur de volumes pour chaque conteneur, même lorsque la stack est arrêtée ; lecture par lots bornés conservant tous les conteneurs et montages. Tailles facultatives : `DOCKGE_DISABLE_VOLUME_USAGE=1` désactive les mesures sur l’instance hôte. Affichage et copie du chemin complet sur l’hôte.
 - Gestionnaire facultatif de fichiers hôte limité à une racine, avec transferts par morceaux, édition de texte et lecture de fichiers journaux
 
 ### Automatisation & audit
