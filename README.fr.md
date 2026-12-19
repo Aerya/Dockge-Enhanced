@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Repères de démarrage dans les journaux** - La vue globale indique le dernier démarrage connu et continue à recevoir les lignes après effacement. Dans un onglet de conteneur, un séparateur repère les lignes du dernier démarrage. Effacer l'affichage suspend cet onglet jusqu'à la reprise ou au rechargement manuel. Les journaux Docker restent intacts.
+
 **Choix de la langue espagnole** - Après le chargement de la traduction espagnole, le sélecteur conserve le nom "Español" au lieu de passer à "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 
 **Chemin des volumes sur l’hôte** — Dans Volumes montés, dépliez Chemin sur l’hôte sous le nom du volume pour voir son chemin complet sur le serveur Docker. Le bouton Copier le chemin fonctionne aussi pour les montages directs.
@@ -670,6 +672,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Gestion des stacks
 
+- Repères de démarrage dans les journaux (Effacer l'affichage)
 - Masquer les conteneurs arrêtés
 - Suivi des déploiements : étapes réelles, console bornée et relance explicite.
 

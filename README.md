@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Start markers in logs** - The combined view shows the last known start and keeps receiving lines after clearing. A separator in each container tab marks lines from the latest start. Clearing pauses that tab until you resume or refresh manually. Docker logs stay intact.
+
 **Spanish language selector** - After Spanish loads, the language selector keeps showing "Español" instead of "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 
 **Host paths for mounted volumes** — Under Mounted volumes, expand Host path below a volume name to see the full path on the Docker host. Use Copy path for volumes and bind mounts.
@@ -669,6 +671,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Stack management
 
+- Start markers in logs (Clear display)
 - Hide stopped containers
 - Deployment progress with real stages, bounded console and explicit retry.
 

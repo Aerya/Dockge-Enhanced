@@ -1,5 +1,7 @@
 # Dockge Enhanced Changelog
 
+**2026-12-19 - Start markers in logs** - The combined view shows the last known start and keeps receiving lines after clearing. A separator in each container tab marks lines from the latest start. Clearing pauses that tab until you resume or refresh manually. Docker logs stay intact.
+
 **2026-12-19 - Spanish language selector** - After Spanish loads, the language selector keeps showing "Español" instead of "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 
 **2026-12-18 — Host paths for mounted volumes** — Under Mounted volumes, expand Host path below a volume name to see the full path on the Docker host. Use Copy path for volumes and bind mounts.

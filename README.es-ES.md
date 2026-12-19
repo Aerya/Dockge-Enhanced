@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Marcas de inicio en los registros** - La vista conjunta muestra el último inicio conocido y sigue recibiendo líneas después de limpiarla. En cada pestaña de contenedor, un separador marca las líneas del último inicio. Limpiar la vista pausa la pestaña hasta que se reanude o se actualice manualmente. Se conservan los registros de Docker.
+
 **Selector de idioma** - Al cargar la traducción al español, el selector sigue mostrando "Español" en lugar de "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 
 **Ruta de los volúmenes en el host** — En Volúmenes montados, despliega Ruta en el host bajo el nombre del volumen para ver la ruta completa en el servidor Docker. Copiar ruta también funciona con montajes de tipo bind.
@@ -672,6 +674,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Gestión de stacks
 
+- Marcas de inicio en los registros (Limpiar vista)
 - Ocultar contenedores detenidos
 - Progreso de despliegues con etapas reales, consola limitada y reintento explícito.
 

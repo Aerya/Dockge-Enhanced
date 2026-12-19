@@ -1,4 +1,9 @@
 {
+    "logClearDisplay": "Anzeige leeren",
+    "logStartMarker": "Letzter Start: {time}",
+    "logClearHint": "Docker-Protokolle bleiben erhalten.",
+    "logClearPauseHint": "Aktualisierung pausiert. Zum Neuladen der Docker-Protokolle fortsetzen.",
+    "releaseNews.item.logDisplay": "Die Gesamtansicht zeigt den letzten bekannten Start und empfängt nach dem Leeren weiter neue Zeilen. Im Container-Tab markiert eine Trennlinie die Zeilen seit dem letzten Start. Das Leeren pausiert den Tab bis zum Fortsetzen oder manuellen Neuladen. Docker-Protokolle bleiben erhalten.",
     "volumeHostPath": "Host-Pfad",
     "volumeCopyPath": "Pfad kopieren",
     "volumePathCopied": "Pfad kopiert",

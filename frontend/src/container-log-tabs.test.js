@@ -53,3 +53,42 @@ test("tabs bound cached snapshots and discard callbacks after instance change or
     calls.at(-1).at(-1)({ ok: true, logs: "late" });
     assert.equal(state.view.logs, "");
 });
+
+test("clearing a snapshot pauses only that tab and ignores in-flight replies", () => {
+    const { state, calls, component } = fixture();
+    state.select("one");
+    state.view.search = "old";
+    state.view.logs = "old";
+    state.clearDisplay();
+    calls[0].at(-1)({ ok: true, logs: "late" });
+    assert.equal(state.view.logs, "");
+    assert.equal(state.view.search, "");
+    assert.equal(state.view.paused, true);
+    component.watch.enabled.call(state, true);
+    assert.equal(calls.length, 1);
+    state.select("two");
+    assert.equal(state.view.paused, false);
+    state.select("one");
+    assert.equal(state.view.cleared, true);
+    state.togglePause();
+    calls.at(-1).at(-1)({ ok: true, logs: "reloaded" });
+    assert.equal(state.filteredLogs, "reloaded");
+    assert.equal(state.view.cleared, false);
+    state.cancel();
+});
+
+test("show a boundary for each timestamped stream without editing the snapshot", () => {
+    const { state, calls } = fixture();
+    state.containers = [ { id: "one", startedAt: "2026-12-19T10:00:00Z" } ];
+    state.select("one");
+    const logs = "2026-12-19T09:00:00Z old\n2026-12-19T10:00:00.123456789Z new\n2026-12-19T09:00:00Z old error\n2026-12-19T10:01:00Z new error";
+    calls[0].at(-1)({ ok: true, logs });
+    assert.equal(state.filteredLogs.split("--- logStartMarker ---").length, 3);
+    assert.equal(state.view.logs, logs);
+    state.view.search = "old";
+    assert.ok(!state.filteredLogs.includes("logStartMarker"));
+    state.containers[0].startedAt = "unknown";
+    state.view.search = "";
+    assert.equal(state.filteredLogs, logs);
+    state.cancel();
+});
