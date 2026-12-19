@@ -672,7 +672,6 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Gestion des stacks
 
-- Repères de démarrage dans les journaux (Effacer l'affichage)
 - Masquer les conteneurs arrêtés
 - Suivi des déploiements : étapes réelles, console bornée et relance explicite.
 
@@ -802,7 +801,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Détails du système hôte, températures et partitions disque surveillées
 - Historique CPU/RAM facultatif toutes les 5 minutes pour l’hôte et par service Compose, avec interruptions visibles
 - Cartes de santé du tableau de bord, détection des crash loops par identifiant Docker et auto-heal des healthchecks
-- Logs en direct responsives et plein écran avec filtre par service, recherche, périodes, **depuis le dernier redémarrage**, copie des 50 / 100 / 150 dernières lignes ou de tout le chargé, pause du défilement, gestion des lignes longues et horodatage par défaut facultatif ; onglets par conteneur avec recherche et pause indépendantes
+- Logs en direct responsives et plein écran avec filtre par service, recherche, périodes, **depuis le dernier redémarrage**, copie des 50 / 100 / 150 dernières lignes ou de tout le chargé, pause du défilement, gestion des lignes longues et horodatage par défaut facultatif ; onglets par conteneur avec recherche et pause indépendantes. Repères de démarrage dans les journaux (Effacer l'affichage).
 - Mode basse consommation pour les NAS et petits hôtes
 - Intégrations facultatives Kula, Dozzle, PowerWatch et PowerWatch Hub, avec la puissance PowerWatch affichée sur les instances liées
 

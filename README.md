@@ -671,7 +671,6 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Stack management
 
-- Start markers in logs (Clear display)
 - Hide stopped containers
 - Deployment progress with real stages, bounded console and explicit retry.
 
@@ -801,7 +800,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Host system details, temperatures and monitored disk partitions
 - Optional 5-minute CPU/RAM history for the host and per Compose service, with visible gaps
 - Dashboard health cards, crash-loop detection per Docker container ID and healthcheck auto-heal
-- Responsive live and fullscreen logs with service filter, search, time ranges, **since last restart**, copy of the latest 50 / 100 / 150 or all loaded lines, autoscroll pause, long-line handling and optional default timestamps; individual container tabs with independent search and pause
+- Responsive live and fullscreen logs with service filter, search, time ranges, **since last restart**, copy of the latest 50 / 100 / 150 or all loaded lines, autoscroll pause, long-line handling and optional default timestamps; individual container tabs with independent search and pause. Start markers in logs (Clear display).
 - Low-power mode for NAS and small hosts
 - Optional Kula, Dozzle, PowerWatch and PowerWatch Hub integrations, with current PowerWatch power shown across linked instances
 

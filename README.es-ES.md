@@ -674,7 +674,6 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Gestión de stacks
 
-- Marcas de inicio en los registros (Limpiar vista)
 - Ocultar contenedores detenidos
 - Progreso de despliegues con etapas reales, consola limitada y reintento explícito.
 
@@ -804,7 +803,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Detalles del sistema host, temperaturas y particiones de disco supervisadas
 - Historial opcional de CPU/RAM cada 5 minutos para el host y por servicio Compose, con interrupciones visibles
 - Tarjetas de salud del panel, detección de bucles de fallos por ID de contenedor Docker y auto-reparación de healthchecks
-- Logs en directo responsivos y a pantalla completa con filtro por servicio, búsqueda, rangos de tiempo, **desde el último reinicio**, copia de las últimas 50 / 100 / 150 líneas o de todo lo cargado, pausa del desplazamiento, gestión de líneas largas y marcas de tiempo por defecto opcionales; pestañas por contenedor con búsqueda y pausa independientes
+- Logs en directo responsivos y a pantalla completa con filtro por servicio, búsqueda, rangos de tiempo, **desde el último reinicio**, copia de las últimas 50 / 100 / 150 líneas o de todo lo cargado, pausa del desplazamiento, gestión de líneas largas y marcas de tiempo por defecto opcionales; pestañas por contenedor con búsqueda y pausa independientes. Marcas de inicio en los registros (Limpiar vista).
 - Modo de bajo consumo para NAS y hosts pequeños
 - Integraciones opcionales Kula, Dozzle, PowerWatch y PowerWatch Hub, con la potencia de PowerWatch visible en las instancias vinculadas
 
