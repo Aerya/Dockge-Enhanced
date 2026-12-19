@@ -595,6 +595,9 @@
                                         <font-awesome-icon :icon="logFollowOutput ? 'pause' : 'play'" class="me-1" />
                                         {{ $t(logFollowOutput ? 'logFollowPause' : 'logFollowResume') }}
                                     </button>
+                                    <button type="button" class="btn btn-sm btn-normal" :title="$t('logClearHint')" @click="clearLogDisplay">
+                                        {{ $t("logClearDisplay") }}
+                                    </button>
                                     <div class="dropdown">
                                         <button
                                             class="btn btn-sm btn-normal dropdown-toggle"
@@ -647,6 +650,9 @@
                                     </button>
                                 </div>
                             </div>
+                        </div>
+                        <div v-if="!containerLogSelected && logStartLabel" class="small border-top pt-1 mb-1" role="status">
+                            {{ $t("logStartMarker", { time: logStartLabel }) }}
                         </div>
                         <Terminal
                             v-show="!containerLogSelected"
@@ -1372,6 +1378,12 @@ export default {
                 return "";
             }
             return getCombinedTerminalName(this.endpoint, this.stack.name);
+        },
+
+        logStartLabel() {
+            const start = this.selectedLogService ? this.serviceStatusList[this.selectedLogService]?.startedAt : this.lastStartedAt;
+            const time = Date.parse(start ?? "");
+            return Number.isFinite(time) ? new Date(time).toLocaleString() : "";
         },
 
         effectiveSelectedLogSince() {
@@ -2191,6 +2203,13 @@ export default {
 
         toggleLogFollow() {
             this.logFollowOutput = !this.logFollowOutput;
+        },
+
+        clearLogDisplay() {
+            clearTimeout(this.logSearchTimer);
+            this.logSearchTimer = null;
+            this.logSearch = "";
+            this.$refs.combinedTerminal?.clearLogDisplay();
         },
 
         async copyLogLines(limit) {

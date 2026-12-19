@@ -442,6 +442,22 @@ export default {
             });
         },
 
+        clearLogDisplay() {
+            if (this.mode !== "displayOnly" || !this.terminal) {
+                return;
+            }
+            this.search("");
+            this.resetSearchBuffer();
+            this.pausedViewportY = this.followOutput ? null : 0;
+            // Queue the erase after pending writes. xterm.clear() retains the cursor line.
+            this.terminal.write("\x1b[2J\x1b[3J\x1b[H", () => {
+                if (!this.followOutput) {
+                    this.pausedViewportY = 0;
+                    this.terminal.scrollToLine(0);
+                }
+            });
+        },
+
         resetSearchBuffer() {
             this.searchLines = [];
             this.partialSearchLine = "";

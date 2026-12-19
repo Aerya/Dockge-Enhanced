@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Start markers in logs** - The combined view shows the last known start and keeps receiving lines after clearing. A separator in each container tab marks lines from the latest start. Clearing pauses automatic updates in that tab. A manual refresh fetches one snapshot. Resume turns automatic updates back on. Docker logs stay intact.
+
 **Spanish language selector** - After Spanish loads, the language selector keeps showing "Español" instead of "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 
 **Host paths for mounted volumes** — Under Mounted volumes, expand Host path below a volume name to see the full path on the Docker host. Use Copy path for volumes and bind mounts.
@@ -798,7 +800,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Host system details, temperatures and monitored disk partitions
 - Optional 5-minute CPU/RAM history for the host and per Compose service, with visible gaps
 - Dashboard health cards, crash-loop detection per Docker container ID and healthcheck auto-heal
-- Responsive live and fullscreen logs with service filter, search, time ranges, **since last restart**, copy of the latest 50 / 100 / 150 or all loaded lines, autoscroll pause, long-line handling and optional default timestamps; individual container tabs with independent search and pause
+- Responsive live and fullscreen logs with service filter, search, time ranges, **since last restart**, copy of the latest 50 / 100 / 150 or all loaded lines, autoscroll pause, long-line handling and optional default timestamps; individual container tabs with independent search and pause. Start markers in logs (Clear display).
 - Low-power mode for NAS and small hosts
 - Optional Kula, Dozzle, PowerWatch and PowerWatch Hub integrations, with current PowerWatch power shown across linked instances
 

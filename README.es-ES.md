@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Marcas de inicio en los registros** - La vista conjunta muestra el último inicio conocido y sigue recibiendo líneas después de limpiarla. En cada pestaña de contenedor, un separador marca las líneas del último inicio. Limpiar la vista pausa la actualización automática de la pestaña. La actualización manual carga los registros una sola vez. Reanudar reactiva las actualizaciones automáticas. Se conservan los registros de Docker.
+
 **Selector de idioma** - Al cargar la traducción al español, el selector sigue mostrando "Español" en lugar de "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 
 **Ruta de los volúmenes en el host** — En Volúmenes montados, despliega Ruta en el host bajo el nombre del volumen para ver la ruta completa en el servidor Docker. Copiar ruta también funciona con montajes de tipo bind.
@@ -801,7 +803,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Detalles del sistema host, temperaturas y particiones de disco supervisadas
 - Historial opcional de CPU/RAM cada 5 minutos para el host y por servicio Compose, con interrupciones visibles
 - Tarjetas de salud del panel, detección de bucles de fallos por ID de contenedor Docker y auto-reparación de healthchecks
-- Logs en directo responsivos y a pantalla completa con filtro por servicio, búsqueda, rangos de tiempo, **desde el último reinicio**, copia de las últimas 50 / 100 / 150 líneas o de todo lo cargado, pausa del desplazamiento, gestión de líneas largas y marcas de tiempo por defecto opcionales; pestañas por contenedor con búsqueda y pausa independientes
+- Logs en directo responsivos y a pantalla completa con filtro por servicio, búsqueda, rangos de tiempo, **desde el último reinicio**, copia de las últimas 50 / 100 / 150 líneas o de todo lo cargado, pausa del desplazamiento, gestión de líneas largas y marcas de tiempo por defecto opcionales; pestañas por contenedor con búsqueda y pausa independientes. Marcas de inicio en los registros (Limpiar vista).
 - Modo de bajo consumo para NAS y hosts pequeños
 - Integraciones opcionales Kula, Dozzle, PowerWatch y PowerWatch Hub, con la potencia de PowerWatch visible en las instancias vinculadas
 

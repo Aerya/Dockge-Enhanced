@@ -65,6 +65,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Repères de démarrage dans les journaux** - La vue globale indique le dernier démarrage connu et continue à recevoir les lignes après effacement. Dans un onglet de conteneur, un séparateur repère les lignes du dernier démarrage. Effacer suspend l'actualisation automatique de cet onglet. Un rechargement manuel récupère les lignes une seule fois. La reprise réactive le suivi. Les journaux Docker restent intacts.
+
 **Choix de la langue espagnole** - Après le chargement de la traduction espagnole, le sélecteur conserve le nom "Español" au lieu de passer à "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 
 **Chemin des volumes sur l’hôte** — Dans Volumes montés, dépliez Chemin sur l’hôte sous le nom du volume pour voir son chemin complet sur le serveur Docker. Le bouton Copier le chemin fonctionne aussi pour les montages directs.
@@ -799,7 +801,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Détails du système hôte, températures et partitions disque surveillées
 - Historique CPU/RAM facultatif toutes les 5 minutes pour l’hôte et par service Compose, avec interruptions visibles
 - Cartes de santé du tableau de bord, détection des crash loops par identifiant Docker et auto-heal des healthchecks
-- Logs en direct responsives et plein écran avec filtre par service, recherche, périodes, **depuis le dernier redémarrage**, copie des 50 / 100 / 150 dernières lignes ou de tout le chargé, pause du défilement, gestion des lignes longues et horodatage par défaut facultatif ; onglets par conteneur avec recherche et pause indépendantes
+- Logs en direct responsives et plein écran avec filtre par service, recherche, périodes, **depuis le dernier redémarrage**, copie des 50 / 100 / 150 dernières lignes ou de tout le chargé, pause du défilement, gestion des lignes longues et horodatage par défaut facultatif ; onglets par conteneur avec recherche et pause indépendantes. Repères de démarrage dans les journaux (Effacer l'affichage).
 - Mode basse consommation pour les NAS et petits hôtes
 - Intégrations facultatives Kula, Dozzle, PowerWatch et PowerWatch Hub, avec la puissance PowerWatch affichée sur les instances liées
 

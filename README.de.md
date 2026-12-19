@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Startmarkierungen in Protokollen** - Die Gesamtansicht zeigt den letzten bekannten Start und empfängt nach dem Leeren weiter neue Zeilen. Im Container-Tab markiert eine Trennlinie die Zeilen seit dem letzten Start. Das Leeren pausiert die automatische Aktualisierung im Tab. Manuelles Neuladen aktualisiert die Ansicht einmalig. Fortsetzen aktiviert die Automatik wieder. Docker-Protokolle bleiben erhalten.
+
 **Spanische Sprachauswahl** - Nach dem Laden der spanischen Übersetzung zeigt die Sprachauswahl weiterhin "Español" statt "Inglés" an. ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 
 **Host-Pfade für eingebundene Volumes** — Unter Gemountete Volumes lässt sich der vollständige Pfad auf dem Docker-Host über Host-Pfad unter dem Volume-Namen einblenden. Pfad kopieren funktioniert auch bei Bind-Mounts.
@@ -798,7 +800,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Host-Systemdetails, Temperaturen und überwachte Partitionen
 - Optionaler 5-Minuten-CPU/RAM-Verlauf für den Host und pro Compose-Dienst, mit sichtbaren Lücken
 - Health-Cards im Dashboard, Crash-Loop-Erkennung pro Docker-Container-ID und Healthcheck-Auto-Heal
-- Responsive Live- und Vollbild-Logs mit Dienstfilter, Suche, Zeitbereichen, **seit dem letzten Neustart**, Kopieren der letzten 50 / 100 / 150 oder aller geladenen Zeilen, pausierbarem Autoscroll, Umgang mit langen Zeilen und optionalen Standard-Zeitstempeln; Container-Tabs mit unabhängiger Suche und Pause
+- Responsive Live- und Vollbild-Logs mit Dienstfilter, Suche, Zeitbereichen, **seit dem letzten Neustart**, Kopieren der letzten 50 / 100 / 150 oder aller geladenen Zeilen, pausierbarem Autoscroll, Umgang mit langen Zeilen und optionalen Standard-Zeitstempeln; Container-Tabs mit unabhängiger Suche und Pause. Startmarkierungen in Protokollen (Anzeige leeren).
 - Energiesparmodus für NAS und kleine Hosts
 - Optionale Integrationen für Kula, Dozzle, PowerWatch und PowerWatch Hub, mit aktueller PowerWatch-Leistung auf verknüpften Instanzen
 

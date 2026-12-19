@@ -9,10 +9,12 @@
         <div v-if="selected && view" role="tabpanel" :aria-label="selected" class="mt-2">
             <div class="d-flex flex-wrap gap-2 mb-2">
                 <input v-model="view.search" type="search" class="form-control form-control-sm log-search" :placeholder="$t('logSearchPlaceholder')" :aria-label="$t('logSearchPlaceholder')">
-                <button type="button" class="btn btn-sm btn-normal" @click="view.paused = !view.paused">{{ $t(view.paused ? 'logTabs.resume' : 'logTabs.pause') }}</button>
+                <button type="button" class="btn btn-sm btn-normal" @click="togglePause">{{ $t(view.paused ? 'logTabs.resume' : 'logTabs.pause') }}</button>
+                <button type="button" class="btn btn-sm btn-normal" :title="$t('logClearPauseHint')" @click="clearDisplay">{{ $t("logClearDisplay") }}</button>
                 <button type="button" class="btn btn-sm btn-normal" :disabled="loading" @click="refresh">{{ $t("Refresh") }}</button>
             </div>
             <div v-if="error" class="alert alert-warning" role="alert">{{ error }}</div>
+            <div v-if="view.cleared" role="status" class="small mb-1">{{ $t("logClearPauseHint") }}</div>
             <pre ref="output" class="log-output" @scroll="rememberScroll">{{ filteredLogs || $t("containerInstance.noLogs") }}</pre>
             <div class="form-text">{{ $t("containerInstance.logsHint") }} {{ $t("logTabs.retention") }}</div>
         </div>
@@ -49,11 +51,27 @@ export default {
             if (!view) {
                 return "";
             }
-            if (!view.search) {
-                return view.logs;
-            }
             const query = view.search.toLocaleLowerCase();
-            return view.logs.split("\n").filter(line => line.toLocaleLowerCase().includes(query)).join("\n");
+            const lines = view.logs.split("\n").filter(line => !query || line.toLocaleLowerCase().includes(query));
+            const start = Date.parse(this.containers?.find(item => item.id === this.selected)?.startedAt ?? "");
+            if (Number.isFinite(start)) {
+                // Docker returns stdout and stderr separately. Each stream may cross the boundary.
+                let current = false;
+                const marked = [];
+                for (const line of lines) {
+                    const stamp = line.match(/^(\d{4}-\d{2}-\d{2}T\S+) /);
+                    const time = Date.parse(stamp?.[1] ?? "");
+                    if (Number.isFinite(time)) {
+                        if (!current && time >= start) {
+                            marked.push("--- " + this.$t("logStartMarker", { time: new Date(start).toLocaleString() }) + " ---");
+                        }
+                        current = time >= start;
+                    }
+                    marked.push(line);
+                }
+                return marked.join("\n");
+            }
+            return lines.join("\n");
         },
     },
     watch: {
@@ -71,7 +89,7 @@ export default {
         enabled(value) {
             if (!value) {
                 this.cancel();
-            } else {
+            } else if (!this.view?.paused) {
                 this.refresh();
             }
         },
@@ -96,6 +114,21 @@ export default {
         this.cancel();
     },
     methods: {
+        togglePause() {
+            this.view.paused = !this.view.paused;
+            if (!this.view.paused) {
+                this.view.cleared = false;
+                this.refresh();
+            }
+        },
+        clearDisplay() {
+            this.cancel();
+            this.view.logs = "";
+            this.view.search = "";
+            this.view.scroll = 0;
+            this.view.paused = true;
+            this.view.cleared = true;
+        },
         cancel() {
             this.request++;
             clearTimeout(this.timeout);
@@ -161,6 +194,7 @@ export default {
                     return;
                 }
                 this.rememberScroll();
+                this.view.cleared = false;
                 this.view.logs = String(res.logs || "");
                 this.error = "";
                 this.$nextTick(() => {

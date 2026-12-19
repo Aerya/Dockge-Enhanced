@@ -1,4 +1,9 @@
 {
+    "logClearDisplay": "Limpiar vista",
+    "logStartMarker": "Último inicio: {time}",
+    "logClearHint": "Se conservan los registros de Docker.",
+    "logClearPauseHint": "Actualización en pausa. Reanúdala para volver a cargar los registros de Docker.",
+    "releaseNews.item.logDisplay": "La vista conjunta muestra el último inicio conocido y sigue recibiendo líneas después de limpiarla. En cada pestaña de contenedor, un separador marca las líneas del último inicio. Limpiar la vista pausa la actualización automática de la pestaña. La actualización manual carga los registros una sola vez. Reanudar reactiva las actualizaciones automáticas. Se conservan los registros de Docker.",
     "volumeHostPath": "Ruta en el host",
     "volumeCopyPath": "Copiar ruta",
     "volumePathCopied": "Ruta copiada",
