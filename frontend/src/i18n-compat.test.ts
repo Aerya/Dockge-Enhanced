@@ -26,3 +26,11 @@ for (const locale of [ "en", "fr", "de", "es", "zh-CN" ]) {
         }
     });
 }
+
+test("le chargement du catalogue espagnol conserve le nom Español", () => {
+    const messages = JSON.parse(readFileSync(new URL("./lang/es.json", import.meta.url), "utf8"));
+    const i18n = createI18n({ legacy: true,
+        locale: "es" });
+    i18n.global.setLocaleMessage("es", messages);
+    assert.equal(i18n.global.getLocaleMessage("es").languageName, "Español");
+});
