@@ -3,7 +3,7 @@
     "logStartMarker": "Last start: {time}",
     "logClearHint": "Docker logs are preserved.",
     "logClearPauseHint": "Refresh paused. Resume to reload Docker logs.",
-    "releaseNews.item.logDisplay": "The combined view shows the last known start and keeps receiving lines after clearing. A separator in each container tab marks lines from the latest start. Clearing pauses that tab until you resume or refresh manually. Docker logs stay intact.",
+    "releaseNews.item.logDisplay": "The combined view shows the last known start and keeps receiving lines after clearing. A separator in each container tab marks lines from the latest start. Clearing pauses automatic updates in that tab. A manual refresh fetches one snapshot. Resume turns automatic updates back on. Docker logs stay intact.",
     "volumeHostPath": "Host path",
     "volumeCopyPath": "Copy path",
     "volumePathCopied": "Path copied",

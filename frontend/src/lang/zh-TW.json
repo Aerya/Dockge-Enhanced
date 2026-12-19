@@ -3,7 +3,7 @@
     "logStartMarker": "上次啟動：{time}",
     "logClearHint": "保留 Docker 日誌。",
     "logClearPauseHint": "已暫停重新整理。恢復後會重新載入 Docker 日誌。",
-    "releaseNews.item.logDisplay": "彙總檢視顯示最近一次已知的啟動時間，清空後仍會接收新行。容器分頁中的分隔線標記上次啟動後的日誌。清空後該分頁會暫停更新，可恢復更新或手動重新載入。Docker 日誌保持不變。",
+    "releaseNews.item.logDisplay": "彙總檢視顯示最近一次已知的啟動時間，清空後仍會接收新行。容器分頁中的分隔線標記上次啟動後的日誌。清空後該分頁暫停自動更新。手動重新整理只載入一次，恢復後才會再次自動更新。Docker 日誌保持不變。",
     "volumeHostPath": "主機路徑",
     "volumeCopyPath": "複製路徑",
     "volumePathCopied": "已複製路徑",

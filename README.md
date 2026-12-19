@@ -64,7 +64,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
-**Start markers in logs** - The combined view shows the last known start and keeps receiving lines after clearing. A separator in each container tab marks lines from the latest start. Clearing pauses that tab until you resume or refresh manually. Docker logs stay intact.
+**Start markers in logs** - The combined view shows the last known start and keeps receiving lines after clearing. A separator in each container tab marks lines from the latest start. Clearing pauses automatic updates in that tab. A manual refresh fetches one snapshot. Resume turns automatic updates back on. Docker logs stay intact.
 
 **Spanish language selector** - After Spanish loads, the language selector keeps showing "Español" instead of "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 

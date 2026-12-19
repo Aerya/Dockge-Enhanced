@@ -64,7 +64,7 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
-**Marcas de inicio en los registros** - La vista conjunta muestra el último inicio conocido y sigue recibiendo líneas después de limpiarla. En cada pestaña de contenedor, un separador marca las líneas del último inicio. Limpiar la vista pausa la pestaña hasta que se reanude o se actualice manualmente. Se conservan los registros de Docker.
+**Marcas de inicio en los registros** - La vista conjunta muestra el último inicio conocido y sigue recibiendo líneas después de limpiarla. En cada pestaña de contenedor, un separador marca las líneas del último inicio. Limpiar la vista pausa la actualización automática de la pestaña. La actualización manual carga los registros una sola vez. Reanudar reactiva las actualizaciones automáticas. Se conservan los registros de Docker.
 
 **Selector de idioma** - Al cargar la traducción al español, el selector sigue mostrando "Español" en lugar de "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 

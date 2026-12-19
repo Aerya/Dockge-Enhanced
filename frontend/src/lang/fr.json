@@ -3,7 +3,7 @@
     "logStartMarker": "Dernier démarrage : {time}",
     "logClearHint": "Les journaux Docker restent intacts.",
     "logClearPauseHint": "Actualisation suspendue. Reprenez-la pour recharger les journaux Docker.",
-    "releaseNews.item.logDisplay": "La vue globale indique le dernier démarrage connu et continue à recevoir les lignes après effacement. Dans un onglet de conteneur, un séparateur repère les lignes du dernier démarrage. Effacer l'affichage suspend cet onglet jusqu'à la reprise ou au rechargement manuel. Les journaux Docker restent intacts.",
+    "releaseNews.item.logDisplay": "La vue globale indique le dernier démarrage connu et continue à recevoir les lignes après effacement. Dans un onglet de conteneur, un séparateur repère les lignes du dernier démarrage. Effacer suspend l'actualisation automatique de cet onglet. Un rechargement manuel récupère les lignes une seule fois. La reprise réactive le suivi. Les journaux Docker restent intacts.",
     "volumeHostPath": "Chemin sur l’hôte",
     "volumeCopyPath": "Copier le chemin",
     "volumePathCopied": "Chemin copié",

@@ -3,7 +3,7 @@
     "logStartMarker": "上次启动：{time}",
     "logClearHint": "保留 Docker 日志。",
     "logClearPauseHint": "已暂停刷新。恢复刷新可重新加载 Docker 日志。",
-    "releaseNews.item.logDisplay": "汇总视图显示最近一次已知的启动时间，清空后仍会接收新行。容器选项卡中的分隔线标记上次启动后的日志。清空后该选项卡会暂停刷新，可恢复刷新或手动重新加载。Docker 日志保持不变。",
+    "releaseNews.item.logDisplay": "汇总视图显示最近一次已知的启动时间，清空后仍会接收新行。容器选项卡中的分隔线标记上次启动后的日志。清空后该选项卡暂停自动刷新。手动刷新只加载一次，恢复后才会再次自动刷新。Docker 日志保持不变。",
     "volumeHostPath": "主机路径",
     "volumeCopyPath": "复制路径",
     "volumePathCopied": "路径已复制",

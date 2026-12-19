@@ -1,6 +1,6 @@
 # Dockge-Enhanced-Changelog
 
-**2026-12-19 - Startmarkierungen in Protokollen** - Die Gesamtansicht zeigt den letzten bekannten Start und empfängt nach dem Leeren weiter neue Zeilen. Im Container-Tab markiert eine Trennlinie die Zeilen seit dem letzten Start. Das Leeren pausiert den Tab bis zum Fortsetzen oder manuellen Neuladen. Docker-Protokolle bleiben erhalten.
+**2026-12-19 - Startmarkierungen in Protokollen** - Die Gesamtansicht zeigt den letzten bekannten Start und empfängt nach dem Leeren weiter neue Zeilen. Im Container-Tab markiert eine Trennlinie die Zeilen seit dem letzten Start. Das Leeren pausiert die automatische Aktualisierung im Tab. Manuelles Neuladen aktualisiert die Ansicht einmalig. Fortsetzen aktiviert die Automatik wieder. Docker-Protokolle bleiben erhalten.
 
 **2026-12-19 - Spanische Sprachauswahl** - Nach dem Laden der spanischen Übersetzung zeigt die Sprachauswahl weiterhin "Español" statt "Inglés" an. ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
 

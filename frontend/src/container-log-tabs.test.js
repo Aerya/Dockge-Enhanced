@@ -70,7 +70,12 @@ test("clearing a snapshot pauses only that tab and ignores in-flight replies", (
     assert.equal(state.view.paused, false);
     state.select("one");
     assert.equal(state.view.cleared, true);
+    state.refresh();
+    calls.at(-1).at(-1)({ ok: true, logs: "snapshot" });
+    assert.equal(state.filteredLogs, "snapshot");
+    assert.equal(state.view.paused, true);
     state.togglePause();
+    assert.equal(state.view.paused, false);
     calls.at(-1).at(-1)({ ok: true, logs: "reloaded" });
     assert.equal(state.filteredLogs, "reloaded");
     assert.equal(state.view.cleared, false);
