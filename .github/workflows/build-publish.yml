@@ -71,8 +71,8 @@ jobs:
             -t ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}-updater:${{ matrix.tag }} \
             .
 
-      - name: Dérogation temporaire BusyBox ARM64 pour la PR 786
-        run: bash .github/scripts/busybox-786.sh "${{ matrix.tag }}"
+      - name: Dérogation temporaire BusyBox ARM64 pour la PR 790
+        run: bash .github/scripts/busybox-790.sh "${{ matrix.tag }}"
       - name: 🔐 Refuser une image vulnérable
         run: |
           docker run --rm \

@@ -64,8 +64,8 @@ jobs:
           done
           test "$ready" = 1
           test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:5056/)" = 404
-      - name: Dérogation temporaire BusyBox ARM64 pour la PR 786
-        run: bash .github/scripts/busybox-786.sh "${{ matrix.arch }}"
+      - name: Dérogation temporaire BusyBox ARM64 pour la PR 790
+        run: bash .github/scripts/busybox-790.sh "${{ matrix.arch }}"
       - name: Scanner l’image de l’agent
         run: |
           docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
