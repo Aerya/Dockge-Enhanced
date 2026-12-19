@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Spanish language selector** - After Spanish loads, the language selector keeps showing "Español" instead of "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
+
 **Host paths for mounted volumes** — Under Mounted volumes, expand Host path below a volume name to see the full path on the Docker host. Use Copy path for volumes and bind mounts.
 
 **Manual image updates through stack workflows** — On stacks with a workflow, Update in Images runs maintenance checks and hooks even without `automatic: true`. Only the selected image is upgraded for the services sharing it. Other workflow services are recreated with their running versions. Backup locks and skipped digests remain in effect. Images retained for workflow recovery are excluded from individual rollback.

@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Selector de idioma** - Al cargar la traducción al español, el selector sigue mostrando "Español" en lugar de "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
+
 **Ruta de los volúmenes en el host** — En Volúmenes montados, despliega Ruta en el host bajo el nombre del volumen para ver la ruta completa en el servidor Docker. Copiar ruta también funciona con montajes de tipo bind.
 
 **Actualizaciones manuales de imágenes mediante flujos de stack** — En stacks con un flujo configurado, el botón de actualización de Images ejecuta las comprobaciones y los hooks de mantenimiento incluso sin `automatic: true`. Solo se actualiza la imagen elegida para los servicios que la comparten. Los demás servicios del flujo se recrean con sus versiones actuales. Se respetan los bloqueos de copia y los digests omitidos. Las imágenes reservadas para recuperar el flujo se excluyen de la reversión individual.

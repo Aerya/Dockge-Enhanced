@@ -20,7 +20,7 @@ CREDITS = [
     "github.com/amir20/dozzle", "github.com/c0m4r/kula", "github.com/DeepSpace2/PlugNPiN",
     "github.com/Aerya/PowerWatch", "restic.net", "github.com/aquasecurity/trivy", "github.com/nicotsx/zerobyte",
 ]
-ENTRY = re.compile(r"^\*\*(\d{4}-\d{2}-\d{2}) — ")
+ENTRY = re.compile(r"^\*\*(\d{4}-\d{2}-\d{2}) [-\u2014] ")
 UNRELEASED = re.compile(r"\b(Unreleased|À paraître|Noch nicht veröffentlicht|Pendiente de publicación)\b|尚未发布")
 
 errors = []
@@ -149,7 +149,7 @@ def check_changelog(lang):
         if line.startswith("**") and re.match(r"^\*\*\d", line):
             m = ENTRY.match(line)
             if not m:
-                err(path, f"line {i}: entry must start with **YYYY-MM-DD — ")
+                err(path, f"line {i}: entry must start with **YYYY-MM-DD - ")
                 continue
             dates.append(m.group(1))
     for i in range(1, len(dates)):

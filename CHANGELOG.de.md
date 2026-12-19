@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-19 - Spanische Sprachauswahl** - Nach dem Laden der spanischen Übersetzung zeigt die Sprachauswahl weiterhin "Español" statt "Inglés" an. ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
+
 **2026-12-18 — Host-Pfade für eingebundene Volumes** — Unter Gemountete Volumes lässt sich der vollständige Pfad auf dem Docker-Host über Host-Pfad unter dem Volume-Namen einblenden. Pfad kopieren funktioniert auch bei Bind-Mounts.
 
 **2026-12-17 — Manuelle Image-Updates über Stack-Workflows** — Bei Stacks mit Workflow führt die Update-Schaltfläche unter Images auch ohne `automatic: true` Wartungsprüfungen und Hooks aus. Nur das gewählte Image wird für die Dienste aktualisiert, die es verwenden. Andere Workflow-Dienste werden mit ihren laufenden Versionen neu erstellt. Backup-Sperren und übersprungene Digests bleiben wirksam. Für die Workflow-Wiederherstellung reservierte Images sind vom Einzel-Rollback ausgeschlossen.

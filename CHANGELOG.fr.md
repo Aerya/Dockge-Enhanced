@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-19 - Choix de la langue espagnole** - Après le chargement de la traduction espagnole, le sélecteur conserve le nom "Español" au lieu de passer à "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
+
 **2026-12-18 — Chemin des volumes sur l’hôte** — Dans Volumes montés, dépliez Chemin sur l’hôte sous le nom du volume pour voir son chemin complet sur le serveur Docker. Le bouton Copier le chemin fonctionne aussi pour les montages directs.
 
 **2026-12-17 — Mises à jour manuelles des images via les workflows de stack** — Sur les stacks dotées d’un workflow, le bouton de mise à jour dans Images lance les vérifications et les hooks de maintenance, même sans `automatic: true`. Seule l’image choisie est mise à niveau pour les services qui la partagent. Les autres services du workflow sont recréés avec leur version actuelle. Les verrous de sauvegarde et les digests ignorés restent respectés. Les images réservées à la récupération du workflow sont exclues du retour arrière individuel.
