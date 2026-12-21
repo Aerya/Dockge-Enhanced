@@ -365,8 +365,11 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
                 if (current === id) {
                     continue;
                 }
-                if (current && !selected.some(service => model.services[service].image === reference && runningImages.get(service) === current) &&
-                    !await indexContainsTarget(docker, current, id)) {
+                if (current && !selected.some(service => model.services[service].image === reference && runningImages.get(service) === current)) {
+                    // Compose pins the approved ID. Keep the index for other platforms.
+                    if (await indexContainsTarget(docker, current, id)) {
+                        continue;
+                    }
                     throw new UpdateWorkflowDeferredError();
                 }
                 pending.set(tag, id);

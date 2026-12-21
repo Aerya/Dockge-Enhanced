@@ -525,7 +525,7 @@ for (const [ mediaType, platform ] of [
         assert.deepEqual(lookups, [[ "image", "inspect", "--platform", platform, "--format", "{{.Id}}", indexId ]]);
         assert.equal((await f.state()).state, "completed");
         assert.ok(f.events.includes("maintenance-on") && f.events.includes("maintenance-off"));
-        assert.ok(f.calls.some(call => call.args[1] === "tag"));
+        assert.ok(!f.calls.some(call => call.args[1] === "tag"));
     });
 }
 

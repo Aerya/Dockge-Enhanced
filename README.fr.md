@@ -65,12 +65,11 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
-**Vérification des images multiplateformes dans les workflows** — Les workflows reconnaissent un index local multiplateforme contenant exactement l’image de plateforme approuvée. Un faux conflit de tag partagé ne bloque plus indéfiniment tout le groupe. Docker vérifie la relation par l’identifiant immuable de l’index et la plateforme cible avant publication ; les images réellement différentes et les métadonnées non prises en charge ou invérifiables restent différées. Coordination des sauvegardes, hooks de maintenance et contrôles de récupération sont conservés.
+**Vérification des images multiplateformes dans les workflows** - Si Docker confirme que l’index local partagé contient exactement l’image approuvée pour la plateforme cible, le workflow utilise cette image et conserve le tag sur l’index. Les autres stacks gardent accès aux images de leur plateforme. Si l’image en conflit diffère ou si Docker ne peut pas vérifier la correspondance, la mise à jour du groupe reste différée.
 
 **Repères de démarrage dans les journaux** - La vue globale indique le dernier démarrage connu et continue à recevoir les lignes après effacement. Dans un onglet de conteneur, un séparateur repère les lignes du dernier démarrage. Effacer suspend l'actualisation automatique de cet onglet. Un rechargement manuel récupère les lignes une seule fois. La reprise réactive le suivi. Les journaux Docker restent intacts.
 
 **Choix de la langue espagnole** - Après le chargement de la traduction espagnole, le sélecteur conserve le nom "Español" au lieu de passer à "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
-
 
 **Chemin des volumes sur l’hôte** — Dans Volumes montés, dépliez Chemin sur l’hôte sous le nom du volume pour voir son chemin complet sur le serveur Docker. Le bouton Copier le chemin fonctionne aussi pour les montages directs.
 

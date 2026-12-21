@@ -1,11 +1,10 @@
 # Dockge Enhanced Changelog
 
-**2026-12-21 — Multi-platform workflow image checks** — Update workflows recognize when a local multi-platform image index contains the exact approved platform image. This prevents a false shared-tag conflict from indefinitely deferring a whole update group. Docker verifies the relationship by immutable index ID and target platform before publication; genuinely different images and unsupported or unverifiable metadata remain deferred. Backup coordination, maintenance hooks and recovery checks are unchanged.
+**2026-12-21 - Multi-platform workflow image checks** - When Docker confirms that a shared local index contains the exact image approved for the target platform, the workflow uses that image and leaves the tag pointing to the index. Other stacks can still use their own platform. If a conflicting image differs or Docker cannot verify the match, the update group waits.
 
 **2026-12-19 - Start markers in logs** - The combined view shows the last known start and keeps receiving lines after clearing. A separator in each container tab marks lines from the latest start. Clearing pauses automatic updates in that tab. A manual refresh fetches one snapshot. Resume turns automatic updates back on. Docker logs stay intact.
 
 **2026-12-19 - Spanish language selector** - After Spanish loads, the language selector keeps showing "Español" instead of "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
-
 
 **2026-12-18 — Host paths for mounted volumes** — Under Mounted volumes, expand Host path below a volume name to see the full path on the Docker host. Use Copy path for volumes and bind mounts.
 
