@@ -1,5 +1,7 @@
 # Changelog de Dockge Enhanced
 
+**2026-12-21 - Comprobación de imágenes multiplataforma en los flujos** - Si Docker confirma que el índice local compartido contiene la imagen exacta aprobada para la plataforma de destino, el flujo usa esa imagen y mantiene la etiqueta en el índice. Las demás pilas conservan el acceso a sus plataformas. Si la imagen en conflicto es distinta o Docker no puede comprobar la coincidencia, se aplaza la actualización del grupo.
+
 **2026-12-19 - Marcas de inicio en los registros** - La vista conjunta muestra el último inicio conocido y sigue recibiendo líneas después de limpiarla. En cada pestaña de contenedor, un separador marca las líneas del último inicio. Limpiar la vista pausa la actualización automática de la pestaña. La actualización manual carga los registros una sola vez. Reanudar reactiva las actualizaciones automáticas. Se conservan los registros de Docker.
 
 **2026-12-19 - Selector de idioma** - Al cargar la traducción al español, el selector sigue mostrando "Español" en lugar de "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
