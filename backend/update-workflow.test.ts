@@ -221,6 +221,7 @@ async function fixture(t: test.TestContext) {
         ...options });
     const state = async () => JSON.parse(await readFile(journal, "utf8"));
     return { run,
+        docker,
         events,
         calls,
         controls,
@@ -489,3 +490,79 @@ test("policy changes during recovery retention defer before publication", async 
     assert.ok(!f.calls.some(call => call.args[1] === "tag"));
     await assert.rejects(readFile(f.journal), { code: "ENOENT" });
 });
+
+for (const [ mediaType, platform ] of [
+    [ "application/vnd.oci.image.index.v1+json", "linux/arm64/v8" ],
+    [ "application/vnd.docker.distribution.manifest.list.v2+json", "linux/amd64" ],
+]) {
+    test(`workflow accepts an index containing the approved platform image: ${platform}`, async t => {
+        const f = await fixture(t);
+        const indexId = "sha256:" + "d".repeat(64);
+        const [ os, arch, variant ] = platform.split("/");
+        const approved = "example/app@sha256:" + "c".repeat(64);
+        const lookups: string[][] = [];
+        await f.run({ pullImages: new Map([[ "app", approved ], [ "cron", approved ]]),
+            docker: async (args, timeout) => {
+                if (args[0] === "image" && args[1] === "ls") {
+                    return indexId;
+                }
+                if (args[0] === "image" && args[1] === "inspect" && args.includes("{{json .}}")) {
+                    return JSON.stringify(args.at(-1) === indexId
+                        ? { Id: indexId,
+                            Descriptor: { mediaType,
+                                digest: indexId } }
+                        : { Id: imageId,
+                            Os: os,
+                            Architecture: arch,
+                            Variant: variant });
+                }
+                if (args.includes("--platform")) {
+                    lookups.push(args);
+                    return imageId;
+                }
+                return f.docker(args, timeout);
+            } });
+        assert.deepEqual(lookups, [[ "image", "inspect", "--platform", platform, "--format", "{{.Id}}", indexId ]]);
+        assert.equal((await f.state()).state, "completed");
+        assert.ok(f.events.includes("maintenance-on") && f.events.includes("maintenance-off"));
+        assert.ok(!f.calls.some(call => call.args[1] === "tag"));
+    });
+}
+
+for (const reason of [ "different-platform-image", "unsupported-daemon", "missing-platform", "single-platform-third-image", "wrong-target-id", "wrong-index-id", "unreadable-metadata" ]) {
+    test(`workflow retains conflicting-tag protection for ${reason}`, async t => {
+        const f = await fixture(t);
+        const indexId = "sha256:" + "d".repeat(64);
+        const thirdId = "sha256:" + "e".repeat(64);
+        const approved = "example/app@sha256:" + "c".repeat(64);
+        await assert.rejects(f.run({ pullImages: new Map([[ "app", approved ], [ "cron", approved ]]),
+            docker: async (args, timeout) => {
+                if (args[0] === "image" && args[1] === "ls") {
+                    return indexId;
+                }
+                if (args[0] === "image" && args[1] === "inspect" && args.includes("{{json .}}")) {
+                    if (reason === "unreadable-metadata") {
+                        return "invalid JSON";
+                    }
+                    return JSON.stringify(args.at(-1) === indexId
+                        ? { Id: reason === "wrong-index-id" ? thirdId : indexId,
+                            Descriptor: { mediaType: reason === "single-platform-third-image" ? "application/vnd.oci.image.manifest.v1+json" : "application/vnd.oci.image.index.v1+json",
+                                digest: indexId } }
+                        : { Id: reason === "wrong-target-id" ? thirdId : imageId,
+                            Os: reason === "missing-platform" ? undefined : "linux",
+                            Architecture: "arm64" });
+                }
+                if (args.includes("--platform")) {
+                    if (reason === "unsupported-daemon") {
+                        throw new Error("unknown flag: --platform");
+                    }
+                    return thirdId;
+                }
+                return f.docker(args, timeout);
+            } }), UpdateWorkflowDeferredError);
+        assert.ok(!f.events.includes("maintenance-on"));
+        assert.ok(!f.calls.some(call => call.args[1] === "tag"));
+        assert.equal(f.replaced.size, 0);
+        await assert.rejects(readFile(f.journal), { code: "ENOENT" });
+    });
+}
