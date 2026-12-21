@@ -64,9 +64,12 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Comprobación de imágenes multiplataforma en los flujos** — Los flujos reconocen cuando un índice local multiplataforma contiene exactamente la imagen de plataforma aprobada. Así se evita que un falso conflicto de etiqueta compartida aplace indefinidamente todo el grupo. Docker verifica la relación por el ID inmutable del índice y la plataforma de destino antes de publicar; las imágenes realmente distintas y los metadatos no compatibles o no verificables siguen aplazándose. Se mantienen la coordinación de copias, los hooks de mantenimiento y las comprobaciones de recuperación.
+
 **Marcas de inicio en los registros** - La vista conjunta muestra el último inicio conocido y sigue recibiendo líneas después de limpiarla. En cada pestaña de contenedor, un separador marca las líneas del último inicio. Limpiar la vista pausa la actualización automática de la pestaña. La actualización manual carga los registros una sola vez. Reanudar reactiva las actualizaciones automáticas. Se conservan los registros de Docker.
 
 **Selector de idioma** - Al cargar la traducción al español, el selector sigue mostrando "Español" en lugar de "Inglés". ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
+
 
 **Ruta de los volúmenes en el host** — En Volúmenes montados, despliega Ruta en el host bajo el nombre del volumen para ver la ruta completa en el servidor Docker. Copiar ruta también funciona con montajes de tipo bind.
 

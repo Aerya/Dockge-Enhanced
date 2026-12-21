@@ -167,6 +167,28 @@ interface WorkflowOptions {
     progress?: (phase: string) => Promise<void>;
 }
 
+/** Docker's containerd store can identify an index and its platform image differently. */
+async function indexContainsTarget(docker: DockerRun, indexId: string, targetId: string): Promise<boolean> {
+    try {
+        const index = JSON.parse(await docker([ "image", "inspect", "--format", "{{json .}}", indexId ], 15_000));
+        if (index.Id !== indexId || index.Descriptor?.digest !== indexId ||
+            ![ "application/vnd.oci.image.index.v1+json", "application/vnd.docker.distribution.manifest.list.v2+json" ].includes(index.Descriptor?.mediaType)) {
+            return false;
+        }
+        const target = JSON.parse(await docker([ "image", "inspect", "--format", "{{json .}}", targetId ], 15_000));
+        const platform = [ target.Os, target.Architecture, ...(target.Variant ? [ target.Variant ] : []) ];
+        if (target.Id !== targetId || platform.some(part => typeof part !== "string" || !/^[a-z0-9][a-z0-9_.-]{0,63}$/i.test(part))) {
+            return false;
+        }
+        // Ask the daemon for this exact index's local platform image, never a
+        // mutable tag or a registry lookup. Unsupported daemons fail closed.
+        const resolved = (await docker([ "image", "inspect", "--platform", platform.join("/"), "--format", "{{.Id}}", indexId ], 15_000)).trim();
+        return resolved === targetId;
+    } catch {
+        return false;
+    }
+}
+
 /** Caller owns the stack mutation lock and Docker image-update reservation throughout. */
 export async function runUpdateWorkflow(options: WorkflowOptions): Promise<void> {
     const admission = tryReserveApplicationData("update");
@@ -343,7 +365,8 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
                 if (current === id) {
                     continue;
                 }
-                if (current && !selected.some(service => model.services[service].image === reference && runningImages.get(service) === current)) {
+                if (current && !selected.some(service => model.services[service].image === reference && runningImages.get(service) === current) &&
+                    !await indexContainsTarget(docker, current, id)) {
                     throw new UpdateWorkflowDeferredError();
                 }
                 pending.set(tag, id);

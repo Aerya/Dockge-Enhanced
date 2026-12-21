@@ -64,9 +64,12 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Prüfung von Multiplattform-Images in Workflows** — Update-Workflows erkennen, wenn ein lokaler Multiplattform-Index genau das freigegebene Plattform-Image enthält. Ein falscher Konflikt gemeinsamer Tags verschiebt dadurch nicht mehr dauerhaft die gesamte Gruppe. Docker prüft die Zuordnung vor der Veröffentlichung anhand der unveränderlichen Index-ID und Zielplattform. Tatsächlich andere Images und nicht unterstützte oder nicht prüfbare Metadaten bleiben zurückgestellt. Backup-Koordination, Wartungs-Hooks und Wiederherstellungsprüfungen bleiben erhalten.
+
 **Startmarkierungen in Protokollen** - Die Gesamtansicht zeigt den letzten bekannten Start und empfängt nach dem Leeren weiter neue Zeilen. Im Container-Tab markiert eine Trennlinie die Zeilen seit dem letzten Start. Das Leeren pausiert die automatische Aktualisierung im Tab. Manuelles Neuladen aktualisiert die Ansicht einmalig. Fortsetzen aktiviert die Automatik wieder. Docker-Protokolle bleiben erhalten.
 
 **Spanische Sprachauswahl** - Nach dem Laden der spanischen Übersetzung zeigt die Sprachauswahl weiterhin "Español" statt "Inglés" an. ([jandradap, Dockge #1018](https://github.com/louislam/dockge/pull/1018))
+
 
 **Host-Pfade für eingebundene Volumes** — Unter Gemountete Volumes lässt sich der vollständige Pfad auf dem Docker-Host über Host-Pfad unter dem Volume-Namen einblenden. Pfad kopieren funktioniert auch bei Bind-Mounts.
 
