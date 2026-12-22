@@ -113,7 +113,7 @@
         "eslint-plugin-jsdoc": "~65.8.6",
         "eslint-plugin-vue": "~10.13.0",
         "globals": "~17.15.0",
-        "sass": "~1.109.0",
+        "sass": "~2.2.0",
         "thememirror": "^2.0.1",
         "typescript": "~5.9.3",
         "unplugin-vue-components": "~0.28.0",
