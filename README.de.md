@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Favoriten für Pfade** - Öffne im Diensteditor unter Volumes die Favoriten für Pfade, um einen Host-Pfad zu speichern und für verschiedene Ziele zu verwenden. Erst das Hinzufügen des Mounts ändert den Entwurf in Kurzsyntax. Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert.
+
 **Prüfung von Multiplattform-Images in Workflows** - Bestätigt Docker, dass der gemeinsame lokale Index genau das freigegebene Image für die Zielplattform enthält, verwendet der Workflow dieses Image. Der Tag verweist weiterhin auf den Index, damit andere Stacks ihre Plattform nutzen können. Bei einem abweichenden Image oder einer unklaren Zuordnung wird das Gruppenupdate verschoben.
 
 **Startmarkierungen in Protokollen** - Die Gesamtansicht zeigt den letzten bekannten Start und empfängt nach dem Leeren weiter neue Zeilen. Im Container-Tab markiert eine Trennlinie die Zeilen seit dem letzten Start. Das Leeren pausiert die automatische Aktualisierung im Tab. Manuelles Neuladen aktualisiert die Ansicht einmalig. Fortsetzen aktiviert die Automatik wieder. Docker-Protokolle bleiben erhalten.
@@ -702,6 +704,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Compose-Bearbeitung
 
+- Favoriten für Pfade (Absoluter Host-Pfad)
 - Gemeinsame global.env mit Vorrang der jeweiligen Stack-.env; Priorität und Instanzgrenzen in den Einstellungen erklärt.
 
 - **Konfigurationswerkzeuge** — Verschlüsselter Dateiverlauf (20 Versionen), gespeicherte zusammengeführte Compose-Konfiguration, `.env`-Formular und Diagnose verbundener Instanzen. Wiederherstellung ohne automatische Bereitstellung. [Guide](docs/configuration-tools.de.md).

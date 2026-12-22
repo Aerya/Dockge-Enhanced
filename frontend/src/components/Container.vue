@@ -269,7 +269,7 @@
                     <label class="form-label">
                         {{ $t("volume", 2) }}
                     </label>
-                    <ArrayInput name="volumes" :display-name="$t('volume')" placeholder="HOST:CONTAINER" />
+                    <ArrayInput name="volumes" :endpoint="endpoint" :display-name="$t('volume')" placeholder="HOST:CONTAINER" />
                 </div>
 
                 <!-- Restart Policy -->

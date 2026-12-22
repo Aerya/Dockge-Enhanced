@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Favorite paths** - In the service editor, open Volumes then Favorite paths to save a host path and reuse it with different destinations. Only adding the mount changes the short syntax draft. Use absolute Linux paths without : or $. Favorites stay in this browser, per account and instance.
+
 **Multi-platform workflow image checks** - When Docker confirms that a shared local index contains the exact image approved for the target platform, the workflow uses that image and leaves the tag pointing to the index. Other stacks can still use their own platform. If a conflicting image differs or Docker cannot verify the match, the update group waits.
 
 **Start markers in logs** - The combined view shows the last known start and keeps receiving lines after clearing. A separator in each container tab marks lines from the latest start. Clearing pauses automatic updates in that tab. A manual refresh fetches one snapshot. Resume turns automatic updates back on. Docker logs stay intact.
@@ -702,6 +704,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Compose editing
 
+- Favorite paths (Absolute host path)
 - Shared global.env with per-stack .env overrides; explicit precedence and instance scope in Settings.
 
 - **Configuration tools** — Encrypted file history (20 revisions), saved merged Compose preview, `.env` form and linked-instance diagnostics. Restoring files never redeploys containers automatically. [Guide](docs/configuration-tools.md).

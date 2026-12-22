@@ -54,6 +54,7 @@ declare module 'vue' {
     Integrations: typeof import('./src/components/settings/Integrations.vue')['default']
     Login: typeof import('./src/components/Login.vue')['default']
     MonitoringTab: typeof import('./src/components/MonitoringTab.vue')['default']
+    MountFavorites: typeof import('./src/components/MountFavorites.vue')['default']
     NetworkConnections: typeof import('./src/components/NetworkConnections.vue')['default']
     NetworkConnectionView: typeof import('./src/components/NetworkConnectionView.vue')['default']
     NetworkInput: typeof import('./src/components/NetworkInput.vue')['default']

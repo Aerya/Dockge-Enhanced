@@ -8,7 +8,14 @@
                 </li>
             </ul>
 
-            <button class="btn btn-normal btn-sm mt-3" @click="addField">{{ $t("addListItem", [ displayName ]) }}</button>
+            <button class="btn btn-normal btn-sm mt-3" @click="addField()">{{ $t("addListItem", [ displayName ]) }}</button>
+            <MountFavorites
+                v-if="name === 'volumes' && $root.username"
+                :key="favoritesKey"
+                :storage-key="favoritesKey"
+                :volumes="array"
+                @add="addField"
+            />
         </div>
         <div v-else>
             {{ $t("LongSyntaxNotSupported") }}
@@ -17,8 +24,16 @@
 </template>
 
 <script>
+import MountFavorites from "./MountFavorites.vue";
+import { favoriteKey } from "./mount-favorites";
+
 export default {
+    components: { MountFavorites },
     props: {
+        endpoint: {
+            type: String,
+            default: "",
+        },
         name: {
             type: String,
             required: true,
@@ -42,6 +57,9 @@ export default {
         };
     },
     computed: {
+        favoritesKey() {
+            return favoriteKey(this.$root.username, this.endpoint);
+        },
         array() {
             // Create the array if not exists, it should be safe.
             if (!this.service[this.name]) {
@@ -99,7 +117,7 @@ export default {
 
     },
     methods: {
-        addField() {
+        addField(value = "") {
 
             // Create the object if not exists.
             if (this.objectType === "x-dockge") {
@@ -113,7 +131,7 @@ export default {
                 this.service[this.name] = [];
             }
 
-            this.array.push("");
+            this.array.push(value);
         },
         remove(index) {
             this.array.splice(index, 1);
