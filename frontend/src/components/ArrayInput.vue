@@ -10,7 +10,7 @@
 
             <button class="btn btn-normal btn-sm mt-3" @click="addField()">{{ $t("addListItem", [ displayName ]) }}</button>
             <MountFavorites
-                v-if="name === 'volumes' && $root.username"
+                v-if="name === 'volumes' && $root.username && favoritesKey"
                 :key="favoritesKey"
                 :storage-key="favoritesKey"
                 :volumes="array"
@@ -58,7 +58,7 @@ export default {
     },
     computed: {
         favoritesKey() {
-            return favoriteKey(this.$root.username, this.endpoint);
+            return favoriteKey(this.$root.username, this.endpoint, this.$root.agentList?.[this.endpoint]?.registrationId);
         },
         array() {
             // Create the array if not exists, it should be safe.

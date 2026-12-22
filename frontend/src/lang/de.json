@@ -8,7 +8,7 @@
     "mountFavorites.duplicate": "Dieses Ziel wird bereits verwendet.",
     "mountFavorites.error": "Favoriten lassen sich in diesem Browser nicht lesen oder speichern.",
     "mountFavorites.hint": "Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert.",
-    "releaseNews.item.mountFavorites": "Öffne im Diensteditor unter Volumes die Favoriten für Pfade, um einen Host-Pfad zu speichern und für verschiedene Ziele zu verwenden. Erst das Hinzufügen des Mounts ändert den Entwurf in Kurzsyntax. Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert.",
+    "releaseNews.item.mountFavorites": "Öffne im Diensteditor unter Volume / Volumes die Favoriten für Pfade, um einen Host-Pfad zu speichern und für verschiedene Ziele zu verwenden. Erst das Hinzufügen des Mounts ändert den Entwurf in Kurzsyntax. Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert. Verwendet ein Volume des Dienstes die Langsyntax, sind die Favoriten für diesen Dienst nicht verfügbar. Bearbeite die Mounts im YAML-Editor.",
     "logClearDisplay": "Anzeige leeren",
     "logStartMarker": "Letzter Start: {time}",
     "logClearHint": "Docker-Protokolle bleiben erhalten.",

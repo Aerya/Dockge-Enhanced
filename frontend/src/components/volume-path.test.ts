@@ -68,8 +68,9 @@ test("host path controls and news are localized", () => {
 });
 
 test("favorite mounts are isolated by user and instance even with separators", () => {
-    const keys = [ favoriteKey("user", ""), favoriteKey("user", "agent"), favoriteKey("other", "agent"),
-        favoriteKey("user:agent", "2"), favoriteKey("user", "agent:2") ];
+    const keys = [ favoriteKey("user", ""), favoriteKey("user", "agent", 1), favoriteKey("other", "agent", 1),
+        favoriteKey("user:agent", "2", 1), favoriteKey("user", "agent:2", 1), favoriteKey("user", "agent", 2) ];
+    assert.equal(favoriteKey("user", "agent"), "");
     assert.equal(new Set(keys).size, keys.length);
 });
 

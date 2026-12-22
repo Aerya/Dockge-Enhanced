@@ -64,7 +64,7 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
-**Rutas favoritas** - En el editor del servicio, abre Volúmenes y luego Rutas favoritas para guardar una ruta del host y reutilizarla con distintos destinos. Solo añadir el montaje modifica el borrador en sintaxis corta. Usa rutas absolutas de Linux sin : ni $. Los favoritos se guardan en este navegador por cuenta e instancia.
+**Rutas favoritas** - En el editor del servicio, abre Volúmenes y luego Rutas favoritas para guardar una ruta del host y reutilizarla con distintos destinos. Solo añadir el montaje modifica el borrador en sintaxis corta. Usa rutas absolutas de Linux sin : ni $. Los favoritos se guardan en este navegador por cuenta e instancia. Si algún volumen del servicio usa la sintaxis larga, edita los montajes en YAML. Las rutas favoritas no están disponibles para ese servicio.
 
 **Comprobación de imágenes multiplataforma en los flujos** - Si Docker confirma que el índice local compartido contiene la imagen exacta aprobada para la plataforma de destino, el flujo usa esa imagen y mantiene la etiqueta en el índice. Las demás pilas conservan el acceso a sus plataformas. Si la imagen en conflicto es distinta o Docker no puede comprobar la coincidencia, se aplaza la actualización del grupo.
 

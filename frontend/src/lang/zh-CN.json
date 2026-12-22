@@ -8,7 +8,7 @@
     "mountFavorites.duplicate": "目标路径已被使用。",
     "mountFavorites.error": "无法在此浏览器中读取或保存常用路径。",
     "mountFavorites.hint": "请使用不含冒号或美元符号的 Linux 绝对路径。常用路径按账户和实例保存在当前浏览器中。",
-    "releaseNews.item.mountFavorites": "在服务编辑器的卷设置中打开常用路径，即可保存主机路径并将其用于不同的挂载目标。只有添加挂载时才会修改使用短语法的草稿。 请使用不含冒号或美元符号的 Linux 绝对路径。常用路径按账户和实例保存在当前浏览器中。",
+    "releaseNews.item.mountFavorites": "在服务编辑器的数据卷组中打开常用路径，即可保存主机路径并将其用于不同的挂载目标。只有添加挂载时才会修改使用短语法的草稿。 请使用不含冒号或美元符号的 Linux 绝对路径。常用路径按账户和实例保存在当前浏览器中。 如果服务中有数据卷使用长语法，该服务将无法使用常用路径，请在 YAML 编辑器中修改挂载。",
     "logClearDisplay": "清空显示",
     "logStartMarker": "上次启动：{time}",
     "logClearHint": "保留 Docker 日志。",

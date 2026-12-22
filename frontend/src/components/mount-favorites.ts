@@ -1,5 +1,9 @@
-export function favoriteKey(username: string, endpoint: string) {
-    return "dockge.mountPaths.v1:" + JSON.stringify([ username, endpoint ]);
+export function favoriteKey(username: string, endpoint: string, registrationId?: number) {
+    // Removed agents can be replaced at the same network address.
+    if (endpoint && !registrationId) {
+        return "";
+    }
+    return "dockge.mountPaths.v1:" + JSON.stringify([ username, endpoint, endpoint ? registrationId : null ]);
 }
 
 export function validMountPath(path: unknown): path is string {

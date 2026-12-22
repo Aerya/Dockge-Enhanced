@@ -64,7 +64,7 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
-**Favoriten für Pfade** - Öffne im Diensteditor unter Volumes die Favoriten für Pfade, um einen Host-Pfad zu speichern und für verschiedene Ziele zu verwenden. Erst das Hinzufügen des Mounts ändert den Entwurf in Kurzsyntax. Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert.
+**Favoriten für Pfade** - Öffne im Diensteditor unter Volume / Volumes die Favoriten für Pfade, um einen Host-Pfad zu speichern und für verschiedene Ziele zu verwenden. Erst das Hinzufügen des Mounts ändert den Entwurf in Kurzsyntax. Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert. Verwendet ein Volume des Dienstes die Langsyntax, sind die Favoriten für diesen Dienst nicht verfügbar. Bearbeite die Mounts im YAML-Editor.
 
 **Prüfung von Multiplattform-Images in Workflows** - Bestätigt Docker, dass der gemeinsame lokale Index genau das freigegebene Image für die Zielplattform enthält, verwendet der Workflow dieses Image. Der Tag verweist weiterhin auf den Index, damit andere Stacks ihre Plattform nutzen können. Bei einem abweichenden Image oder einer unklaren Zuordnung wird das Gruppenupdate verschoben.
 

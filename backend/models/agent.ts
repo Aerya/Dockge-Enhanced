@@ -25,6 +25,7 @@ export class Agent extends BeanModel {
 
     toJSON() : LooseObject {
         return {
+            registrationId: this.id,
             url: this.url,
             reverse: this.url.startsWith("reverse://"),
             oneWay: this.oneWay,

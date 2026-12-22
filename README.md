@@ -64,7 +64,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
-**Favorite paths** - In the service editor, open Volumes then Favorite paths to save a host path and reuse it with different destinations. Only adding the mount changes the short syntax draft. Use absolute Linux paths without : or $. Favorites stay in this browser, per account and instance.
+**Favorite paths** - In the service editor, open Volumes then Favorite paths to save a host path and reuse it with different destinations. Only adding the mount changes the short syntax draft. Use absolute Linux paths without : or $. Favorites stay in this browser, per account and instance. If any service volume uses long syntax, edit the mounts in YAML. Favorite paths is unavailable for that service.
 
 **Multi-platform workflow image checks** - When Docker confirms that a shared local index contains the exact image approved for the target platform, the workflow uses that image and leaves the tag pointing to the index. Other stacks can still use their own platform. If a conflicting image differs or Docker cannot verify the match, the update group waits.
 
