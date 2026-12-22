@@ -1,5 +1,7 @@
 # Changelog Dockge Enhanced
 
+**2026-12-22 - Chemins favoris** - Dans l'éditeur de service, ouvrez Volumes puis Chemins favoris pour mémoriser un chemin hôte et le réutiliser avec différentes destinations. Seul l'ajout du montage modifie le brouillon en syntaxe courte. Utilisez des chemins Linux absolus sans : ni $. Les favoris restent dans ce navigateur, par compte et par instance. Si un volume du service utilise la syntaxe longue, éditez les montages dans le YAML. Les favoris sont alors indisponibles.
+
 **2026-12-21 - Vérification des images multiplateformes dans les workflows** - Si Docker confirme que l’index local partagé contient exactement l’image approuvée pour la plateforme cible, le workflow utilise cette image et conserve le tag sur l’index. Les autres stacks gardent accès aux images de leur plateforme. Si l’image en conflit diffère ou si Docker ne peut pas vérifier la correspondance, la mise à jour du groupe reste différée.
 
 **2026-12-19 - Repères de démarrage dans les journaux** - La vue globale indique le dernier démarrage connu et continue à recevoir les lignes après effacement. Dans un onglet de conteneur, un séparateur repère les lignes du dernier démarrage. Effacer suspend l'actualisation automatique de cet onglet. Un rechargement manuel récupère les lignes une seule fois. La reprise réactive le suivi. Les journaux Docker restent intacts.

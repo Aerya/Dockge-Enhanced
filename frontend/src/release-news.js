@@ -700,6 +700,7 @@ export const RELEASE_NEWS = [
     },
     { id: "2026-12-18-volume-host-path", items: [ "releaseNews.item.volumeHostPath" ] },
     { id: "2026-12-19-log-display", items: [ "releaseNews.item.logDisplay" ] },
+    { id: "2026-12-22-mount-favorites", items: [ "releaseNews.item.mountFavorites" ] },
 ];
 
 function currentReleaseNewsIds() {
