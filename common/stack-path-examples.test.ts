@@ -7,12 +7,18 @@ import { parse } from "yaml";
 test("all installation examples use identical host/container stack paths", () => {
     for (const file of [ "compose.yaml", "README.md", "README.fr.md", "README.de.md", "README.es-ES.md", "README.zh-CN.md", "README.ru.md" ]) {
         const source = readFileSync(new URL("../" + file, import.meta.url), "utf8");
-        const yaml = file.endsWith(".yaml") ? source : source.match(/```yaml\n# compose\.yaml\n([\s\S]*?)\n```/)?.[1];
-        assert.ok(yaml, file);
-        const service = parse(yaml).services.dockge;
-        const directory = service.environment.find((item: string) => item.startsWith("DOCKGE_STACKS_DIR=")).split("=")[1];
-        assert.ok(directory.startsWith("/"));
-        assert.ok(service.volumes.includes(directory + ":" + directory), file);
+        const examples = file.endsWith(".yaml") ? [ source ] : Array.from(
+            source.matchAll(/^```yaml\n([\s\S]*?)\n```/gm),
+            match => match[1],
+        ).filter(yaml => yaml.includes("DOCKGE_STACKS_DIR="));
+        assert.equal(examples.length, file.endsWith(".yaml") ? 1 : 2, file);
+        for (const yaml of examples) {
+            const config = parse(yaml);
+            const service = config.services?.dockge ?? config;
+            const directory = service.environment.find((item: string) => item.startsWith("DOCKGE_STACKS_DIR=")).split("=")[1];
+            assert.ok(directory.startsWith("/"), file);
+            assert.ok(service.volumes.includes(directory + ":" + directory), file);
+        }
     }
 });
 

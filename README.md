@@ -167,15 +167,18 @@ The most important recent changes are grouped here so you can quickly see what h
 
 
 **Secret managers per stack :** Connect Bitwarden Secrets Manager, 1Password, Doppler or Infisical to Compose operations without copying retrieved values into `.env`. 1Password uses a preview version of its SDK. Bitwarden requires its official CLI, installable from Settings. Provider failure blocks the operation; container status remains available. Command output and resolved configuration are hidden. Docker still stores injected environment variables. Configure each linked instance separately. [Secret managers per stack](docs/stack-secrets.md). Bitwarden fix: the temporary profile uses the TOML format expected by the official CLI, restoring secret retrieval.
+
 **Global default for image updates :** In Images, choose Manual, Immediate or Scheduled as the global default for current and future Compose images without an explicit policy. Enable ImageWatcher to execute updates. Per-image and stack bulk exceptions take priority; choose Inherit global setting to remove them. Stopped services inherit the policy but their update is deferred until they run; they are never started automatically. Compose exclusions, pauses and the maintenance window still apply. Each linked instance owns its settings.
 
 **Self-update selection:** The update-method selector preserves the chosen mode while editing and saving. Background status refreshes cannot overwrite it with an older response; failed saves remain visible.
 
 **Advanced deployments:** Canary requires the existing managed TCP relay, healthy replicas, no shared writable mounts and an explicit migration-free declaration. New connections progress through 10%, 25%, 50%, then 100%; this is not a request percentage or a universal zero-downtime guarantee. Health is checked every 2 s, at least 30 s per stage. Manual promotion expires after 30 minutes per stage. Failure or restart before promotion restores the old route through the existing recovery journal. One to four services, image or strict Compose. No network, published ports, shared mounts, external resources, builds or privileges. Read-only root filesystem, bounded CPU/RAM, temporary private data. Runs health checks for up to 60 s after startup then destroys the preview; recovery cleans leftovers after restart. This is not a browsable environment or a database/migration test. Missing images may be downloaded; image cache is retained.
+
 **Backup coverage:** On-demand read-only inventory by instance and stack of mounted named volumes and bind mounts. Configuration is not proof of backup. New Restic histories retain source scope and repository identity; older histories remain unknown. Built-in and custom exclusions make coverage partial. A sample-file read is not a full restore test. Zerobyte job success is shown separately; without snapshot-level scope proof its coverage remains unknown. Unreachable/older agents and undeployed stacks are explicit. No retention or destination changes.
 
 
 **Network observation — `/topology`:** Opt-in, administrator-only collection per instance. Rates are approximate Docker counter differences; shared/host namespaces are unavailable. History holds up to 30 samples in memory. Host details require a proven native Linux namespace and local Docker socket; missing tools or permissions remain unavailable. No active probes, privilege changes or VPN configuration. WireGuard interfaces do not establish tunnel health.
+
 **Optional volume size scans :** Set `DOCKGE_DISABLE_VOLUME_USAGE=1` in the hosting Enhanced instance’s Compose environment to skip volume and bind-mount size scans, including refresh requests. Sizes show N/A; mounts remain listed and file browsing, backups and transfers remain available. Default: `0` (scans enabled). Recreate the Enhanced container after changing the variable; configure each linked instance that hosts the affected stacks.
 
 **Trivy scan intervals :** The 3- and 7-day choices retain 72/168 hours after saving and restarting. Long intervals count elapsed time since the last completed scan, including a manual scan, and are checked each minute; month boundaries and daylight-saving changes do not shorten them. With no scan history or an overdue scan, scanning starts on the next minute tick. The 12/24-hour schedules are unchanged. Update linked instances too.
@@ -883,12 +886,12 @@ Before an automatic self-update starts, Enhanced also checks that no sensitive o
 
 <table>
 <tr>
-<td align="center" width="50%"><a href="screens/AutoUpdate-ResticVerification.png"><img src="screens/AutoUpdate-ResticVerification.png" width="100%"/></a><br/><sub><strong>1. Restic verification</strong> — backup validation before replacement.</sub></td>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Healthcheck.png"><img src="screens/AutoUpdate-Healthcheck.png" width="100%"/></a><br/><sub><strong>2. Health check</strong> — validation of the new container.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-ResticVerification.png"><img src="screens/AutoUpdate-ResticVerification.png" width="100%" alt="1. Restic verification - backup validation before replacement."/></a><br/><sub><strong>1. Restic verification</strong> - backup validation before replacement.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Healthcheck.png"><img src="screens/AutoUpdate-Healthcheck.png" width="100%" alt="2. Health check - validation of the new container."/></a><br/><sub><strong>2. Health check</strong> - validation of the new container.</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Completed.png"><img src="screens/AutoUpdate-Completed.png" width="100%"/></a><br/><sub><strong>3. Update completed</strong> — installed build and final state.</sub></td>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Notifications.png"><img src="screens/AutoUpdate-Notifications.png" width="100%"/></a><br/><sub><strong>4. Notifications</strong> — availability, main changes and final confirmation.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Completed.png"><img src="screens/AutoUpdate-Completed.png" width="100%" alt="3. Update completed - installed build and final state."/></a><br/><sub><strong>3. Update completed</strong> - installed build and final state.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Notifications.png"><img src="screens/AutoUpdate-Notifications.png" width="100%" alt="4. Notifications - availability, main changes and final confirmation."/></a><br/><sub><strong>4. Notifications</strong> - availability, main changes and final confirmation.</sub></td>
 </tr>
 </table>
 
@@ -902,123 +905,123 @@ Before an automatic self-update starts, Enhanced also checks that no sensitive o
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/1.png"><img src="screens/1.png" width="100%"/></a>
+      <a href="screens/1.png"><img src="screens/1.png" width="100%" alt="Multi-instance dashboard and global status"/></a>
       <sub>Multi-instance dashboard and global status</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/2.png"><img src="screens/2.png" width="100%"/></a>
+      <a href="screens/2.png"><img src="screens/2.png" width="100%" alt="Stack view with Compose, containers and logs"/></a>
       <sub>Stack view with Compose, containers and logs</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/3.png"><img src="screens/3.png" width="100%"/></a>
+      <a href="screens/3.png"><img src="screens/3.png" width="100%" alt="Detailed stack management and actions"/></a>
       <sub>Detailed stack management and actions</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/4.png"><img src="screens/4.png" width="100%"/></a>
+      <a href="screens/4.png"><img src="screens/4.png" width="100%" alt="Copy/migration wizard - data selection"/></a>
       <sub>Copy/migration wizard — data selection</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/5.png"><img src="screens/5.png" width="100%"/></a>
+      <a href="screens/5.png"><img src="screens/5.png" width="100%" alt="Copy/migration wizard - transfer preparation"/></a>
       <sub>Copy/migration wizard — transfer preparation</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/6.png"><img src="screens/6.png" width="100%"/></a>
+      <a href="screens/6.png"><img src="screens/6.png" width="100%" alt="Copy/migration wizard - volume mapping and validation"/></a>
       <sub>Copy/migration wizard — volume mapping and validation</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/7.png"><img src="screens/7.png" width="100%"/></a>
+      <a href="screens/7.png"><img src="screens/7.png" width="100%" alt="Stack view with advanced operations tools"/></a>
       <sub>Stack view with advanced operations tools</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/8.png"><img src="screens/8.png" width="100%"/></a>
+      <a href="screens/8.png"><img src="screens/8.png" width="100%" alt="Image update monitoring"/></a>
       <sub>Image update monitoring</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/9.png"><img src="screens/9.png" width="100%"/></a>
+      <a href="screens/9.png"><img src="screens/9.png" width="100%" alt="Detailed monitored-image status"/></a>
       <sub>Detailed monitored-image status</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/10.png"><img src="screens/10.png" width="100%"/></a>
+      <a href="screens/10.png"><img src="screens/10.png" width="100%" alt="Stack start and stop scheduling"/></a>
       <sub>Stack start and stop scheduling</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/11.png"><img src="screens/11.png" width="100%"/></a>
+      <a href="screens/11.png"><img src="screens/11.png" width="100%" alt="Security analysis and Trivy results"/></a>
       <sub>Security analysis and Trivy results</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/12.png"><img src="screens/12.png" width="100%"/></a>
+      <a href="screens/12.png"><img src="screens/12.png" width="100%" alt="Restic backup configuration"/></a>
       <sub>Restic backup configuration</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/13.png"><img src="screens/13.png" width="100%"/></a>
+      <a href="screens/13.png"><img src="screens/13.png" width="100%" alt="Included volumes, exclusions and backup consistency"/></a>
       <sub>Included volumes, exclusions and backup consistency</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/14.png"><img src="screens/14.png" width="100%"/></a>
+      <a href="screens/14.png"><img src="screens/14.png" width="100%" alt="Docker resource management"/></a>
       <sub>Docker resource management</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/15.png"><img src="screens/15.png" width="100%"/></a>
+      <a href="screens/15.png"><img src="screens/15.png" width="100%" alt="Monitoring and container health"/></a>
       <sub>Monitoring and container health</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/16.png"><img src="screens/16.png" width="100%"/></a>
+      <a href="screens/16.png"><img src="screens/16.png" width="100%" alt="Responsive / mobile interface"/></a>
       <sub>Responsive / mobile interface</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/17.png"><img src="screens/17.png" width="100%"/></a>
+      <a href="screens/17.png"><img src="screens/17.png" width="100%" alt="Central audit history"/></a>
       <sub>Central audit history</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/18.png"><img src="screens/18.png" width="100%"/></a>
+      <a href="screens/18.png"><img src="screens/18.png" width="100%" alt="Security and authentication settings"/></a>
       <sub>Security and authentication settings</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/19.png"><img src="screens/19.png" width="100%"/></a>
+      <a href="screens/19.png"><img src="screens/19.png" width="100%" alt="Optional integrations"/></a>
       <sub>Optional integrations</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/20.png"><img src="screens/20.png" width="100%"/></a>
+      <a href="screens/20.png"><img src="screens/20.png" width="100%" alt="Automation, API and webhooks"/></a>
       <sub>Automation, API and webhooks</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/21.png"><img src="screens/21.png" width="100%"/></a>
+      <a href="screens/21.png"><img src="screens/21.png" width="100%" alt="About page and version information"/></a>
       <sub>About page and version information</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/EnhancedUpdate.png"><img src="screens/EnhancedUpdate.png" width="100%"/></a>
+      <a href="screens/EnhancedUpdate.png"><img src="screens/EnhancedUpdate.png" width="100%" alt="In-app Dockge Enhanced update"/></a>
       <sub>In-app Dockge Enhanced update</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordUpdates.png"><img src="screens/DiscordUpdates.png" width="100%"/></a>
+      <a href="screens/DiscordUpdates.png"><img src="screens/DiscordUpdates.png" width="100%" alt="Discord - image update alerts"/></a>
       <sub>Discord — image update alerts</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordTrivy.png"><img src="screens/DiscordTrivy.png" width="100%"/></a>
+      <a href="screens/DiscordTrivy.png"><img src="screens/DiscordTrivy.png" width="100%" alt="Discord - Trivy security alerts"/></a>
       <sub>Discord — Trivy security alerts</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/DiscordBackup.png"><img src="screens/DiscordBackup.png" width="100%"/></a>
+      <a href="screens/DiscordBackup.png"><img src="screens/DiscordBackup.png" width="100%" alt="Discord - backup notifications"/></a>
       <sub>Discord — backup notifications</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordEnhancedUpdate.png"><img src="screens/DiscordEnhancedUpdate.png" width="100%"/></a>
+      <a href="screens/DiscordEnhancedUpdate.png"><img src="screens/DiscordEnhancedUpdate.png" width="100%" alt="Discord - Dockge Enhanced update alerts"/></a>
       <sub>Discord — Dockge Enhanced update alerts</sub>
     </td>
   </tr>
@@ -1093,9 +1096,9 @@ ports:
   - 5002:5001
 volumes:
   - ./enhanced-data:/app/data
-  - /opt/dockge-enhanced-test-stacks:/opt/stacks
+  - /opt/dockge-enhanced-test-stacks:/opt/dockge-enhanced-test-stacks
 environment:
-  - DOCKGE_STACKS_DIR=/opt/stacks
+  - DOCKGE_STACKS_DIR=/opt/dockge-enhanced-test-stacks
   - DOCKGE_DATA_DIR=/app/data
 ```
 

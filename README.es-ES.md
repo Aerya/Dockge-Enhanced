@@ -167,15 +167,18 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 
 **Gestores de secretos por stack :** Conecte Bitwarden Secrets Manager, 1Password, Doppler o Infisical a las operaciones Compose sin copiar los valores recuperados a `.env`. 1Password utiliza una versión preliminar de su SDK. Bitwarden requiere su CLI oficial, instalable desde los ajustes. Si falla el proveedor, se bloquea la operación; el estado de los contenedores sigue disponible. Se ocultan la salida de los comandos y la configuración resuelta. Docker conserva las variables de entorno inyectadas. Configure cada instancia vinculada por separado. [Gestores de secretos por stack](docs/stack-secrets.es.md). Corrección de Bitwarden: el perfil temporal utiliza el formato TOML que espera el CLI oficial, lo que restablece la recuperación de secretos.
+
 **Valor global para las actualizaciones de imágenes :** En Imágenes, elija Manual, Inmediata o Programada como valor global para las imágenes Compose actuales y futuras sin una regla explícita. Active ImageWatcher para ejecutar las actualizaciones. Las excepciones por imagen y los ajustes grupales por stack tienen prioridad; elija Heredar ajuste global para eliminarlos. Los servicios detenidos heredan la regla pero su actualización se aplaza hasta que se inicien; nunca se inician automáticamente. Se respetan las exclusiones Compose, las pausas y la ventana de mantenimiento. Cada instancia vinculada tiene sus propios ajustes.
 
 **Selección de actualización automática:** El selector conserva el modo elegido durante la edición y el guardado. La actualización del estado en segundo plano no puede sobrescribirlo con una respuesta anterior; los errores de guardado permanecen visibles.
 
 **Despliegues avanzados:** Canary exige el relé TCP gestionado existente, réplicas sanas, ningún montaje compartido escribible y declaración explícita sin migraciones. Las nuevas conexiones pasan por 10 %, 25 %, 50 % y 100 %; no son porcentajes de solicitudes ni garantía universal sin interrupciones. Salud cada 2 s, al menos 30 s por etapa. Promoción manual caduca a los 30 minutos por etapa. Fallo o reinicio antes de promover restaura la ruta anterior mediante el registro de recuperación existente. De uno a cuatro servicios, imagen o Compose estricto. Sin red, puertos publicados, montajes compartidos, recursos externos, builds ni privilegios. Raíz de solo lectura, CPU/RAM limitadas y datos temporales privados. Salud hasta 60 s tras iniciar y después eliminación; recuperación limpia restos tras reiniciar. No es entorno navegable ni prueba de bases de datos o migraciones. Se pueden descargar imágenes ausentes; se conserva su caché.
+
 **Cobertura de copias:** Inventario de solo lectura bajo demanda por instancia y stack de volúmenes con nombre y bind mounts montados. La configuración no prueba una copia. Los nuevos historiales Restic guardan alcance e identidad del repositorio; los antiguos son indeterminados. Las exclusiones integradas o personalizadas implican cobertura parcial. Leer un archivo no es una restauración completa. El éxito Zerobyte se muestra por separado; sin alcance del snapshot su cobertura es indeterminada. Se indican agentes antiguos/inaccesibles y stacks no desplegados. Sin cambios en retención ni destinos.
 
 
 **Observación de red — `/topology`:** Recopilación opcional por instancia, solo para administradores. Tasas aproximadas desde contadores Docker; espacios compartidos/host no disponibles. Hasta 30 muestras en memoria. Los detalles del host requieren un espacio Linux nativo comprobado y un socket Docker local; se indican las herramientas o permisos ausentes. Sin sondeos activos, privilegios adicionales ni cambios VPN. Las interfaces WireGuard no demuestran la salud del túnel.
+
 **Medición opcional del tamaño de los volúmenes :** Configura `DOCKGE_DISABLE_VOLUME_USAGE=1` en el entorno Compose de la instancia Enhanced que aloja las stacks para desactivar la medición de volúmenes y bind mounts, incluidas las solicitudes de actualización. Los tamaños muestran N/A; los montajes siguen visibles y el explorador de archivos, las copias de seguridad y las transferencias siguen disponibles. Valor predeterminado: `0` (medición activada). Recrea el contenedor Enhanced tras cambiar la variable; configura cada instancia vinculada que aloje las stacks afectadas.
 
 **Intervalos de análisis Trivy :** Las opciones de 3 y 7 días conservan 72/168 horas tras guardar y reiniciar. Los intervalos largos cuentan el tiempo desde el último análisis terminado, incluso manual, con comprobación cada minuto; los cambios de mes y hora no los acortan. Sin historial o con un análisis atrasado, comienza en el siguiente minuto. Los horarios de 12/24 horas no cambian. Actualice también las instancias vinculadas.
@@ -885,12 +888,12 @@ Antes de iniciar una autoactualización, Enhanced comprueba también que no haya
 
 <table>
 <tr>
-<td align="center" width="50%"><a href="screens/AutoUpdate-ResticVerification.png"><img src="screens/AutoUpdate-ResticVerification.png" width="100%"/></a><br/><sub><strong>1. Verificación Restic</strong> — control de la copia antes del reemplazo.</sub></td>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Healthcheck.png"><img src="screens/AutoUpdate-Healthcheck.png" width="100%"/></a><br/><sub><strong>2. Healthcheck</strong> — validación del nuevo contenedor.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-ResticVerification.png"><img src="screens/AutoUpdate-ResticVerification.png" width="100%" alt="1. Verificación Restic - control de la copia antes del reemplazo."/></a><br/><sub><strong>1. Verificación Restic</strong> - control de la copia antes del reemplazo.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Healthcheck.png"><img src="screens/AutoUpdate-Healthcheck.png" width="100%" alt="2. Healthcheck - validación del nuevo contenedor."/></a><br/><sub><strong>2. Healthcheck</strong> - validación del nuevo contenedor.</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Completed.png"><img src="screens/AutoUpdate-Completed.png" width="100%"/></a><br/><sub><strong>3. Actualización completada</strong> — build instalado y estado final.</sub></td>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Notifications.png"><img src="screens/AutoUpdate-Notifications.png" width="100%"/></a><br/><sub><strong>4. Notificaciones</strong> — disponibilidad, cambios y confirmación final.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Completed.png"><img src="screens/AutoUpdate-Completed.png" width="100%" alt="3. Actualización completada - build instalado y estado final."/></a><br/><sub><strong>3. Actualización completada</strong> - build instalado y estado final.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Notifications.png"><img src="screens/AutoUpdate-Notifications.png" width="100%" alt="4. Notificaciones - disponibilidad, cambios y confirmación final."/></a><br/><sub><strong>4. Notificaciones</strong> - disponibilidad, cambios y confirmación final.</sub></td>
 </tr>
 </table>
 
@@ -904,123 +907,123 @@ Antes de iniciar una autoactualización, Enhanced comprueba también que no haya
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/1.png"><img src="screens/1.png" width="100%"/></a>
+      <a href="screens/1.png"><img src="screens/1.png" width="100%" alt="Panel multiinstancia y estado global"/></a>
       <sub>Panel multiinstancia y estado global</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/2.png"><img src="screens/2.png" width="100%"/></a>
+      <a href="screens/2.png"><img src="screens/2.png" width="100%" alt="Vista de una stack con Compose, contenedores y registros"/></a>
       <sub>Vista de una stack con Compose, contenedores y registros</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/3.png"><img src="screens/3.png" width="100%"/></a>
+      <a href="screens/3.png"><img src="screens/3.png" width="100%" alt="Gestión detallada de una stack y sus acciones"/></a>
       <sub>Gestión detallada de una stack y sus acciones</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/4.png"><img src="screens/4.png" width="100%"/></a>
+      <a href="screens/4.png"><img src="screens/4.png" width="100%" alt="Asistente de copia/migración - selección de datos"/></a>
       <sub>Asistente de copia/migración — selección de datos</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/5.png"><img src="screens/5.png" width="100%"/></a>
+      <a href="screens/5.png"><img src="screens/5.png" width="100%" alt="Asistente de copia/migración - preparación de la transferencia"/></a>
       <sub>Asistente de copia/migración — preparación de la transferencia</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/6.png"><img src="screens/6.png" width="100%"/></a>
+      <a href="screens/6.png"><img src="screens/6.png" width="100%" alt="Asistente de copia/migración - mapeo y validación de volúmenes"/></a>
       <sub>Asistente de copia/migración — mapeo y validación de volúmenes</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/7.png"><img src="screens/7.png" width="100%"/></a>
+      <a href="screens/7.png"><img src="screens/7.png" width="100%" alt="Vista de stack con herramientas avanzadas de operación"/></a>
       <sub>Vista de stack con herramientas avanzadas de operación</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/8.png"><img src="screens/8.png" width="100%"/></a>
+      <a href="screens/8.png"><img src="screens/8.png" width="100%" alt="Supervisión de actualizaciones de imágenes"/></a>
       <sub>Supervisión de actualizaciones de imágenes</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/9.png"><img src="screens/9.png" width="100%"/></a>
+      <a href="screens/9.png"><img src="screens/9.png" width="100%" alt="Estado detallado de las imágenes supervisadas"/></a>
       <sub>Estado detallado de las imágenes supervisadas</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/10.png"><img src="screens/10.png" width="100%"/></a>
+      <a href="screens/10.png"><img src="screens/10.png" width="100%" alt="Programación del inicio y parada de stacks"/></a>
       <sub>Programación del inicio y parada de stacks</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/11.png"><img src="screens/11.png" width="100%"/></a>
+      <a href="screens/11.png"><img src="screens/11.png" width="100%" alt="Análisis de seguridad y resultados de Trivy"/></a>
       <sub>Análisis de seguridad y resultados de Trivy</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/12.png"><img src="screens/12.png" width="100%"/></a>
+      <a href="screens/12.png"><img src="screens/12.png" width="100%" alt="Configuración de copias Restic"/></a>
       <sub>Configuración de copias Restic</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/13.png"><img src="screens/13.png" width="100%"/></a>
+      <a href="screens/13.png"><img src="screens/13.png" width="100%" alt="Volúmenes incluidos, exclusiones y coherencia de las copias"/></a>
       <sub>Volúmenes incluidos, exclusiones y coherencia de las copias</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/14.png"><img src="screens/14.png" width="100%"/></a>
+      <a href="screens/14.png"><img src="screens/14.png" width="100%" alt="Gestión de recursos Docker"/></a>
       <sub>Gestión de recursos Docker</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/15.png"><img src="screens/15.png" width="100%"/></a>
+      <a href="screens/15.png"><img src="screens/15.png" width="100%" alt="Supervisión y estado de los contenedores"/></a>
       <sub>Supervisión y estado de los contenedores</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/16.png"><img src="screens/16.png" width="100%"/></a>
+      <a href="screens/16.png"><img src="screens/16.png" width="100%" alt="Interfaz responsive / móvil"/></a>
       <sub>Interfaz responsive / móvil</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/17.png"><img src="screens/17.png" width="100%"/></a>
+      <a href="screens/17.png"><img src="screens/17.png" width="100%" alt="Historial y registro de auditoría"/></a>
       <sub>Historial y registro de auditoría</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/18.png"><img src="screens/18.png" width="100%"/></a>
+      <a href="screens/18.png"><img src="screens/18.png" width="100%" alt="Ajustes de seguridad y autenticación"/></a>
       <sub>Ajustes de seguridad y autenticación</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/19.png"><img src="screens/19.png" width="100%"/></a>
+      <a href="screens/19.png"><img src="screens/19.png" width="100%" alt="Integraciones opcionales"/></a>
       <sub>Integraciones opcionales</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/20.png"><img src="screens/20.png" width="100%"/></a>
+      <a href="screens/20.png"><img src="screens/20.png" width="100%" alt="Automatización, API y webhooks"/></a>
       <sub>Automatización, API y webhooks</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/21.png"><img src="screens/21.png" width="100%"/></a>
+      <a href="screens/21.png"><img src="screens/21.png" width="100%" alt="Página Acerca de e información de versión"/></a>
       <sub>Página Acerca de e información de versión</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/EnhancedUpdate.png"><img src="screens/EnhancedUpdate.png" width="100%"/></a>
+      <a href="screens/EnhancedUpdate.png"><img src="screens/EnhancedUpdate.png" width="100%" alt="Actualización integrada de Dockge Enhanced"/></a>
       <sub>Actualización integrada de Dockge Enhanced</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordUpdates.png"><img src="screens/DiscordUpdates.png" width="100%"/></a>
+      <a href="screens/DiscordUpdates.png"><img src="screens/DiscordUpdates.png" width="100%" alt="Discord - alertas de actualizaciones de imágenes"/></a>
       <sub>Discord — alertas de actualizaciones de imágenes</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordTrivy.png"><img src="screens/DiscordTrivy.png" width="100%"/></a>
+      <a href="screens/DiscordTrivy.png"><img src="screens/DiscordTrivy.png" width="100%" alt="Discord - alertas de seguridad Trivy"/></a>
       <sub>Discord — alertas de seguridad Trivy</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/DiscordBackup.png"><img src="screens/DiscordBackup.png" width="100%"/></a>
+      <a href="screens/DiscordBackup.png"><img src="screens/DiscordBackup.png" width="100%" alt="Discord - notificaciones de copias de seguridad"/></a>
       <sub>Discord — notificaciones de copias de seguridad</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordEnhancedUpdate.png"><img src="screens/DiscordEnhancedUpdate.png" width="100%"/></a>
+      <a href="screens/DiscordEnhancedUpdate.png"><img src="screens/DiscordEnhancedUpdate.png" width="100%" alt="Discord - alertas de actualización de Dockge Enhanced"/></a>
       <sub>Discord — alertas de actualización de Dockge Enhanced</sub>
     </td>
   </tr>
@@ -1095,9 +1098,9 @@ ports:
   - 5002:5001
 volumes:
   - ./enhanced-data:/app/data
-  - /opt/dockge-enhanced-test-stacks:/opt/stacks
+  - /opt/dockge-enhanced-test-stacks:/opt/dockge-enhanced-test-stacks
 environment:
-  - DOCKGE_STACKS_DIR=/opt/stacks
+  - DOCKGE_STACKS_DIR=/opt/dockge-enhanced-test-stacks
   - DOCKGE_DATA_DIR=/app/data
 ```
 

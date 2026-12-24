@@ -167,15 +167,18 @@ Dockge Enhanced - форк [Dockge](https://github.com/louislam/dockge) для �
 
 
 **Менеджеры секретов для отдельных стеков** - Подключите Bitwarden Secrets Manager, 1Password, Doppler или Infisical к операциям Compose без копирования полученных значений в `.env`. 1Password использует предварительную версию своего SDK. Bitwarden требует его официального CLI, доступного из Настроек. Сбой поставщика блокирует операцию; статус контейнера остаётся доступным. Выходные данные команды и разрешённая конфигурация скрыты. Docker всё ещё сохраняет введённые переменные окружения. Настройте каждый связанный экземпляр отдельно. [Управление секретами по стеку](docs/stack-secrets.md). Исправление Bitwarden: временная профиль использует формат TOML, ожидаемый официальным CLI, восстанавливая получение секретов.
+
 **Общие настройки обновления образов по умолчанию** - В разделе "Образы" выберите "Вручную", "Сразу" или "По расписанию" для всех текущих и будущих образов Compose без индивидуальных правил. Для выполнения обновлений включите ImageWatcher. Исключения для отдельных образов и массовые настройки стека имеют приоритет. Выберите "Наследовать глобально", чтобы удалить их. Остановленные сервисы наследуют правила, но обновляются только после запуска. Автоматически они не запускаются. Исключения Compose, паузы и окно обслуживания сохраняют силу. У каждого связанного экземпляра свои настройки.
 
 **Выбор версии для самообновления** - Селектор метода обновления сохраняет выбранную модификацию во время редактирования и сохранения. Фоновые обновления статуса не могут перезаписать её более старым ответом; неудачные сохранения остаются видимыми.
 
 **Расширенные варианты развёртывания** - Canary требует существующего управляемого TCP реле, здоровых реплик, отсутствие общих записываемых томов и явное заявление без миграции. Новые соединения проходят через 10%, 25%, 50%, затем 100%; это не процент запросов или гарантия нулевого времени простоя. Проверка состояния происходит каждые 2 с, минимум 30 с на этап. Ручное продвижение истекает после 30 минут на этап. Сбой или перезапуск перед продвижением восстанавливает старый маршрут через существующий журнал восстановления. Один до четырёх сервисов, образ или строгий Compose. Нет сети, опубликованных портов, общих томов, внешних ресурсов, сборок или привилегий. Только для чтения корневая файловая система, ограниченный CPU/RAM, временные приватные данные. Проверяет состояние здоровья в течение 60 с после запуска, затем удаляет предварительный просмотр; восстановление очищает остатки после перезапуска. Это не окружение для просмотра или тестирование базы данных/миграции. Отсутствующие образы могут быть загружены; кэш образов сохраняется.
+
 **Охват резервного копирования** - По запросу инвентаризация только для чтения по экземпляру и стеку смонтированных именованных томов и bind-монтирований. Конфигурация не является доказательством резервного копирования. Новые истории Restic сохраняют исходный объём и идентичность репозитория; старые истории остаются неизвестными. Встроенные и пользовательские исключения делают покрытие частичным. Чтение образца файла не является полным тестом восстановления. Успех задачи Zerobyte отображается отдельно; без доказательства объёма на уровне снимка покрытие остаётся неизвестным. Недоступные/старые агенты и неразвернутые стеки явные. Нет изменений в хранении или назначениях.
 
 
 **Наблюдение за сетью в `/topology`** - Опционное, сбор только для администратора по экземпляру. Скорости приблизительные разности счётчиков Docker; общие/хост пространства имен недоступны. История хранит до 30 образцов в памяти. Подробности хоста требуют доказанного собственного Linux пространства имен и локального сокета Docker; отсутствие инструментов или привилегий остаётся недоступным. Нет активных сканирований, изменений привилегий или настройки VPN. Интерфейсы WireGuard не устанавливают состояние здоровья туннеля.
+
 **Отключаемые проверки размера томов** - Установите `DOCKGE_DISABLE_VOLUME_USAGE=1` в переменной окружения Compose хоста Enhanced экземпляра, чтобы пропустить сканирование размеров тома и bind-монтирований, включая запросы обновления. Размеры отображаются как N/A; монтирования остаются в списке, а файловое просмотры, резервные копии и передачи остаются доступными. По умолчанию: `0` (сканирование включено). Пересоздайте контейнер Enhanced после изменения переменной; настройте каждый связанный экземпляр, который хостит затронутые стеки.
 
 **Интервалы сканирования Trivy** - Варианты 3- и 7-дневного сканирования сохраняют 72/168 часов после сохранения и перезапуска. Долгие интервалы учитывают пройденное время с последнего завершённого сканирования, включая ручное сканирование, и проверяются каждую минуту; границы месяцев и изменения времени включения не уменьшают их. При отсутствии истории сканирования или просроченном сканировании сканирование начинается на следующей минуте. Графики 12- и 24-часового расписания остаются без изменений. Обновите связанные экземпляры тоже.
@@ -883,12 +886,12 @@ Dockge-Enhanced автоматически создаёт резервную к�
 
 <table>
 <tr>
-<td align="center" width="50%"><a href="screens/AutoUpdate-ResticVerification.png"><img src="screens/AutoUpdate-ResticVerification.png" width="100%"/></a><br/><sub><strong>1. Проверка Restic</strong> - проверка резервной копии перед заменой.</sub></td>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Healthcheck.png"><img src="screens/AutoUpdate-Healthcheck.png" width="100%"/></a><br/><sub><strong>2. Проверка работоспособности</strong> - проверка нового контейнера.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-ResticVerification.png"><img src="screens/AutoUpdate-ResticVerification.png" width="100%" alt="1. Проверка Restic - проверка резервной копии перед заменой."/></a><br/><sub><strong>1. Проверка Restic</strong> - проверка резервной копии перед заменой.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Healthcheck.png"><img src="screens/AutoUpdate-Healthcheck.png" width="100%" alt="2. Проверка работоспособности - проверка нового контейнера."/></a><br/><sub><strong>2. Проверка работоспособности</strong> - проверка нового контейнера.</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Completed.png"><img src="screens/AutoUpdate-Completed.png" width="100%"/></a><br/><sub><strong>3. Обновление завершено</strong> - установленная сборка и итоговое состояние.</sub></td>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Notifications.png"><img src="screens/AutoUpdate-Notifications.png" width="100%"/></a><br/><sub><strong>4. Уведомления</strong> - доступность обновления, основные изменения и подтверждение результата.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Completed.png"><img src="screens/AutoUpdate-Completed.png" width="100%" alt="3. Обновление завершено - установленная сборка и итоговое состояние."/></a><br/><sub><strong>3. Обновление завершено</strong> - установленная сборка и итоговое состояние.</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Notifications.png"><img src="screens/AutoUpdate-Notifications.png" width="100%" alt="4. Уведомления - доступность обновления, основные изменения и подтверждение результата."/></a><br/><sub><strong>4. Уведомления</strong> - доступность обновления, основные изменения и подтверждение результата.</sub></td>
 </tr>
 </table>
 
@@ -902,123 +905,123 @@ Dockge-Enhanced автоматически создаёт резервную к�
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/1.png"><img src="screens/1.png" width="100%"/></a>
+      <a href="screens/1.png"><img src="screens/1.png" width="100%" alt="Панель нескольких экземпляров и общее состояние"/></a>
       <sub>Панель нескольких экземпляров и общее состояние</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/2.png"><img src="screens/2.png" width="100%"/></a>
+      <a href="screens/2.png"><img src="screens/2.png" width="100%" alt="Стек с файлом Compose, контейнерами и логами"/></a>
       <sub>Стек с файлом Compose, контейнерами и логами</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/3.png"><img src="screens/3.png" width="100%"/></a>
+      <a href="screens/3.png"><img src="screens/3.png" width="100%" alt="Подробное управление стеком и действия"/></a>
       <sub>Подробное управление стеком и действия</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/4.png"><img src="screens/4.png" width="100%"/></a>
+      <a href="screens/4.png"><img src="screens/4.png" width="100%" alt="Мастер копирования и переноса - выбор данных"/></a>
       <sub>Мастер копирования и переноса - выбор данных</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/5.png"><img src="screens/5.png" width="100%"/></a>
+      <a href="screens/5.png"><img src="screens/5.png" width="100%" alt="Мастер копирования и переноса - подготовка передачи"/></a>
       <sub>Мастер копирования и переноса - подготовка передачи</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/6.png"><img src="screens/6.png" width="100%"/></a>
+      <a href="screens/6.png"><img src="screens/6.png" width="100%" alt="Мастер копирования и переноса - сопоставление и проверка томов"/></a>
       <sub>Мастер копирования и переноса - сопоставление и проверка томов</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/7.png"><img src="screens/7.png" width="100%"/></a>
+      <a href="screens/7.png"><img src="screens/7.png" width="100%" alt="Стек с расширенными инструментами управления"/></a>
       <sub>Стек с расширенными инструментами управления</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/8.png"><img src="screens/8.png" width="100%"/></a>
+      <a href="screens/8.png"><img src="screens/8.png" width="100%" alt="Отслеживание обновлений образов"/></a>
       <sub>Отслеживание обновлений образов</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/9.png"><img src="screens/9.png" width="100%"/></a>
+      <a href="screens/9.png"><img src="screens/9.png" width="100%" alt="Подробное состояние отслеживаемого образа"/></a>
       <sub>Подробное состояние отслеживаемого образа</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/10.png"><img src="screens/10.png" width="100%"/></a>
+      <a href="screens/10.png"><img src="screens/10.png" width="100%" alt="Расписание запуска и остановки стека"/></a>
       <sub>Расписание запуска и остановки стека</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/11.png"><img src="screens/11.png" width="100%"/></a>
+      <a href="screens/11.png"><img src="screens/11.png" width="100%" alt="Анализ безопасности и результаты Trivy"/></a>
       <sub>Анализ безопасности и результаты Trivy</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/12.png"><img src="screens/12.png" width="100%"/></a>
+      <a href="screens/12.png"><img src="screens/12.png" width="100%" alt="Настройка резервного копирования Restic"/></a>
       <sub>Настройка резервного копирования Restic</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/13.png"><img src="screens/13.png" width="100%"/></a>
+      <a href="screens/13.png"><img src="screens/13.png" width="100%" alt="Включённые тома, исключения и согласованность резервных копий"/></a>
       <sub>Включённые тома, исключения и согласованность резервных копий</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/14.png"><img src="screens/14.png" width="100%"/></a>
+      <a href="screens/14.png"><img src="screens/14.png" width="100%" alt="Управление ресурсами Docker"/></a>
       <sub>Управление ресурсами Docker</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/15.png"><img src="screens/15.png" width="100%"/></a>
+      <a href="screens/15.png"><img src="screens/15.png" width="100%" alt="Мониторинг и состояние контейнеров"/></a>
       <sub>Мониторинг и состояние контейнеров</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/16.png"><img src="screens/16.png" width="100%"/></a>
+      <a href="screens/16.png"><img src="screens/16.png" width="100%" alt="Адаптивный интерфейс на мобильном устройстве"/></a>
       <sub>Адаптивный интерфейс на мобильном устройстве</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/17.png"><img src="screens/17.png" width="100%"/></a>
+      <a href="screens/17.png"><img src="screens/17.png" width="100%" alt="Общий журнал аудита"/></a>
       <sub>Общий журнал аудита</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/18.png"><img src="screens/18.png" width="100%"/></a>
+      <a href="screens/18.png"><img src="screens/18.png" width="100%" alt="Настройки безопасности и аутентификации"/></a>
       <sub>Настройки безопасности и аутентификации</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/19.png"><img src="screens/19.png" width="100%"/></a>
+      <a href="screens/19.png"><img src="screens/19.png" width="100%" alt="Дополнительные интеграции"/></a>
       <sub>Дополнительные интеграции</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/20.png"><img src="screens/20.png" width="100%"/></a>
+      <a href="screens/20.png"><img src="screens/20.png" width="100%" alt="Автоматизация, API и вебхуки"/></a>
       <sub>Автоматизация, API и вебхуки</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/21.png"><img src="screens/21.png" width="100%"/></a>
+      <a href="screens/21.png"><img src="screens/21.png" width="100%" alt="Сведения о приложении и версии"/></a>
       <sub>Сведения о приложении и версии</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/EnhancedUpdate.png"><img src="screens/EnhancedUpdate.png" width="100%"/></a>
+      <a href="screens/EnhancedUpdate.png"><img src="screens/EnhancedUpdate.png" width="100%" alt="Обновление Dockge Enhanced из интерфейса"/></a>
       <sub>Обновление Dockge Enhanced из интерфейса</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordUpdates.png"><img src="screens/DiscordUpdates.png" width="100%"/></a>
+      <a href="screens/DiscordUpdates.png"><img src="screens/DiscordUpdates.png" width="100%" alt="Discord - оповещения об обновлении образов"/></a>
       <sub>Discord - оповещения об обновлении образов</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordTrivy.png"><img src="screens/DiscordTrivy.png" width="100%"/></a>
+      <a href="screens/DiscordTrivy.png"><img src="screens/DiscordTrivy.png" width="100%" alt="Discord - предупреждения безопасности Trivy"/></a>
       <sub>Discord - предупреждения безопасности Trivy</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/DiscordBackup.png"><img src="screens/DiscordBackup.png" width="100%"/></a>
+      <a href="screens/DiscordBackup.png"><img src="screens/DiscordBackup.png" width="100%" alt="Discord - уведомления о резервном копировании"/></a>
       <sub>Discord - уведомления о резервном копировании</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordEnhancedUpdate.png"><img src="screens/DiscordEnhancedUpdate.png" width="100%"/></a>
+      <a href="screens/DiscordEnhancedUpdate.png"><img src="screens/DiscordEnhancedUpdate.png" width="100%" alt="Discord - оповещения об обновлении Dockge Enhanced"/></a>
       <sub>Discord - оповещения об обновлении Dockge Enhanced</sub>
     </td>
   </tr>
@@ -1093,9 +1096,9 @@ ports:
   - 5002:5001
 volumes:
   - ./enhanced-data:/app/data
-  - /opt/dockge-enhanced-test-stacks:/opt/stacks
+  - /opt/dockge-enhanced-test-stacks:/opt/dockge-enhanced-test-stacks
 environment:
-  - DOCKGE_STACKS_DIR=/opt/stacks
+  - DOCKGE_STACKS_DIR=/opt/dockge-enhanced-test-stacks
   - DOCKGE_DATA_DIR=/app/data
 ```
 
