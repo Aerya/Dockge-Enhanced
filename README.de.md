@@ -65,7 +65,7 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
-**Compose-Profile** - Wähle beim Erstellen oder Bearbeiten eines nativen Stacks die Profile über .env aus und prüfe vor dem Deployment die Dienste auf der Zielinstanz. Die Auswahl ändert COMPOSE_PROFILES im .env-Entwurf. Bestehende Container können nach dem Abwählen weiterlaufen.
+**Compose-Profile** - Wähle beim Erstellen oder Bearbeiten eines nativen Stacks die Profile über .env aus und prüfe vor dem Deployment die Dienste auf der Zielinstanz. Die Auswahl ändert COMPOSE_PROFILES im .env-Entwurf. Bestehende Container können nach dem Abwählen weiterlaufen. Bei benutzerdefiniertem COMPOSE_FILE ist die Vorschau nicht verfügbar.
 
 **Russische Oberfläche** - Wähle Русский, um die Enhanced-Funktionen, Servermeldungen und Versionshinweise auf Russisch zu lesen. Vielen Dank an TrexMonster.
 

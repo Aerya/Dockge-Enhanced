@@ -228,3 +228,18 @@ test("profile preview retains choices on service errors without exposing environ
     assert.doesNotMatch(JSON.stringify(result), /private/);
     await assert.rejects(fs.access(temporary), { code: "ENOENT" });
 });
+
+test("profile discovery survives incomplete dependencies and refuses custom file chains", async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "compose-profile-test-"));
+    t.after(() => fs.rm(root, { recursive: true,
+        force: true }));
+    const compose = "services:\n  dep:\n    image: nginx\n    profiles: [a]\n  app:\n    image: nginx\n    profiles: [b]\n    depends_on: [dep]\n";
+    const preview = (env: string) => inspectComposeDraft({ stacksDir: root } as DockgeServer, "demo", compose, env, "", true, undefined, true);
+    const partial = await preview("COMPOSE_PROFILES=b");
+    assert.deepEqual(partial.profiles?.sort(), [ "a", "b" ]);
+    assert.equal(partial.services, null);
+    assert.deepEqual((await preview("COMPOSE_PROFILES=a,b")).services?.sort(), [ "app", "dep" ]);
+    await assert.rejects(preview("OTHER=x\nexport COMPOSE_FILE=compose.yaml:extra.yaml"), /unavailable/);
+    await fs.writeFile(path.join(root, "global.env"), "COMPOSE_FILE=extra.yaml");
+    await assert.rejects(preview(""), /unavailable/);
+});
