@@ -65,6 +65,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Perfiles de Compose** - Al crear o editar un stack nativo, elige los perfiles encima de .env y revisa los servicios en la instancia de destino antes del despliegue. Las casillas modifican COMPOSE_PROFILES en el borrador .env. Desmarcar un perfil puede dejar contenedores en ejecución.
+
 **Interfaz en ruso** - Selecciona Русский para ver las funciones de Enhanced, los mensajes del servidor y las notas de versión en ruso. Gracias a TrexMonster.
 
 **Rutas favoritas** - En el editor del servicio, abre Volúmenes y luego Rutas favoritas para guardar una ruta del host y reutilizarla con distintos destinos. Solo añadir el montaje modifica el borrador en sintaxis corta. Usa rutas absolutas de Linux sin : ni $. Los favoritos se guardan en este navegador por cuenta e instancia. Si algún volumen del servicio usa la sintaxis larga, edita los montajes en YAML. Las rutas favoritas no están disponibles para ese servicio.
@@ -713,6 +715,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Edición de Compose
 
+- Perfiles de Compose (Mostrar perfiles y servicios)
 - Rutas favoritas (Ruta absoluta del host)
 - global.env compartido con prioridad del .env de cada stack; precedencia y ámbito por instancia explicados en la configuración.
 

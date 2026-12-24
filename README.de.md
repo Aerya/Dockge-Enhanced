@@ -65,6 +65,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Compose-Profile** - Wähle beim Erstellen oder Bearbeiten eines nativen Stacks die Profile über .env aus und prüfe vor dem Deployment die Dienste auf der Zielinstanz. Die Auswahl ändert COMPOSE_PROFILES im .env-Entwurf. Bestehende Container können nach dem Abwählen weiterlaufen.
+
 **Russische Oberfläche** - Wähle Русский, um die Enhanced-Funktionen, Servermeldungen und Versionshinweise auf Russisch zu lesen. Vielen Dank an TrexMonster.
 
 **Favoriten für Pfade** - Öffne im Diensteditor unter Volume / Volumes die Favoriten für Pfade, um einen Host-Pfad zu speichern und für verschiedene Ziele zu verwenden. Erst das Hinzufügen des Mounts ändert den Entwurf in Kurzsyntax. Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert. Verwendet ein Volume des Dienstes die Langsyntax, sind die Favoriten für diesen Dienst nicht verfügbar. Bearbeite die Mounts im YAML-Editor.
@@ -710,6 +712,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Compose-Bearbeitung
 
+- Compose-Profile (Profile und Dienste anzeigen)
 - Favoriten für Pfade (Absoluter Host-Pfad)
 - Gemeinsame global.env mit Vorrang der jeweiligen Stack-.env; Priorität und Instanzgrenzen in den Einstellungen erklärt.
 

@@ -186,3 +186,45 @@ test("Compose errors never expose interpolated environment values", async t => {
         "services:\n  web:\n    image: nginx\n    ports: ['${SECRET}:80']\n", "SECRET=fixture-secret-never-returned\n", "", true),
     error => error instanceof Error && error.message === "composeDiagnostics.unavailable");
 });
+
+test("profile preview resolves overrides and distinguishes inherited from explicitly cleared profiles", async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "compose-profile-test-"));
+    t.after(() => fs.rm(root, { recursive: true,
+        force: true }));
+    await fs.writeFile(path.join(root, "global.env"), "COMPOSE_PROFILES=monitoring\n");
+    const compose = "services:\n  core:\n    image: nginx\n  tool:\n    image: nginx\n    profiles: [debug]\n";
+    const override = "services:\n  metrics:\n    image: nginx\n    profiles: [monitoring, full]\n";
+    for (const [ env, expected ] of [
+        [ "", [ "core", "metrics" ]],
+        [ "COMPOSE_PROFILES=", [ "core" ]],
+        [ "COMPOSE_PROFILES=debug,full", [ "core", "metrics", "tool" ]],
+    ] as const) {
+        const result = await inspectComposeDraft({ stacksDir: root } as DockgeServer, "demo", compose, env, override, true, undefined, true);
+        assert.ok(result.profiles);
+        assert.deepEqual(result.profiles.sort(), [ "debug", "full", "monitoring" ]);
+        assert.deepEqual(result.services?.sort(), expected);
+    }
+    assert.deepEqual(await fs.readdir(root), [ "global.env" ]);
+});
+
+test("profile preview retains choices on service errors without exposing environment or scanning containers", async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "compose-profile-test-"));
+    t.after(() => fs.rm(root, { recursive: true,
+        force: true }));
+    const commands: string[] = [];
+    let temporary = "";
+    const result = await inspectComposeDraft({ stacksDir: root } as DockgeServer, "demo", "services: {}", "", "", true, async args => {
+        temporary = path.dirname(args[args.indexOf("--env-file") + 1]);
+        commands.push(args.slice(-2).join(" "));
+        if (args.includes("--profiles")) {
+            return "debug\n";
+        }
+        throw new Error("private");
+    }, true);
+    assert.deepEqual(commands, [ "config --profiles", "config --services" ]);
+    assert.ok(result.profiles);
+    assert.deepEqual(result.profiles, [ "debug" ]);
+    assert.equal(result.services, null);
+    assert.doesNotMatch(JSON.stringify(result), /private/);
+    await assert.rejects(fs.access(temporary), { code: "ENOENT" });
+});

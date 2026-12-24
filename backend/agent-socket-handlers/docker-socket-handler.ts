@@ -165,7 +165,8 @@ export class DockerSocketHandler extends AgentSocketHandler {
         agentSocket.on("inspectComposeDraft", async (draft: unknown, callback) => {
             try {
                 checkLogin(socket);
-                const value = draft as { name?: unknown;
+                const value = draft as { profilesOnly?: boolean;
+                    name?: unknown;
                     compose?: unknown;
                     env?: unknown;
                     override?: unknown;
@@ -176,7 +177,7 @@ export class DockerSocketHandler extends AgentSocketHandler {
                     throw new ValidationError("Invalid Compose diagnostic request");
                 }
                 callbackResult({ ok: true,
-                    data: await inspectComposeDraft(server, value.name, value.compose, value.env, value.override, value.isAdd) }, callback);
+                    data: await inspectComposeDraft(server, value.name, value.compose, value.env, value.override, value.isAdd, undefined, value.profilesOnly === true) }, callback);
             } catch (error) {
                 callbackError(error, callback);
             }
