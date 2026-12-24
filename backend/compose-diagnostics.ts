@@ -22,19 +22,19 @@ async function docker(args: string[], cwd?: string): Promise<string> {
     }
 }
 
-export async function inspectComposeDraft(server: DockgeServer, name: string, compose: string, env: string, override: string, isAdd: boolean, runDocker = docker) {
+export async function inspectComposeDraft(server: DockgeServer, name: string, compose: string, env: string, override: string, isAdd: boolean, runDocker = docker, profilesOnly = false) {
     if (activeScans.has(server)) {
         throw new Error("composeDiagnostics.unavailable");
     }
     activeScans.add(server);
     try {
-        return await inspectDraft(server, name, compose, env, override, isAdd, runDocker);
+        return await inspectDraft(server, name, compose, env, override, isAdd, runDocker, profilesOnly);
     } finally {
         activeScans.delete(server);
     }
 }
 
-async function inspectDraft(server: DockgeServer, name: string, compose: string, env: string, override: string, isAdd: boolean, runDocker: typeof docker) {
+async function inspectDraft(server: DockgeServer, name: string, compose: string, env: string, override: string, isAdd: boolean, runDocker: typeof docker, profilesOnly: boolean) {
     const deadline = Date.now() + 60000;
     const run = async (args: string[], cwd?: string) => {
         if (Date.now() > deadline) {
@@ -77,6 +77,24 @@ async function inspectDraft(server: DockgeServer, name: string, compose: string,
             const file = path.join(temporary, `${index}.yaml`);
             await writeFile(file, text, { mode: 0o600 });
             args.push("-f", file);
+        }
+        if (profilesOnly) {
+            // Explicit -f replaces discovery. Never present an incomplete custom file chain.
+            const customFiles = /^\s*(?:export\s+)?COMPOSE_FILE\b/m;
+            const globalFile = path.join(server.stacksDir, "global.env");
+            if (stack.isExternal || process.env.COMPOSE_FILE || customFiles.test(env)
+                || (args.includes(globalFile) && customFiles.test(await readFile(globalFile, "utf8")))) {
+                throw new Error("composeDiagnostics.unavailable");
+            }
+            const names = async (...options: string[]) => (await run([ ...args, ...options ])).split(/\r?\n/).filter(Boolean);
+            const profiles = await names("--profile", "*", "config", "--profiles");
+            // Invalid dependencies can prevent a preview until another profile is enabled.
+            const services = await names("config", "--services").catch(() => null);
+            return { profiles,
+                services,
+                warnings: [],
+                conflicts: [],
+                drift: [] };
         }
         const model: ComposeModel = JSON.parse(await run([ ...args, "config", "--format", "json" ]));
         const warnings: string[] = [];

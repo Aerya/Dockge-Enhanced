@@ -760,6 +760,17 @@
                         </div>
                     </div>
 
+                    <ComposeProfiles
+                        v-if="isEditMode && !stack.isExternal"
+                        :key="JSON.stringify([endpoint, stack.name])"
+                        v-model="stack.composeENV"
+                        :endpoint="endpoint"
+                        :name="stack.name || ''"
+                        :compose="stack.composeYAML"
+                        :override="stack.composeOverrideYAML || ''"
+                        :is-add="isAdd"
+                    />
+
                     <!-- ENV editor -->
                     <div v-if="isEditMode || globalSearchFocusSource === 'env'">
                         <div class="editor-header mb-3 compose-tight">

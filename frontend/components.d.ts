@@ -31,6 +31,7 @@ declare module 'vue' {
     BModal: typeof import('bootstrap-vue-next')['BModal']
     BOffcanvas: typeof import('bootstrap-vue-next')['BOffcanvas']
     ComposeDiagnostics: typeof import('./src/components/ComposeDiagnostics.vue')['default']
+    ComposeProfiles: typeof import('./src/components/ComposeProfiles.vue')['default']
     ConfigurationTools: typeof import('./src/components/ConfigurationTools.vue')['default']
     Confirm: typeof import('./src/components/Confirm.vue')['default']
     ConnectionTable: typeof import('./src/components/ConnectionTable.vue')['default']

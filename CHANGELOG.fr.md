@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-24 - Profils Compose** - En création ou en modification, sélectionnez les profils au-dessus de .env et vérifiez les services sur l'instance cible avant de déployer. Réservé aux stacks natives. Les cases modifient COMPOSE_PROFILES dans le brouillon .env. Décocher un profil ne garantit pas l'arrêt des conteneurs existants. Avec un COMPOSE_FILE personnalisé, l'aperçu et les cases sont indisponibles. Modifiez COMPOSE_PROFILES directement dans .env.
+
 **2026-12-24 - Interface en russe** - Sélectionnez Русский pour afficher les fonctionnalités d’Enhanced, les messages du serveur et les notes de version en russe. Merci à TrexMonster.
 
 **2026-12-22 - Chemins favoris** - Dans l'éditeur de service, ouvrez Volumes puis Chemins favoris pour mémoriser un chemin hôte et le réutiliser avec différentes destinations. Seul l'ajout du montage modifie le brouillon en syntaxe courte. Utilisez des chemins Linux absolus sans : ni $. Les favoris restent dans ce navigateur, par compte et par instance. Si un volume du service utilise la syntaxe longue, éditez les montages dans le YAML. Les favoris sont alors indisponibles.

@@ -66,6 +66,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Profils Compose** - En création ou en modification, sélectionnez les profils au-dessus de .env et vérifiez les services sur l'instance cible avant de déployer. Réservé aux stacks natives. Les cases modifient COMPOSE_PROFILES dans le brouillon .env. Décocher un profil ne garantit pas l'arrêt des conteneurs existants. Avec un COMPOSE_FILE personnalisé, l'aperçu et les cases sont indisponibles. Modifiez COMPOSE_PROFILES directement dans .env.
+
 **Interface en russe** - Sélectionnez Русский pour afficher les fonctionnalités d’Enhanced, les messages du serveur et les notes de version en russe. Merci à TrexMonster.
 
 **Chemins favoris** - Dans l'éditeur de service, ouvrez Volumes puis Chemins favoris pour mémoriser un chemin hôte et le réutiliser avec différentes destinations. Seul l'ajout du montage modifie le brouillon en syntaxe courte. Utilisez des chemins Linux absolus sans : ni $. Les favoris restent dans ce navigateur, par compte et par instance. Si un volume du service utilise la syntaxe longue, éditez les montages dans le YAML. Les favoris sont alors indisponibles.
@@ -711,6 +713,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Édition Compose
 
+- Profils Compose (Afficher les profils et les services)
 - Chemins favoris (Chemin absolu sur l'hôte)
 - global.env partagé avec surcharge par le .env de chaque stack ; priorité et périmètre par instance expliqués dans les paramètres.
 
