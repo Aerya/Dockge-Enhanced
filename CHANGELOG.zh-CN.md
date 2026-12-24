@@ -1,5 +1,14 @@
 # Dockge Enhanced 更新日志
 
+<p align="center">
+  🇨🇳 简体中文 ·
+  🇬🇧 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.md">English</a> ·
+  🇫🇷 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.fr.md">Français</a> ·
+  🇪🇸 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.es-ES.md">Español</a> ·
+  🇩🇪 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.de.md">Deutsch</a> ·
+  🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
+</p>
+
 **2026-12-24 - 俄语界面** - 选择 Русский 即可用俄语查看 Enhanced 功能、服务器消息和版本说明。感谢 TrexMonster。
 
 **2026-12-22 - 常用路径** - 在服务编辑器的数据卷组中打开常用路径，即可保存主机路径并将其用于不同的挂载目标。只有添加挂载时才会修改使用短语法的草稿。 请使用不含冒号或美元符号的 Linux 绝对路径。常用路径按账户和实例保存在当前浏览器中。 如果服务中有数据卷使用长语法，该服务将无法使用常用路径，请在 YAML 编辑器中修改挂载。

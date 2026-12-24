@@ -1,5 +1,14 @@
 # Dockge Enhanced Changelog
 
+<p align="center">
+  🇬🇧 English ·
+  🇫🇷 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.fr.md">Français</a> ·
+  🇪🇸 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.es-ES.md">Español</a> ·
+  🇨🇳 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.zh-CN.md">简体中文</a> ·
+  🇩🇪 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.de.md">Deutsch</a> ·
+  🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
+</p>
+
 **2026-12-24 - Russian interface** - Select Русский to read Enhanced features, server messages and release notes in Russian. Thanks to TrexMonster.
 
 **2026-12-22 - Favorite paths** - In the service editor, open Volumes then Favorite paths to save a host path and reuse it with different destinations. Only adding the mount changes the short syntax draft. Use absolute Linux paths without : or $. Favorites stay in this browser, per account and instance. If any service volume uses long syntax, edit the mounts in YAML. Favorite paths is unavailable for that service.

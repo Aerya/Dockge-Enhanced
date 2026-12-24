@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { parse } from "yaml";
 
 test("all installation examples use identical host/container stack paths", () => {
-    for (const file of [ "compose.yaml", "README.md", "README.fr.md", "README.de.md", "README.es-ES.md", "README.zh-CN.md" ]) {
+    for (const file of [ "compose.yaml", "README.md", "README.fr.md", "README.de.md", "README.es-ES.md", "README.zh-CN.md", "README.ru.md" ]) {
         const source = readFileSync(new URL("../" + file, import.meta.url), "utf8");
         const yaml = file.endsWith(".yaml") ? source : source.match(/```yaml\n# compose\.yaml\n([\s\S]*?)\n```/)?.[1];
         assert.ok(yaml, file);

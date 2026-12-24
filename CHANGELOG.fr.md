@@ -1,5 +1,14 @@
 # Changelog Dockge Enhanced
 
+<p align="center">
+  🇫🇷 Français ·
+  🇬🇧 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.md">English</a> ·
+  🇪🇸 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.es-ES.md">Español</a> ·
+  🇨🇳 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.zh-CN.md">简体中文</a> ·
+  🇩🇪 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.de.md">Deutsch</a> ·
+  🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
+</p>
+
 **2026-12-24 - Interface en russe** - Sélectionnez Русский pour afficher les fonctionnalités d’Enhanced, les messages du serveur et les notes de version en russe. Merci à TrexMonster.
 
 **2026-12-22 - Chemins favoris** - Dans l'éditeur de service, ouvrez Volumes puis Chemins favoris pour mémoriser un chemin hôte et le réutiliser avec différentes destinations. Seul l'ajout du montage modifie le brouillon en syntaxe courte. Utilisez des chemins Linux absolus sans : ni $. Les favoris restent dans ce navigateur, par compte et par instance. Si un volume du service utilise la syntaxe longue, éditez les montages dans le YAML. Les favoris sont alors indisponibles.

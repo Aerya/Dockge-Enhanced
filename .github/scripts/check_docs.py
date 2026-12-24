@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Lightweight structural checks for the five READMEs, CHANGELOGs and guides.
+"""Lightweight structural checks for the six READMEs, CHANGELOGs and guides.
 
 Run from the repository root: python3 .github/scripts/check_docs.py
 Exits with status 1 and prints every problem found.
@@ -10,9 +10,10 @@ import re
 import sys
 import unicodedata
 
-LANGS = ["en", "fr", "de", "es", "zh"]
-README = {"en": "README.md", "fr": "README.fr.md", "de": "README.de.md", "es": "README.es-ES.md", "zh": "README.zh-CN.md"}
-CHANGELOG = {"en": "CHANGELOG.md", "fr": "CHANGELOG.fr.md", "de": "CHANGELOG.de.md", "es": "CHANGELOG.es-ES.md", "zh": "CHANGELOG.zh-CN.md"}
+SUFFIXES = {"en": "", "fr": ".fr", "de": ".de", "es": ".es-ES", "zh": ".zh-CN", "ru": ".ru"}
+LANGS = list(SUFFIXES)
+README = {lang: f"README{suffix}.md" for lang, suffix in SUFFIXES.items()}
+CHANGELOG = {lang: f"CHANGELOG{suffix}.md" for lang, suffix in SUFFIXES.items()}
 # Projects that must stay credited in every README.
 CREDITS = [
     "github.com/louislam/dockge", "github.com/crossly/Dockge-Enhanced", "github.com/hamphh/dockge",
@@ -21,7 +22,7 @@ CREDITS = [
     "github.com/Aerya/PowerWatch", "restic.net", "github.com/aquasecurity/trivy", "github.com/nicotsx/zerobyte",
 ]
 ENTRY = re.compile(r"^\*\*(\d{4}-\d{2}-\d{2}) [-\u2014] ")
-UNRELEASED = re.compile(r"\b(Unreleased|À paraître|Noch nicht veröffentlicht|Pendiente de publicación)\b|尚未发布")
+UNRELEASED = re.compile(r"\b(Unreleased|À paraître|Noch nicht veröffentlicht|Pendiente de publicación|Не выпущено|Не опубликовано)\b|尚未发布")
 
 errors = []
 
@@ -78,15 +79,24 @@ def section(lines, start):
     return lines[start:end]
 
 
+def check_language_links(files, lang, text):
+    header = re.split(r"^(?:## |\*\*\d{4}-)", text, maxsplit=1, flags=re.M)[0]
+    links = re.findall(r'href="https://github.com/Aerya/Dockge-Enhanced/blob/main/([^"]+)"', header)
+    for other, filename in files.items():
+        expected = 0 if other == lang else 1
+        if links.count(filename) != expected:
+            err(files[lang], f"expected {expected} header link(s) to {filename}")
+
+
 def check_readme(lang):
     path = README[lang]
     text = read(path)
     lines = text.split("\n")
     check_balanced(path, text)
     check_links(path, text)
-    for other in LANGS:
-        if other != lang and README[other] not in text:
-            err(path, f"no link to {README[other]}")
+    check_language_links(README, lang, text)
+    if f"]({CHANGELOG[lang]})" not in text:
+        err(path, f"no link to {CHANGELOG[lang]}")
     for credit in CREDITS:
         if credit not in text:
             err(path, f"missing credit {credit}")
@@ -138,6 +148,7 @@ def check_readme(lang):
 def check_changelog(lang):
     path = CHANGELOG[lang]
     text = read(path)
+    check_language_links(CHANGELOG, lang, text)
     check_balanced(path, text)
     check_links(path, text)
     if "\\n" in text:

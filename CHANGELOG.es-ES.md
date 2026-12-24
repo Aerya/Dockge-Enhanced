@@ -1,5 +1,14 @@
 # Changelog de Dockge Enhanced
 
+<p align="center">
+  🇪🇸 Español ·
+  🇬🇧 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.md">English</a> ·
+  🇫🇷 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.fr.md">Français</a> ·
+  🇨🇳 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.zh-CN.md">简体中文</a> ·
+  🇩🇪 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.de.md">Deutsch</a> ·
+  🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
+</p>
+
 **2026-12-24 - Interfaz en ruso** - Selecciona Русский para ver las funciones de Enhanced, los mensajes del servidor y las notas de versión en ruso. Gracias a TrexMonster.
 
 **2026-12-22 - Rutas favoritas** - En el editor del servicio, abre Volúmenes y luego Rutas favoritas para guardar una ruta del host y reutilizarla con distintos destinos. Solo añadir el montaje modifica el borrador en sintaxis corta. Usa rutas absolutas de Linux sin : ni $. Los favoritos se guardan en este navegador por cuenta e instancia. Si algún volumen del servicio usa la sintaxis larga, edita los montajes en YAML. Las rutas favoritas no están disponibles para ese servicio.
