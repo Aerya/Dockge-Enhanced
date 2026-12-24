@@ -1,5 +1,7 @@
 # Dockge-Enhanced-Changelog
 
+**2026-12-24 - Russische Oberfläche** - Wähle Русский, um die Enhanced-Funktionen, Servermeldungen und Versionshinweise auf Russisch zu lesen. Vielen Dank an TrexMonster.
+
 **2026-12-22 - Favoriten für Pfade** - Öffne im Diensteditor unter Volume / Volumes die Favoriten für Pfade, um einen Host-Pfad zu speichern und für verschiedene Ziele zu verwenden. Erst das Hinzufügen des Mounts ändert den Entwurf in Kurzsyntax. Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert. Verwendet ein Volume des Dienstes die Langsyntax, sind die Favoriten für diesen Dienst nicht verfügbar. Bearbeite die Mounts im YAML-Editor.
 
 **2026-12-21 - Prüfung von Multiplattform-Images in Workflows** - Bestätigt Docker, dass der gemeinsame lokale Index genau das freigegebene Image für die Zielplattform enthält, verwendet der Workflow dieses Image. Der Tag verweist weiterhin auf den Index, damit andere Stacks ihre Plattform nutzen können. Bei einem abweichenden Image oder einer unklaren Zuordnung wird das Gruppenupdate verschoben.

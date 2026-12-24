@@ -64,6 +64,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Russian interface** - Select Русский to read Enhanced features, server messages and release notes in Russian. Thanks to TrexMonster.
+
 **Favorite paths** - In the service editor, open Volumes then Favorite paths to save a host path and reuse it with different destinations. Only adding the mount changes the short syntax draft. Use absolute Linux paths without : or $. Favorites stay in this browser, per account and instance. If any service volume uses long syntax, edit the mounts in YAML. Favorite paths is unavailable for that service.
 
 **Multi-platform workflow image checks** - When Docker confirms that a shared local index contains the exact image approved for the target platform, the workflow uses that image and leaves the tag pointing to the index. Other stacks can still use their own platform. If a conflicting image differs or Docker cannot verify the match, the update group waits.
@@ -852,7 +854,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Separate day and night palettes, including the original Dockge-Enhanced themes
 - Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night and Rosé Pine options
 - Browser-persisted preferences with a system-aware Auto mode
-- Enhanced features translated in English, French, German, Spanish and Simplified Chinese; other interface languages fall back to English for them; stack conflicts identify the active operation and elapsed time
+- Enhanced features translated in English, French, German, Spanish, Russian and Simplified Chinese; other interface languages fall back to English for them; stack conflicts identify the active operation and elapsed time
 
 ### Notifications & access
 - Discord and Apprise notifications, localized in EN / FR / ES / zh-CN [→](docs/apprise-notifications.md).

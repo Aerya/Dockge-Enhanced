@@ -64,6 +64,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Interfaz en ruso** - Selecciona Русский para ver las funciones de Enhanced, los mensajes del servidor y las notas de versión en ruso. Gracias a TrexMonster.
+
 **Rutas favoritas** - En el editor del servicio, abre Volúmenes y luego Rutas favoritas para guardar una ruta del host y reutilizarla con distintos destinos. Solo añadir el montaje modifica el borrador en sintaxis corta. Usa rutas absolutas de Linux sin : ni $. Los favoritos se guardan en este navegador por cuenta e instancia. Si algún volumen del servicio usa la sintaxis larga, edita los montajes en YAML. Las rutas favoritas no están disponibles para ese servicio.
 
 **Comprobación de imágenes multiplataforma en los flujos** - Si Docker confirma que el índice local compartido contiene la imagen exacta aprobada para la plataforma de destino, el flujo usa esa imagen y mantiene la etiqueta en el índice. Las demás pilas conservan el acceso a sus plataformas. Si la imagen en conflicto es distinta o Docker no puede comprobar la coincidencia, se aplaza la actualización del grupo.
@@ -854,7 +856,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Paletas de día y de noche separadas, incluidos los temas originales de Dockge-Enhanced
 - Opciones Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night y Rosé Pine
 - Preferencias guardadas en el navegador y modo Auto que sigue al sistema
-- Funciones de Enhanced traducidas al inglés, francés, alemán, español y chino simplificado; los demás idiomas de la interfaz usan el inglés para estas funciones, igual que las traducciones españolas aún pendientes; los conflictos de stack indican la operación activa y su duración
+- Funciones de Enhanced traducidas al inglés, francés, alemán, español, ruso y chino simplificado; los demás idiomas de la interfaz usan el inglés para estas funciones, igual que las traducciones españolas aún pendientes; los conflictos de stack indican la operación activa y su duración
 
 ### Notificaciones y acceso
 - Notificaciones de Discord y Apprise, localizadas en EN / FR / ES / zh-CN [→](docs/apprise-notifications.es.md).

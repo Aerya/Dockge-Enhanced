@@ -64,6 +64,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Russische Oberfläche** - Wähle Русский, um die Enhanced-Funktionen, Servermeldungen und Versionshinweise auf Russisch zu lesen. Vielen Dank an TrexMonster.
+
 **Favoriten für Pfade** - Öffne im Diensteditor unter Volume / Volumes die Favoriten für Pfade, um einen Host-Pfad zu speichern und für verschiedene Ziele zu verwenden. Erst das Hinzufügen des Mounts ändert den Entwurf in Kurzsyntax. Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert. Verwendet ein Volume des Dienstes die Langsyntax, sind die Favoriten für diesen Dienst nicht verfügbar. Bearbeite die Mounts im YAML-Editor.
 
 **Prüfung von Multiplattform-Images in Workflows** - Bestätigt Docker, dass der gemeinsame lokale Index genau das freigegebene Image für die Zielplattform enthält, verwendet der Workflow dieses Image. Der Tag verweist weiterhin auf den Index, damit andere Stacks ihre Plattform nutzen können. Bei einem abweichenden Image oder einer unklaren Zuordnung wird das Gruppenupdate verschoben.
@@ -852,7 +854,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Getrennte Tag- und Nachtpaletten, einschließlich der ursprünglichen Dockge-Enhanced-Themes
 - Optionen Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night und Rosé Pine
 - Im Browser gespeicherte Einstellungen mit systemabhängigem Auto-Modus
-- Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch und vereinfachtem Chinesisch; andere Oberflächensprachen verwenden dafür Englisch; Stack-Konflikte zeigen den aktiven Vorgang und seine Laufzeit
+- Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch, Russisch und vereinfachtem Chinesisch; andere Oberflächensprachen verwenden dafür Englisch; Stack-Konflikte zeigen den aktiven Vorgang und seine Laufzeit
 
 ### Benachrichtigungen & Zugriff
 - Discord- und Apprise-Benachrichtigungen, lokalisiert in EN / FR / ES / zh-CN [→](docs/apprise-notifications.de.md).
