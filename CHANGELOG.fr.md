@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-24 - Profils Compose** - En création ou en modification, sélectionnez les profils au-dessus de .env et vérifiez les services sur l'instance cible avant de déployer. Réservé aux stacks natives. Les cases modifient COMPOSE_PROFILES dans le brouillon .env. Décocher un profil ne garantit pas l'arrêt des conteneurs existants.
+**2026-12-24 - Profils Compose** - En création ou en modification, sélectionnez les profils au-dessus de .env et vérifiez les services sur l'instance cible avant de déployer. Réservé aux stacks natives. Les cases modifient COMPOSE_PROFILES dans le brouillon .env. Décocher un profil ne garantit pas l'arrêt des conteneurs existants. Avec un COMPOSE_FILE personnalisé, l'aperçu et les cases sont indisponibles. Modifiez COMPOSE_PROFILES directement dans .env.
 
 **2026-12-24 - Interface en russe** - Sélectionnez Русский pour afficher les fonctionnalités d’Enhanced, les messages du serveur et les notes de version en russe. Merci à TrexMonster.
 

@@ -65,7 +65,7 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
-**Perfiles de Compose** - Al crear o editar un stack nativo, elige los perfiles encima de .env y revisa los servicios en la instancia de destino antes del despliegue. Las casillas modifican COMPOSE_PROFILES en el borrador .env. Desmarcar un perfil puede dejar contenedores en ejecución. La vista previa no está disponible con un COMPOSE_FILE personalizado.
+**Perfiles de Compose** - Al crear o editar un stack nativo, elige los perfiles encima de .env y revisa los servicios en la instancia de destino antes del despliegue. Las casillas modifican COMPOSE_PROFILES en el borrador .env. Desmarcar un perfil puede dejar contenedores en ejecución. Con un COMPOSE_FILE personalizado no hay vista previa ni casillas. Edita COMPOSE_PROFILES directamente en .env.
 
 **Interfaz en ruso** - Selecciona Русский para ver las funciones de Enhanced, los mensajes del servidor y las notas de versión en ruso. Gracias a TrexMonster.
 

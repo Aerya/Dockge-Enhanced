@@ -65,7 +65,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
-**Compose profiles** - When creating or editing a native stack, select profiles above .env and preview services on the target instance before deploying. Checkboxes edit COMPOSE_PROFILES in the .env draft. Unchecking a profile may leave existing containers running. Preview is unavailable with a custom COMPOSE_FILE.
+**Compose profiles** - When creating or editing a native stack, select profiles above .env and preview services on the target instance before deploying. Checkboxes edit COMPOSE_PROFILES in the .env draft. Unchecking a profile may leave existing containers running. With a custom COMPOSE_FILE, preview and checkboxes are unavailable. Edit COMPOSE_PROFILES manually in .env.
 
 **Russian interface** - Select Русский to read Enhanced features, server messages and release notes in Russian. Thanks to TrexMonster.
 

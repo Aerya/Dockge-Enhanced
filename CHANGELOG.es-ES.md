@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-24 - Perfiles de Compose** - Al crear o editar un stack nativo, elige los perfiles encima de .env y revisa los servicios en la instancia de destino antes del despliegue. Las casillas modifican COMPOSE_PROFILES en el borrador .env. Desmarcar un perfil puede dejar contenedores en ejecución.
+**2026-12-24 - Perfiles de Compose** - Al crear o editar un stack nativo, elige los perfiles encima de .env y revisa los servicios en la instancia de destino antes del despliegue. Las casillas modifican COMPOSE_PROFILES en el borrador .env. Desmarcar un perfil puede dejar contenedores en ejecución. Con un COMPOSE_FILE personalizado no hay vista previa ni casillas. Edita COMPOSE_PROFILES directamente en .env.
 
 **2026-12-24 - Interfaz en ruso** - Selecciona Русский para ver las funciones de Enhanced, los mensajes del servidor y las notas de versión en ruso. Gracias a TrexMonster.
 
