@@ -12,7 +12,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
   🇬🇧 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/README.md">English</a> ·
   🇫🇷 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/README.fr.md">Français</a> ·
   🇪🇸 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/README.es-ES.md">Español</a> ·
-  🇩🇪 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/README.de.md">Deutsch</a>
+  🇩🇪 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/README.de.md">Deutsch</a> ·
+  🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/README.ru.md">Русский</a>
 </p>
 
 <p align="center">
@@ -20,7 +21,7 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
   <a href="extra/unraid/README.zh-CN.md"><img src="https://img.shields.io/badge/Unraid-F15A2C?logo=unraid&logoColor=white" alt="Unraid"></a>
   <a href="docs/windows.zh-CN.md"><img src="https://img.shields.io/badge/Windows-WSL2-0078D4" alt="Windows — WSL2"></a>
   <img src="https://img.shields.io/badge/arch-amd64%20%7C%20arm64-lightgrey" alt="multi-arch">
-  <img src="https://img.shields.io/badge/i18n-EN%20%7C%20FR%20%7C%20ES%20%7C%20DE%20%7C%20zh--CN-blue" alt="i18n">
+  <img src="https://img.shields.io/badge/i18n-EN%20%7C%20FR%20%7C%20ES%20%7C%20DE%20%7C%20zh--CN%20%7C%20RU-blue" alt="i18n">
   <img src="https://img.shields.io/badge/based%20on-Dockge-orange?logo=github&logoColor=white" alt="based on Dockge">
   <img src="https://img.shields.io/badge/license-MIT-green" alt="MIT">
 </p>
@@ -170,7 +171,9 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 **自动更新方式选择：** 编辑和保存期间保留所选更新模式。后台状态刷新不会用旧响应覆盖选择；保存错误会保持可见。
 
 **高级部署:** Canary 需要已有的托管 TCP 中继、健康副本、无共享可写挂载以及明确的无迁移声明。新连接依次按 10%、25%、50%、100% 分配；不是请求百分比，也不保证普遍零中断。每 2 秒检查健康，每阶段至少 30 秒。每阶段手动提升限时 30 分钟。提升前失败或重启会通过现有恢复日志恢复旧路由。 一至四个服务，镜像或严格 Compose。无网络、发布端口、共享挂载、外部资源、构建或特权。只读根文件系统、有限 CPU/RAM、私有临时数据。启动后最多检查健康 60 秒，然后删除；重启后恢复机制清理残留。不是可浏览环境，也不是数据库或迁移测试。可能下载缺失镜像；保留镜像缓存。
+
 **备份覆盖范围:** 按需只读列出各实例和 stack 已挂载的命名卷和绑定挂载。配置不等于备份证据。新的 Restic 历史保存源范围和仓库标识；旧历史仍为未知。内置和自定义排除项意味着部分覆盖。读取一个文件不是完整恢复测试。Zerobyte 任务成功单独显示；缺少快照范围证据时覆盖仍未知。明确显示旧版或离线 agent 和未部署 stack。不更改保留策略或目标。
+
 **网络观测 — `/topology`:** 按实例选择启用，仅限管理员。速率由 Docker 计数器差值估算；共享及 host 网络命名空间不可用。内存最多保留 30 个样本。主机详情需要确认原生 Linux 网络命名空间和本地 Docker socket；缺少工具或权限会明确提示。无主动探测、提权或 VPN 配置更改。WireGuard 接口不代表隧道健康。
 
 **可选的卷大小测量 :** 在承载堆栈的 Enhanced 实例的 Compose 环境中设置 `DOCKGE_DISABLE_VOLUME_USAGE=1`，即可禁用卷和绑定挂载的大小扫描，包括刷新请求。大小显示为 N/A；挂载仍会列出，文件浏览、备份和传输仍可使用。默认值为 `0`（启用扫描）。修改变量后需重新创建 Enhanced 容器；请分别配置承载相关堆栈的每个关联实例。
@@ -885,12 +888,12 @@ Dockge-Enhanced 会自动处理完整流程：默认 Restic 备份、完整性�
 
 <table>
 <tr>
-<td align="center" width="50%"><a href="screens/AutoUpdate-ResticVerification.png"><img src="screens/AutoUpdate-ResticVerification.png" width="100%"/></a><br/><sub><strong>1. Restic 验证</strong> — 替换容器前检查备份。</sub></td>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Healthcheck.png"><img src="screens/AutoUpdate-Healthcheck.png" width="100%"/></a><br/><sub><strong>2. 健康检查</strong> — 验证新容器。</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-ResticVerification.png"><img src="screens/AutoUpdate-ResticVerification.png" width="100%" alt="1. Restic 验证 - 替换容器前检查备份。"/></a><br/><sub><strong>1. Restic 验证</strong> - 替换容器前检查备份。</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Healthcheck.png"><img src="screens/AutoUpdate-Healthcheck.png" width="100%" alt="2. 健康检查 - 验证新容器。"/></a><br/><sub><strong>2. 健康检查</strong> - 验证新容器。</sub></td>
 </tr>
 <tr>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Completed.png"><img src="screens/AutoUpdate-Completed.png" width="100%"/></a><br/><sub><strong>3. 更新完成</strong> — 已安装构建版本和最终状态。</sub></td>
-<td align="center" width="50%"><a href="screens/AutoUpdate-Notifications.png"><img src="screens/AutoUpdate-Notifications.png" width="100%"/></a><br/><sub><strong>4. 通知</strong> — 更新可用、主要变更和最终确认。</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Completed.png"><img src="screens/AutoUpdate-Completed.png" width="100%" alt="3. 更新完成 - 已安装构建版本和最终状态。"/></a><br/><sub><strong>3. 更新完成</strong> - 已安装构建版本和最终状态。</sub></td>
+<td align="center" width="50%"><a href="screens/AutoUpdate-Notifications.png"><img src="screens/AutoUpdate-Notifications.png" width="100%" alt="4. 通知 - 更新可用、主要变更和最终确认。"/></a><br/><sub><strong>4. 通知</strong> - 更新可用、主要变更和最终确认。</sub></td>
 </tr>
 </table>
 
@@ -904,123 +907,123 @@ Dockge-Enhanced 会自动处理完整流程：默认 Restic 备份、完整性�
 <table>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/1.png"><img src="screens/1.png" width="100%"/></a>
+      <a href="screens/1.png"><img src="screens/1.png" width="100%" alt="多实例仪表板与全局状态"/></a>
       <sub>多实例仪表板与全局状态</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/2.png"><img src="screens/2.png" width="100%"/></a>
+      <a href="screens/2.png"><img src="screens/2.png" width="100%" alt="包含 Compose、容器和日志的 Stack 视图"/></a>
       <sub>包含 Compose、容器和日志的 Stack 视图</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/3.png"><img src="screens/3.png" width="100%"/></a>
+      <a href="screens/3.png"><img src="screens/3.png" width="100%" alt="详细的 Stack 管理与操作"/></a>
       <sub>详细的 Stack 管理与操作</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/4.png"><img src="screens/4.png" width="100%"/></a>
+      <a href="screens/4.png"><img src="screens/4.png" width="100%" alt="复制/迁移向导 - 选择数据"/></a>
       <sub>复制/迁移向导 — 选择数据</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/5.png"><img src="screens/5.png" width="100%"/></a>
+      <a href="screens/5.png"><img src="screens/5.png" width="100%" alt="复制/迁移向导 - 准备传输"/></a>
       <sub>复制/迁移向导 — 准备传输</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/6.png"><img src="screens/6.png" width="100%"/></a>
+      <a href="screens/6.png"><img src="screens/6.png" width="100%" alt="复制/迁移向导 - 卷映射与校验"/></a>
       <sub>复制/迁移向导 — 卷映射与校验</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/7.png"><img src="screens/7.png" width="100%"/></a>
+      <a href="screens/7.png"><img src="screens/7.png" width="100%" alt="带高级运维工具的 Stack 视图"/></a>
       <sub>带高级运维工具的 Stack 视图</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/8.png"><img src="screens/8.png" width="100%"/></a>
+      <a href="screens/8.png"><img src="screens/8.png" width="100%" alt="镜像更新监控"/></a>
       <sub>镜像更新监控</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/9.png"><img src="screens/9.png" width="100%"/></a>
+      <a href="screens/9.png"><img src="screens/9.png" width="100%" alt="受监控镜像的详细状态"/></a>
       <sub>受监控镜像的详细状态</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/10.png"><img src="screens/10.png" width="100%"/></a>
+      <a href="screens/10.png"><img src="screens/10.png" width="100%" alt="Stack 启动与停止计划"/></a>
       <sub>Stack 启动与停止计划</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/11.png"><img src="screens/11.png" width="100%"/></a>
+      <a href="screens/11.png"><img src="screens/11.png" width="100%" alt="安全分析与 Trivy 结果"/></a>
       <sub>安全分析与 Trivy 结果</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/12.png"><img src="screens/12.png" width="100%"/></a>
+      <a href="screens/12.png"><img src="screens/12.png" width="100%" alt="Restic 备份配置"/></a>
       <sub>Restic 备份配置</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/13.png"><img src="screens/13.png" width="100%"/></a>
+      <a href="screens/13.png"><img src="screens/13.png" width="100%" alt="包含的卷、排除项与备份一致性"/></a>
       <sub>包含的卷、排除项与备份一致性</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/14.png"><img src="screens/14.png" width="100%"/></a>
+      <a href="screens/14.png"><img src="screens/14.png" width="100%" alt="Docker 资源管理"/></a>
       <sub>Docker 资源管理</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/15.png"><img src="screens/15.png" width="100%"/></a>
+      <a href="screens/15.png"><img src="screens/15.png" width="100%" alt="监控与容器健康状态"/></a>
       <sub>监控与容器健康状态</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/16.png"><img src="screens/16.png" width="100%"/></a>
+      <a href="screens/16.png"><img src="screens/16.png" width="100%" alt="响应式 / 移动端界面"/></a>
       <sub>响应式 / 移动端界面</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/17.png"><img src="screens/17.png" width="100%"/></a>
+      <a href="screens/17.png"><img src="screens/17.png" width="100%" alt="集中审计历史"/></a>
       <sub>集中审计历史</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/18.png"><img src="screens/18.png" width="100%"/></a>
+      <a href="screens/18.png"><img src="screens/18.png" width="100%" alt="安全与认证设置"/></a>
       <sub>安全与认证设置</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/19.png"><img src="screens/19.png" width="100%"/></a>
+      <a href="screens/19.png"><img src="screens/19.png" width="100%" alt="可选集成"/></a>
       <sub>可选集成</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/20.png"><img src="screens/20.png" width="100%"/></a>
+      <a href="screens/20.png"><img src="screens/20.png" width="100%" alt="自动化、API 与 Webhook"/></a>
       <sub>自动化、API 与 Webhook</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/21.png"><img src="screens/21.png" width="100%"/></a>
+      <a href="screens/21.png"><img src="screens/21.png" width="100%" alt="&quot;关于&quot;页面与版本信息"/></a>
       <sub>“关于”页面与版本信息</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/EnhancedUpdate.png"><img src="screens/EnhancedUpdate.png" width="100%"/></a>
+      <a href="screens/EnhancedUpdate.png"><img src="screens/EnhancedUpdate.png" width="100%" alt="应用内更新 Dockge Enhanced"/></a>
       <sub>应用内更新 Dockge Enhanced</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordUpdates.png"><img src="screens/DiscordUpdates.png" width="100%"/></a>
+      <a href="screens/DiscordUpdates.png"><img src="screens/DiscordUpdates.png" width="100%" alt="Discord - 镜像更新告警"/></a>
       <sub>Discord — 镜像更新告警</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordTrivy.png"><img src="screens/DiscordTrivy.png" width="100%"/></a>
+      <a href="screens/DiscordTrivy.png"><img src="screens/DiscordTrivy.png" width="100%" alt="Discord - Trivy 安全告警"/></a>
       <sub>Discord — Trivy 安全告警</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
-      <a href="screens/DiscordBackup.png"><img src="screens/DiscordBackup.png" width="100%"/></a>
+      <a href="screens/DiscordBackup.png"><img src="screens/DiscordBackup.png" width="100%" alt="Discord - 备份通知"/></a>
       <sub>Discord — 备份通知</sub>
     </td>
     <td align="center" width="33%">
-      <a href="screens/DiscordEnhancedUpdate.png"><img src="screens/DiscordEnhancedUpdate.png" width="100%"/></a>
+      <a href="screens/DiscordEnhancedUpdate.png"><img src="screens/DiscordEnhancedUpdate.png" width="100%" alt="Discord - Dockge Enhanced 更新告警"/></a>
       <sub>Discord — Dockge Enhanced 更新告警</sub>
     </td>
   </tr>
@@ -1095,9 +1098,9 @@ ports:
   - 5002:5001
 volumes:
   - ./enhanced-data:/app/data
-  - /opt/dockge-enhanced-test-stacks:/opt/stacks
+  - /opt/dockge-enhanced-test-stacks:/opt/dockge-enhanced-test-stacks
 environment:
-  - DOCKGE_STACKS_DIR=/opt/stacks
+  - DOCKGE_STACKS_DIR=/opt/dockge-enhanced-test-stacks
   - DOCKGE_DATA_DIR=/app/data
 ```
 

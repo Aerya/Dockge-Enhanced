@@ -1,5 +1,14 @@
 # Dockge-Enhanced-Changelog
 
+<p align="center">
+  🇩🇪 Deutsch ·
+  🇬🇧 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.md">English</a> ·
+  🇫🇷 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.fr.md">Français</a> ·
+  🇪🇸 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.es-ES.md">Español</a> ·
+  🇨🇳 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.zh-CN.md">简体中文</a> ·
+  🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
+</p>
+
 **2026-12-24 - Russische Oberfläche** - Wähle Русский, um die Enhanced-Funktionen, Servermeldungen und Versionshinweise auf Russisch zu lesen. Vielen Dank an TrexMonster.
 
 **2026-12-22 - Favoriten für Pfade** - Öffne im Diensteditor unter Volume / Volumes die Favoriten für Pfade, um einen Host-Pfad zu speichern und für verschiedene Ziele zu verwenden. Erst das Hinzufügen des Mounts ändert den Entwurf in Kurzsyntax. Verwende absolute Linux-Pfade ohne : oder $. Favoriten bleiben in diesem Browser pro Konto und Instanz gespeichert. Verwendet ein Volume des Dienstes die Langsyntax, sind die Favoriten für diesen Dienst nicht verfügbar. Bearbeite die Mounts im YAML-Editor.
