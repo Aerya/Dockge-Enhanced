@@ -38,6 +38,7 @@ export default {
     data: () => ({ selected: "",
         views: {},
         stream: "",
+        needsSnapshot: true,
         error: "",
         loading: false,
         request: 0,
@@ -143,6 +144,7 @@ export default {
             this.view.cleared = true;
         },
         cancel() {
+            this.needsSnapshot = true;
             this.request++;
             clearTimeout(this.timeout);
             this.loading = false;
@@ -195,7 +197,7 @@ export default {
                     this.error = this.$t("logTabs.timeout");
                 }
             }, 10000);
-            const operation = this.view.logs && !this.error ? "logs" : "snapshot";
+            const operation = this.needsSnapshot || this.error ? "snapshot" : "logs";
             const args = this.inventory ? [ "containerManager", operation, id, this.stream ] : [ "containerInstanceLogs", this.stackName, id ];
             this.$root.emitAgent(this.endpoint, ...args, res => {
                 if (this.disposed || request !== this.request || id !== this.selected) {
@@ -208,6 +210,7 @@ export default {
                     this.error = this.$t("logTabs.unavailable");
                     return;
                 }
+                this.needsSnapshot = false;
                 if (res.unchanged) {
                     return;
                 }

@@ -87,3 +87,11 @@ test("an explicit outside path wins over a managed stack with the same project n
     assert.equal(origin.origin, "external");
     assert.equal(origin.stack, "");
 });
+
+test("custom Compose filenames resolve to their managed directory, including project aliases", () => {
+    const resolve = (files: string) => originFor("alias", files, "/stacks", new Set([ "app" ]), new Map());
+    assert.equal(resolve("/stacks/app/custom.yaml").stack, "app");
+    assert.equal(resolve("/other/base.yml, /stacks/app/subfolder/dev.yml").stack, "app");
+    assert.equal(resolve("/stacks/app/../../outside/custom.yaml").origin, "external");
+    assert.equal(resolve("/stacks-other/app/custom.yaml").origin, "external");
+});

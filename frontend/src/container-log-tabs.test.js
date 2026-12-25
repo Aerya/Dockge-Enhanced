@@ -117,3 +117,22 @@ test("inventory resumes a quiet stream with a full snapshot after clearing the d
     assert.equal(state.filteredLogs, "quiet");
     state.cancel();
 });
+
+test("resuming after an in-flight reply was discarded restores missed lines", () => {
+    const { state, calls } = fixture();
+    state.inventory = true;
+    state.select("one");
+    calls[0].at(-1)({ ok: true, logs: "A" });
+    state.refresh();
+    assert.equal(calls[1][2], "logs");
+    state.togglePause();
+    calls[1].at(-1)({ ok: true, logs: "A\nB" });
+    assert.equal(state.filteredLogs, "A");
+    state.togglePause();
+    assert.equal(calls[2][2], "snapshot");
+    calls[2].at(-1)({ ok: true, logs: "A\nB" });
+    assert.equal(state.filteredLogs, "A\nB");
+    state.refresh();
+    assert.equal(calls[3][2], "logs");
+    state.cancel();
+});

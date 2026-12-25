@@ -1,7 +1,8 @@
 import { promisify } from "node:util";
 import { execFile } from "./buffered-process";
 import { resolveCurrentContainer } from "./current-container";
-import { Stack, getManagedStackNameFromConfigFiles } from "./stack";
+import { Stack } from "./stack";
+import path from "node:path";
 import type { DockgeServer } from "./dockge-server";
 
 const execute = promisify(execFile);
@@ -28,10 +29,19 @@ export function originFor(project: string, files: string, root: string, managed:
         return { origin: "standalone",
             stack: "" };
     }
-    const folder = getManagedStackNameFromConfigFiles(files, root);
-    if (folder && managed.has(folder)) {
-        return { origin: "managed",
-            stack: folder };
+    // COMPOSE_FILE may select a custom filename. Only link directories that
+    // are already present in Dockge's inventory of managed stacks.
+    for (const file of (files || "").split(",")) {
+        const name = file.trim();
+        if (!path.isAbsolute(name)) {
+            continue;
+        }
+        const relative = path.relative(root, name).split(path.sep);
+        const folder = relative[0];
+        if (relative.length > 1 && folder !== ".." && managed.has(folder)) {
+            return { origin: "managed",
+                stack: folder };
+        }
     }
     if (external.has(project)) {
         return { origin: "external",
