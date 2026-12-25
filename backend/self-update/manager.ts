@@ -542,7 +542,7 @@ export class SelfUpdateManager {
             await atomicWriteJson(path.join(STATE_DIR, `${plan.id}.json`), payload);
 
             const stateMapping = sidecarStateMount(stateMount, plan.compose?.workingDir);
-            const connection = sidecarDockerConnection(inspected);
+            const connection = sidecarDockerConnection(inspected, process.env, [ stateMapping.hostPath, ...(plan.compose ? [ plan.compose.workingDir ] : []) ]);
             const tcpNetworkPlan = connection.kind === "tcp" ? planSidecarNetworks(connection.networks) : null;
             const socketGroup = connection.kind === "unix" ? (await fs.stat(connection.socket)).gid : undefined;
             const sidecarImage = process.env.DOCKGE_SELF_UPDATE_SIDECAR_IMAGE?.trim()

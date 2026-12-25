@@ -71,3 +71,14 @@ test("TLS rejects unsafe paths and unshareable volume subdirectories", async () 
             DOCKER_CERT_PATH }), /DOCKER_CERT_PATH/);
     }
 });
+
+test("TLS cannot replace the state or caller-owned mounts", async () => {
+    for (const dir of [ "/state", "/compose", "/data" ]) {
+        await assert.rejects(composeHelperDockerArgs({ ...inspected,
+            Mounts: [{ Type: "bind",
+                Source: "/srv/certs",
+                Destination: dir }] }, { ...proxy,
+            DOCKER_TLS_VERIFY: "1",
+            DOCKER_CERT_PATH: `${dir}/` }, [ "/compose/", "/data" ]), /conflicts with a reserved helper mount/);
+    }
+});

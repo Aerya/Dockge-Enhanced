@@ -10,7 +10,7 @@ type Connection = { kind: "unix";
         networks: string[];
         tlsArgs: string[] };
 
-function tlsArgs(inspected: CurrentContainerInspect, env: NodeJS.ProcessEnv): string[] {
+function tlsArgs(inspected: CurrentContainerInspect, env: NodeJS.ProcessEnv, destinations: readonly string[]): string[] {
     const verify = env.DOCKER_TLS_VERIFY?.trim();
     if (!verify && !env.DOCKER_TLS) {
         return [];
@@ -21,6 +21,9 @@ function tlsArgs(inspected: CurrentContainerInspect, env: NodeJS.ProcessEnv): st
     const dir = configured && path.isAbsolute(configured) ? path.resolve(configured) : "";
     if (!configured || !dir || dir === "/" || configured.split("/").includes("..") || dir.includes(":")) {
         throw new Error("Docker TLS requires an absolute DOCKER_CERT_PATH for the isolated helper");
+    }
+    if (dir === "/state" || destinations.some(destination => path.resolve(destination) === dir)) {
+        throw new Error("DOCKER_CERT_PATH conflicts with a reserved helper mount");
     }
     const mount = (inspected.Mounts ?? []).filter(({ Destination: dest }) =>
         dest && (dir === dest || dir.startsWith(`${dest}/`)))
@@ -35,7 +38,7 @@ function tlsArgs(inspected: CurrentContainerInspect, env: NodeJS.ProcessEnv): st
         "-e", `DOCKER_CERT_PATH=${configured}` ];
 }
 
-export function sidecarDockerConnection(inspected: CurrentContainerInspect, env = process.env): Connection {
+export function sidecarDockerConnection(inspected: CurrentContainerInspect, env = process.env, destinations: readonly string[] = []): Connection {
     const host = env.DOCKER_HOST?.trim();
     if (!host || host.startsWith("unix://")) {
         const socket = host ? host.slice("unix://".length) : env.DOCKGE_DOCKER_SOCKET ?? "/var/run/docker.sock";
@@ -58,11 +61,11 @@ export function sidecarDockerConnection(inspected: CurrentContainerInspect, env 
     return { kind: "tcp",
         host,
         networks: Object.keys(inspected.NetworkSettings?.Networks ?? {}),
-        tlsArgs: tlsArgs(inspected, env) };
+        tlsArgs: tlsArgs(inspected, env, destinations) };
 }
 
-export async function composeHelperDockerArgs(inspected: CurrentContainerInspect, env = process.env): Promise<string[]> {
-    const connection = sidecarDockerConnection(inspected, env);
+export async function composeHelperDockerArgs(inspected: CurrentContainerInspect, env = process.env, destinations: readonly string[] = []): Promise<string[]> {
+    const connection = sidecarDockerConnection(inspected, env, destinations);
     if (connection.kind === "unix") {
         const { gid } = await stat(connection.socket);
         return [ "--network", "none", "--group-add", String(gid), "-v", `${connection.socket}:/var/run/docker.sock` ];

@@ -253,7 +253,7 @@ export class ExternalStackAccessManager {
             throw new ValidationError(`The ${this.dataDir} volume is required for protected configuration changes`);
         }
         const stateSource = stateMount.Type === "volume" ? (stateMount.Name ?? stateMount.Source) : stateMount.Source;
-        const dockerArgs = await composeHelperDockerArgs(inspected);
+        const dockerArgs = await composeHelperDockerArgs(inspected, process.env, [ workingDir, ...externalConfigRoots, ...envFiles ]);
         const id = crypto.randomBytes(16).toString("hex");
         const issuedAt = new Date();
         const plan: ExternalStackAccessPlan = {
@@ -397,7 +397,7 @@ export class ExternalStackAccessManager {
             throw new ValidationError(`The ${this.dataDir} volume is required for protected configuration changes`);
         }
         const stateSource = stateMount.Type === "volume" ? (stateMount.Name ?? stateMount.Source) : stateMount.Source;
-        const dockerArgs = await composeHelperDockerArgs(inspected);
+        const dockerArgs = await composeHelperDockerArgs(inspected, process.env, [ workingDir, path.dirname(deletePath) ]);
         const id = crypto.randomBytes(16).toString("hex");
         const issuedAt = new Date();
         const plan: ExternalStackAccessPlan = {
