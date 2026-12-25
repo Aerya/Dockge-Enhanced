@@ -9,7 +9,7 @@
         <RemoteInstanceLinks
             class="mb-3"
             :agents="$root.agentList"
-            :path="`/watcher/${currentTab}`"
+            :path="route.path"
         />
 
         <div class="shadow-box shadow-box-settings">

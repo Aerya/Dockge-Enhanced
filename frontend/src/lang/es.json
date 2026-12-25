@@ -30,7 +30,7 @@
     "externals.title": "Stacks y contenedores externos",
     "externals.projects": "{count} stacks | {count} stack | {count} stacks",
     "externals.containers": "{count} contenedores independientes | {count} contenedor independiente | {count} contenedores independientes",
-    "releaseNews.item.externalOverview": "Inicio muestra los proyectos Compose externos y los contenedores independientes por instancia y en total. Activa Externos en la barra lateral para los servidores seleccionados. Cada proyecto cuenta una sola vez. Abre un proyecto para preparar su importación o un contenedor para gestionarlo. La tabla completa está en Recursos Docker.",
+    "releaseNews.item.externalOverview": "Solo para administradores. Inicio muestra los proyectos Compose externos y los contenedores independientes por instancia y en total. Activa Externos en la barra lateral para los servidores seleccionados. Cada proyecto cuenta una sola vez por instancia. Abre un proyecto para preparar su importación o un contenedor para gestionarlo. La tabla completa está en Recursos Docker.",
     "dockerResources.tab.containers": "Fuera de Dockge",
     "releaseNews.item.composeProfiles": "Al crear o editar un stack nativo, elige los perfiles encima de .env y revisa los servicios en la instancia de destino antes del despliegue. Las casillas modifican COMPOSE_PROFILES en el borrador .env. Desmarcar un perfil puede dejar contenedores en ejecución.",
     "mountFavorites.title": "Rutas favoritas",
