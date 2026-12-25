@@ -37,7 +37,7 @@ export function originFor(project: string, files: string, root: string, managed:
         return { origin: "external",
             stack: external.get(project) };
     }
-    return managed.has(project) ? { origin: "managed",
+    return !files?.trim() && managed.has(project) ? { origin: "managed",
         stack: project } : { origin: "external",
         stack: "" };
 }

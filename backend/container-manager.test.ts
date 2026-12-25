@@ -81,3 +81,9 @@ test("restricted and anonymous sessions cannot use inventory or individual comma
     assert.equal((await send("list")).ok, false);
     assert.equal(access.mock.callCount(), 8);
 });
+
+test("an explicit outside path wins over a managed stack with the same project name", () => {
+    const origin = originFor("app", "/outside/app/compose.yaml", "/stacks", new Set([ "app" ]), new Map());
+    assert.equal(origin.origin, "external");
+    assert.equal(origin.stack, "");
+});

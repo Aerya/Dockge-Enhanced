@@ -99,3 +99,21 @@ test("show a boundary for each timestamped stream without editing the snapshot",
     assert.equal(state.filteredLogs, logs);
     state.cancel();
 });
+
+test("inventory resumes a quiet stream with a full snapshot after clearing the display", () => {
+    const { state, calls } = fixture();
+    state.inventory = true;
+    state.stream = "session";
+    state.select("one");
+    calls[0].at(-1)({ ok: true, logs: "quiet" });
+    state.refresh();
+    assert.equal(calls[1][2], "logs");
+    calls[1].at(-1)({ ok: true, unchanged: true });
+    assert.equal(state.filteredLogs, "quiet");
+    state.clearDisplay();
+    state.togglePause();
+    assert.deepEqual(calls[2].slice(0, 5), ["remote", "containerManager", "snapshot", "one", "session"]);
+    calls[2].at(-1)({ ok: true, logs: "quiet" });
+    assert.equal(state.filteredLogs, "quiet");
+    state.cancel();
+});

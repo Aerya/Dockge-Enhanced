@@ -43,7 +43,7 @@ export function registerContainerManager(server: DockgeServer, socket: DockgeSoc
             }
             checkContainerId(id);
             audit = [ "start", "stop", "restart", "rm", "shell", "inspect" ].includes(action);
-            if (action === "logs" || action === "leaveLogs") {
+            if (action === "logs" || action === "snapshot" || action === "leaveLogs") {
                 if (typeof extra !== "string" || !/^[a-f0-9]{32}$/.test(extra)) {
                     throw new Error("access.denied");
                 }
@@ -63,7 +63,7 @@ export function registerContainerManager(server: DockgeServer, socket: DockgeSoc
                     }
                 }
                 callback({ ok: true,
-                    ...streams.get(key)!.read() });
+                    ...streams.get(key)!.read(action === "snapshot") });
                 return;
             }
             if (action === "shell" || action === "close" || action === "keepAlive") {

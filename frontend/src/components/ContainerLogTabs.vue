@@ -195,7 +195,8 @@ export default {
                     this.error = this.$t("logTabs.timeout");
                 }
             }, 10000);
-            const args = this.inventory ? [ "containerManager", "logs", id, this.stream ] : [ "containerInstanceLogs", this.stackName, id ];
+            const operation = this.view.logs && !this.error ? "logs" : "snapshot";
+            const args = this.inventory ? [ "containerManager", operation, id, this.stream ] : [ "containerInstanceLogs", this.stackName, id ];
             this.$root.emitAgent(this.endpoint, ...args, res => {
                 if (this.disposed || request !== this.request || id !== this.selected) {
                     return;

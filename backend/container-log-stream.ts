@@ -36,12 +36,12 @@ export function followLogs(id: string, startedAt: string | undefined, running: b
         ended = true;
     });
     return { close,
-        read() {
+        read(snapshot = false) {
             expiry.refresh();
             if (ended && (running || failed)) {
                 close();
             }
-            if (!dirty && !failed) {
+            if (!snapshot && !dirty && !failed) {
                 return { unchanged: true };
             }
             dirty = false;
