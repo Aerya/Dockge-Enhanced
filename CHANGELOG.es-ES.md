@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-25 - Contenedores** - Los administradores pueden filtrar por instancia, origen, estado o nombre. Fuera de Dockge muestra proyectos Compose externos y contenedores independientes. Consulta montajes, redes y registros en directo, abre una terminal o inicia, detén y reinicia un contenedor. Para eliminarlo debe estar detenido y se requieren dos confirmaciones. Dockge queda en modo de solo lectura. Si no se identifica, la protección se aplica a todos los contenedores de la instancia. Los archivos Compose no cambian. Puedes ocultar el enlace en Apariencia.
+
 **2026-12-24 - Perfiles de Compose** - Al crear o editar un stack nativo, elige los perfiles encima de .env y revisa los servicios en la instancia de destino antes del despliegue. Las casillas modifican COMPOSE_PROFILES en el borrador .env. Desmarcar un perfil puede dejar contenedores en ejecución. Con un COMPOSE_FILE personalizado no hay vista previa ni casillas. Edita COMPOSE_PROFILES directamente en .env.
 
 **2026-12-24 - Interfaz en ruso** - Selecciona Русский para ver las funciones de Enhanced, los mensajes del servidor y las notas de versión en ruso. Gracias a TrexMonster.

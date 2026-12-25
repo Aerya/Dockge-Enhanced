@@ -65,6 +65,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Containers** - Administrators can filter local and linked instances by origin, state or name. Unmanaged opens the external Compose and standalone view. Inspect mounts and networks, follow logs, open a shell or start, stop and restart one container. Removal requires a stopped container and two confirmations. Dockge stays read-only, as do all containers when its identity is uncertain. No Compose files are changed. Hide the link in Appearance.
+
 **Compose profiles** - When creating or editing a native stack, select profiles above .env and preview services on the target instance before deploying. Checkboxes edit COMPOSE_PROFILES in the .env draft. Unchecking a profile may leave existing containers running. With a custom COMPOSE_FILE, preview and checkboxes are unavailable. Edit COMPOSE_PROFILES manually in .env.
 
 **Russian interface** - Select Русский to read Enhanced features, server messages and release notes in Russian. Thanks to TrexMonster.
@@ -820,7 +822,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Docker resources
 - **Docker topology** — `/topology` · TCP/UDP Opt-in, administrator-only collection per instance. Rates are approximate Docker counter differences; shared/host namespaces are unavailable. History holds up to 30 samples in memory. Host details require a proven native Linux namespace and local Docker socket; missing tools or permissions remain unavailable. No active probes, privilege changes or VPN configuration. WireGuard interfaces do not establish tunnel health.
-- Images, volumes, networks and unmanaged containers, with search — Image build age.
+- Search images, volumes and networks, view image build age and manage individual containers in Containers (`/containers`).
 - `bridge`, `macvlan` and `ipvlan` network management with IPv4 and IPv6 per container
 - Unified manual and automatic cleanup for images, networks, volumes and build cache, with previews, exclusions and history
 - Compact, translated Discord/Apprise cleanup reports with instance name and full details retained in history

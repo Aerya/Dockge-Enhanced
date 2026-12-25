@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-25 - Containers** - Administrators can filter local and linked instances by origin, state or name. Unmanaged opens the external Compose and standalone view. Inspect mounts and networks, follow logs, open a shell or start, stop and restart one container. Removal requires a stopped container and two confirmations. Dockge stays read-only, as do all containers when its identity is uncertain. No Compose files are changed. Hide the link in Appearance.
+
 **2026-12-24 - Compose profiles** - When creating or editing a native stack, select profiles above .env and preview services on the target instance before deploying. Checkboxes edit COMPOSE_PROFILES in the .env draft. Unchecking a profile may leave existing containers running. With a custom COMPOSE_FILE, preview and checkboxes are unavailable. Edit COMPOSE_PROFILES manually in .env.
 
 **2026-12-24 - Russian interface** - Select Русский to read Enhanced features, server messages and release notes in Russian. Thanks to TrexMonster.

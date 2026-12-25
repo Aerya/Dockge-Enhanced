@@ -1,3 +1,4 @@
+import { registerContainerManager } from "./container-manager";
 import { registerHosts } from "./hosts-socket-handler";
 import { HostManager } from "../hosts/manager";
 import { registerSecrets } from "./secrets-socket-handler";
@@ -61,6 +62,7 @@ export function instanceSystemStatsResponse(
 export class DockerSocketHandler extends AgentSocketHandler {
     create(socket : DockgeSocket, server : DockgeServer, agentSocket : AgentSocket) {
         registerContainerFiles(server, socket, agentSocket);
+        registerContainerManager(server, socket, agentSocket);
         registerSecrets(socket, server, agentSocket);
         registerHosts(socket, agentSocket);
         registerCatalog(socket, agentSocket);

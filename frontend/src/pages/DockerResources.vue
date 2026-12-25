@@ -26,11 +26,9 @@
                     </button>
                 </li>
                 <li class="nav-item">
-                    <button class="nav-link" :class="{ active: tab === 'containers' }" @click="tab = 'containers'">
+                    <router-link to="/containers?origin=external" class="nav-link">
                         <font-awesome-icon icon="layer-group" class="me-1" />{{ $t("dockerResources.tab.containers") }}
-                        <span v-if="!loadingContainers" class="ms-1 badge rounded-pill"
-                            :class="ctrBadgeClass">{{ containers.length }}</span>
-                    </button>
+                    </router-link>
                 </li>
                 <li class="nav-item">
                     <button class="nav-link" :class="{ active: tab === 'networks' }" @click="tab = 'networks'">
@@ -597,86 +595,6 @@
                 </div>
             </div>
 
-            <!-- ═══ TAB: CONTAINERS ═══ -->
-            <div v-show="tab === 'containers'">
-
-                <!-- Barre d'actions + stats -->
-                <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <button class="btn btn-normal btn-sm" @click="loadContainers" :disabled="loadingContainers">
-                        <span v-if="loadingContainers" class="spinner-border spinner-border-sm me-1" />
-                        <font-awesome-icon v-else icon="arrows-rotate" class="me-1" />{{ $t("dockerResources.containers.refresh") }}
-                    </button>
-                    <div v-if="!loadingContainers" class="ms-auto text-muted small">
-                        <span class="me-3">{{ containers.length }} {{ $t("dockerResources.containers.total") }}</span>
-                        <span v-if="orphanCount > 0" class="text-warning">
-                            {{ orphanCount }} {{ $t("dockerResources.containers.orphan") }}
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Info -->
-                <div v-if="!loadingContainers && orphanCount > 0" class="alert alert-warning py-2 small mb-3">
-                    <font-awesome-icon icon="exclamation-triangle" class="me-1" />
-                    {{ $t("dockerResources.containers.orphanHint") }}
-                </div>
-
-                <!-- Loading / Error -->
-                <div v-if="loadingContainers" class="text-center py-4 text-muted">
-                    <span class="spinner-border spinner-border-sm me-2" />{{ $t("dockerResources.loading") }}
-                </div>
-                <div v-else-if="containerError" class="alert alert-danger py-2">
-                    <font-awesome-icon icon="exclamation-triangle" class="me-1" />{{ containerError }}
-                </div>
-
-                <!-- Table containers -->
-                <div v-else-if="filteredContainers.length > 0" class="table-responsive">
-                    <table class="table resources-table">
-                        <thead>
-                            <tr>
-                                <th>{{ $t("dockerResources.containers.cols.name") }}</th>
-                                <th>{{ $t("dockerResources.containers.cols.image") }}</th>
-                                <th>{{ $t("dockerResources.containers.cols.status") }}</th>
-                                <th class="text-end">{{ $t("dockerResources.containers.cols.action") }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-for="ctr in filteredContainers" :key="ctr.id"
-                                :class="ctr.state === 'running' ? 'row-orphan-running' : 'row-stopped'">
-                                <td>
-                                    <div class="fw-semibold font-monospace small">{{ ctr.name || ctr.id }}</div>
-                                    <div class="text-muted text-xs">{{ ctr.id }}</div>
-                                </td>
-                                <td class="small text-muted align-middle">{{ ctr.image }}</td>
-                                <td class="align-middle">
-                                    <span class="badge" :class="statusBadge(ctr.state)">
-                                        {{ tr("dockerResources.containers.state." + ctr.state, ctr.status) }}
-                                    </span>
-                                </td>
-                                <td class="align-middle text-end">
-                                    <div class="d-flex gap-1 justify-content-end">
-                                        <button v-if="ctr.state === 'running'"
-                                            class="btn btn-sm btn-warning"
-                                            :disabled="stoppingContainer === ctr.id"
-                                            @click="stopContainer(ctr)">
-                                            <span v-if="stoppingContainer === ctr.id" class="spinner-border spinner-border-sm" />
-                                            <font-awesome-icon v-else icon="stop" />
-                                        </button>
-                                        <button v-if="ctr.state !== 'running'"
-                                            class="btn btn-sm btn-outline-danger"
-                                            @click="askDeleteContainer(ctr)">
-                                            <font-awesome-icon icon="trash" />
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div v-else class="text-center text-muted py-4">
-                    {{ resourceFilter ? $t("dockerResources.noSearchMatch") : $t("dockerResources.containers.noContainers") }}
-                </div>
-            </div>
-
             <!-- ═══ TAB: NETWORKS ═══ -->
             <div v-show="tab === 'networks'">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
@@ -836,7 +754,7 @@
                 </p>
                 <div v-if="pendingItem?.status === 'stopped' || pendingItem?.status === 'exited'" class="alert alert-warning py-2 small mb-3">
                     <font-awesome-icon icon="exclamation-triangle" class="me-1" />
-                    {{ pendingItem?.type === 'image' ? $t("dockerResources.images.confirm1Warning") : pendingItem?.type === 'volume' ? $t("dockerResources.volumes.confirm1Warning") : $t("dockerResources.containers.confirm1Warning") }}
+                    {{ pendingItem?.type === 'image' ? $t("dockerResources.images.confirm1Warning") : $t("dockerResources.volumes.confirm1Warning") }}
                     <div v-if="pendingItem?.dockgeStacks?.length > 0" class="mt-1">
                         <strong>{{ $t("dockerResources.stack") }}:</strong> {{ pendingItem.dockgeStacks.join(", ") }}
                     </div>
@@ -856,7 +774,7 @@
                     {{ $t("dockerResources.confirm2Title") }}
                 </h5>
                 <p class="mb-3">
-                    {{ pendingItem?.type === 'image' ? $t("dockerResources.images.confirm2Body") : pendingItem?.type === 'volume' ? $t("dockerResources.volumes.confirm2Body") : $t("dockerResources.containers.confirm2Body") }}
+                    {{ pendingItem?.type === 'image' ? $t("dockerResources.images.confirm2Body") : $t("dockerResources.volumes.confirm2Body") }}
                 </p>
                 <div class="d-flex gap-2 justify-content-end">
                     <button class="btn btn-sm btn-normal" @click="cancelDelete">{{ $t("dockerResources.cancelBtn") }}</button>
@@ -913,17 +831,6 @@ interface DockerVolume {
     dockgeStacks: string[];
 }
 
-interface DockerContainer {
-    id: string;
-    name: string;
-    image: string;
-    state: string;
-    status: string;
-    createdSince: string;
-    stackName?: string;
-    service?: string;
-}
-
 interface DockerNetwork {
     id: string;
     name: string;
@@ -938,7 +845,7 @@ interface DockerNetwork {
 }
 
 interface PendingItem {
-    type: "image" | "volume" | "container";
+    type: "image" | "volume";
     label: string;
     status: string;
     dockgeStacks: string[];
@@ -1008,25 +915,21 @@ function tr(key: string, fallback: string): string {
     return te(key) ? t(key) : fallback;
 }
 
-const tab = ref<"images" | "volumes" | "containers" | "networks" | "cleanup">("images");
+const tab = ref<"images" | "volumes" | "networks" | "cleanup">("images");
 
 const images = ref<DockerImage[]>([]);
 const volumes = ref<DockerVolume[]>([]);
-const containers = ref<DockerContainer[]>([]);
 const networks = ref<DockerNetwork[]>([]);
 const resourceFilter = ref("");
 const loadingImages = ref(false);
 const loadingVolumes = ref(false);
-const loadingContainers = ref(false);
 const loadingNetworks = ref(false);
 const pruningImages = ref(false);
 const pruningUnusedImages = ref(false);
 const pruningVolumes = ref(false);
 const imageError = ref("");
 const volumeError = ref("");
-const containerError = ref("");
 const networkError = ref("");
-const stoppingContainer = ref<string | null>(null);
 const networkBusy = ref(false);
 const networkCreateOpen = ref(false);
 const networkConnectInputs = ref<Record<string, string>>({});
@@ -1166,18 +1069,6 @@ const filteredVolumes = computed(() => {
     ].some((value) => value.toLowerCase().includes(q)));
 });
 
-const filteredContainers = computed(() => {
-    const q = normalizedResourceFilter.value;
-    if (!q) return containers.value;
-    return containers.value.filter((container) => [
-        container.name,
-        container.id,
-        container.image,
-        container.stackName ?? "",
-        container.service ?? "",
-    ].some((value) => value.toLowerCase().includes(q)));
-});
-
 const filteredNetworks = computed(() => {
     const q = normalizedResourceFilter.value;
     if (!q) return networks.value;
@@ -1255,12 +1146,6 @@ const volBadgeClass = computed(() => {
     if (unusedVolumesCount.value > 0) return "bg-secondary";
     return "bg-success";
 });
-const orphanCount = computed(() => containers.value.length);
-const ctrBadgeClass = computed(() => {
-    if (orphanCount.value > 0) return "bg-warning text-dark";
-    return "bg-success";
-});
-
 watch(tab, (selected) => {
     if (selected === "networks" && networks.value.length === 0 && !loadingNetworks.value) {
         loadNetworks();
@@ -1434,7 +1319,7 @@ async function executePrune() {
         });
         showToast(data.ok, data.ok ? t("dockerResources.cleanup.succeeded") : data.message || t("dockerResources.cleanup.failed"));
     } finally {
-        await Promise.all([ loadPrunePreview(), loadPruneHistory(), loadImages(), loadVolumes(), loadContainers(), loadNetworks(), loadAutoPrune(), loadCleanupSettings() ]);
+        await Promise.all([ loadPrunePreview(), loadPruneHistory(), loadImages(), loadVolumes(), loadNetworks(), loadAutoPrune(), loadCleanupSettings() ]);
         runningPrune.value = false;
     }
 }
@@ -1571,24 +1456,6 @@ async function pruneVolumes() {
     }
 }
 
-async function loadContainers() {
-    loadingContainers.value = true;
-    containerError.value = "";
-    try {
-        const data = await api("GET", "containers");
-        if (data.ok) {
-            // On ne garde que les conteneurs hors Dockge (pas de stack compose)
-            containers.value = data.containers.filter((c: DockerContainer) => !c.stackName);
-        } else {
-            containerError.value = data.message ?? t("dockerResources.errorLoad");
-        }
-    } catch {
-        containerError.value = t("dockerResources.errorLoad");
-    } finally {
-        loadingContainers.value = false;
-    }
-}
-
 async function loadNetworks() {
     loadingNetworks.value = true;
     networkError.value = "";
@@ -1649,29 +1516,6 @@ async function disconnectNetwork(network: DockerNetwork, container: { id: string
     if (data.ok) await loadNetworks();
 }
 
-async function stopContainer(ctr: DockerContainer) {
-    stoppingContainer.value = ctr.id;
-    try {
-        const data = await api("POST", `containers/${encodeURIComponent(ctr.id)}/stop`);
-        showToast(data.ok, data.message ?? "");
-        if (data.ok) await loadContainers();
-    } finally {
-        stoppingContainer.value = null;
-    }
-}
-
-function askDeleteContainer(ctr: DockerContainer) {
-    pendingItem.value = {
-        type: "container",
-        label: ctr.name || ctr.id,
-        status: ctr.state,
-        dockgeStacks: ctr.stackName ? [ctr.stackName] : [],
-        id: ctr.id,
-    };
-    confirmStep.value = 1;
-}
-
-// ─── Suppression ──────────────────────────────────────────────────
 
 function askDeleteImage(img: DockerImage) {
     pendingItem.value = {
@@ -1717,13 +1561,10 @@ async function executeDelete() {
             data = await api("DELETE", `images/${encodeURIComponent(deleteTarget)}`);
         } else if (item.type === "volume") {
             data = await api("DELETE", `volumes/${encodeURIComponent(item.name ?? "")}`);
-        } else {
-            data = await api("DELETE", `containers/${encodeURIComponent(item.id ?? "")}`);
         }
         showToast(data.ok, data.message ?? "");
         if (data.ok) {
             if (item.type === "volume") await loadVolumes();
-            else if (item.type === "container") await loadContainers();
         }
     } catch {
         showToast(false, t("dockerResources.errorLoad"));
@@ -1850,7 +1691,6 @@ onMounted(() => {
     localStorage.removeItem("dockerResourcesLang");
     loadImages();
     loadVolumes();
-    loadContainers();
     loadAutoPrune();
     loadCleanupSettings();
     loadPruneHistory();
