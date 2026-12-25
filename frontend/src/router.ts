@@ -111,6 +111,11 @@ const routes = [
                         meta: { title: "appCatalog.title" },
                     },
                     {
+                        path: "/containers",
+                        component: () => import("./pages/Containers.vue"),
+                        meta: { title: "topology.containers" },
+                    },
+                    {
                         path: "/topology",
                         component: Topology,
                         meta: { title: "topology.title" },

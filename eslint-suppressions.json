@@ -642,13 +642,13 @@
       "count": 1
     },
     "curly": {
-      "count": 37
+      "count": 33
     },
     "one-var": {
       "count": 1
     },
     "vue/html-indent": {
-      "count": 47
+      "count": 41
     }
   },
   "frontend/src/pages/ExternalStacks.vue": {

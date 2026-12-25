@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-25 - 容器** - 管理员可按实例、来源、状态或名称筛选。未托管视图显示外部 Compose 项目和独立容器。可查看挂载、网络及实时日志，打开终端，或启动、停止及重启单个容器。删除前必须停止容器并确认两次。Dockge 容器为只读，无法识别时该实例的所有容器均为只读。不会修改 Compose 文件。可在外观设置中隐藏入口。
+
 **2026-12-24 - Compose 配置档** - 创建或编辑原生堆栈时，可在 .env 上方选择配置档，并在部署前预览目标实例上的服务。 勾选操作会修改 .env 草稿中的 COMPOSE_PROFILES。取消勾选后，现有容器可能继续运行。 自定义 COMPOSE_FILE 时，预览和复选框不可用。请在 .env 中手动编辑 COMPOSE_PROFILES。
 
 **2026-12-24 - 俄语界面** - 选择 Русский 即可用俄语查看 Enhanced 功能、服务器消息和版本说明。感谢 TrexMonster。

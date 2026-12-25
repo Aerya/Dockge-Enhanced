@@ -66,6 +66,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Conteneurs** - Les administrateurs peuvent filtrer les conteneurs par instance, origine, état ou nom. Hors Dockge affiche les projets Compose externes et les conteneurs autonomes. Consultez les montages, les réseaux et les logs en direct, ouvrez un terminal ou démarrez, arrêtez et redémarrez un conteneur. La suppression exige un conteneur arrêté et deux confirmations. Dockge reste en lecture seule. Si son identification échoue, cette protection s’applique à tous les conteneurs de l’instance. Les fichiers Compose restent intacts. Le lien peut être masqué dans Apparence.
+
 **Profils Compose** - En création ou en modification, sélectionnez les profils au-dessus de .env et vérifiez les services sur l'instance cible avant de déployer. Réservé aux stacks natives. Les cases modifient COMPOSE_PROFILES dans le brouillon .env. Décocher un profil ne garantit pas l'arrêt des conteneurs existants. Avec un COMPOSE_FILE personnalisé, l'aperçu et les cases sont indisponibles. Modifiez COMPOSE_PROFILES directement dans .env.
 
 **Interface en russe** - Sélectionnez Русский pour afficher les fonctionnalités d’Enhanced, les messages du serveur et les notes de version en russe. Merci à TrexMonster.
@@ -821,7 +823,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Ressources Docker
 - **Cartographie Docker** — `/topology` · TCP/UDP Collecte facultative par instance, réservée aux administrateurs. Débits approximatifs calculés depuis les compteurs Docker ; espaces réseau partagés/host indisponibles. Historique limité à 30 échantillons en mémoire. Les détails hôte nécessitent un espace réseau Linux natif identifié et un socket Docker local ; outils ou permissions manquants restent signalés. Aucun test actif, changement de privilèges ou configuration VPN. Les interfaces WireGuard ne prouvent pas la santé des tunnels.
-- Images, volumes, réseaux et conteneurs non gérés, avec recherche — Âge depuis le build.
+- Recherche d’images, volumes et réseaux, âge des images depuis leur build et gestion individuelle dans Conteneurs (`/containers`).
 - Gestion des réseaux `bridge`, `macvlan` et `ipvlan` avec IPv4 et IPv6 par conteneur
 - Nettoyage manuel et automatique unifié des images, réseaux, volumes et caches de build, avec aperçus, exclusions et historique
 - Bilans de nettoyage Discord/Apprise compacts et traduits, avec nom d’instance et détails complets conservés dans l’historique

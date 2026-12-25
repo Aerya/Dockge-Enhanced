@@ -147,7 +147,7 @@ jobs:
 
       - name: Tests des fichiers des conteneurs
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/container-files.test.ts backend/container-instances.test.ts frontend/src/container-log-tabs.test.js frontend/src/container-visibility.test.js
+        run: npx tsx --test backend/container-files.test.ts backend/container-manager.test.ts frontend/src/container-manager.test.js backend/container-instances.test.ts frontend/src/container-log-tabs.test.js frontend/src/container-visibility.test.js
 
       - name: Tests des chemins des exemples Compose
         if: steps.docs.outputs.docs_only != 'true'

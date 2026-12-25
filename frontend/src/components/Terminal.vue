@@ -20,6 +20,8 @@ export default {
 
     },
     props: {
+        containerId: { type: String,
+            default: "" },
         name: {
             type: String,
             require: true,
@@ -184,13 +186,25 @@ export default {
             });
         } else if (this.mode === "interactive") {
             console.debug("Create Interactive terminal:", this.name);
-            this.$root.emitAgent(this.endpoint, this.shellSession ? "interactiveTerminalV2" : "interactiveTerminal", this.stackName, this.serviceName, this.shell, (res) => {
+            const args = this.containerId
+                ? [ "containerManager", "shell", this.containerId, { name: this.name,
+                    shell: this.shell }]
+                : [ this.shellSession ? "interactiveTerminalV2" : "interactiveTerminal", this.stackName, this.serviceName, this.shell ];
+            this.$root.emitAgent(this.endpoint, ...args, (res) => {
+                if (this.containerId && res.ok && this.terminalDisposed) {
+                    this.closeSession();
+                }
                 if (this.terminalDisposed) {
                     return;
                 }
                 if (!res.ok) {
                     this.$root.toastRes(res);
                 } else {
+                    if (this.containerId && this.endpoint) {
+                        this.sessionTimer = setInterval(() => {
+                            this.$root.emitAgent(this.endpoint, "containerManager", "keepAlive", this.containerId, { name: this.name }, () => {});
+                        }, 30000);
+                    }
                     this.bind();
                     this.$emit("shell-ready", res);
                 }
@@ -204,6 +218,10 @@ export default {
 
     unmounted() {
         this.terminalDisposed = true;
+        clearInterval(this.sessionTimer);
+        if (this.containerId) {
+            this.closeSession();
+        }
         window.removeEventListener("resize", this.onResizeEvent); // Remove the resize event listener from the window object.
         this.terminalResizeObserver?.disconnect();
         if (this.terminalResizeFrame) {
@@ -216,6 +234,9 @@ export default {
     },
 
     methods: {
+        closeSession() {
+            this.$root.emitAgent(this.endpoint, "containerManager", "close", this.containerId, { name: this.name }, () => {});
+        },
         observeTerminalSize() {
             const element = this.$refs.terminal;
             if (!element || typeof ResizeObserver === "undefined") {

@@ -3,6 +3,8 @@ export const NAVIGATION_ITEMS = [
         label: "serviceLinks.title" },
     { id: "apps",
         label: "appCatalog.title" },
+    { id: "containers",
+        label: "topology.containers" },
     { id: "topology",
         label: "topology.title" },
     { id: "console",

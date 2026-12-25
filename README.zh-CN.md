@@ -64,6 +64,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**容器** - 管理员可按实例、来源、状态或名称筛选。未托管视图显示外部 Compose 项目和独立容器。可查看挂载、网络及实时日志，打开终端，或启动、停止及重启单个容器。删除前必须停止容器并确认两次。Dockge 容器为只读，无法识别时该实例的所有容器均为只读。不会修改 Compose 文件。可在外观设置中隐藏入口。
+
 **Compose 配置档** - 创建或编辑原生堆栈时，可在 .env 上方选择配置档，并在部署前预览目标实例上的服务。 勾选操作会修改 .env 草稿中的 COMPOSE_PROFILES。取消勾选后，现有容器可能继续运行。 自定义 COMPOSE_FILE 时，预览和复选框不可用。请在 .env 中手动编辑 COMPOSE_PROFILES。
 
 **俄语界面** - 选择 Русский 即可用俄语查看 Enhanced 功能、服务器消息和版本说明。感谢 TrexMonster。
@@ -820,7 +822,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### Docker 资源
 - **Docker 拓扑** — `/topology` · TCP/UDP 按实例选择启用，仅限管理员。速率由 Docker 计数器差值估算；共享及 host 网络命名空间不可用。内存最多保留 30 个样本。主机详情需要确认原生 Linux 网络命名空间和本地 Docker socket；缺少工具或权限会明确提示。无主动探测、提权或 VPN 配置更改。WireGuard 接口不代表隧道健康。
-- 镜像、卷、网络和未管理容器，并支持搜索 — 镜像构建距今。
+- 搜索镜像、卷和网络，查看镜像构建时间，在容器页面 (`/containers`) 管理单个容器。
 - 管理 `bridge`、`macvlan` 和 `ipvlan` 网络，显示每个容器的 IPv4 和 IPv6 地址
 - 统一的手动和自动清理，覆盖镜像、网络、卷和构建缓存，提供预览、排除项和历史
 - 简洁且本地化的 Discord/Apprise 清理报告，显示实例名称，并在历史记录中保留完整详情 [→](docs/apprise-notifications.zh-CN.md).

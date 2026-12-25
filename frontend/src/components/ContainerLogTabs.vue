@@ -1,6 +1,6 @@
 <template>
     <section class="container-log-tabs mb-2">
-        <div class="log-tabs" role="tablist" :aria-label="$t('logTabs.heading')">
+        <div v-if="!inventory" class="log-tabs" role="tablist" :aria-label="$t('logTabs.heading')">
             <button type="button" role="tab" :aria-selected="!selected" :class="{ active: !selected }" @click="select('')">{{ $t("logServiceAll") }}</button>
             <button v-for="container in containers" :key="container.id" type="button" role="tab" :aria-selected="selected === container.id" :class="{ active: selected === container.id }" :title="container.id" @click="select(container.id)">
                 {{ container.name || container.service }} <small>{{ container.id.slice(0, 8) }}</small>
@@ -16,7 +16,7 @@
             <div v-if="error" class="alert alert-warning" role="alert">{{ error }}</div>
             <div v-if="view.cleared" role="status" class="small mb-1">{{ $t("logClearPauseHint") }}</div>
             <pre ref="output" class="log-output" @scroll="rememberScroll">{{ filteredLogs || $t("containerInstance.noLogs") }}</pre>
-            <div class="form-text">{{ $t("containerInstance.logsHint") }} {{ $t("logTabs.retention") }}</div>
+            <div class="form-text">{{ inventory ? $t("inventory.live") : $t("containerInstance.logsHint") + " " + $t("logTabs.retention") }}</div>
         </div>
     </section>
 </template>
@@ -24,6 +24,7 @@
 <script>
 export default {
     props: {
+        inventory: Boolean,
         containers: { type: Array,
             default: () => [] },
         stackName: { type: String,
@@ -36,6 +37,8 @@ export default {
     emits: [ "selection" ],
     data: () => ({ selected: "",
         views: {},
+        stream: "",
+        needsSnapshot: true,
         error: "",
         loading: false,
         request: 0,
@@ -53,7 +56,7 @@ export default {
             }
             const query = view.search.toLocaleLowerCase();
             const lines = view.logs.split("\n").filter(line => !query || line.toLocaleLowerCase().includes(query));
-            const start = Date.parse(this.containers?.find(item => item.id === this.selected)?.startedAt ?? "");
+            const start = Date.parse(view.startedAt ?? this.containers?.find(item => item.id === this.selected)?.startedAt ?? "");
             if (Number.isFinite(start)) {
                 // Docker returns stdout and stderr separately. Each stream may cross the boundary.
                 let current = false;
@@ -101,21 +104,32 @@ export default {
         },
     },
     mounted() {
-        this.$emit("selection", false);
+        if (this.inventory) {
+            this.stream = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2, "0")).join("");
+            this.select(this.containers[0].id);
+        } else {
+            this.$emit("selection", false);
+        }
         this.timer = setInterval(() => {
             if (!document.hidden && !this.view?.paused) {
                 this.refresh();
             }
-        }, 10000);
+        }, this.inventory ? 1000 : 10000);
     },
     beforeUnmount() {
         this.disposed = true;
+        if (this.inventory) {
+            this.$root.emitAgent(this.endpoint, "containerManager", "leaveLogs", this.selected, this.stream, () => {});
+        }
         clearInterval(this.timer);
         this.cancel();
     },
     methods: {
         togglePause() {
             this.view.paused = !this.view.paused;
+            if (this.view.paused) {
+                this.cancel();
+            }
             if (!this.view.paused) {
                 this.view.cleared = false;
                 this.refresh();
@@ -130,6 +144,7 @@ export default {
             this.view.cleared = true;
         },
         cancel() {
+            this.needsSnapshot = true;
             this.request++;
             clearTimeout(this.timeout);
             this.loading = false;
@@ -182,7 +197,9 @@ export default {
                     this.error = this.$t("logTabs.timeout");
                 }
             }, 10000);
-            this.$root.emitAgent(this.endpoint, "containerInstanceLogs", this.stackName, id, res => {
+            const operation = this.needsSnapshot || this.error ? "snapshot" : "logs";
+            const args = this.inventory ? [ "containerManager", operation, id, this.stream ] : [ "containerInstanceLogs", this.stackName, id ];
+            this.$root.emitAgent(this.endpoint, ...args, res => {
                 if (this.disposed || request !== this.request || id !== this.selected) {
                     return;
                 }
@@ -193,13 +210,20 @@ export default {
                     this.error = this.$t("logTabs.unavailable");
                     return;
                 }
+                this.needsSnapshot = false;
+                if (res.unchanged) {
+                    return;
+                }
+                const output = this.$refs.output;
+                const follow = this.inventory && output && output.scrollHeight - output.scrollTop - output.clientHeight < 12;
                 this.rememberScroll();
                 this.view.cleared = false;
+                this.view.startedAt = res.startedAt;
                 this.view.logs = String(res.logs || "");
                 this.error = "";
                 this.$nextTick(() => {
                     if (this.$refs.output) {
-                        this.$refs.output.scrollTop = this.view?.scroll || 0;
+                        this.$refs.output.scrollTop = follow ? this.$refs.output.scrollHeight : this.view?.scroll || 0;
                     }
                 });
             });
