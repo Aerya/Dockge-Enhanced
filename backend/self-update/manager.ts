@@ -1,3 +1,4 @@
+import { sidecarDockerConnection } from "../sidecar-docker";
 import { execFile } from "../buffered-process";
 import { requireInteractiveSelfUpdate } from "../agent-mode";
 import { commandBufferEnvArgs } from "../../extra/command-buffer.cjs";
@@ -50,53 +51,6 @@ interface DockerInspect {
     HostConfig?: Record<string, unknown>;
     NetworkSettings?: { Networks?: Record<string, unknown> };
     Mounts?: DockerMount[];
-}
-
-interface DockerConnection {
-    kind: "unix" | "tcp";
-    socket?: string;
-    host?: string;
-    networks: string[];
-}
-
-function selfUpdateDockerConnection(inspected: DockerInspect): DockerConnection {
-    const configuredHost = process.env.DOCKER_HOST?.trim();
-    if (configuredHost?.startsWith("unix://")) {
-        return { kind: "unix",
-            socket: configuredHost.slice("unix://".length),
-            networks: [] };
-    }
-    if (configuredHost?.startsWith("tcp://")) {
-        const url = new URL(configuredHost);
-        if (!url.hostname || !url.port) {
-            throw new Error("DOCKER_HOST TCP must include a host and port for self-update");
-        }
-        if ([ "localhost", "127.0.0.1", "::1" ].includes(url.hostname)) {
-            throw new Error("DOCKER_HOST points to loopback; the isolated updater cannot reach that TCP endpoint");
-        }
-        const networks = Object.keys(inspected.NetworkSettings?.Networks ?? {});
-        if (networks.length === 0) {
-            throw new Error("Docker Socket Proxy requires the current container to be attached to a Docker network");
-        }
-        return { kind: "tcp",
-            host: configuredHost,
-            networks };
-    }
-    if (configuredHost) {
-        throw new Error("Only unix:// and tcp:// DOCKER_HOST values are supported for self-update");
-    }
-    return { kind: "unix",
-        socket: process.env.DOCKGE_DOCKER_SOCKET ?? "/var/run/docker.sock",
-        networks: [] };
-}
-
-function mountSourceForPath(mounts: DockerMount[], containerPath: string): string | null {
-    const matching = mounts.filter((mount) => mount.Destination && (containerPath === mount.Destination || containerPath.startsWith(`${mount.Destination}/`)) && (mount.Source || mount.Name)).sort((a, b) => (b.Destination?.length ?? 0) - (a.Destination?.length ?? 0))[0];
-    if (!matching?.Destination) {
-        return null;
-    }
-    const source = matching.Type === "volume" ? (matching.Name ?? matching.Source) : matching.Source;
-    return source ? `${source}${containerPath.slice(matching.Destination.length)}` : null;
 }
 
 const idle = (): SelfUpdateOperation => ({
@@ -588,9 +542,9 @@ export class SelfUpdateManager {
             await atomicWriteJson(path.join(STATE_DIR, `${plan.id}.json`), payload);
 
             const stateMapping = sidecarStateMount(stateMount, plan.compose?.workingDir);
-            const connection = selfUpdateDockerConnection(inspected);
+            const connection = sidecarDockerConnection(inspected, process.env, [ stateMapping.hostPath, ...(plan.compose ? [ plan.compose.workingDir ] : []) ]);
             const tcpNetworkPlan = connection.kind === "tcp" ? planSidecarNetworks(connection.networks) : null;
-            const socketGroup = connection.kind === "unix" ? (await fs.stat(connection.socket!)).gid : undefined;
+            const socketGroup = connection.kind === "unix" ? (await fs.stat(connection.socket)).gid : undefined;
             const sidecarImage = process.env.DOCKGE_SELF_UPDATE_SIDECAR_IMAGE?.trim()
             || `ghcr.io/${plan.allowedRepository}-updater:latest`;
 
@@ -640,18 +594,7 @@ export class SelfUpdateManager {
                     throw new Error("Docker Socket Proxy sidecar network plan is missing");
                 }
                 args.splice(args.length - 1, 0, "--network", tcpNetworkPlan.initialNetwork, "-e", `DOCKER_HOST=${connection.host}`, "-e", `SELF_UPDATE_START_FILE=/state/self-update/${plan.id}.start`);
-                const tlsVerify = process.env.DOCKER_TLS_VERIFY?.trim();
-                const certPath = process.env.DOCKER_CERT_PATH?.trim();
-                if (tlsVerify) {
-                    if (!certPath) {
-                        throw new Error("DOCKER_TLS_VERIFY requires DOCKER_CERT_PATH for the isolated updater");
-                    }
-                    const certSource = mountSourceForPath(inspected.Mounts ?? [], certPath);
-                    if (!certSource) {
-                        throw new Error("DOCKER_CERT_PATH is not on a Docker mount and cannot be safely shared with the isolated updater");
-                    }
-                    args.splice(args.length - 1, 0, "-v", `${certSource}:/docker-certs:ro`, "-e", `DOCKER_TLS_VERIFY=${tlsVerify}`, "-e", "DOCKER_CERT_PATH=/docker-certs");
-                }
+                args.splice(args.length - 1, 0, ...connection.tlsArgs);
             }
             if (plan.compose) {
                 args.splice(args.length - 1, 0, "-e", `SELF_UPDATE_COMPOSE_DIR=${plan.compose.workingDir}`);
