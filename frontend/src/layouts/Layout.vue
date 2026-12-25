@@ -164,9 +164,6 @@
                 <li v-if="$root.loggedIn && $root.userAccess?.role === 'admin' && $root.navigationVisible('apps')" class="nav-item me-2">
                     <router-link to="/apps" class="nav-link">{{ $t('appCatalog.title') }} <small>BETA</small></router-link>
                 </li>
-                <li v-if="$root.loggedIn && $root.userAccess?.role === 'admin' && $root.navigationVisible('containers')" class="nav-item me-2">
-                    <router-link to="/containers" class="nav-link">{{ $t('topology.containers') }}</router-link>
-                </li>
                 <li v-if="$root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('topology')" class="nav-item me-2">
                     <router-link v-if="$root.navigationVisible('topology')" to="/topology" class="nav-link">{{ $t('topology.title') }}</router-link>
                 </li>
@@ -320,7 +317,6 @@
                 </router-link>
                 <router-link v-if="$root.userAccess?.role !== 'restricted' && $root.navigationVisible('services')" to="/service-links" class="mobile-drawer-link">{{ $t("serviceLinks.title") }}</router-link>
                 <router-link v-if="$root.userAccess?.role === 'admin' && $root.navigationVisible('apps')" to="/apps" class="mobile-drawer-link">{{ $t('appCatalog.title') }} BETA</router-link>
-                <router-link v-if="$root.userAccess?.role === 'admin' && $root.navigationVisible('containers')" to="/containers" class="mobile-drawer-link">{{ $t('topology.containers') }}</router-link>
                 <router-link v-if="$root.userAccess?.role !== 'restricted' && $root.navigationVisible('topology')" to="/topology" class="mobile-drawer-link">{{ $t('topology.title') }}</router-link>
                 <router-link v-if="$root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('console')" to="/console" class="mobile-drawer-link">
                     <font-awesome-icon icon="terminal" /> {{ $t("console") }}

@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-25 - Containers** - Administrators can filter local and linked instances by origin, state or name. Unmanaged opens the external Compose and standalone view. Inspect mounts and networks, follow logs, open a shell or start, stop and restart one container. Removal requires a stopped container and two confirmations. Dockge stays read-only, as do all containers when its identity is uncertain. No Compose files are changed. Hide the link in Appearance.
+**2026-12-25 - External stacks and containers** - The home card shows external Compose projects and standalone containers per instance and globally. Use External in the sidebar to show items on selected servers. Each project counts once. Open a project to review its import or a standalone container to manage it. The full table is in Docker Resources. Administrators can inspect mounts and networks, follow logs, open a shell and control individual containers. Deletion requires a stopped container and two confirmations. Dockge stays read-only. If it cannot be identified, all containers on that instance are read-only. No Compose files are changed.
 
 **2026-12-24 - Compose profiles** - When creating or editing a native stack, select profiles above .env and preview services on the target instance before deploying. Checkboxes edit COMPOSE_PROFILES in the .env draft. Unchecking a profile may leave existing containers running. With a custom COMPOSE_FILE, preview and checkboxes are unavailable. Edit COMPOSE_PROFILES manually in .env.
 

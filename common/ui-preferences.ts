@@ -3,8 +3,6 @@ export const NAVIGATION_ITEMS = [
         label: "serviceLinks.title" },
     { id: "apps",
         label: "appCatalog.title" },
-    { id: "containers",
-        label: "topology.containers" },
     { id: "topology",
         label: "topology.title" },
     { id: "console",
@@ -31,10 +29,10 @@ export function validateUiPreferences(value: unknown): UiPreferences {
     const check = (list: unknown, allowed: readonly string[]): list is string[] =>
         Array.isArray(list) && list.length <= allowed.length && new Set(list).size === list.length
         && list.every(id => typeof id === "string" && allowed.includes(id));
-    if (Object.keys(input).length !== 2 || !check(input.hiddenNavigation, NAVIGATION_ITEMS.map(item => item.id))
+    if (Object.keys(input).length !== 2 || !check(input.hiddenNavigation, [ ...NAVIGATION_ITEMS.map(item => item.id), "containers" ])
         || !check(input.disabledCatalogSources, CATALOG_IDS)) {
         throw new Error("uiPreferences.invalid");
     }
-    return { hiddenNavigation: [ ...input.hiddenNavigation ],
+    return { hiddenNavigation: input.hiddenNavigation.filter(id => id !== "containers"),
         disabledCatalogSources: [ ...input.disabledCatalogSources ] };
 }

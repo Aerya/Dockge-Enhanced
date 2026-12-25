@@ -112,8 +112,8 @@ const routes = [
                     },
                     {
                         path: "/containers",
-                        component: () => import("./pages/Containers.vue"),
-                        meta: { title: "topology.containers" },
+                        redirect: to => ({ path: "/watcher/resources/containers",
+                            query: to.query }),
                     },
                     {
                         path: "/topology",
@@ -174,6 +174,12 @@ const routes = [
                                 name: "watcher-resources",
                                 component: DockerResources,
                                 meta: { title: "watcher.tab.resources" },
+                            },
+                            {
+                                path: "resources/containers",
+                                name: "watcher-resources-containers",
+                                component: () => import("./pages/Containers.vue"),
+                                meta: { title: "topology.containers" },
                             },
                             {
                                 path: "notifications",

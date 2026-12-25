@@ -26,7 +26,7 @@
                     </button>
                 </li>
                 <li class="nav-item">
-                    <router-link to="/containers?origin=external" class="nav-link">
+                    <router-link to="/watcher/resources/containers?origin=external" class="nav-link">
                         <font-awesome-icon icon="layer-group" class="me-1" />{{ $t("dockerResources.tab.containers") }}
                     </router-link>
                 </li>

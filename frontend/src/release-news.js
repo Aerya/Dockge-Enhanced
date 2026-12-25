@@ -702,7 +702,7 @@ export const RELEASE_NEWS = [
     { id: "2026-12-19-log-display", items: [ "releaseNews.item.logDisplay" ] },
     { id: "2026-12-22-mount-favorites", items: [ "releaseNews.item.mountFavorites" ] },
     { id: "2026-12-24-compose-profiles", items: [ "releaseNews.item.composeProfiles" ] },
-    { id: "2026-12-25-container-manager", items: [ "releaseNews.item.containerManager" ] },
+    { id: "2026-12-25-external-overview", items: [ "releaseNews.item.externalOverview" ] },
 ];
 
 function currentReleaseNewsIds() {

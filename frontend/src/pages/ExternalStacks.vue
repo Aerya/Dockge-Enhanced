@@ -14,7 +14,7 @@
                     v-if="$root.agentCount > 1"
                     v-model="selectedEndpoint"
                     class="form-select external-instance-select"
-                    :disabled="loading || configuring !== ''"
+                    :disabled="!accessOperationTimer || loading || configuring !== ''"
                     :aria-label="$t('agentName')"
                     @change="changeEndpoint"
                 >
@@ -27,12 +27,13 @@
                         {{ entry.label }}
                     </option>
                 </select>
-                <button class="btn btn-primary external-scan-btn" :disabled="loading" @click="refresh">
+                <button class="btn btn-primary external-scan-btn" :disabled="!accessOperationTimer || loading" @click="refresh">
                     <font-awesome-icon :icon="loading ? 'spinner' : 'sync-alt'" :spin="loading" class="me-2" />{{ $t("externalStacks.scan") }}
                 </button>
             </div>
         </section>
 
+        <div v-if="!accessOperationTimer && $route.query.endpoint" class="alert alert-warning">{{ $t("home.scope.unavailable") }}</div>
         <div v-if="hasScanned" class="external-summary-grid mb-4" role="status">
             <div class="external-summary-card">
                 <span class="external-summary-card__value">{{ stacks.length }}</span>
@@ -72,7 +73,7 @@
         </div>
 
         <div v-else class="external-stack-grid">
-            <article v-for="stack in stacks" :key="stack.project" class="external-stack-card" :class="{ 'external-stack-card--integrated': stack.imported }">
+            <article v-for="stack in stacks" :key="stack.project" :data-project="stack.project" class="external-stack-card" :class="{ 'external-stack-card--integrated': stack.imported }">
                 <header class="external-stack-card__header">
                     <div class="external-stack-card__identity">
                         <div class="external-stack-card__title-row">
@@ -233,6 +234,7 @@ import { suggestedExternalStackName } from "../util-external-stack-name";
 const PENDING_IMPORT_KEY = "dockge-external-stack-pending-import";
 
 export default {
+    inject: [ "externalOverview" ],
     data() {
         let pendingImport = null;
         try {
@@ -289,14 +291,33 @@ export default {
         if (!Object.prototype.hasOwnProperty.call(agents, this.selectedEndpoint) || (this.$root.agentStatusList?.[this.selectedEndpoint] && this.$root.agentStatusList[this.selectedEndpoint] !== "online")) {
             this.selectedEndpoint = "";
         }
-        this.refresh();
-        this.loadAccessOperation();
-        this.accessOperationTimer = window.setInterval(this.loadAccessOperation, 2000);
+        const requested = this.$route.query.endpoint;
+        if (typeof requested === "string" && requested !== "") {
+            // On a direct link, wait for the federation list. Never silently
+            // open a same-named local project when the requested server is absent.
+            this.$watch(() => this.$root.agentList, list => {
+                if (this.accessOperationTimer || !Object.hasOwn(list || {}, requested)) {
+                    return;
+                }
+                this.selectedEndpoint = requested;
+                this.startDiscovery();
+            }, { immediate: true });
+            return;
+        }
+        if (requested === "") {
+            this.selectedEndpoint = "";
+        }
+        this.startDiscovery();
     },
     beforeUnmount() {
         if (this.accessOperationTimer) window.clearInterval(this.accessOperationTimer);
     },
     methods: {
+        startDiscovery() {
+            this.refresh();
+            this.loadAccessOperation();
+            this.accessOperationTimer = window.setInterval(this.loadAccessOperation, 2000);
+        },
         changeEndpoint() {
             localStorage.setItem("dockge-external-stacks-endpoint", this.selectedEndpoint);
             this.stacks = [];
@@ -330,8 +351,9 @@ export default {
                 this.loading = false;
                 this.$root.toastError(this.$t("externalStacks.timeout"));
             }, 15000);
-            this.$root.emitAgent(this.selectedEndpoint, "discoverExternalStacks", (res) => {
-                if (completed) return;
+            const endpoint = this.selectedEndpoint;
+            this.$root.emitAgent(endpoint, "discoverExternalStacks", (res) => {
+                if (completed || endpoint !== this.selectedEndpoint) return;
                 completed = true;
                 window.clearTimeout(timeout);
                 this.loading = false;
@@ -343,6 +365,14 @@ export default {
                     if (!this.names[stack.project]) this.names[stack.project] = this.suggestedName(stack.project);
                 }
                 this.resumePendingImport();
+                const project = this.$route.query.project;
+                if (project && endpoint === this.$route.query.endpoint) {
+                    this.$nextTick(() => {
+                        const card = Array.from(this.$el.querySelectorAll("[data-project]")).find(el => el.dataset.project === project);
+                        card?.scrollIntoView({ block: "center" });
+                        card?.classList.add("focused-project");
+                    });
+                }
             });
         },
         importStack(stack, forcedName = "") {
@@ -358,6 +388,7 @@ export default {
                 this.$root.toastRes(res);
                 if (res?.ok) {
                     this.clearPendingImport();
+                    this.externalOverview?.refresh();
                     this.refresh();
                 }
             });
@@ -588,4 +619,5 @@ export default {
     .external-detail-row code { white-space: normal; overflow-wrap: anywhere; }
     .external-stack-action__row { flex-direction: column; }
 }
+.focused-project { outline: 2px solid var(--primary); }
 </style>

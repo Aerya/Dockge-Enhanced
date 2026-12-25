@@ -276,6 +276,54 @@ function collapsePaths(paths: string[]): string[] {
     return output;
 }
 
+interface OverviewRow {
+    id: string;
+    name: string;
+    state: string;
+    project: string;
+    files: string;
+    directory: string;
+}
+
+// Use the same ownership rules as the import screen, without inspecting images,
+// volumes, networks or file permissions during periodic dashboard refreshes.
+export function externalEntries(rows: OverviewRow[], current: string, roots: string[], managed: Set<string>, registrations: ExternalStackRegistration[]) {
+    const ownProject = rows.find(row => row.id === current)?.project;
+    const entries = new Map<string, { id: string;
+        name: string;
+        project: boolean;
+        running: boolean }>();
+    const hidden = new Set<string>();
+    for (const row of rows) {
+        const { id, name, project, state } = row;
+        if (!project) {
+            if (id !== current) {
+                entries.set("id:" + id, { id,
+                    name,
+                    project: false,
+                    running: state === "running" });
+            }
+            continue;
+        }
+        const files = row.files.split(",").map(file => file.trim()).filter(Boolean);
+        const key = "project:" + project;
+        if (project === ownProject || managed.has(normalizeComposeProjectName(project))
+            || isManagedComposeProject(row.directory, files, roots)
+            || registrations.some(entry => entry.project === project || files.includes(entry.composeFile))) {
+            hidden.add(key);
+            continue;
+        }
+        entries.set(key, { id: project,
+            name: project,
+            project: true,
+            running: state === "running" || Boolean(entries.get(key)?.running) });
+    }
+    for (const key of hidden) {
+        entries.delete(key);
+    }
+    return [ ...entries.values() ].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export class ExternalStackManager {
     private registrations: ExternalStackRegistration[] | null = null;
     private cleanupPlans = new Map<string, ExternalStackCleanupPreview>();
@@ -767,6 +815,22 @@ export class ExternalStackManager {
             ...canonical,
             configFiles,
             envFiles };
+    }
+
+    async overview() {
+        const format = "{\"id\":{{json .ID}},\"name\":{{json .Names}},\"state\":{{json .State}},\"project\":{{json (.Label \"com.docker.compose.project\")}},\"files\":{{json (.Label \"com.docker.compose.project.config_files\")}},\"directory\":{{json (.Label \"com.docker.compose.project.working_dir\")}}}";
+        const [ result, current, registrations, directories ] = await Promise.all([
+            childProcessAsync.spawn("docker", [ "ps", "-a", "--no-trunc", "--format", format ], { encoding: "utf8",
+                timeout: 10000,
+                maxBuffer: 8 * 1024 * 1024 }),
+            resolveCurrentContainer(), this.list(), fs.readdir(this.stacksDir, { withFileTypes: true }),
+        ]);
+        if (result.code !== 0 || !current.Id) {
+            throw new Error("home.scope.unavailable");
+        }
+        const rows = String(result.stdout ?? "").split("\n").filter(Boolean).map(line => JSON.parse(line) as OverviewRow);
+        const managed = new Set(directories.filter(entry => entry.isDirectory()).map(entry => normalizeComposeProjectName(entry.name)));
+        return externalEntries(rows, current.Id, selectManagedStackRoots(current.Mounts, this.stacksDir), managed, registrations);
     }
 
     async discover(): Promise<DiscoveredExternalStack[]> {

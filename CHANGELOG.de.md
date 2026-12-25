@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-25 - Container** - Administratoren können nach Instanz, Herkunft, Status oder Name filtern. Nicht verwaltet zeigt externe Compose-Projekte und eigenständige Container. Prüfe Mounts und Netzwerke, verfolge Live-Protokolle, öffne eine Shell oder starte, stoppe und starte einzelne Container neu. Zum Löschen muss der Container gestoppt sein und zweimal bestätigt werden. Dockge bleibt schreibgeschützt. Bei unklarer Identität gilt das für alle Container der Instanz. Compose-Dateien bleiben unverändert. Der Link lässt sich unter Erscheinungsbild ausblenden.
+**2026-12-25 - Externe Stacks und Container** - Die Startseite zeigt externe Compose-Projekte und eigenständige Container je Instanz und insgesamt. Aktiviere Extern in der Seitenleiste für die ausgewählten Server. Jedes Projekt zählt einmal. Öffne ein Projekt für den Import oder einen Container zur Verwaltung. Die vollständige Tabelle steht unter Docker-Ressourcen. Administratoren können Mounts, Netzwerke und Live-Protokolle prüfen, eine Shell öffnen und einzelne Container verwalten. Löschen erfordert einen gestoppten Container und zwei Bestätigungen. Dockge bleibt schreibgeschützt, bei unklarer Identität alle Container der Instanz. Compose-Dateien bleiben unverändert.
 
 **2026-12-24 - Compose-Profile** - Wähle beim Erstellen oder Bearbeiten eines nativen Stacks die Profile über .env aus und prüfe vor dem Deployment die Dienste auf der Zielinstanz. Die Auswahl ändert COMPOSE_PROFILES im .env-Entwurf. Bestehende Container können nach dem Abwählen weiterlaufen. Bei benutzerdefiniertem COMPOSE_FILE sind Vorschau und Kontrollkästchen nicht verfügbar. Bearbeite COMPOSE_PROFILES direkt in .env.
 
