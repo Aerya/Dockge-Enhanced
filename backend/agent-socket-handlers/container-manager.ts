@@ -36,6 +36,11 @@ export function registerContainerManager(server: DockgeServer, socket: DockgeSoc
             if ((await loadUserAccess(socket.userID)).role !== "admin") {
                 throw new Error("access.denied");
             }
+            if (action === "externals") {
+                callback({ ok: true,
+                    rows: await server.externalStacks.overview() });
+                return;
+            }
             if (action === "list") {
                 callback({ ok: true,
                     rows: await inventory(server) });

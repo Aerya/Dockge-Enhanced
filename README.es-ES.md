@@ -65,7 +65,7 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
-**Contenedores** - Los administradores pueden filtrar por instancia, origen, estado o nombre. Fuera de Dockge muestra proyectos Compose externos y contenedores independientes. Consulta montajes, redes y registros en directo, abre una terminal o inicia, detén y reinicia un contenedor. Para eliminarlo debe estar detenido y se requieren dos confirmaciones. Dockge queda en modo de solo lectura. Si no se identifica, la protección se aplica a todos los contenedores de la instancia. Los archivos Compose no cambian. Puedes ocultar el enlace en Apariencia.
+**Stacks y contenedores externos** - Solo para administradores. Inicio muestra los proyectos Compose externos y los contenedores independientes por instancia y en total. Activa Externos en la barra lateral para los servidores seleccionados. Cada proyecto cuenta una sola vez por instancia. Abre un proyecto para preparar su importación o un contenedor para gestionarlo. La tabla completa está en Recursos Docker. Filtra por instancia, origen, estado o nombre para iniciar, detener o reiniciar un contenedor. Los administradores pueden consultar montajes, redes y registros en directo, abrir una terminal y gestionar cada contenedor. La eliminación requiere detenerlo y confirmar dos veces. Dockge queda en solo lectura. Si no se identifica, la protección cubre toda la instancia. Los archivos Compose no cambian.
 
 **Perfiles de Compose** - Al crear o editar un stack nativo, elige los perfiles encima de .env y revisa los servicios en la instancia de destino antes del despliegue. Las casillas modifican COMPOSE_PROFILES en el borrador .env. Desmarcar un perfil puede dejar contenedores en ejecución. Con un COMPOSE_FILE personalizado no hay vista previa ni casillas. Edita COMPOSE_PROFILES directamente en .env.
 
@@ -825,7 +825,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Recursos Docker
 - **Topología Docker** — `/topology` · TCP/UDP Recopilación opcional por instancia, solo para administradores. Tasas aproximadas desde contadores Docker; espacios compartidos/host no disponibles. Hasta 30 muestras en memoria. Los detalles del host requieren un espacio Linux nativo comprobado y un socket Docker local; se indican las herramientas o permisos ausentes. Sin sondeos activos, privilegios adicionales ni cambios VPN. Las interfaces WireGuard no demuestran la salud del túnel.
-- Búsqueda de imágenes, volúmenes y redes, antigüedad de las imágenes desde el build y gestión individual en Contenedores (`/containers`).
+- Búsqueda de imágenes, volúmenes y redes, antigüedad de las imágenes desde el build y gestión individual de contenedores en Recursos Docker.
 - Gestión de redes `bridge`, `macvlan` e `ipvlan` con IPv4 e IPv6 por contenedor
 - Limpieza manual y automática unificada de imágenes, redes, volúmenes y caché de compilación, con vistas previas, exclusiones e historial
 - Informes de limpieza Discord/Apprise breves y traducidos, con nombre de instancia y detalles completos en el historial

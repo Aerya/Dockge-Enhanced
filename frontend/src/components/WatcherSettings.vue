@@ -9,7 +9,7 @@
         <RemoteInstanceLinks
             class="mb-3"
             :agents="$root.agentList"
-            :path="`/watcher/${currentTab}`"
+            :path="route.path"
         />
 
         <div class="shadow-box shadow-box-settings">
@@ -149,6 +149,9 @@ const route = useRoute();
 
 const currentTab = computed(() => {
     const name = String(route.name ?? "");
+    if (name === "watcher-resources-containers") {
+        return "resources";
+    }
     return name.startsWith("watcher-") ? name.slice("watcher-".length) : "images";
 });
 

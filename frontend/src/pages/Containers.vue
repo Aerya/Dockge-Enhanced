@@ -24,6 +24,7 @@
             <label>{{ $t("topology.instance") }}
                 <select v-model="instance" class="form-select">
                     <option value="*">{{ $t("topology.all") }}</option>
+                    <option v-if="instance !== '*' && !endpoints.includes(instance)" :value="instance" disabled>{{ instance }} · {{ $t("home.scope.unavailable") }}</option>
                     <option v-for="ep in endpoints" :key="ep" :value="ep">{{ label(ep) }}</option>
                 </select>
             </label>
@@ -105,8 +106,8 @@ export default {
             timer: null,
             busy: "",
             error: "",
-            query: "",
-            instance: "*",
+            query: typeof this.$route.query.id === "string" ? this.$route.query.id : "",
+            instance: typeof this.$route.query.endpoint === "string" ? this.$route.query.endpoint : "*",
             origin: this.$route.query.origin === "external" ? "external" : "",
             state: "",
             sort: "name",
@@ -240,7 +241,7 @@ export default {
         },
         async refresh() {
             const generation = ++this.generation;
-            if (!this.endpoints.includes(this.instance)) {
+            if (this.instance !== "*" && this.instance !== this.$route.query.endpoint && !this.endpoints.includes(this.instance)) {
                 this.instance = "*";
             }
             if (!this.admin) {

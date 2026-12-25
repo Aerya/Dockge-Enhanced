@@ -90,6 +90,28 @@
                                 </details>
                             </div>
                         </div>
+                        <div v-if="$root.userAccess?.role === 'admin'" class="col-12 col-sm-6">
+                            <div class="shadow-box summary-card external-card">
+                                <button type="button" class="external-open" @click="externalOverview.open()">
+                                    <font-awesome-icon icon="layer-group" class="summary-icon" />
+                                    <span class="summary-label">{{ $t("externals.title") }}</span>
+                                    <span v-if="!$root.info?.hubOnly" class="summary-value text" :class="{ populated: localExternals.projects || localExternals.containers }">
+                                        {{ externalLabel(localExternals) }}
+                                    </span>
+                                    <small v-if="!$root.info?.hubOnly">{{ $t("home.scope.instance") }}</small>
+                                    <span class="home-global" :class="{ warn: globalExternals.missing }">
+                                        {{ externalLabel(globalExternals, true) }} · {{ $t("home.scope.global") }}
+                                    </span>
+                                </button>
+                                <details class="home-instance-details">
+                                    <summary>{{ $t('home.scope.details') }}</summary>
+                                    <div v-for="endpoint in externalInstances" :key="endpoint" class="home-instance-row">
+                                        <span>{{ $root.endpointDisplayFunction(endpoint) }}</span>
+                                        <span>{{ externalLabel(externalFor(endpoint)) }}</span>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- Docker Run -->
@@ -367,6 +389,7 @@ import { agentPalette } from "../../../common/agent-colors";
 import AgentColorPicker from "../components/AgentColorPicker.vue";
 import ReverseAgentSetup from "../components/ReverseAgentSetup.vue";
 import AgentTagsEditor from "../components/AgentTagsEditor.vue";
+import { externalTotals } from "../external-overview";
 import { aggregateHomeValues, homeSummaryValue, homeInstanceLink } from "../home-summary";
 import { statusNameShort } from "../../../common/util-common";
 import { formatPowerWatts, resolvePowerWatchWebUrl } from "../powerwatch";
@@ -378,6 +401,7 @@ export default {
         ReverseAgentSetup,
 
     },
+    inject: [ "externalOverview" ],
     props: {
         calculatedHeight: {
             type: Number,
@@ -501,6 +525,15 @@ export default {
         containerCountsKnown() {
             return Object.entries(this.instanceContainerCounts).some(([ endpoint, value ]) => this.$root.agentStatusList?.[endpoint] === "online" && value);
         },
+        externalInstances() {
+            return this.agentOverviewList.map(([ endpoint ]) => endpoint).filter(ep => ep || !this.$root.info?.hubOnly);
+        },
+        localExternals() {
+            return this.externalFor("");
+        },
+        globalExternals() {
+            return externalTotals(this.externalOverview.snapshots, this.externalInstances);
+        },
         agentOverviewList() {
             return Object.entries(this.$root.agentList || {});
         },
@@ -552,6 +585,15 @@ export default {
 
     methods: {
         homeInstanceLink,
+        externalFor(endpoint) {
+            return externalTotals(this.externalOverview.snapshots, [ endpoint ]);
+        },
+        externalLabel(counts, global = false) {
+            const value = counts.known ? this.$t("externals.projects", counts.projects) + " · " + this.$t("externals.containers", counts.containers)
+                : this.$t("home.scope.unavailable");
+            return global && counts.missing ? this.$t("home.scope.partial", { value,
+                n: counts.missing }) : value;
+        },
         instanceHomeValue(endpoint, kind) {
             if (this.$root.agentStatusList?.[endpoint] !== "online") {
                 return { state: "unavailable" };
@@ -598,7 +640,7 @@ export default {
                 inactive: 0,
                 paused: 0 };
             for (const stack of Object.values(this.$root.completeStackList || {})) {
-                if ((stack.endpoint || "") !== endpoint) {
+                if ((stack.isManagedByDockge === false && !stack.isExternal) || (stack.endpoint || "") !== endpoint) {
                     continue;
                 }
                 overview.total += 1;
@@ -946,6 +988,9 @@ export default {
 
             for (let stackName in this.$root.completeStackList) {
                 const stack = this.$root.completeStackList[stackName];
+                if (stack.isManagedByDockge === false && !stack.isExternal) {
+                    continue;
+                }
                 if (this.$root.agentStatusList?.[stack.endpoint || ""] !== "online") {
                     continue;
                 }
@@ -1312,7 +1357,22 @@ table {
 
 </style>
 
-<style scoped>
+<style scoped lang="scss">
+.external-card .external-open {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    width: 100%;
+    padding: 0;
+    .summary-value { color: var(--text-muted); }
+    .summary-icon, .populated { color: #3595a9; }
+    .dark & .summary-icon, .dark & .populated { color: #9ccfd8; }
+    &:hover .summary-label { text-decoration: underline; }
+}
 .home-local-link { color: inherit; text-decoration: none; }
 .home-local-link:hover { text-decoration: underline; }
 .home-global, .scope-label { font-size: var(--fs-sm); color: var(--text-muted); }

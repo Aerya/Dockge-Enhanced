@@ -65,7 +65,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
-**Containers** - Administrators can filter local and linked instances by origin, state or name. Unmanaged opens the external Compose and standalone view. Inspect mounts and networks, follow logs, open a shell or start, stop and restart one container. Removal requires a stopped container and two confirmations. Dockge stays read-only, as do all containers when its identity is uncertain. No Compose files are changed. Hide the link in Appearance.
+**External stacks and containers** - Administrators only. The home card shows external Compose projects and standalone containers per instance and globally. Use External in the sidebar to show items on selected servers. Each project counts once per instance. Open a project to review its import or a standalone container to manage it. The full table is in Docker Resources. Filter by instance, origin, state or name to start, stop or restart a container. Administrators can inspect mounts and networks, follow logs, open a shell and control individual containers. Deletion requires a stopped container and two confirmations. Dockge stays read-only. If it cannot be identified, all containers on that instance are read-only. No Compose files are changed.
 
 **Compose profiles** - When creating or editing a native stack, select profiles above .env and preview services on the target instance before deploying. Checkboxes edit COMPOSE_PROFILES in the .env draft. Unchecking a profile may leave existing containers running. With a custom COMPOSE_FILE, preview and checkboxes are unavailable. Edit COMPOSE_PROFILES manually in .env.
 
@@ -822,7 +822,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Docker resources
 - **Docker topology** — `/topology` · TCP/UDP Opt-in, administrator-only collection per instance. Rates are approximate Docker counter differences; shared/host namespaces are unavailable. History holds up to 30 samples in memory. Host details require a proven native Linux namespace and local Docker socket; missing tools or permissions remain unavailable. No active probes, privilege changes or VPN configuration. WireGuard interfaces do not establish tunnel health.
-- Search images, volumes and networks, view image build age and manage individual containers in Containers (`/containers`).
+- Search images, volumes and networks, view image build age and manage individual containers in Docker Resources.
 - `bridge`, `macvlan` and `ipvlan` network management with IPv4 and IPv6 per container
 - Unified manual and automatic cleanup for images, networks, volumes and build cache, with previews, exclusions and history
 - Compact, translated Discord/Apprise cleanup reports with instance name and full details retained in history

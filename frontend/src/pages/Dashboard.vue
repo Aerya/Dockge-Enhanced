@@ -17,7 +17,7 @@
                         <font-awesome-icon :icon="sidebarCollapsed ? 'chevron-right' : 'chevron-left'" />
                     </button>
                 </div>
-                <StackList v-show="!sidebarCollapsed" :scrollbar="true" />
+                <StackList v-show="!sidebarCollapsed" ref="stackSidebar" :scrollbar="true" />
             </aside>
 
             <div
@@ -47,12 +47,14 @@
 
 <script>
 
+import { externalOverviewMixin } from "../external-overview";
 import StackList from "../components/StackList.vue";
 
 export default {
     components: {
         StackList,
     },
+    mixins: [ externalOverviewMixin ],
     data() {
         return {
             height: 0,
@@ -272,6 +274,7 @@ export default {
     .stack-sidebar {
         display: block;
         position: static;
+        scroll-margin-top: 64px;
         height: auto;
         margin-bottom: 1rem;
     }

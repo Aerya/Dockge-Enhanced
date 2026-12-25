@@ -68,6 +68,13 @@
                         <span>{{ $t("stackScheduler.scheduled") }}</span>
                         <strong>{{ stackSummary.scheduled }}</strong>
                     </button>
+                    <button
+                        v-if="$root.userAccess?.role === 'admin'" class="stack-summary-pill external-switch" type="button"
+                        role="switch" :aria-checked="externalOverview.visible" :title="externalCount" @click="toggleExternals"
+                    >
+                        <span>{{ $t("externals.short") }}</span>
+                        <strong>{{ externalCount }}</strong><i aria-hidden="true"></i>
+                    </button>
                 </div>
                 <div class="search-wrapper" :class="{ 'search-wrapper--single-agent': agentOptions.length <= 1 }">
                     <details v-if="agentOptions.length > 1" class="stack-agent-filter">
@@ -143,7 +150,24 @@
             </div>
         </div>
         <div ref="stackList" class="stack-list" :class="{ scrollbar: scrollbar }">
-            <div v-if="Object.keys(sortedStackList).length === 0" class="text-center mt-3">
+            <div v-if="externalOverview.visible && $root.userAccess?.role === 'admin'" class="external-list">
+                <div class="d-flex align-items-center gap-2">
+                    <strong>{{ $t("externals.short") }} ({{ externalRows.length }})</strong>
+                    <router-link class="ms-auto" to="/watcher/resources/containers?origin=external">{{ $t("watcher.tab.resources") }}</router-link>
+                </div>
+                <small v-if="externalMissing" class="text-warning">{{ $t("home.scope.partial", { value: $t("externals.short"), n: externalMissing }) }}</small>
+                <small v-else-if="!externalRows.length">{{ $t("dockerResources.containers.noContainers") }}</small>
+                <router-link
+                    v-for="row in externalRows" :key="JSON.stringify([row.endpoint, row.project, row.id])"
+                    :to="externalLink(row)" class="external-entry"
+                >
+                    <span class="status-dot" :class="{ running: row.running }" :title="$t(row.running ? 'dockerResources.containers.state.running' : 'dockerResources.containers.state.exited')"></span>
+                    <span class="external-name">{{ row.name }}<small>{{ $root.endpointDisplayFunction(row.endpoint) }}</small></span>
+                    <span class="external-type">{{ row.project ? "Compose" : $t("externals.single") }}</span>
+                    <span class="external-action">{{ $t(row.project ? "externalStacks.import" : "externalStacks.open") }}</span>
+                </router-link>
+            </div>
+            <div v-if="Object.keys(sortedStackList).length === 0 && !externalOverview.visible" class="text-center mt-3">
                 <router-link to="/compose">{{ $t("addFirstStackMsg") }}</router-link>
             </div>
 
@@ -183,6 +207,7 @@
 </template>
 
 <script>
+import { externalLink } from "../external-overview";
 import { agentPalette } from "../../../common/agent-colors";
 import { filterStacksByAgentTag } from "../../../common/agent-tags";
 import StackListItem from "../components/StackListItem.vue";
@@ -197,6 +222,7 @@ export default {
         StackListItem,
         StackGroups,
     },
+    inject: [ "externalOverview" ],
     props: {
         /** Should the scrollbar be shown */
         scrollbar: {
@@ -357,7 +383,27 @@ export default {
         },
 
         allStacks() {
-            return Object.values(this.$root.completeStackList);
+            return Object.values(this.$root.completeStackList).filter(stack => stack.isManagedByDockge !== false || stack.isExternal);
+        },
+        externalAgents() {
+            return filterStacksByAgentTag(this.agentOptions.filter(agent => this.isAgentSelected(agent.endpoint)
+                && (agent.endpoint || !this.$root.info?.hubOnly)), this.$root.agentList, this.agentTagFilter);
+        },
+        externalMissing() {
+            return this.externalAgents.filter(agent => !this.externalOverview.snapshots.get(agent.endpoint)).length;
+        },
+        externalItems() {
+            return this.externalAgents.flatMap(agent => this.externalOverview.snapshots.get(agent.endpoint) || []);
+        },
+        externalCount() {
+            if (!this.externalMissing) {
+                return String(this.externalItems.length);
+            }
+            return this.externalMissing === this.externalAgents.length ? "?" : this.externalItems.length + "+";
+        },
+        externalRows() {
+            const query = this.searchText.trim().toLowerCase();
+            return this.externalItems.filter(item => item.name.toLowerCase().includes(query));
         },
 
         agentOptions() {
@@ -493,6 +539,26 @@ export default {
         window.removeEventListener("dockge-agent-filter", this.applyExternalAgentFilter);
     },
     methods: {
+        externalLink(row) {
+            return externalLink(row);
+        },
+        showExternals() {
+            this.externalOverview.visible = true;
+            this.externalOverview.refresh();
+            this.$nextTick(() => {
+                this.$refs.stackList.scrollTop = 0;
+                if (this.$root.isMobile) {
+                    this.$el.closest(".stack-sidebar")?.scrollIntoView({ block: "start" });
+                }
+            });
+        },
+        toggleExternals() {
+            if (this.externalOverview.visible) {
+                this.externalOverview.visible = false;
+            } else {
+                this.showExternals();
+            }
+        },
         loadLegacyPinnedStacks() {
             const grouped = {};
             try {
@@ -1121,4 +1187,37 @@ export default {
     margin-top: 5px;
 }
 
+.external-switch {
+    gap: 4px;
+    i { display: flex; padding: 2px; width: 21px; height: 12px; border-radius: 8px; background: var(--text-muted); }
+    i::after { content: ""; background: var(--bg-raised); width: 8px; height: 8px; border-radius: 50%; }
+    &[aria-checked="true"] {
+        border-color: #69baca;
+        background: rgba(105, 186, 202, .16);
+        i { justify-content: flex-end; background: #53aab9; }
+    }
+}
+.external-list { padding: 5px 3px 9px; font-size: var(--fs-sm); border-bottom: 1px solid var(--border-color); }
+.external-entry {
+    display: flex; align-items: center; gap: 7px; color: var(--text-color); padding: 6px 0;
+    border-bottom: 1px solid var(--border-color); text-decoration: none; flex-wrap: wrap;
+    &:hover { background: var(--bg-raised); }
+}
+.external-name { flex: 1 1 70px; overflow-wrap: anywhere; font-weight: 600; }
+.external-name small { display: block; color: var(--text-muted); font-weight: normal; }
+.external-action { border: 1px solid #69baca; padding: 3px 6px; border-radius: var(--radius-sm); }
+.external-type { font-size: .9em; color: var(--text-muted); }
+.status-dot { width: 7px; height: 7px; background: var(--warning); border-radius: 50%; }
+.status-dot.running { background: var(--success); }
+@container (max-width: 490px) {
+    .stack-summary { gap: 3px; }
+    .stack-summary-pill { padding-inline: 3px; gap: 3px; font-size: 10px; }
+    .stack-summary-pill strong { font-size: 13px; }
+}
+@container (max-width: 405px) {
+    .stack-summary-pill { flex: 1 1 30%; }
+}
+@container (max-width: 275px) {
+    .stack-summary-pill { flex-basis: 45%; }
+}
 </style>
