@@ -15,8 +15,11 @@ function tlsArgs(inspected: CurrentContainerInspect, env: NodeJS.ProcessEnv): st
     if (!verify && !env.DOCKER_TLS) {
         return [];
     }
-    const dir = env.DOCKER_CERT_PATH?.trim();
-    if (!dir || !path.isAbsolute(dir) || path.resolve(dir) !== dir || dir === "/") {
+    // Compose interpolates the helper environment when recreating Dockge.
+    // Normalize only the mount lookup and target, preserving the original value.
+    const configured = env.DOCKER_CERT_PATH?.trim();
+    const dir = configured && path.isAbsolute(configured) ? path.resolve(configured) : "";
+    if (!configured || !dir || dir === "/" || configured.split("/").includes("..") || dir.includes(":")) {
         throw new Error("Docker TLS requires an absolute DOCKER_CERT_PATH for the isolated helper");
     }
     const mount = (inspected.Mounts ?? []).filter(({ Destination: dest }) =>
@@ -28,8 +31,8 @@ function tlsArgs(inspected: CurrentContainerInspect, env: NodeJS.ProcessEnv): st
     if (!source) {
         throw new Error("DOCKER_CERT_PATH must be on a shareable Docker mount for the isolated helper");
     }
-    return [ "-v", `${source}:/docker-certs:ro`, "-e", verify ? `DOCKER_TLS_VERIFY=${verify}` : "DOCKER_TLS=1",
-        "-e", "DOCKER_CERT_PATH=/docker-certs" ];
+    return [ "-v", `${source}:${dir}:ro`, "-e", verify ? `DOCKER_TLS_VERIFY=${verify}` : "DOCKER_TLS=1",
+        "-e", `DOCKER_CERT_PATH=${configured}` ];
 }
 
 export function sidecarDockerConnection(inspected: CurrentContainerInspect, env = process.env): Connection {

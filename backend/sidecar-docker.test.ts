@@ -32,8 +32,8 @@ test("verified TLS requires mounted certificates and shares them read-only", asy
         Mounts: [{ Type: "bind",
             Destination: "/certs",
             Source: "/srv/certs" }] }, env);
-    assert.deepEqual(args.slice(-6), [ "-v", "/srv/certs/client:/docker-certs:ro", "-e", "DOCKER_TLS_VERIFY=1",
-        "-e", "DOCKER_CERT_PATH=/docker-certs" ]);
+    assert.deepEqual(args.slice(-6), [ "-v", "/srv/certs/client:/certs/client:ro", "-e", "DOCKER_TLS_VERIFY=1",
+        "-e", "DOCKER_CERT_PATH=/certs/client" ]);
 });
 
 test("Unix helpers retain network isolation, group and socket mount", async () => {
@@ -42,5 +42,32 @@ test("Unix helpers retain network isolation, group and socket mount", async () =
         assert.deepEqual(await composeHelperDockerArgs({}, env), [
             "--network", "none", "--group-add", String((await stat(socket)).gid), "-v", `${socket}:/var/run/docker.sock`,
         ]);
+    }
+});
+
+test("TLS keeps the Compose certificate variable including trailing separators", async () => {
+    const mounts = [{ Type: "volume",
+        Name: "client-certs",
+        Destination: "/certs" }, { Type: "bind",
+        Source: "/srv/certs",
+        Destination: "/certs" }];
+    for (const mount of mounts) {
+        const args = await composeHelperDockerArgs({ ...inspected,
+            Mounts: [ mount ] }, { ...proxy,
+            DOCKER_TLS_VERIFY: "1",
+            DOCKER_CERT_PATH: "/certs/" });
+        assert.ok(args.includes(`${mount.Name ?? mount.Source}:/certs:ro`));
+        assert.ok(args.includes("DOCKER_CERT_PATH=/certs/"));
+    }
+});
+
+test("TLS rejects unsafe paths and unshareable volume subdirectories", async () => {
+    for (const DOCKER_CERT_PATH of [ "/", "///", "certs/", "/other/../certs", "/certs/client/" ]) {
+        await assert.rejects(composeHelperDockerArgs({ ...inspected,
+            Mounts: [{ Type: "volume",
+                Name: "client-certs",
+                Destination: "/certs" }] }, { ...proxy,
+            DOCKER_TLS_VERIFY: "1",
+            DOCKER_CERT_PATH }), /DOCKER_CERT_PATH/);
     }
 });
