@@ -1,3 +1,4 @@
+import { composeHelperDockerArgs } from "./sidecar-docker";
 import { execFile } from "./buffered-process";
 import { commandBufferEnvArgs } from "../extra/command-buffer.cjs";
 import crypto from "node:crypto";
@@ -20,15 +21,6 @@ interface DockerMount {
     Source?: string;
     Name?: string;
     Destination?: string;
-}
-
-interface DockerInspect {
-    Id?: string;
-    Image?: string;
-    Name?: string;
-    Config?: { Image?: string;
-        Labels?: Record<string, string> };
-    Mounts?: DockerMount[];
 }
 
 export interface ExternalStackAccessOperation {
@@ -217,7 +209,7 @@ export class ExternalStackAccessManager {
         const envRoots = collapseAccessPaths((discovered.envFiles ?? []).map((candidate) => path.dirname(candidate)).filter((candidate) => isSafeExternalDataPath(candidate))).slice(0, 8);
         const requestedAccessPaths = collapseAccessPaths([ requestedPath, ...configRoots, ...envRoots, ...dataPaths ]).slice(0, 64);
 
-        const inspected = await resolveCurrentContainer() as DockerInspect;
+        const inspected = await resolveCurrentContainer();
         const labels = inspected.Config?.Labels ?? {};
         const targetContainerName = (inspected.Name ?? "").replace(/^\//, "");
         const workingDir = labels["com.docker.compose.project.working_dir"] ?? "";
@@ -261,8 +253,7 @@ export class ExternalStackAccessManager {
             throw new ValidationError(`The ${this.dataDir} volume is required for protected configuration changes`);
         }
         const stateSource = stateMount.Type === "volume" ? (stateMount.Name ?? stateMount.Source) : stateMount.Source;
-        const dockerSocket = process.env.DOCKGE_DOCKER_SOCKET ?? "/var/run/docker.sock";
-        const socketGroup = (await fs.stat(dockerSocket)).gid;
+        const dockerArgs = await composeHelperDockerArgs(inspected);
         const id = crypto.randomBytes(16).toString("hex");
         const issuedAt = new Date();
         const plan: ExternalStackAccessPlan = {
@@ -315,10 +306,8 @@ export class ExternalStackAccessManager {
             "--cap-add", "CHOWN",
             "--security-opt", "no-new-privileges",
             "--read-only",
-            "--network", "none",
+            ...dockerArgs,
             "--no-healthcheck",
-            "--group-add", String(socketGroup),
-            "-v", `${dockerSocket}:/var/run/docker.sock`,
             "-v", `${stateSource}:/state`,
             "-v", `${workingDir}:${workingDir}:rw`,
             ...externalConfigRoots.flatMap((root) => [ "-v", `${root}:${root}:rw` ]),
@@ -365,7 +354,7 @@ export class ExternalStackAccessManager {
         }
 
         const deletePath = path.resolve(requestedPath);
-        const inspected = await resolveCurrentContainer() as DockerInspect;
+        const inspected = await resolveCurrentContainer();
         const labels = inspected.Config?.Labels ?? {};
         const targetContainerName = (inspected.Name ?? "").replace(/^\//, "");
         const workingDir = labels["com.docker.compose.project.working_dir"] ?? "";
@@ -408,8 +397,7 @@ export class ExternalStackAccessManager {
             throw new ValidationError(`The ${this.dataDir} volume is required for protected configuration changes`);
         }
         const stateSource = stateMount.Type === "volume" ? (stateMount.Name ?? stateMount.Source) : stateMount.Source;
-        const dockerSocket = process.env.DOCKGE_DOCKER_SOCKET ?? "/var/run/docker.sock";
-        const socketGroup = (await fs.stat(dockerSocket)).gid;
+        const dockerArgs = await composeHelperDockerArgs(inspected);
         const id = crypto.randomBytes(16).toString("hex");
         const issuedAt = new Date();
         const plan: ExternalStackAccessPlan = {
@@ -453,8 +441,8 @@ export class ExternalStackAccessManager {
             "run", "-d", "--rm", "--name", `dockge-enhanced-compose-helper-${id}`,
             "--label", "io.dockge-enhanced.external-stack-access=true", "--user", "0:0",
             "--cap-drop", "ALL", "--cap-add", "DAC_OVERRIDE", "--cap-add", "CHOWN",
-            "--security-opt", "no-new-privileges", "--read-only", "--network", "none", "--no-healthcheck",
-            "--group-add", String(socketGroup), "-v", `${dockerSocket}:/var/run/docker.sock`, "-v", `${stateSource}:/state`,
+            "--security-opt", "no-new-privileges", "--read-only", ...dockerArgs, "--no-healthcheck",
+            "-v", `${stateSource}:/state`,
             "-v", `${workingDir}:${workingDir}:rw`, "-v", `${path.dirname(deletePath)}:${path.dirname(deletePath)}:rw`,
             "-e", `EXTERNAL_STACK_ACCESS_PLAN=/state/external-stack-access/${id}.json`,
             "-e", "EXTERNAL_STACK_ACCESS_STATE_DIR=/state/external-stack-access",

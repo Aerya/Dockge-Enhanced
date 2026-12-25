@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-25 - Externe Stacks mit Docker Socket Proxy** - Die Pfadfreigabe und das geschützte Löschen der Quelldaten verwenden Dockges `DOCKER_HOST` über TCP, ohne den Docker-Socket einzubinden. Der Proxy muss den Start des Hilfscontainers und die Neuerstellung von Dockge erlauben.
+
 **2026-12-25 - Externe Stacks und Container** - Nur für Administratoren. Die Startseite zeigt externe Compose-Projekte und eigenständige Container je Instanz und insgesamt. Aktiviere Extern in der Seitenleiste für die ausgewählten Server. Jedes Projekt zählt einmal pro Instanz. Öffne ein Projekt für den Import oder einen Container zur Verwaltung. Die vollständige Tabelle steht unter Docker-Ressourcen. Filtere nach Instanz, Herkunft, Status oder Name, um einen Container zu starten, zu stoppen oder neu zu starten. Administratoren können Mounts, Netzwerke und Live-Protokolle prüfen, eine Shell öffnen und einzelne Container verwalten. Löschen erfordert einen gestoppten Container und zwei Bestätigungen. Dockge bleibt schreibgeschützt, bei unklarer Identität alle Container der Instanz. Compose-Dateien bleiben unverändert.
 
 **2026-12-24 - Compose-Profile** - Wähle beim Erstellen oder Bearbeiten eines nativen Stacks die Profile über .env aus und prüfe vor dem Deployment die Dienste auf der Zielinstanz. Die Auswahl ändert COMPOSE_PROFILES im .env-Entwurf. Bestehende Container können nach dem Abwählen weiterlaufen. Bei benutzerdefiniertem COMPOSE_FILE sind Vorschau und Kontrollkästchen nicht verfügbar. Bearbeite COMPOSE_PROFILES direkt in .env.

@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { stat } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { composeHelperDockerArgs } from "./sidecar-docker";
+
+const proxy = { DOCKER_HOST: "tcp://socket-proxy:2375",
+    DOCKGE_DOCKER_SOCKET: "/absent/docker.sock" };
+const inspected = { NetworkSettings: { Networks: { frontend: {},
+    proxy: {} } } };
+
+test("external Compose helper reaches a proxy on a secondary network without a socket", async () => {
+    assert.deepEqual(await composeHelperDockerArgs(inspected, proxy), [
+        "--network", "frontend", "--network", "proxy", "-e", "DOCKER_HOST=tcp://socket-proxy:2375",
+    ]);
+});
+
+test("proxy configuration failures never fall back to a Unix socket", async () => {
+    await assert.rejects(composeHelperDockerArgs({}, proxy), /network/);
+    for (const DOCKER_HOST of [ "ssh://example", "tcp://localhost:2375", "tcp://[::1]:2375", "tcp://proxy", "tcp://user:pass@proxy:2375" ]) {
+        await assert.rejects(composeHelperDockerArgs(inspected, { DOCKER_HOST }), /DOCKER_HOST/);
+    }
+    await assert.rejects(composeHelperDockerArgs({ NetworkSettings: { Networks: { none: {} } } }, proxy), /Unsupported/);
+});
+
+test("verified TLS requires mounted certificates and shares them read-only", async () => {
+    const env = { ...proxy,
+        DOCKER_TLS_VERIFY: "1",
+        DOCKER_CERT_PATH: "/certs/client" };
+    await assert.rejects(composeHelperDockerArgs(inspected, env), /DOCKER_CERT_PATH/);
+    const args = await composeHelperDockerArgs({ ...inspected,
+        Mounts: [{ Type: "bind",
+            Destination: "/certs",
+            Source: "/srv/certs" }] }, env);
+    assert.deepEqual(args.slice(-6), [ "-v", "/srv/certs/client:/docker-certs:ro", "-e", "DOCKER_TLS_VERIFY=1",
+        "-e", "DOCKER_CERT_PATH=/docker-certs" ]);
+});
+
+test("Unix helpers retain network isolation, group and socket mount", async () => {
+    const socket = fileURLToPath(import.meta.url);
+    for (const env of [{ DOCKGE_DOCKER_SOCKET: socket }, { DOCKER_HOST: `unix://${socket}` }]) {
+        assert.deepEqual(await composeHelperDockerArgs({}, env), [
+            "--network", "none", "--group-add", String((await stat(socket)).gid), "-v", `${socket}:/var/run/docker.sock`,
+        ]);
+    }
+});

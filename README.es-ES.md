@@ -65,6 +65,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Stacks externos con Docker Socket Proxy** - La autorización de rutas y la eliminación protegida de los archivos de origen usan `DOCKER_HOST` de Dockge por TCP sin montar el socket de Docker. El proxy debe permitir iniciar el contenedor auxiliar y recrear Dockge.
+
 **Stacks y contenedores externos** - Solo para administradores. Inicio muestra los proyectos Compose externos y los contenedores independientes por instancia y en total. Activa Externos en la barra lateral para los servidores seleccionados. Cada proyecto cuenta una sola vez por instancia. Abre un proyecto para preparar su importación o un contenedor para gestionarlo. La tabla completa está en Recursos Docker. Filtra por instancia, origen, estado o nombre para iniciar, detener o reiniciar un contenedor. Los administradores pueden consultar montajes, redes y registros en directo, abrir una terminal y gestionar cada contenedor. La eliminación requiere detenerlo y confirmar dos veces. Dockge queda en solo lectura. Si no se identifica, la protección cubre toda la instancia. Los archivos Compose no cambian.
 
 **Perfiles de Compose** - Al crear o editar un stack nativo, elige los perfiles encima de .env y revisa los servicios en la instancia de destino antes del despliegue. Las casillas modifican COMPOSE_PROFILES en el borrador .env. Desmarcar un perfil puede dejar contenedores en ejecución. Con un COMPOSE_FILE personalizado no hay vista previa ni casillas. Edita COMPOSE_PROFILES directamente en .env.
