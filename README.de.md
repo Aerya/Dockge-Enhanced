@@ -65,6 +65,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Übersicht vor dem Löschen eines Stacks** - Der Dialog zeigt, was entfernt und was behalten wird. Gib den genauen Stack-Namen ein, um den Ordner zu löschen oder das Entfernen zu erzwingen. Beim Löschen des Ordners gehen alle darin enthaltenen Daten verloren.
+
 **Externe Stacks mit Docker Socket Proxy** - Die Pfadfreigabe und das geschützte Löschen der Quelldaten verwenden Dockges `DOCKER_HOST` über TCP, ohne den Docker-Socket einzubinden. Der Proxy muss den Start des Hilfscontainers und die Neuerstellung von Dockge erlauben.
 
 **Externe Stacks und Container** - Nur für Administratoren. Die Startseite zeigt externe Compose-Projekte und eigenständige Container je Instanz und insgesamt. Aktiviere Extern in der Seitenleiste für die ausgewählten Server. Jedes Projekt zählt einmal pro Instanz. Öffne ein Projekt für den Import oder einen Container zur Verwaltung. Die vollständige Tabelle steht unter Docker-Ressourcen. Filtere nach Instanz, Herkunft, Status oder Name, um einen Container zu starten, zu stoppen oder neu zu starten. Administratoren können Mounts, Netzwerke und Live-Protokolle prüfen, eine Shell öffnen und einzelne Container verwalten. Löschen erfordert einen gestoppten Container und zwei Bestätigungen. Dockge bleibt schreibgeschützt, bei unklarer Identität alle Container der Instanz. Compose-Dateien bleiben unverändert.
@@ -687,6 +689,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Stack-Verwaltung
 
+- Übersicht vor dem Löschen eines Stacks
 - Gestoppte Container ausblenden
 - Bereitstellungsfortschritt mit realen Schritten, begrenzter Konsole und ausdrücklicher Wiederholung.
 

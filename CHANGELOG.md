@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-26 - Stack deletion summary** - The delete dialog lists what Compose removes and keeps. Type the exact stack name to delete its folder or force removal. Deleting the folder also erases any data inside it.
+
 **2026-12-25 - External stacks with Docker Socket Proxy** - Path authorization and protected source deletion use Dockge's TCP `DOCKER_HOST` without mounting the Docker socket. The proxy must allow the helper to start and Dockge to be recreated.
 
 **2026-12-25 - External stacks and containers** - Administrators only. The home card shows external Compose projects and standalone containers per instance and globally. Use External in the sidebar to show items on selected servers. Each project counts once per instance. Open a project to review its import or a standalone container to manage it. The full table is in Docker Resources. Filter by instance, origin, state or name to start, stop or restart a container. Administrators can inspect mounts and networks, follow logs, open a shell and control individual containers. Deletion requires a stopped container and two confirmations. Dockge stays read-only. If it cannot be identified, all containers on that instance are read-only. No Compose files are changed.

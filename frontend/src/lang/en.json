@@ -1,4 +1,13 @@
 {
+    "stackDelete.removed": "Scheduled for removal",
+    "stackDelete.kept": "Kept",
+    "stackDelete.resources": "Project containers including orphans, and non-external Compose networks",
+    "stackDelete.preserved": "Docker images, Docker volumes and files outside the stack folder",
+    "stackDelete.registration": "External stack registration in Enhanced",
+    "stackDelete.directory": "Entire stack folder including any application data inside",
+    "stackDelete.files": "Stack folder and its contents",
+    "stackDelete.type": "Type {name} to confirm",
+    "releaseNews.item.stackDeletion": "The delete dialog lists what Compose removes and keeps. Type the exact stack name to delete its folder or force removal. Deleting the folder also erases any data inside it.",
     "profiles.title": "Compose profiles",
     "profiles.preview": "Show profiles and services",
     "profiles.name": "Name the stack to view profiles.",

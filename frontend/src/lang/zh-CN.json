@@ -1,4 +1,13 @@
 {
+    "stackDelete.removed": "将删除",
+    "stackDelete.kept": "将保留",
+    "stackDelete.resources": "项目容器（包括孤立容器）及非外部 Compose 网络",
+    "stackDelete.preserved": "Docker 镜像、Docker 卷及 Stack 目录外的文件",
+    "stackDelete.registration": "Enhanced 中的外部 Stack 注册信息",
+    "stackDelete.directory": "整个 Stack 目录，包括其中的应用数据",
+    "stackDelete.files": "Stack 目录及其内容",
+    "stackDelete.type": "请输入 {name} 以确认",
+    "releaseNews.item.stackDeletion": "对话框列出将删除和保留的内容。删除目录或强制删除时，请输入准确的 Stack 名称。删除目录会清除其中的全部数据。",
     "profiles.title": "Compose 配置档",
     "profiles.preview": "显示配置档和服务",
     "profiles.name": "请先为堆栈命名。",

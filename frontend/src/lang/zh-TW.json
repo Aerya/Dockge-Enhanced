@@ -1,4 +1,13 @@
 {
+    "stackDelete.removed": "將刪除",
+    "stackDelete.kept": "將保留",
+    "stackDelete.resources": "專案容器（包括孤立容器）及非外部 Compose 網路",
+    "stackDelete.preserved": "Docker 映像檔、Docker 磁碟區及 Stack 目錄外的檔案",
+    "stackDelete.registration": "Enhanced 中的外部 Stack 註冊資訊",
+    "stackDelete.directory": "整個 Stack 目錄，包括其中的應用程式資料",
+    "stackDelete.files": "Stack 目錄及其內容",
+    "stackDelete.type": "請輸入 {name} 以確認",
+    "releaseNews.item.stackDeletion": "對話框列出將刪除和保留的內容。刪除目錄或強制刪除時，請輸入正確的 Stack 名稱。刪除目錄會清除其中的所有資料。",
     "profiles.title": "Compose 設定檔",
     "profiles.preview": "顯示設定檔和服務",
     "profiles.name": "請先為堆疊命名。",

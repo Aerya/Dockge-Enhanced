@@ -11,7 +11,7 @@ test("the removed menu preference does not invalidate other preferences or repla
     const removed = "2026-12-25-container-manager";
     assert.ok(!RELEASE_NEWS.some(entry => entry.id === removed));
     const seen = [...getInitialSeenReleaseNewsIds(null), removed];
-    assert.deepEqual(getUnreadReleaseNews(seen).map(entry => entry.id), ["2026-12-25-external-overview"]);
+    assert.deepEqual(getUnreadReleaseNews(seen).map(entry => entry.id), [RELEASE_NEWS.at(-1).id]);
 });
 
 test("instance counts, empty results and missing servers remain distinct", () => {

@@ -1,4 +1,13 @@
 {
+    "stackDelete.removed": "Se eliminarán",
+    "stackDelete.kept": "Se conservarán",
+    "stackDelete.resources": "Contenedores del proyecto, incluidos los huérfanos, y redes no externas de Compose",
+    "stackDelete.preserved": "Imágenes y volúmenes de Docker y archivos fuera de la carpeta del stack",
+    "stackDelete.registration": "Registro del stack externo en Enhanced",
+    "stackDelete.directory": "Carpeta completa del stack con todos los datos de las aplicaciones que contiene",
+    "stackDelete.files": "Carpeta del stack y su contenido",
+    "stackDelete.type": "Escribe {name} para confirmar",
+    "releaseNews.item.stackDeletion": "El diálogo muestra qué se elimina y qué se conserva. Escribe el nombre exacto del stack para borrar su carpeta o forzar la eliminación. Borrar la carpeta elimina todos los datos que contiene.",
     "profiles.title": "Perfiles de Compose",
     "profiles.preview": "Mostrar perfiles y servicios",
     "profiles.name": "Asigna un nombre al stack para ver los perfiles.",

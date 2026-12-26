@@ -1,4 +1,13 @@
 {
+    "stackDelete.removed": "Suppression prévue",
+    "stackDelete.kept": "Éléments conservés",
+    "stackDelete.resources": "Conteneurs du projet, y compris les orphelins, et réseaux Compose non externes",
+    "stackDelete.preserved": "Images Docker, volumes Docker et fichiers hors du dossier de la stack",
+    "stackDelete.registration": "Enregistrement de la stack externe dans Enhanced",
+    "stackDelete.directory": "Dossier entier de la stack, y compris les données applicatives qu'il contient",
+    "stackDelete.files": "Dossier de la stack et son contenu",
+    "stackDelete.type": "Saisissez {name} pour confirmer",
+    "releaseNews.item.stackDeletion": "La fenêtre de suppression distingue ce qui sera supprimé et conservé. Saisissez le nom exact de la stack pour effacer son dossier ou forcer la suppression. Toutes les données du dossier seront perdues si vous l'effacez.",
     "profiles.title": "Profils Compose",
     "profiles.preview": "Afficher les profils et les services",
     "profiles.name": "Nommez la stack pour afficher ses profils.",
