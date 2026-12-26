@@ -920,7 +920,7 @@
                 :cancelTitle="$t('cancel')"
                 :okTitle="stack.isExternal && !deleteRemoveFiles ? $t('externalStacks.unregisterAction') : $t('deleteStack')"
                 okVariant="danger"
-                :okDisabled="stack.isExternal && deleteRemoveFiles && !deleteExternalConfirmed"
+                :okDisabled="!canConfirmDeletion"
                 @ok="deleteDialog"
             >
                 <template v-if="stack.isExternal">
@@ -961,6 +961,21 @@
                     <label class="form-check-label" for="delete-force">{{ $t("deleteStackForce") }}</label>
                     <div class="form-text">{{ $t("deleteStackForceHint") }}</div>
                 </div>
+                <section class="mt-3 border-top pt-2 text-break" aria-live="polite">
+                    <strong>{{ stack.name }} · {{ endpoint || $t("localInstance") }}</strong>
+                    <div class="text-danger fw-semibold mt-2">{{ $t("stackDelete.removed") }}</div>
+                    <ul class="mb-2">
+                        <li v-for="key in deleteSummary.removed" :key="key">{{ $t(key) }}</li>
+                    </ul>
+                    <div class="fw-semibold">{{ $t("stackDelete.kept") }}</div>
+                    <ul class="mb-2">
+                        <li v-for="key in deleteSummary.kept" :key="key">{{ $t(key) }}</li>
+                    </ul>
+                </section>
+                <div v-if="deleteSummary.requiresName">
+                    <label class="form-label text-break" for="delete-stack-name">{{ $t("stackDelete.type", { name: stack.name }) }}</label>
+                    <input id="delete-stack-name" v-model="deleteTypedName" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false">
+                </div>
             </BModal>
         </div>
     </transition>
@@ -968,6 +983,7 @@
 
 <script>
 import StackURLsInput from "../components/StackURLsInput.vue";
+import { deletionSummary, deletionTarget } from "../../../common/stack-delete";
 import { stackURLLinks } from "../../../common/stack-urls";
 import { applyComposeTemplates, DEFAULT_COMPOSE_ENV } from "../../../common/compose-templates";
 import CodeMirror from "vue-codemirror6";
@@ -1163,6 +1179,8 @@ export default {
             isEditMode: false,
             submitted: false,
             showDeleteDialog: false,
+            deleteTarget: "",
+            deleteTypedName: "",
             showNetworkRestart: false,
             showDisplayNameDialog: false,
             showStackActionHelp: false,
@@ -1254,6 +1272,17 @@ export default {
         };
     },
     computed: {
+        currentDeleteTarget() {
+            return deletionTarget(this.stack, this.endpoint);
+        },
+        deleteSummary() {
+            return deletionSummary(this.stack, this.deleteRemoveFiles, this.deleteForce);
+        },
+        canConfirmDeletion() {
+            return this.showDeleteDialog && !!this.stack.name && this.deleteTarget === this.currentDeleteTarget
+                && (!this.deleteSummary.requiresName || this.deleteTypedName === this.stack.name)
+                && (!this.deleteSummary.requiresPath || (this.deleteExternalConfirmed && !!this.stack.externalPath));
+        },
         stackActionHelpItems() {
             const base = "https://docs.docker.com/reference/cli/docker/compose/";
             return [
@@ -1502,6 +1531,16 @@ export default {
         },
     },
     watch: {
+        currentDeleteTarget() {
+            this.showDeleteDialog = false;
+        },
+        deleteRemoveFiles() {
+            this.deleteTypedName = "";
+            this.deleteExternalConfirmed = false;
+        },
+        deleteForce() {
+            this.deleteTypedName = "";
+        },
         endpoint: {
             immediate: true,
             handler(value, previous) {
@@ -2803,13 +2842,19 @@ export default {
         },
 
         openDeleteDialog() {
+            this.deleteTarget = this.currentDeleteTarget;
+            this.deleteTypedName = "";
             this.deleteRemoveFiles = !this.stack.isExternal;
             this.deleteForce = false;
             this.deleteExternalConfirmed = false;
             this.showDeleteDialog = true;
         },
 
-        deleteDialog() {
+        deleteDialog(event) {
+            if (!this.canConfirmDeletion) {
+                event?.preventDefault();
+                return;
+            }
             const options = {
                 removeFiles: this.deleteRemoveFiles,
                 force: this.deleteForce,

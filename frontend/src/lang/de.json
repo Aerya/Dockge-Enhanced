@@ -1,4 +1,13 @@
 {
+    "stackDelete.removed": "Zum Entfernen vorgesehen",
+    "stackDelete.kept": "Bleibt erhalten",
+    "stackDelete.resources": "Projektcontainer einschließlich verwaister Container und nicht externe Compose-Netzwerke",
+    "stackDelete.preserved": "Docker-Images, Docker-Volumes und Dateien außerhalb des Stack-Ordners",
+    "stackDelete.registration": "Registrierung des externen Stacks in Enhanced",
+    "stackDelete.directory": "Gesamter Stack-Ordner einschließlich aller darin enthaltenen Anwendungsdaten",
+    "stackDelete.files": "Stack-Ordner und Inhalt",
+    "stackDelete.type": "Gib zur Bestätigung {name} ein",
+    "releaseNews.item.stackDeletion": "Der Dialog zeigt, was entfernt und was behalten wird. Gib den genauen Stack-Namen ein, um den Ordner zu löschen oder das Entfernen zu erzwingen. Beim Löschen des Ordners gehen alle darin enthaltenen Daten verloren.",
     "profiles.title": "Compose-Profile",
     "profiles.preview": "Profile und Dienste anzeigen",
     "profiles.name": "Gib dem Stack einen Namen, um Profile anzuzeigen.",

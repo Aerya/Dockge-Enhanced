@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-26 - Bilan avant suppression d'une stack** - La fenêtre de suppression distingue ce qui sera supprimé et conservé. Saisissez le nom exact de la stack pour effacer son dossier ou forcer la suppression. Toutes les données du dossier seront perdues si vous l'effacez.
+
 **2026-12-25 - Stacks externes avec Docker Socket Proxy** - L’autorisation des chemins et la suppression protégée des sources utilisent le `DOCKER_HOST` TCP de Dockge sans monter le socket Docker. Le proxy doit permettre le lancement du conteneur auxiliaire et la recréation de Dockge.
 
 **2026-12-25 - Stacks et conteneurs externes** - Réservé aux administrateurs. La carte d’accueil recense les projets Compose externes et les conteneurs autonomes par instance et au total. Activez Externes dans la barre latérale pour les serveurs sélectionnés. Chaque projet compte une seule fois par instance. Ouvrez un projet pour préparer son intégration ou un conteneur autonome pour le gérer. Le tableau complet reste dans Ressources Docker. Filtrez par instance, origine, état ou nom pour démarrer, arrêter ou redémarrer un conteneur. Les administrateurs peuvent consulter les montages, les réseaux et les logs en direct, ouvrir un terminal et gérer chaque conteneur. La suppression exige un conteneur arrêté et deux confirmations. Dockge reste en lecture seule. Si son identification échoue, cette protection couvre toute l’instance. Les fichiers Compose restent intacts.

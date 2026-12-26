@@ -1,4 +1,13 @@
 {
+    "stackDelete.removed": "Будет удалено",
+    "stackDelete.kept": "Сохранится",
+    "stackDelete.resources": "Контейнеры проекта, включая осиротевшие, и сети Compose, кроме внешних",
+    "stackDelete.preserved": "Образы и тома Docker, файлы вне папки стека",
+    "stackDelete.registration": "Регистрация внешнего стека в Enhanced",
+    "stackDelete.directory": "Вся папка стека, включая хранящиеся в ней данные приложений",
+    "stackDelete.files": "Папка стека и её содержимое",
+    "stackDelete.type": "Для подтверждения введите {name}",
+    "releaseNews.item.stackDeletion": "Диалог показывает, что будет удалено и что сохранится. Для удаления папки или принудительного удаления введите точное имя стека. При удалении папки все данные в ней будут потеряны.",
     "profiles.title": "Профили Compose",
     "profiles.preview": "Показать профили и сервисы",
     "profiles.name": "Укажите имя стека для просмотра профилей.",

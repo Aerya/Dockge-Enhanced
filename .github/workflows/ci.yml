@@ -85,7 +85,7 @@ jobs:
 
       - name: Tests de l’historique des fichiers et de l’éditeur de variables
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/stack-file-history.test.ts backend/stack-git-service.test.ts common/env-form.test.ts frontend/src/configuration-tools-ui.test.js
+        run: npx tsx --test backend/stack-file-history.test.ts backend/stack-git-service.test.ts common/env-form.test.ts common/stack-delete.test.ts frontend/src/stack-delete-ui.test.ts frontend/src/configuration-tools-ui.test.js
 
       - name: Tests des workflows de mise à jour
         if: steps.docs.outputs.docs_only != 'true'

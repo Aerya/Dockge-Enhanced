@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-26 - Resumen antes de eliminar un stack** - El diálogo muestra qué se elimina y qué se conserva. Escribe el nombre exacto del stack para borrar su carpeta o forzar la eliminación. Borrar la carpeta elimina todos los datos que contiene.
+
 **2026-12-25 - Stacks externos con Docker Socket Proxy** - La autorización de rutas y la eliminación protegida de los archivos de origen usan `DOCKER_HOST` de Dockge por TCP sin montar el socket de Docker. El proxy debe permitir iniciar el contenedor auxiliar y recrear Dockge.
 
 **2026-12-25 - Stacks y contenedores externos** - Solo para administradores. Inicio muestra los proyectos Compose externos y los contenedores independientes por instancia y en total. Activa Externos en la barra lateral para los servidores seleccionados. Cada proyecto cuenta una sola vez por instancia. Abre un proyecto para preparar su importación o un contenedor para gestionarlo. La tabla completa está en Recursos Docker. Filtra por instancia, origen, estado o nombre para iniciar, detener o reiniciar un contenedor. Los administradores pueden consultar montajes, redes y registros en directo, abrir una terminal y gestionar cada contenedor. La eliminación requiere detenerlo y confirmar dos veces. Dockge queda en solo lectura. Si no se identifica, la protección cubre toda la instancia. Los archivos Compose no cambian.
