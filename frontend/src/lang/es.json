@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.volumeScan": "La página del stack solo mide los volúmenes de los contenedores en ejecución. Los demás montajes siguen visibles con el tamaño N/D. Si el almacenamiento aún no está montado, la medición ya no crea directorios ausentes en el host.",
     "stackDelete.removed": "Se eliminarán",
     "stackDelete.kept": "Se conservarán",
     "stackDelete.resources": "Contenedores del proyecto, incluidos los huérfanos, y redes no externas de Compose",

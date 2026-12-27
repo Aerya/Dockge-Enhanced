@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.volumeScan": "Stack 頁面只測量執行中容器的磁碟區大小。其他掛載項目仍會列出，大小顯示為無法使用。儲存裝置尚未掛載時，測量過程不再於主機上建立缺少的目錄。",
     "stackDelete.removed": "將刪除",
     "stackDelete.kept": "將保留",
     "stackDelete.resources": "專案容器（包括孤立容器）及非外部 Compose 網路",

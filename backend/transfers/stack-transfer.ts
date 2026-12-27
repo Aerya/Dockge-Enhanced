@@ -403,7 +403,7 @@ export async function analyzeStackTransfer(server: DockgeServer, stackName: stri
 
     const runtime = new Map<string, { source: string; size: number | null }>();
     try {
-        for (const container of await stack.getVolumeUsage()) {
+        for (const container of await stack.getVolumeUsage("transfer")) {
             for (const mount of container.mounts) {
                 runtime.set(`${container.service}:${mount.destination}`, { source: mount.source,
                     size: mount.size });

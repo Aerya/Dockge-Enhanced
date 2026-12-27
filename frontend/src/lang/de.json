@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.volumeScan": "Die Stack-Seite misst die Größe von Volumes nur bei laufenden Containern. Andere Mounts bleiben mit der Größenangabe N/V sichtbar. Ist der Speicher noch nicht eingebunden, legt die Messung keine fehlenden Verzeichnisse mehr auf dem Host an.",
     "stackDelete.removed": "Zum Entfernen vorgesehen",
     "stackDelete.kept": "Bleibt erhalten",
     "stackDelete.resources": "Projektcontainer einschließlich verwaister Container und nicht externe Compose-Netzwerke",

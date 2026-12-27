@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.volumeScan": "Stack 页面仅测量运行中容器的卷大小。其他挂载仍会列出，大小显示为不可用。存储尚未挂载时，测量过程不再在主机上创建缺失的目录。",
     "stackDelete.removed": "将删除",
     "stackDelete.kept": "将保留",
     "stackDelete.resources": "项目容器（包括孤立容器）及非外部 Compose 网络",

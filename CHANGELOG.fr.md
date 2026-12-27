@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-27 - Mesure des volumes sans création de dossiers** - La fiche de stack mesure uniquement les volumes des conteneurs en cours d'exécution. Les autres montages restent visibles avec la taille N/A. Si le stockage n'est pas encore monté, la mesure ne crée plus les dossiers manquants sur l'hôte. La préparation d'un transfert peut toujours estimer la taille des données d'un conteneur arrêté.
+
 **2026-12-26 - Bilan avant suppression d'une stack** - La fenêtre de suppression distingue ce qui sera supprimé et conservé. Saisissez le nom exact de la stack pour effacer son dossier ou forcer la suppression. Toutes les données du dossier seront perdues si vous l'effacez.
 
 **2026-12-25 - Stacks externes avec Docker Socket Proxy** - L’autorisation des chemins et la suppression protégée des sources utilisent le `DOCKER_HOST` TCP de Dockge sans monter le socket Docker. Le proxy doit permettre le lancement du conteneur auxiliaire et la recréation de Dockge.

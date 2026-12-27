@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.volumeScan": "La fiche de stack mesure uniquement les volumes des conteneurs en cours d'exécution. Les autres montages restent visibles avec la taille N/A. Si le stockage n'est pas encore monté, la mesure ne crée plus les dossiers manquants sur l'hôte.",
     "stackDelete.removed": "Suppression prévue",
     "stackDelete.kept": "Éléments conservés",
     "stackDelete.resources": "Conteneurs du projet, y compris les orphelins, et réseaux Compose non externes",

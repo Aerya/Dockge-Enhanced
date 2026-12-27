@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-27 - Medición de volúmenes sin crear directorios** - La página del stack solo mide los volúmenes de los contenedores en ejecución. Los demás montajes siguen visibles con el tamaño N/D. Si el almacenamiento aún no está montado, la medición ya no crea directorios ausentes en el host. Al preparar una transferencia se puede seguir estimando el tamaño de los datos de los contenedores detenidos.
+
 **2026-12-26 - Resumen antes de eliminar un stack** - El diálogo muestra qué se elimina y qué se conserva. Escribe el nombre exacto del stack para borrar su carpeta o forzar la eliminación. Borrar la carpeta elimina todos los datos que contiene.
 
 **2026-12-25 - Stacks externos con Docker Socket Proxy** - La autorización de rutas y la eliminación protegida de los archivos de origen usan `DOCKER_HOST` de Dockge por TCP sin montar el socket de Docker. El proxy debe permitir iniciar el contenedor auxiliar y recrear Dockge.

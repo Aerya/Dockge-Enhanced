@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-27 - Volume scans no longer create directories** - The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. Transfer planning can still estimate the size of data for stopped containers.
+
 **2026-12-26 - Stack deletion summary** - The delete dialog lists what Compose removes and keeps. Type the exact stack name to delete its folder or force removal. Deleting the folder also erases any data inside it.
 
 **2026-12-25 - External stacks with Docker Socket Proxy** - Path authorization and protected source deletion use Dockge's TCP `DOCKER_HOST` without mounting the Docker socket. The proxy must allow the helper to start and Dockge to be recreated.

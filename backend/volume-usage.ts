@@ -19,7 +19,10 @@ export type CommandRunner = (
     options: CommandOptions
 ) => Promise<{ stdout: string | Buffer }>;
 
+type MountType = "bind" | "volume";
+
 interface MeasureOptions {
+    type?: MountType;
     commandRunner?: CommandRunner;
     helperName?: string;
     timeoutMs?: number;
@@ -65,6 +68,11 @@ export async function measureVolumeSource(source: string, options: MeasureOption
         return { size: null };
     }
 
+    // Unlike -v, a bind --mount fails if the source is missing on the Docker
+    // host. Quote the entire CSV field so path characters cannot add options.
+    const type = options.type ?? "bind";
+    const sourceField = `"source=${source.replaceAll("\"", "\"\"")}"`;
+    const mount = `type=${type},${sourceField},target=/mnt,readonly` + (type === "volume" ? ",volume-nocopy" : "");
     const commandRunner = options.commandRunner ?? defaultCommandRunner;
     const helperName = options.helperName ?? `dockge-volume-usage-${process.pid}-${randomUUID()}`;
     const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -84,8 +92,8 @@ export async function measureVolumeSource(source: string, options: MeasureOption
             "128m",
             "--pids-limit",
             "32",
-            "-v",
-            `${source}:/mnt:ro`,
+            "--mount",
+            mount,
             process.env.DOCKGE_VOLUME_HELPER_IMAGE || "busybox:stable",
             "du",
             "-sbx",
@@ -108,23 +116,24 @@ export async function measureVolumeSource(source: string, options: MeasureOption
     }
 }
 
-export function getVolumeSourceSize(source: string): Promise<VolumeUsageResult> {
+export function getVolumeSourceSize(source: string, type: MountType = "bind"): Promise<VolumeUsageResult> {
     if (process.env.DOCKGE_DISABLE_VOLUME_USAGE === "1") {
         return Promise.resolve({ size: null });
     }
 
     const now = Date.now();
-    const cached = cache.get(source);
+    const key = `${type}:${source}`;
+    const cached = cache.get(key);
     if (cached && cached.expiresAt > now) {
         return cached.result;
     }
 
-    const result = runWithMeasurementSlot(() => measureVolumeSource(source));
+    const result = runWithMeasurementSlot(() => measureVolumeSource(source, { type }));
     const entry = {
         expiresAt: now + CACHE_TTL_MS,
         result
     };
-    cache.set(source, entry);
+    cache.set(key, entry);
     void result.then(value => {
         if (value.error) {
             entry.expiresAt = Date.now() + ERROR_CACHE_TTL_MS;
