@@ -66,6 +66,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Mesure des volumes sans création de dossiers** - La fiche de stack mesure uniquement les volumes des conteneurs en cours d'exécution. Les autres montages restent visibles avec la taille N/A. Si le stockage n'est pas encore monté, la mesure ne crée plus les dossiers manquants sur l'hôte. Si le conteneur est arrêté hors de Dockge, actualisez les volumes ou rechargez la fiche pour mettre à jour la taille affichée. Aucune mesure sur les conteneurs arrêtés, même lors de la préparation d'un transfert. Si une taille manque, vérifiez l'espace disponible avant de copier les données.
+
 **Bilan avant suppression d'une stack** - La fenêtre de suppression distingue ce qui sera supprimé et conservé. Saisissez le nom exact de la stack pour effacer son dossier ou forcer la suppression. Toutes les données du dossier seront perdues si vous l'effacez.
 
 **Stacks externes avec Docker Socket Proxy** - L’autorisation des chemins et la suppression protégée des sources utilisent le `DOCKER_HOST` TCP de Dockge sans monter le socket Docker. Le proxy doit permettre le lancement du conteneur auxiliaire et la recréation de Dockge.
@@ -841,7 +843,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Explorateur des fichiers des conteneurs en lecture seule, choix du réplica et téléchargements bornés.
 - Recherche globale multi-instance (`Ctrl+K`) dans les stacks, fichiers Compose/`.env`, ressources Docker et snapshots Restic récents
 - Recherche facultative dans les valeurs `.env`, jamais renvoyées ni enregistrées dans l’historique
-- Lignes compactes des volumes montés avec leur taille, et navigateur/éditeur de volumes pour chaque conteneur, même lorsque la stack est arrêtée ; lecture par lots bornés conservant tous les conteneurs et montages. Tailles facultatives : `DOCKGE_DISABLE_VOLUME_USAGE=1` désactive les mesures sur l’instance hôte. Affichage et copie du chemin complet sur l’hôte.
+- Volumes montés avec chemin hôte copiable et navigateur/éditeur de fichiers, même à l'arrêt. La fiche de stack mesure les tailles uniquement pour les conteneurs en cours d'exécution. Lecture par lots bornés. `DOCKGE_DISABLE_VOLUME_USAGE=1` désactive les mesures sur l'instance hôte.
 - Gestionnaire facultatif de fichiers hôte limité à une racine, avec transferts par morceaux, édition de texte et lecture de fichiers journaux
 
 ### Automatisation & audit

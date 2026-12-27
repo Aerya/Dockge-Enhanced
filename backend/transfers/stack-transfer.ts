@@ -703,6 +703,34 @@ function publishedPorts(config: Record<string, unknown>): Array<{ service: strin
     return result;
 }
 
+export function transferSpaceIssue(request: Pick<StackTransferRequest, "dataTransfer" | "mappings" | "overwriteExisting">, available: number): StackTransferIssue {
+    const selected = request.dataTransfer ? request.mappings.filter(mount => mount.transferData) : [];
+    const known = selected.filter(mount => Number.isFinite(mount.size) && Number(mount.size) >= 0);
+    const bytes = known.reduce((total, mount) => total + Number(mount.size), 0);
+    const required = Math.max(1024 * 1024, Math.ceil(bytes * (request.overwriteExisting ? 2.1 : 1.1)));
+    const params = { available: String(available),
+        required: String(required) };
+    if (available < required) {
+        return { severity: "error",
+            scope: "save",
+            code: "space-insufficient",
+            message: `Insufficient free space: ${available} bytes available, ${required} required`,
+            params };
+    }
+    if (known.length < selected.length) {
+        return { severity: "warning",
+            scope: "save",
+            code: "space-incomplete",
+            message: `Some mount sizes are unknown. Verify the available space before transferring data (${available} bytes free).`,
+            params };
+    }
+    return { severity: "success",
+        scope: "save",
+        code: "space-available",
+        message: `Free-space check passed: ${available} bytes available`,
+        params };
+}
+
 export async function preflightStackTransfer(server: DockgeServer, request: StackTransferRequest): Promise<{ issues: StackTransferIssue[]; mappedOverrideYAML: string; config?: Record<string, unknown> }> {
     const issues: StackTransferIssue[] = [];
     if (!request.targetName.match(/^[a-z0-9_-]+$/)) {
@@ -883,10 +911,6 @@ export async function preflightStackTransfer(server: DockgeServer, request: Stac
         }
     }
 
-    const selectedBytes = request.dataTransfer ? request.mappings
-        .filter(mount => mount.transferData)
-        .reduce((total, mount) => total + (Number.isFinite(mount.size) ? Number(mount.size) : 0), 0) : 0;
-    const requiredBytes = Math.max(1024 * 1024, Math.ceil(selectedBytes * (request.overwriteExisting ? 2.1 : 1.1)));
     try {
         const filesystems = new Set<string>([ server.stacksDir ]);
         for (const mount of request.mappings) {
@@ -903,12 +927,7 @@ export async function preflightStackTransfer(server: DockgeServer, request: Stac
             const stats = await fsAsync.statfs(filesystem);
             minimumFree = Math.min(minimumFree, Number(stats.bavail) * Number(stats.bsize));
         }
-        issues.push({ severity: minimumFree < requiredBytes ? "error" : "success",
-            scope: "save",
-            code: minimumFree < requiredBytes ? "space-insufficient" : "space-available",
-            message: minimumFree < requiredBytes ? `Insufficient free space: ${minimumFree} bytes available, ${requiredBytes} required` : `Free-space check passed: ${minimumFree} bytes available`,
-            params: { available: String(minimumFree),
-                required: String(requiredBytes) } });
+        issues.push(transferSpaceIssue(request, minimumFree));
     } catch (error) {
         issues.push({ severity: "error",
             scope: "save",

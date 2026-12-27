@@ -65,6 +65,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Größenmessung ohne neue Verzeichnisse** - Die Stack-Seite misst die Größe von Volumes nur bei laufenden Containern. Andere Mounts bleiben mit der Größenangabe N/V sichtbar. Ist der Speicher noch nicht eingebunden, legt die Messung keine fehlenden Verzeichnisse mehr auf dem Host an. Wird ein Container außerhalb von Dockge gestoppt, aktualisieren Sie die Volumes oder laden Sie die Stack-Seite neu, um die Größenanzeige zu aktualisieren. Auch bei der Transferplanung werden gestoppte Container übersprungen. Prüfen Sie vor dem Kopieren den freien Speicherplatz, wenn Größen fehlen.
+
 **Übersicht vor dem Löschen eines Stacks** - Der Dialog zeigt, was entfernt und was behalten wird. Gib den genauen Stack-Namen ein, um den Ordner zu löschen oder das Entfernen zu erzwingen. Beim Löschen des Ordners gehen alle darin enthaltenen Daten verloren.
 
 **Externe Stacks mit Docker Socket Proxy** - Die Pfadfreigabe und das geschützte Löschen der Quelldaten verwenden Dockges `DOCKER_HOST` über TCP, ohne den Docker-Socket einzubinden. Der Proxy muss den Start des Hilfscontainers und die Neuerstellung von Dockge erlauben.
@@ -840,7 +842,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Schreibgeschützter Container-Dateiexplorer mit Replikatauswahl und begrenzten Downloads.
 - Globale instanzübergreifende Suche (`Ctrl+K`) in Stacks, Compose-/`.env`-Dateien, Docker-Ressourcen und aktuellen Restic-Snapshots
 - Optionale Suche in `.env`-Werten, die nie zurückgegeben oder im Verlauf gespeichert werden
-- Kompakte Zeilen für eingebundene Volumes mit Größen und ein Volume-Browser/-Editor pro Container, auch bei gestopptem Stack; begrenzte Abfragegruppen erhalten alle Container und Mounts. Optionale Größen: `DOCKGE_DISABLE_VOLUME_USAGE=1` deaktiviert Messungen auf der zuständigen Instanz. Vollständigen Host-Pfad anzeigen und kopieren.
+- Eingebundene Volumes mit kopierbarem Host-Pfad und Dateibrowser mit Editor, auch bei gestoppten Containern. Die Stack-Seite misst Größen nur bei laufenden Containern. Die Abfrage erfolgt in begrenzten Gruppen. `DOCKGE_DISABLE_VOLUME_USAGE=1` deaktiviert Messungen auf der zuständigen Instanz.
 - Optionaler, auf ein Wurzelverzeichnis beschränkter Host-Dateimanager mit stückweisen Übertragungen, Textbearbeitung und Anzeige von Dateiprotokollen
 
 ### Automatisierung & Audit

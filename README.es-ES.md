@@ -65,6 +65,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Medición de volúmenes sin crear directorios** - La página del stack solo mide los volúmenes de los contenedores en ejecución. Los demás montajes siguen visibles con el tamaño N/D. Si el almacenamiento aún no está montado, la medición ya no crea directorios ausentes en el host. Si un contenedor se detiene fuera de Dockge, actualiza los volúmenes o recarga la página del stack para actualizar el tamaño mostrado. Tampoco se miden los contenedores detenidos al preparar una transferencia. Si falta algún tamaño, comprueba el espacio disponible antes de copiar los datos.
+
 **Resumen antes de eliminar un stack** - El diálogo muestra qué se elimina y qué se conserva. Escribe el nombre exacto del stack para borrar su carpeta o forzar la eliminación. Borrar la carpeta elimina todos los datos que contiene.
 
 **Stacks externos con Docker Socket Proxy** - La autorización de rutas y la eliminación protegida de los archivos de origen usan `DOCKER_HOST` de Dockge por TCP sin montar el socket de Docker. El proxy debe permitir iniciar el contenedor auxiliar y recrear Dockge.
@@ -842,7 +844,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Explorador de archivos de contenedores de solo lectura, selección de réplica y descargas limitadas.
 - Búsqueda global multiinstancia (`Ctrl+K`) en stacks, archivos Compose/`.env`, recursos Docker y snapshots Restic recientes
 - Búsqueda opcional en los valores de `.env`, que nunca se devuelven ni se guardan en el historial
-- Filas compactas de volúmenes montados con su tamaño y explorador/editor de volúmenes para cada contenedor, incluso con el stack detenido; la inspección por lotes acotados conserva todos los contenedores y montajes. Tamaños opcionales: `DOCKGE_DISABLE_VOLUME_USAGE=1` desactiva la medición en la instancia anfitriona. Consulta y copia de la ruta completa en el host.
+- Volúmenes montados con ruta del host que se puede copiar y explorador y editor de archivos, incluso con el contenedor detenido. La página del stack solo mide tamaños para contenedores en ejecución. Inspección por lotes acotados. `DOCKGE_DISABLE_VOLUME_USAGE=1` desactiva la medición en la instancia anfitriona.
 - Gestor opcional de archivos del host limitado a una raíz, con transferencias por fragmentos, edición de texto y lectura de archivos de log
 
 ### Automatización y auditoría

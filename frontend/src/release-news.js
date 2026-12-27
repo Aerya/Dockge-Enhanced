@@ -704,6 +704,7 @@ export const RELEASE_NEWS = [
     { id: "2026-12-24-compose-profiles", items: [ "releaseNews.item.composeProfiles" ] },
     { id: "2026-12-25-external-overview", items: [ "releaseNews.item.externalOverview" ] },
     { id: "2026-12-26-stack-deletion", items: [ "releaseNews.item.stackDeletion" ] },
+    { id: "2026-12-27-volume-scan", items: [ "releaseNews.item.volumeScan" ] },
 ];
 
 function currentReleaseNewsIds() {

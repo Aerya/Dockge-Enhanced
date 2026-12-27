@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { RELEASE_NEWS, getUnreadReleaseNews, sanitizeSeenReleaseNewsIds, getInitialSeenReleaseNewsIds } from "./release-news.js";
 
 test("les nouvelles annonces sont courtes, traduites et visibles au premier passage", () => {
+    const volumeId = "2026-12-27-volume-scan";
     const deletionId = "2026-12-26-stack-deletion";
     const externalId = "2026-12-25-external-overview";
     const profilesId = "2026-12-24-compose-profiles";
@@ -13,17 +14,19 @@ test("les nouvelles annonces sont courtes, traduites et visibles au premier pass
     assert.ok(additions.length > 0);
     const pathId = "2026-12-18-volume-host-path";
     const manualWorkflowId = "2026-12-17-manual-image-workflows";
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(null)).map(release => release.id), [ deletionId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds("2026-12-17-container-filter")).map(release => release.id), [ manualWorkflowId, pathId, logId, favoritesId, profilesId, externalId, deletionId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(manualWorkflowId)).map(release => release.id), [ pathId, logId, favoritesId, profilesId, externalId, deletionId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(pathId)).map(release => release.id), [ logId, favoritesId, profilesId, externalId, deletionId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(logId)).map(release => release.id), [ favoritesId, profilesId, externalId, deletionId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(favoritesId)).map(release => release.id), [ profilesId, externalId, deletionId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(profilesId)).map(release => release.id), [ externalId, deletionId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(externalId)).map(release => release.id), [ deletionId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(deletionId)), []);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(null)).map(release => release.id), [ volumeId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds("2026-12-17-container-filter")).map(release => release.id), [ manualWorkflowId, pathId, logId, favoritesId, profilesId, externalId, deletionId, volumeId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(manualWorkflowId)).map(release => release.id), [ pathId, logId, favoritesId, profilesId, externalId, deletionId, volumeId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(pathId)).map(release => release.id), [ logId, favoritesId, profilesId, externalId, deletionId, volumeId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(logId)).map(release => release.id), [ favoritesId, profilesId, externalId, deletionId, volumeId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(favoritesId)).map(release => release.id), [ profilesId, externalId, deletionId, volumeId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(profilesId)).map(release => release.id), [ externalId, deletionId, volumeId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(externalId)).map(release => release.id), [ deletionId, volumeId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(deletionId)).map(release => release.id), [ volumeId ]);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(volumeId)), []);
     for (const locale of [ "en", "fr", "de", "es", "zh-CN", "zh-TW", "ru" ]) {
         const messages = JSON.parse(readFileSync(new URL(`./lang/${locale}.json`, import.meta.url), "utf8"));
+        assert.ok(messages["releaseNews.item.volumeScan"]?.trim());
         assert.ok(messages["releaseNews.item.stackDeletion"]?.trim());
         assert.ok(messages["stackDelete.type"]?.includes("{name}"));
     }

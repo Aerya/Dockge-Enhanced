@@ -2207,18 +2207,18 @@ export class Stack {
         }).filter((container: StackContainerVolumeUsage) => container.mounts.length > 0)
             .sort((a: StackContainerVolumeUsage, b: StackContainerVolumeUsage) => a.service.localeCompare(b.service));
 
-        const sizeCache = new Map<string, ReturnType<typeof getVolumeSourceSize>>();
-        const measure = (volume: StackVolumeMountUsage) => {
-            const src = volume.type === "volume" && volume.name ? volume.name : volume.source;
-            if (!sizeCache.has(src)) {
-                sizeCache.set(src, getVolumeSourceSize(src));
+        // Keep stopped mounts visible without probing them or showing a cached size.
+        const toMeasure = result.filter(container => container.state === "running");
+        await Promise.all(toMeasure.flatMap(container => container.mounts.map(async (volume) => {
+            if (volume.type !== "bind" && volume.type !== "volume") {
+                return;
             }
-            return sizeCache.get(src)!;
-        };
-
-        await Promise.all(result.flatMap(container => container.mounts.map(async (volume) => {
+            const source = volume.type === "volume" ? volume.name : volume.source;
+            if (!source) {
+                return;
+            }
             try {
-                const measured = await measure(volume);
+                const measured = await getVolumeSourceSize(source, volume.type, container.id);
                 volume.size = measured.size;
                 if (measured.error) {
                     volume.error = measured.error;

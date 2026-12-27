@@ -65,6 +65,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Volume scans no longer create directories** - The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. If a container stops outside Dockge, refresh the volumes or reload the stack page to update the displayed size. Stopped containers are skipped even when planning a transfer. If any sizes are unknown, check free space before copying data.
+
 **Stack deletion summary** - The delete dialog lists what Compose removes and keeps. Type the exact stack name to delete its folder or force removal. Deleting the folder also erases any data inside it.
 
 **External stacks with Docker Socket Proxy** - Path authorization and protected source deletion use Dockge's TCP `DOCKER_HOST` without mounting the Docker socket. The proxy must allow the helper to start and Dockge to be recreated.
@@ -840,7 +842,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Read-only container file explorer with replica selection and bounded downloads.
 - Global multi-instance search (`Ctrl+K`) across stacks, Compose/`.env` files, Docker resources and recent Restic snapshots
 - Opt-in search in `.env` values, which are never returned or stored in history
-- Compact mounted-volume rows with sizes and a volume browser/editor for each container, even when the stack is stopped; bounded inspection batches preserve every container and mount. Optional sizes: `DOCKGE_DISABLE_VOLUME_USAGE=1` disables measurement on the hosting instance. View and copy the full host path.
+- Mounted volumes with a copyable host path and a file browser/editor, even when stopped. The stack page measures sizes only for running containers. Inspection uses bounded batches. `DOCKGE_DISABLE_VOLUME_USAGE=1` disables measurement on the hosting instance.
 - Optional root-restricted host file manager with chunked transfers, text editing and a file-log viewer
 
 ### Automation & audit

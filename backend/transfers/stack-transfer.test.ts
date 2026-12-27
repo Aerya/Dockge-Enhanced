@@ -1,7 +1,7 @@
 import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import yaml from "yaml";
-import { applyStackTransferMappings, listTransferJobs, markRunningTransferJobsInterrupted, registryAccessIssueForError, StackTransferMount, suggestTargetSource } from "./stack-transfer";
+import { applyStackTransferMappings, listTransferJobs, markRunningTransferJobsInterrupted, registryAccessIssueForError, StackTransferMount, suggestTargetSource, transferSpaceIssue } from "./stack-transfer";
 import { Settings } from "../settings";
 
 function mount(overrides: Partial<StackTransferMount> = {}): StackTransferMount {
@@ -141,4 +141,23 @@ test("persists interrupted jobs as automatically resumable after restart", async
     } finally {
         mock.restoreAll();
     }
+});
+
+test("unknown transfer sizes warn without hiding a known space shortage", () => {
+    const mb = 1024 * 1024;
+    const known = mount({ transferData: true,
+        size: 2 * mb });
+    const unknown = mount({ transferData: true });
+    const request = { dataTransfer: true,
+        mappings: [ known, unknown ] };
+    const partial = transferSpaceIssue(request, 4 * mb);
+    assert.equal(partial.code, "space-incomplete");
+    assert.equal(partial.severity, "warning");
+    assert.equal(transferSpaceIssue(request, 2 * mb).code, "space-insufficient");
+    assert.equal(transferSpaceIssue({ ...request,
+        overwriteExisting: true }, 4 * mb).severity, "error");
+    assert.equal(transferSpaceIssue({ ...request,
+        dataTransfer: false }, 4 * mb).code, "space-available");
+    assert.equal(transferSpaceIssue({ ...request,
+        mappings: [ known, mount() ] }, 4 * mb).code, "space-available");
 });
