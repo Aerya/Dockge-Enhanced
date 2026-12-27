@@ -65,7 +65,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
-**Volume scans no longer create directories** - The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. Transfer planning can still estimate the size of data for stopped containers.
+**Volume scans no longer create directories** - The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. If a container stops outside Dockge, refresh the volumes or reload the stack page to update the displayed size. Transfer planning can still estimate the size of data for stopped containers.
 
 **Stack deletion summary** - The delete dialog lists what Compose removes and keeps. Type the exact stack name to delete its folder or force removal. Deleting the folder also erases any data inside it.
 

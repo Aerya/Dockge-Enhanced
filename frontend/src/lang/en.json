@@ -1,5 +1,5 @@
 {
-    "releaseNews.item.volumeScan": "The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host.",
+    "releaseNews.item.volumeScan": "The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. If a container stops outside Dockge, refresh the volumes or reload the stack page to update the displayed size.",
     "stackDelete.removed": "Scheduled for removal",
     "stackDelete.kept": "Kept",
     "stackDelete.resources": "Project containers including orphans, and non-external Compose networks",
