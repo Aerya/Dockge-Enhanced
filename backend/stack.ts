@@ -2174,7 +2174,7 @@ export class Stack {
         return "";
     }
 
-    async getVolumeUsage(purpose: "display" | "transfer" = "display"): Promise<StackContainerVolumeUsage[]> {
+    async getVolumeUsage(): Promise<StackContainerVolumeUsage[]> {
         const containers = await inspectStackVolumes(this.getComposeOptions("ps", "-aq"), this.path);
 
         const result: StackContainerVolumeUsage[] = containers.map((container) => {
@@ -2207,9 +2207,8 @@ export class Stack {
         }).filter((container: StackContainerVolumeUsage) => container.mounts.length > 0)
             .sort((a: StackContainerVolumeUsage, b: StackContainerVolumeUsage) => a.service.localeCompare(b.service));
 
-        // Keep stopped mounts visible without probing them or showing a cached
-        // size. Transfer planning still needs estimates for cold copies.
-        const toMeasure = result.filter(container => container.state === "running" || purpose === "transfer");
+        // Keep stopped mounts visible without probing them or showing a cached size.
+        const toMeasure = result.filter(container => container.state === "running");
         await Promise.all(toMeasure.flatMap(container => container.mounts.map(async (volume) => {
             if (volume.type !== "bind" && volume.type !== "volume") {
                 return;
@@ -2219,7 +2218,7 @@ export class Stack {
                 return;
             }
             try {
-                const measured = await getVolumeSourceSize(source, volume.type);
+                const measured = await getVolumeSourceSize(source, volume.type, container.id);
                 volume.size = measured.size;
                 if (measured.error) {
                     volume.error = measured.error;

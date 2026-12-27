@@ -1,4 +1,5 @@
 {
+    "stackTransfer.issue.space-incomplete": "部分挂载的大小未知。请在传输数据前确认可用空间（{available}）是否足够。",
     "releaseNews.item.volumeScan": "Stack 页面仅测量运行中容器的卷大小。其他挂载仍会列出，大小显示为不可用。存储尚未挂载时，测量过程不再在主机上创建缺失的目录。如果在 Dockge 外停止容器，请刷新卷列表或重新加载 Stack 页面以更新显示的大小。",
     "stackDelete.removed": "将删除",
     "stackDelete.kept": "将保留",

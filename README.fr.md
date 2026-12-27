@@ -66,7 +66,7 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
-**Mesure des volumes sans création de dossiers** - La fiche de stack mesure uniquement les volumes des conteneurs en cours d'exécution. Les autres montages restent visibles avec la taille N/A. Si le stockage n'est pas encore monté, la mesure ne crée plus les dossiers manquants sur l'hôte. Si le conteneur est arrêté hors de Dockge, actualisez les volumes ou rechargez la fiche pour mettre à jour la taille affichée. La préparation d'un transfert peut toujours estimer la taille des données d'un conteneur arrêté.
+**Mesure des volumes sans création de dossiers** - La fiche de stack mesure uniquement les volumes des conteneurs en cours d'exécution. Les autres montages restent visibles avec la taille N/A. Si le stockage n'est pas encore monté, la mesure ne crée plus les dossiers manquants sur l'hôte. Si le conteneur est arrêté hors de Dockge, actualisez les volumes ou rechargez la fiche pour mettre à jour la taille affichée. Aucune mesure sur les conteneurs arrêtés, même lors de la préparation d'un transfert. Si une taille manque, vérifiez l'espace disponible avant de copier les données.
 
 **Bilan avant suppression d'une stack** - La fenêtre de suppression distingue ce qui sera supprimé et conservé. Saisissez le nom exact de la stack pour effacer son dossier ou forcer la suppression. Toutes les données du dossier seront perdues si vous l'effacez.
 

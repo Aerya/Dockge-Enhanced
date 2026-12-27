@@ -1354,7 +1354,7 @@ export default {
         issueText(issue) {
             const key = `stackTransfer.issue.${issue.code}`;
             const params = { ...(issue.params || {}) };
-            if ([ "space-available", "space-insufficient" ].includes(issue.code)) {
+            if ([ "space-available", "space-insufficient", "space-incomplete" ].includes(issue.code)) {
                 params.available = this.formatBytes(Number(params.available));
                 params.required = this.formatBytes(Number(params.required));
             }

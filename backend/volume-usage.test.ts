@@ -25,7 +25,7 @@ describe("volume usage measurement", () => {
         };
 
         assert.deepEqual(await measureVolumeSource("/srv/photos", { commandRunner: runner }), { size: null });
-        assert.deepEqual(await getVolumeSourceSize("/srv/photos"), { size: null });
+        assert.deepEqual(await getVolumeSourceSize("/srv/photos", "bind", "a".repeat(64)), { size: null });
         assert.equal(calls, 0);
     });
 
@@ -97,7 +97,7 @@ test("bind source is one CSV field even with commas and quotes", async () => {
     assert.equal(args[args.indexOf("--mount") + 1], "type=bind,\"source=/storage/\"\"photos\"\",bind-create-src\",target=/mnt,readonly");
 });
 
-test("stack display lists all mounts but measures only running containers, even after a transfer", async t => {
+test("stack inventory lists all mounts and rechecks running containers before each scan", async t => {
     const root = await mkdtemp(join(tmpdir(), "dockge-usage-"));
     const oldPath = process.env.PATH ?? "";
     t.after(async () => {
@@ -129,7 +129,13 @@ const args = process.argv.slice(2);
 const rows = ${JSON.stringify(containers)};
 switch (args[0]) {
 case "compose": console.log(rows.map(row => row.Id).join("\\n")); break;
-case "inspect": rows.forEach(row => console.log(JSON.stringify(row))); break;
+case "inspect":
+    if (args.includes("--type")) {
+        console.log(fs.existsSync(${JSON.stringify(join(root, "stopped"))}) ? "exited" : "running");
+    } else {
+        rows.forEach(row => console.log(JSON.stringify(row)));
+    }
+    break;
 case "run":
     fs.appendFileSync(${JSON.stringify(log)}, args[args.indexOf("--mount")+1] + "\\n");
     console.log("12345 /mnt");
@@ -153,7 +159,13 @@ default: process.exit(1);
         "type=bind,\"source=/storage/running\",target=/mnt,readonly",
         "type=volume,\"source=shared\",target=/mnt,readonly,volume-nocopy",
     ]);
-    const transfer = await stack.getVolumeUsage("transfer");
-    assert.ok(transfer.every(row => row.mounts.every(mount => mount.size === 12345)));
+    const calls = await readFile(log, "utf8");
+    assert.deepEqual(await stack.getVolumeUsage(), display);
+    clearVolumeUsageCache();
+    await writeFile(join(root, "stopped"), "");
+    const stopped = await stack.getVolumeUsage();
+    assert.ok(stopped.every(row => row.mounts.every(mount => mount.size === null)));
+    assert.equal(await readFile(log, "utf8"), calls);
+    await rm(join(root, "stopped"));
     assert.deepEqual(await stack.getVolumeUsage(), display);
 });

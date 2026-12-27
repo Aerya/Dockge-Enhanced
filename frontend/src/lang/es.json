@@ -1,4 +1,5 @@
 {
+    "stackTransfer.issue.space-incomplete": "Se desconocen algunos tamaños. Comprueba que el espacio disponible ({available}) sea suficiente antes de transferir los datos.",
     "releaseNews.item.volumeScan": "La página del stack solo mide los volúmenes de los contenedores en ejecución. Los demás montajes siguen visibles con el tamaño N/D. Si el almacenamiento aún no está montado, la medición ya no crea directorios ausentes en el host. Si un contenedor se detiene fuera de Dockge, actualiza los volúmenes o recarga la página del stack para actualizar el tamaño mostrado.",
     "stackDelete.removed": "Se eliminarán",
     "stackDelete.kept": "Se conservarán",

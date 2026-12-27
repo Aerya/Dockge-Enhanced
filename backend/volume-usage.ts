@@ -116,7 +116,7 @@ export async function measureVolumeSource(source: string, options: MeasureOption
     }
 }
 
-export function getVolumeSourceSize(source: string, type: MountType = "bind"): Promise<VolumeUsageResult> {
+export function getVolumeSourceSize(source: string, type: MountType, containerId: string): Promise<VolumeUsageResult> {
     if (process.env.DOCKGE_DISABLE_VOLUME_USAGE === "1") {
         return Promise.resolve({ size: null });
     }
@@ -128,14 +128,33 @@ export function getVolumeSourceSize(source: string, type: MountType = "bind"): P
         return cached.result;
     }
 
-    const result = runWithMeasurementSlot(() => measureVolumeSource(source, { type }));
+    const result = runWithMeasurementSlot(async (): Promise<VolumeUsageResult> => {
+        // A previous scan can keep this request queued for several minutes.
+        // Recheck the exact container before launching a helper on its storage.
+        if (!/^[a-f0-9]{12,64}$/.test(containerId)) {
+            return { size: null };
+        }
+        try {
+            const { stdout } = await execFileAsync("docker", [
+                "inspect", "--type", "container", "--format", "{{.State.Status}}", containerId,
+            ], { timeout: 10_000 });
+            if (String(stdout).trim() !== "running") {
+                return { size: null };
+            }
+        } catch {
+            return { size: null };
+        }
+        return measureVolumeSource(source, { type });
+    });
     const entry = {
         expiresAt: now + CACHE_TTL_MS,
         result
     };
     cache.set(key, entry);
     void result.then(value => {
-        if (value.error) {
+        if (value.size === null && !value.error && cache.get(key) === entry) {
+            cache.delete(key);
+        } else if (value.error) {
             entry.expiresAt = Date.now() + ERROR_CACHE_TTL_MS;
         }
     });
