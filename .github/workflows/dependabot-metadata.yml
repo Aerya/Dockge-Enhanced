@@ -1,0 +1,31 @@
+name: Vérification des mises à jour Dependabot
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  metadata:
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      startsWith(github.head_ref, 'dependabot/') &&
+      github.event.pull_request.commits == 1 &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - name: Vérifier la signature et les métadonnées Dependabot
+        id: metadata
+        uses: dependabot/fetch-metadata@v3
+
+      # Le workflow de fusion vérifie le résultat de cette étape pour la même tentative.
+      - name: Mise à jour admissible
+        if: >-
+          steps.metadata.outputs.update-type == 'version-update:semver-patch' ||
+          steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: echo "Correctif ou mise à jour mineure vérifiée."
