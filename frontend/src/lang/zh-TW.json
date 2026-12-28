@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.keepFiles": "刪除原生 Stack 時會移除容器，預設保留可編輯的資料夾。若要刪除資料夾及其中的所有資料，請勾選對應選項並輸入完整且正確的 Stack 名稱。",
     "stackTransfer.issue.space-incomplete": "部分掛載項目的大小未知。請在傳輸資料前確認可用空間（{available}）是否足夠。",
     "releaseNews.item.volumeScan": "Stack 頁面只測量執行中容器的磁碟區大小。其他掛載項目仍會列出，大小顯示為無法使用。儲存裝置尚未掛載時，測量過程不再於主機上建立缺少的目錄。如果在 Dockge 外停止容器，請重新整理磁碟區清單或重新載入 Stack 頁面以更新顯示的大小。",
     "stackDelete.removed": "將刪除",

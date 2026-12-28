@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-28 - Keep stack files by default** - Deleting a managed stack removes its containers but keeps the folder editable by default. To erase the folder and all its data, select the option and type the exact stack name.
+
 **2026-12-27 - Volume scans no longer create directories** - The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. If a container stops outside Dockge, refresh the volumes or reload the stack page to update the displayed size. Stopped containers are skipped even when planning a transfer. If any sizes are unknown, check free space before copying data.
 
 **2026-12-26 - Stack deletion summary** - The delete dialog lists what Compose removes and keeps. Type the exact stack name to delete its folder or force removal. Deleting the folder also erases any data inside it.

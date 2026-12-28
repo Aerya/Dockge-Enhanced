@@ -64,6 +64,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**默认保留 Stack 文件** - 删除原生 Stack 时会移除容器，默认保留可编辑的目录。如要删除目录及其中的所有数据，请勾选对应选项并输入完整且准确的 Stack 名称。
+
 **测量卷大小时不再创建目录** - Stack 页面仅测量运行中容器的卷大小。其他挂载仍会列出，大小显示为不可用。存储尚未挂载时，测量过程不再在主机上创建缺失的目录。如果在 Dockge 外停止容器，请刷新卷列表或重新加载 Stack 页面以更新显示的大小。准备传输时也会跳过已停止的容器。若有大小未知的挂载，请在复制数据之前检查可用空间。
 
 **删除 Stack 前的摘要** - 对话框列出将删除和保留的内容。删除目录或强制删除时，请输入准确的 Stack 名称。删除目录会清除其中的全部数据。
@@ -691,7 +693,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### Stack 管理
 
-- 删除 Stack 前的摘要
+- 删除摘要及默认保留 Stack 文件
 - 隐藏已停止的容器
 - 部署进度：实际阶段、有大小限制的控制台和明确重试。
 
@@ -1293,6 +1295,7 @@ MIT 许可证允许商业第三方客户端，但未经许可不得暗示其与 
 ## 致谢
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — 多平台通知网关
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Stack 更新、外观自定义及文件保留功能的灵感来源
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — 已整合的重要 UI/UX、主题、国际化和前端架构改进来源
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — 端口冲突检测、Compose 差异检查和 Home Assistant 集成的灵感来源。
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — 原始项目（MIT）

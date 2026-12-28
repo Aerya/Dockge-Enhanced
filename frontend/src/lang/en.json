@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.keepFiles": "Deleting a managed stack removes its containers but keeps the folder editable by default. To erase the folder and all its data, select the option and type the exact stack name.",
     "stackTransfer.issue.space-incomplete": "Some sizes are unknown. Check that the available space ({available}) is sufficient before transferring data.",
     "releaseNews.item.volumeScan": "The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. If a container stops outside Dockge, refresh the volumes or reload the stack page to update the displayed size.",
     "stackDelete.removed": "Scheduled for removal",

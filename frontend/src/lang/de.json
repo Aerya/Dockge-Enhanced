@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.keepFiles": "Beim Löschen eines verwalteten Stacks werden die Container entfernt. Der Ordner bleibt standardmäßig bearbeitbar. Um ihn mit allen Daten zu löschen, aktivieren Sie die Option und geben Sie den genauen Stack-Namen ein.",
     "stackTransfer.issue.space-incomplete": "Einige Größen sind unbekannt. Prüfen Sie vor der Übertragung, ob der freie Speicherplatz ({available}) ausreicht.",
     "releaseNews.item.volumeScan": "Die Stack-Seite misst die Größe von Volumes nur bei laufenden Containern. Andere Mounts bleiben mit der Größenangabe N/V sichtbar. Ist der Speicher noch nicht eingebunden, legt die Messung keine fehlenden Verzeichnisse mehr auf dem Host an. Wird ein Container außerhalb von Dockge gestoppt, aktualisieren Sie die Volumes oder laden Sie die Stack-Seite neu, um die Größenanzeige zu aktualisieren.",
     "stackDelete.removed": "Zum Entfernen vorgesehen",
