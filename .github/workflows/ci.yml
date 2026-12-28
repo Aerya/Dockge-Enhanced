@@ -85,11 +85,11 @@ jobs:
 
       - name: Tests de l’historique des fichiers et de l’éditeur de variables
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/stack-file-history.test.ts backend/stack-git-service.test.ts common/env-form.test.ts common/stack-delete.test.ts frontend/src/stack-delete-ui.test.ts frontend/src/configuration-tools-ui.test.js
+        run: npx tsx --test backend/stack-file-history.test.ts backend/stack-git-service.test.ts common/env-form.test.ts backend/stack-delete.test.ts common/stack-delete.test.ts frontend/src/stack-delete-ui.test.ts frontend/src/configuration-tools-ui.test.js
 
       - name: Tests des workflows de mise à jour
         if: steps.docs.outputs.docs_only != 'true'
-        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts backend/manual-update-queue.test.ts backend/manual-update-queue-integration.test.ts backend/automatic-update-workflow.integration.test.ts backend/application-data-operation.test.ts
+        run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/git-build-update.test.ts frontend/src/git-build-ui.test.ts backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts backend/manual-update-queue.test.ts backend/manual-update-queue-integration.test.ts backend/automatic-update-workflow.integration.test.ts backend/application-data-operation.test.ts
 
       - name: Tests de l’aperçu des versions d’images
         if: steps.docs.outputs.docs_only != 'true'
@@ -97,7 +97,7 @@ jobs:
 
       - name: Tests des catalogues communautaires
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/app-catalog.test.ts backend/catalog-sources.test.ts backend/ui-preferences.test.ts frontend/src/ui-preferences.test.js
+        run: npx tsx --test backend/app-catalog.test.ts backend/catalog-sources.test.ts backend/branding.test.ts backend/ui-preferences.test.ts frontend/src/ui-preferences.test.js
 
       - name: Tests des variables Compose, des ports numériques et des erreurs de validation
         if: steps.docs.outputs.docs_only != 'true'

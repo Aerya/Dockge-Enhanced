@@ -269,6 +269,11 @@ export default defineComponent({
                     schedulingTimezone: timezone };
             });
 
+            socket.on("branding", (branding) => {
+                this.info = { ...this.info,
+                    branding };
+            });
+
             socket.on("info", (info) => {
                 this.info = info;
             });

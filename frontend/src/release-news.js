@@ -705,6 +705,9 @@ export const RELEASE_NEWS = [
     { id: "2026-12-25-external-overview", items: [ "releaseNews.item.externalOverview" ] },
     { id: "2026-12-26-stack-deletion", items: [ "releaseNews.item.stackDeletion" ] },
     { id: "2026-12-27-volume-scan", items: [ "releaseNews.item.volumeScan" ] },
+    { id: "2026-12-28-keep-files", items: [ "releaseNews.item.keepFiles" ] },
+    { id: "2026-12-28-branding", items: [ "releaseNews.item.branding" ] },
+    { id: "2026-12-28-git-build", items: [ "releaseNews.item.gitBuild" ] },
 ];
 
 function currentReleaseNewsIds() {

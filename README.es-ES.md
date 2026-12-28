@@ -65,6 +65,12 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Actualizaciones de Git e imágenes** - En stacks nativos con clones Git locales de confianza puedes actualizar y reconstruir, descargar las demás imágenes o combinar ambas acciones con un solo Compose up para servicios activos. Usa repositorios limpios con rama de seguimiento. Si falla, las fuentes pueden quedar actualizadas. Los flujos y despliegues progresivos conservan sus acciones.
+
+**Nombre y logotipo personalizados** - En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Para restablecer los valores predeterminados, borra el nombre, pulsa Quitar logotipo y guarda.
+
+**Conservación de archivos por defecto** - Al eliminar un stack nativo se retiran los contenedores y se conserva la carpeta editable por defecto. Para borrar la carpeta y todos sus datos, marca la opción y escribe el nombre exacto del stack.
+
 **Medición de volúmenes sin crear directorios** - La página del stack solo mide los volúmenes de los contenedores en ejecución. Los demás montajes siguen visibles con el tamaño N/D. Si el almacenamiento aún no está montado, la medición ya no crea directorios ausentes en el host. Si un contenedor se detiene fuera de Dockge, actualiza los volúmenes o recarga la página del stack para actualizar el tamaño mostrado. Tampoco se miden los contenedores detenidos al preparar una transferencia. Si falta algún tamaño, comprueba el espacio disponible antes de copiar los datos.
 
 **Resumen antes de eliminar un stack** - El diálogo muestra qué se elimina y qué se conserva. Escribe el nombre exacto del stack para borrar su carpeta o forzar la eliminación. Borrar la carpeta elimina todos los datos que contiene.
@@ -694,7 +700,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Gestión de stacks
 
-- Resumen antes de eliminar un stack
+- Resumen de eliminación y conservación de archivos por defecto
 - Ocultar contenedores detenidos
 - Progreso de despliegues con etapas reales, consola limitada y reintento explícito.
 
@@ -773,6 +779,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Actualizaciones e ImageWatcher
 
+- Reconstrucción desde Git y descarga de imágenes juntas o por separado
 - Modo de compatibilidad Synology : json-file (3 × 10 MB). Tiempo máximo de arranque (1–30 min). [Modo de compatibilidad Synology](docs/self-update-recovery.es.md)
 - Cola de actualizaciones manuales por instancia, con mensajes en el terminal, rechazo de duplicados y protecciones conservadas.
 - Flujos opcionales de stack: hooks, servicios ordenados, disponibilidad y diarios de recuperación; actualización manual desde Images mediante el flujo para la imagen elegida; automatización explícita que respeta políticas y horarios de imágenes. [→](docs/update-workflows.es.md).
@@ -867,6 +874,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Home Assistant
 
 ### Apariencia e idiomas
+- Nombre, logotipo y favicon por instancia
 - Enlaces de navegación opcionales por cuenta; Inicio y Enhanced siempre visibles. Navegación de escritorio en varias filas sin solapar la marca.
 - **Enlaces de servicios** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Paletas de día y de noche separadas, incluidos los temas originales de Dockge-Enhanced
@@ -1292,6 +1300,7 @@ Los clientes de terceros comerciales están permitidos por la licencia, pero no 
 ## Créditos
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — gateway de notificación multiplataforma
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiración para las actualizaciones de stacks, la personalización y la conservación de archivos
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — fuente de mejoras importantes de UI/UX, temas, internacionalización y arquitectura frontend adaptadas en este proyecto
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiración para la detección de conflictos de puertos, diferencias Compose e integración Home Assistant.
 - [**Dockge**](https://github.com/louislam/dockge) por louislam — el proyecto original (licencia MIT)

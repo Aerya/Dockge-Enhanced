@@ -49,6 +49,7 @@ import { trackDockerBuild, isDockerCleanupActive } from "./docker-operation-stat
 import { withStackMetadataWriteLock } from "./stack-metadata-lock";
 import { prepareRollout, rolloutTransport, type ComposeRun } from "./service-rollout";
 import { rolloutStates } from "./rollout-recovery";
+import { readBuildPlan, runBuildUpdate, type GitUpdateMode } from "./git-build-update";
 import { stackMutation } from "./stack-mutation";
 import { tryReserveDockerUpdate } from "./self-update/operation-coordinator";
 import { assertNoUpdateWorkflow, parseUpdateWorkflow, runUpdateWorkflow, workflowJournalPath, type WorkflowModel } from "./update-workflow";
@@ -411,6 +412,7 @@ export class Stack {
         const overrides = this.nativeOverrides();
         return {
             ...obj,
+            gitBuildPlan: await this.previewGitUpdate(),
             composeYAML: this.composeYAML,
             composeENV: this.composeENV,
             composeOverrideYAML: this.composeOverrideYAML,
@@ -427,6 +429,19 @@ export class Stack {
             portLinkAddressMode: await Settings.get("portLinkAddressMode") === "ip" ? "ip" : "hostname",
             portLinkIp: await Settings.get("portLinkIp") || "",
         };
+    }
+
+    private async previewGitUpdate() {
+        if (this.isExternal || !this.getBuildServices().length) {
+            return;
+        }
+        try {
+            const { compose } = rolloutTransport(this.getComposeOptions("config").slice(0, -1), this.path);
+            return (await readBuildPlan(this.operationProject, compose)).plan;
+        } catch {
+            // Invalid or unsupported configurations retain the standard actions.
+            return undefined;
+        }
     }
 
     async getResolvedUrls() {
@@ -1122,10 +1137,8 @@ export class Stack {
      * Supprime une stack.
      * @param socket
      * @param options
-     *   - removeFiles : si false, on exécute `down` mais on conserve les fichiers
-     *     sur le disque (la stack reste éditable). Défaut : true.
-     *   - force : si true, en cas d'échec du `down` on supprime quand même le
-     *     dossier (utile quand `down` échoue mais qu'on veut nettoyer). Défaut : false.
+     *   - removeFiles : seule la valeur true autorise la suppression des fichiers.
+     *   - force : permet de poursuivre si down échoue, sans modifier removeFiles.
      */
     @stackMutation
     async delete(socket: DockgeSocket, options: {
@@ -1134,10 +1147,8 @@ export class Stack {
         confirmExternalSourceDelete?: boolean;
         confirmExternalSourcePath?: string;
     } = {}) : Promise<number> {
-        // Existing managed stacks keep their historical behaviour. External stacks
-        // default to unregister-only so an older client can never erase a host path.
-        const removeFiles = options.removeFiles ?? !this.isExternal;
-        const force = options.force ?? false;
+        const removeFiles = options.removeFiles === true;
+        const force = options.force === true;
 
         let externalRegistration = this.isExternal ? await this.server.externalStacks.get(this.name) : undefined;
         let externalDeletePath: string | undefined;
@@ -1965,6 +1976,66 @@ export class Stack {
             }
             return action();
         }, () => socket.emitAgent("terminalWrite", terminal, "[Dockge] Manual update queued; waiting for the previous manual update to finish.\r\n"));
+    }
+
+    async updateGitBuild(socket: DockgeSocket, mode: GitUpdateMode, preview: unknown) {
+        return this.queueManualUpdate(socket, "stack", () => this.executeGitUpdate(socket, mode, preview));
+    }
+
+    @stackMutation
+    private async executeGitUpdate(socket: DockgeSocket, mode: GitUpdateMode, preview: unknown) {
+        if (this.isExternal || !this.isManagedByDockge) {
+            throw new ValidationError("gitBuild.changed");
+        }
+        return this.withImageUpdateReservation(() => trackDockerBuild(async () => {
+            const transport = () => rolloutTransport(this.getComposeOptions("config").slice(0, -1), this.path);
+            const { docker } = transport();
+            const compose: ComposeRun = (args, timeout) => transport().compose(args, timeout);
+            const terminal = getComposeTerminalName(socket.endpoint, this.name);
+            let snapshots: PostUpdateSnapshot[] = [];
+            let started = false;
+            await runBuildUpdate({
+                root: this.operationProject,
+                mode,
+                preview,
+                compose,
+                beforeUpdate: async services => {
+                    if (!(await this.getStartGuardStatus()).ready) {
+                        throw new ValidationError("gitBuild.guard");
+                    }
+                    await this.preparePortabaseUpdate();
+                    if (services.length) {
+                        snapshots = await capturePostUpdateSnapshot(compose, docker, services);
+                    }
+                },
+                beforeGit: async () => {
+                    await this.fileHistory.capture(this.configurationFiles, "git-pull");
+                    socket.emitAgent("terminalWrite", terminal, "[Dockge] git pull --ff-only\r\n");
+                },
+                beforeUp: async () => {
+                    await this.assertStartGuard();
+                    await resolvePostUpdateTargets(snapshots, docker);
+                    if (snapshots.length) {
+                        await this.retainUpdateImages(snapshots);
+                    }
+                    started = true;
+                },
+                execute: async ([ command, ...args ]) => {
+                    const result = await Terminal.exec(this.server, socket, terminal, "docker",
+                        this.getComposeOptions(command, ...args), this.path);
+                    if (result !== 0) {
+                        throw new ValidationError("gitBuild.failed");
+                    }
+                },
+            });
+            if (started && snapshots.length) {
+                await this.retainUpdateImages(await verifiedPostUpdateSnapshots(snapshots, compose, docker), true);
+            }
+            const now = new Date().toISOString();
+            await this.writeMeta({ lastUpdated: now,
+                ...(started ? { lastStartedAt: now } : {}) });
+            serviceStatusCache.delete(this.name);
+        }));
     }
 
     async pullAndRecreate(socket: DockgeSocket) : Promise<number> {
