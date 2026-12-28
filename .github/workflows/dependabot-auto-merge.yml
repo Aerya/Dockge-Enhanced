@@ -12,7 +12,6 @@ jobs:
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.path == '.github/workflows/dependabot-metadata.yml' &&
-      github.event.workflow_run.conclusion == 'success' &&
       startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
       github.event.workflow_run.head_repository.full_name == github.repository &&
       github.event.workflow_run.pull_requests[0].number &&
@@ -24,9 +23,10 @@ jobs:
       pull-requests: write
     steps:
       # Ne jamais récupérer le code ni les artefacts de la PR avec ces droits.
-      - name: Vérifier la tentative et activer la fusion après les contrôles requis
+      - name: Vérifier la tentative et réévaluer la fusion automatique
         env:
           GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ github.event.workflow_run.conclusion }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           PR: ${{ github.event.workflow_run.pull_requests[0].number }}
@@ -35,23 +35,30 @@ jobs:
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
-          jobs=$(gh api "$api/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs")
-          if ! jq -e 'any(.jobs[] | select(.conclusion == "success") | .steps[];
-            .name == "Mise à jour admissible" and .conclusion == "success")' <<<"$jobs" >/dev/null; then
-            echo "Mise à jour soumise à une validation manuelle."
-            exit 0
-          fi
-
           pr=$(gh api "$api/pulls/$PR")
+          # Une ancienne tentative ne doit jamais modifier la décision d’un autre commit.
           if ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$HEAD_SHA" '
             .user.login == "dependabot[bot]" and .head.repo.full_name == $repo and
-            .head.sha == $sha and .base.ref == "main" and .commits == 1 and
-            .state == "open" and .draft == false and .auto_merge == null' <<<"$pr" >/dev/null; then
-            echo "PR modifiée, déjà traitée ou non admissible."
+            .head.sha == $sha and .state == "open"' <<<"$pr" >/dev/null; then
             exit 0
           fi
 
-          # Vérifier le commit exact avant la fusion, même après une relance.
-          gh api "$api/commits/$HEAD_SHA" | jq -e '
-            .author.login == "dependabot[bot]" and .commit.verification.verified == true' >/dev/null
-          gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash --match-head-commit "$HEAD_SHA"
+          eligible=false
+          if [[ "$RESULT" == success ]] && jq -e '
+            .base.ref == "main" and .commits == 1 and .draft == false' <<<"$pr" >/dev/null; then
+            jobs=$(gh api "$api/actions/runs/$RUN_ID/attempts/$ATTEMPT/jobs")
+            if jq -e 'any(.jobs[] | select(.conclusion == "success") | .steps[];
+              .name == "Mise à jour admissible" and .conclusion == "success")' <<<"$jobs" >/dev/null; then
+              commit=$(gh api "$api/commits/$HEAD_SHA")
+              eligible=$(jq -r '.author.login == "dependabot[bot]" and .commit.verification.verified == true' <<<"$commit")
+            fi
+          fi
+
+          if [[ "$eligible" == true ]]; then
+            if jq -e '.auto_merge == null' <<<"$pr" >/dev/null; then
+              gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --auto --squash --match-head-commit "$HEAD_SHA"
+            fi
+          elif jq -e '.auto_merge.enabled_by.login == "github-actions[bot]"' <<<"$pr" >/dev/null; then
+            # Un nouveau commit peut conserver la demande de fusion du précédent.
+            gh pr merge "$PR" --repo "$GITHUB_REPOSITORY" --disable-auto
+          fi
