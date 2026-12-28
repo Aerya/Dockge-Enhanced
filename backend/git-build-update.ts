@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile } from "./buffered-process";
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual, promisify } from "node:util";
