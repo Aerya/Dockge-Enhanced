@@ -96,8 +96,8 @@
         <header v-if="! $root.isMobile" class="desktop-header py-3 mb-3 border-bottom" :class="{ 'has-stats': showHeaderStats, 'has-update': selfUpdateBannerVisible || hasNewVersion }">
             <div class="desktop-brand d-flex align-items-center">
                 <router-link to="/" class="desktop-brand-link d-flex align-items-center text-dark text-decoration-none">
-                    <img class="bi me-2 ms-4" width="40" height="40" src="/icon.svg" alt="" />
-                    <span class="fs-4 title">Dockge-Enhanced</span>
+                    <img class="bi me-2 ms-4" width="40" height="40" :src="appIcon" alt="" />
+                    <span class="fs-4 title" :title="appName">{{ appName }}</span>
                 </router-link>
                 <span class="ms-2 d-flex gap-1 align-items-center brand-badges">
                     <a href="https://github.com/louislam/dockge" target="_blank" rel="noopener"
@@ -264,8 +264,8 @@
                 <font-awesome-icon icon="bars" />
             </button>
             <router-link to="/" class="mobile-brand text-decoration-none">
-                <img class="bi me-2" width="28" height="28" src="/icon.svg" alt="" />
-                <span class="title">Dockge-Enhanced</span>
+                <img class="bi me-2" width="28" height="28" :src="appIcon" alt="" />
+                <span class="title" :title="appName">{{ appName }}</span>
             </router-link>
             <span
                 v-if="$root.loggedIn"
@@ -305,7 +305,7 @@
         </header>
 
         <!-- Mobile navigation drawer -->
-        <BOffcanvas v-model="showMobileNav" placement="start" title="Dockge-Enhanced" body-class="mobile-drawer">
+        <BOffcanvas v-model="showMobileNav" placement="start" :title="appName" body-class="mobile-drawer">
             <div v-if="$root.loggedIn && $root.username != null" class="mobile-drawer-user">
                 <span class="profile-pic">{{ $root.usernameFirstChar }}</span>
                 <strong>{{ $root.username }}</strong>
@@ -469,6 +469,14 @@ export default {
             ) ?? null;
         },
 
+        appName() {
+            return this.$root.info.branding?.name || "Dockge-Enhanced";
+        },
+
+        appIcon() {
+            return this.$root.info.branding?.icon || "/icon.svg";
+        },
+
         localInstanceHost() {
             return window.location.host;
         },
@@ -525,6 +533,17 @@ export default {
             this.showMobileNav = false;
         },
 
+        appName: "updateDocumentTitle",
+        appIcon: {
+            immediate: true,
+            handler(icon) {
+                const link = document.getElementById("app-favicon");
+                if (link) {
+                    link.type = icon === "/icon.svg" ? "image/svg+xml" : "image/png";
+                    link.href = icon;
+                }
+            },
+        },
         localInstanceName: {
             immediate: true,
             handler() {
@@ -559,7 +578,7 @@ export default {
 
     methods: {
         updateDocumentTitle() {
-            document.title = `${this.localInstanceName} · Dockge-Enhanced`;
+            document.title = `${this.localInstanceName} · ${this.appName}`;
         },
 
         async checkRemoteAnnouncements() {
@@ -867,8 +886,19 @@ export default {
     min-width: 0;
 }
 
-.desktop-brand-link {
-    flex-shrink: 0;
+.desktop-brand-link, .mobile-brand {
+    min-width: 0;
+
+    img {
+        object-fit: contain;
+        flex-shrink: 0;
+    }
+
+    .title {
+        max-width: 18rem;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
 }
 
 .desktop-update-area {

@@ -59,6 +59,7 @@ import { Router } from "./router";
 import { Socket } from "socket.io";
 import { MainSocketHandler } from "./socket-handlers/main-socket-handler";
 import { SocketHandler } from "./socket-handler";
+import { publicBranding } from "./branding";
 import { Settings } from "./settings";
 import { getSchedulingTimezone, setSchedulingTimezone } from "./scheduling-timezone";
 import checkVersion from "./check-version";
@@ -781,6 +782,7 @@ export class DockgeServer {
         const oidcConfig = await activeOidcConfig();
 
         socket.emit("info", {
+            branding: publicBranding((await Settings.getSettings("appearance")).branding),
             hubOnly: hubOnly(),
             version: versionProperty,
             latestVersion: latestVersionProperty,

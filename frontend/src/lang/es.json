@@ -1,4 +1,10 @@
 {
+    "branding.saveFailed": "No se pudo guardar. Recarga la página.",
+    "releaseNews.item.branding": "En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Vacía ambos campos y guarda para restaurar los valores predeterminados.",
+    "branding.name": "Nombre público de la aplicación",
+    "branding.icon": "Logotipo y favicon públicos",
+    "branding.remove": "Quitar logotipo",
+    "branding.invalid": "Comprueba el nombre y el archivo PNG.",
     "stackTransfer.issue.space-incomplete": "Se desconocen algunos tamaños. Comprueba que el espacio disponible ({available}) sea suficiente antes de transferir los datos.",
     "releaseNews.item.volumeScan": "La página del stack solo mide los volúmenes de los contenedores en ejecución. Los demás montajes siguen visibles con el tamaño N/D. Si el almacenamiento aún no está montado, la medición ya no crea directorios ausentes en el host. Si un contenedor se detiene fuera de Dockge, actualiza los volúmenes o recarga la página del stack para actualizar el tamaño mostrado.",
     "stackDelete.removed": "Se eliminarán",

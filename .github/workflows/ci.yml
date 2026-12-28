@@ -97,7 +97,7 @@ jobs:
 
       - name: Tests des catalogues communautaires
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/app-catalog.test.ts backend/catalog-sources.test.ts backend/ui-preferences.test.ts frontend/src/ui-preferences.test.js
+        run: npx tsx --test backend/app-catalog.test.ts backend/catalog-sources.test.ts backend/branding.test.ts backend/ui-preferences.test.ts frontend/src/ui-preferences.test.js
 
       - name: Tests des variables Compose, des ports numériques et des erreurs de validation
         if: steps.docs.outputs.docs_only != 'true'

@@ -64,6 +64,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**自定义名称和图标** - 管理员可以在外观设置中为本实例设置公开名称和 PNG 图标。它们会显示在页眉、登录页及浏览器标签页上。清空两项并保存即可恢复默认设置。
+
 **测量卷大小时不再创建目录** - Stack 页面仅测量运行中容器的卷大小。其他挂载仍会列出，大小显示为不可用。存储尚未挂载时，测量过程不再在主机上创建缺失的目录。如果在 Dockge 外停止容器，请刷新卷列表或重新加载 Stack 页面以更新显示的大小。准备传输时也会跳过已停止的容器。若有大小未知的挂载，请在复制数据之前检查可用空间。
 
 **删除 Stack 前的摘要** - 对话框列出将删除和保留的内容。删除目录或强制删除时，请输入准确的 Stack 名称。删除目录会清除其中的全部数据。
@@ -865,6 +867,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - Home Assistant
 
 ### 外观与语言
+- 按实例设置名称、标志和网站图标
 - 按账户保存可选导航链接；首页和 Enhanced 始终可见。桌面导航自动换行，不再与品牌标识重叠。
 - **服务链接** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - 独立的日间和夜间配色，包括 Dockge-Enhanced 原有主题
@@ -1293,6 +1296,7 @@ MIT 许可证允许商业第三方客户端，但未经许可不得暗示其与 
 ## 致谢
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — 多平台通知网关
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Stack 更新、外观自定义及文件保留功能的灵感来源
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — 已整合的重要 UI/UX、主题、国际化和前端架构改进来源
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — 端口冲突检测、Compose 差异检查和 Home Assistant 集成的灵感来源。
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — 原始项目（MIT）

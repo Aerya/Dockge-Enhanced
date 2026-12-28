@@ -65,6 +65,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Custom name and logo** - In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. Clear both fields and save to restore the defaults.
+
 **Volume scans no longer create directories** - The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. If a container stops outside Dockge, refresh the volumes or reload the stack page to update the displayed size. Stopped containers are skipped even when planning a transfer. If any sizes are unknown, check free space before copying data.
 
 **Stack deletion summary** - The delete dialog lists what Compose removes and keeps. Type the exact stack name to delete its folder or force removal. Deleting the folder also erases any data inside it.
@@ -865,6 +867,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Home Assistant
 
 ### Appearance & languages
+- Custom name, logo and favicon per instance
 - Optional navigation links saved per account; Home and Enhanced remain visible. Desktop navigation wraps without overlapping the brand.
 - **Service links** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Separate day and night palettes, including the original Dockge-Enhanced themes
@@ -1290,6 +1293,7 @@ Commercial third-party clients are allowed by the license, but must not imply of
 ## Credits
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — multi-platform notification gateway
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiration for stack updates, appearance settings and file preservation
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — source of significant UI/UX, theming, internationalization and frontend architecture improvements adapted into this project
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiration for port-conflict detection, Compose drift checks and the Home Assistant companion integration.
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — the original project (MIT licence)

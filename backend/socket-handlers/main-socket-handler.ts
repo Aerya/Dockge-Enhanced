@@ -18,6 +18,7 @@ import {
 } from "../util-server";
 import { passwordStrength } from "check-password-strength";
 import jwt from "jsonwebtoken";
+import { publicBranding } from "../branding";
 import { Settings } from "../settings";
 import { getSchedulingTimezone, setSchedulingTimezone, validateSchedulingTimezone } from "../scheduling-timezone";
 import fs, { promises as fsAsync } from "fs";
@@ -352,6 +353,22 @@ export class MainSocketHandler extends SocketHandler {
                 }
             } finally {
                 release?.();
+            }
+        });
+
+        socket.on("setBranding", async (input, callback) => {
+            try {
+                checkLogin(socket);
+                const branding = publicBranding(input);
+                if (!branding) {
+                    throw new ValidationError("branding.invalid");
+                }
+                await Settings.set("branding", branding, "appearance");
+                server.io.emit("branding", branding);
+                callback({ ok: true,
+                    msg: "Saved" });
+            } catch (error) {
+                callbackError(error, callback);
             }
         });
 

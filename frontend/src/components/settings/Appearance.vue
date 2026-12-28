@@ -1,5 +1,16 @@
 <template>
     <div>
+        <fieldset v-if="$root.userAccess?.role === 'admin'" class="my-4" :disabled="savingBrand || readingIcon">
+            <label for="app-name" class="form-label">{{ $t("branding.name") }}</label>
+            <input id="app-name" v-model="brandName" class="form-control" maxlength="64" placeholder="Dockge-Enhanced">
+            <label for="app-icon" class="form-label mt-3">{{ $t("branding.icon") }} (PNG ≤ 128 KiB, 512 × 512 px max.)</label>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <img :src="brandIcon || '/icon.svg'" width="44" height="44" class="object-fit-contain" alt="">
+                <input id="app-icon" type="file" accept="image/png" class="form-control w-auto mw-100" @change="readIcon">
+                <button v-if="brandIcon" type="button" class="btn btn-normal" @click="brandIcon = ''">{{ $t("branding.remove") }}</button>
+            </div>
+            <button type="button" class="btn btn-primary mt-3" @click="saveBrand">{{ $t("Save") }}</button>
+        </fieldset>
         <div class="my-4">
             <label for="interface-density" class="form-label">{{ $t('interfaceDensity.title') }}</label>
             <select id="interface-density" v-model="$root.compactInterface" class="form-select">
@@ -118,6 +129,10 @@ import { NAVIGATION_ITEMS } from "../../../../common/ui-preferences";
 export default {
     data() {
         return {
+            brandName: this.$root.info.branding?.name || "",
+            brandIcon: this.$root.info.branding?.icon || "",
+            savingBrand: false,
+            readingIcon: false,
             lightPalettes: LIGHT_PALETTES,
             navigationItems: NAVIGATION_ITEMS,
             darkPalettes: DARK_PALETTES,
@@ -127,6 +142,54 @@ export default {
     watch: {
         logTimestampsDefault(value) {
             localStorage.setItem("logTimestampsDefault", String(value));
+        },
+    },
+    methods: {
+        readIcon(event) {
+            const file = event.target.files[0];
+            event.target.value = "";
+            if (!file) {
+                return;
+            }
+            if (file.type !== "image/png" || file.size > 128 * 1024) {
+                this.$root.toastError(this.$t("branding.invalid"));
+                return;
+            }
+            this.readingIcon = true;
+            const reader = new FileReader();
+            reader.onloadend = async () => {
+                try {
+                    const image = new Image();
+                    image.src = reader.result;
+                    await image.decode();
+                    if (image.width > 512 || image.height > 512) {
+                        throw new Error();
+                    }
+                    this.brandIcon = reader.result;
+                } catch {
+                    this.$root.toastError(this.$t("branding.invalid"));
+                } finally {
+                    this.readingIcon = false;
+                }
+            };
+            reader.readAsDataURL(file);
+        },
+        saveBrand() {
+            this.savingBrand = true;
+            this.$root.getSocket().timeout(10000).emit("setBranding", {
+                name: this.brandName.trim(),
+                icon: this.brandIcon,
+            }, (error, res) => {
+                this.savingBrand = false;
+                if (error) {
+                    this.$root.toastError(this.$t("branding.saveFailed"));
+                    return;
+                }
+                this.$root.toastRes(res);
+                if (res.ok) {
+                    this.brandName = this.brandName.trim();
+                }
+            });
         },
     },
 };
