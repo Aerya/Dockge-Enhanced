@@ -66,6 +66,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Mises à jour Git et images** - Pour les stacks natives construites depuis des dépôts Git locaux de confiance, actualisez les sources et reconstruisez, récupérez les autres images ou combinez les deux avec un seul Compose up pour les services actifs. Les dépôts doivent être propres et suivre une branche distante. Un échec peut laisser les sources à jour. Les workflows et déploiements progressifs gardent leurs actions habituelles.
+
 **Nom et logo personnalisés** - Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Pour rétablir les valeurs par défaut, effacez le nom, cliquez sur Retirer le logo puis enregistrez.
 
 **Conservation des fichiers par défaut** - Supprimer une stack native retire ses conteneurs et conserve par défaut son dossier modifiable. Pour effacer le dossier et toutes ses données, cochez l’option et saisissez le nom exact de la stack.
@@ -775,6 +777,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Mises à jour & ImageWatcher
 
+- Reconstruction depuis Git et mise à jour des images, ensemble ou séparément
 - Mode de compatibilité Synology : json-file (3 × 10 MB). Délai maximal de démarrage (1–30 min). [Mode de compatibilité Synology](docs/self-update-recovery.fr.md)
 - File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées.
 - Workflows de stack facultatifs : hooks, groupes ordonnés, disponibilité et journaux de récupération ; mise à jour manuelle depuis Images via le workflow pour l’image choisie ; automatisation explicite respectant politiques et horaires des images. [→](docs/update-workflows.fr.md).

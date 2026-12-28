@@ -65,6 +65,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Git and image updates** - For native stacks built from trusted local Git clones, update sources and rebuild, pull other images, or do both with one Compose up for running services. Use clean repositories with a tracking branch. A failure can leave sources updated. Workflows and rolling updates retain their usual actions.
+
 **Custom name and logo** - In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.
 
 **Keep stack files by default** - Deleting a managed stack removes its containers but keeps the folder editable by default. To erase the folder and all its data, select the option and type the exact stack name.
@@ -774,6 +776,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Updates & ImageWatcher
 
+- Combined or separate Git builds and image pulls
 - Synology compatibility mode : json-file (3 × 10 MB). Startup timeout (1–30 min). [Synology compatibility mode](docs/self-update-recovery.md)
 - Per-instance manual update queue with terminal progress, duplicate rejection and existing protections preserved.
 - Optional stack update workflows: container hooks, ordered groups, readiness and recovery journals; manual Images updates use the workflow for the selected image; opt-in automatic execution respects image policies and schedules. [→](docs/update-workflows.md).

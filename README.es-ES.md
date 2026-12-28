@@ -65,6 +65,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Actualizaciones de Git e imágenes** - En stacks nativos con clones Git locales de confianza puedes actualizar y reconstruir, descargar las demás imágenes o combinar ambas acciones con un solo Compose up para servicios activos. Usa repositorios limpios con rama de seguimiento. Si falla, las fuentes pueden quedar actualizadas. Los flujos y despliegues progresivos conservan sus acciones.
+
 **Nombre y logotipo personalizados** - En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Para restablecer los valores predeterminados, borra el nombre, pulsa Quitar logotipo y guarda.
 
 **Conservación de archivos por defecto** - Al eliminar un stack nativo se retiran los contenedores y se conserva la carpeta editable por defecto. Para borrar la carpeta y todos sus datos, marca la opción y escribe el nombre exacto del stack.
@@ -777,6 +779,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Actualizaciones e ImageWatcher
 
+- Reconstrucción desde Git y descarga de imágenes juntas o por separado
 - Modo de compatibilidad Synology : json-file (3 × 10 MB). Tiempo máximo de arranque (1–30 min). [Modo de compatibilidad Synology](docs/self-update-recovery.es.md)
 - Cola de actualizaciones manuales por instancia, con mensajes en el terminal, rechazo de duplicados y protecciones conservadas.
 - Flujos opcionales de stack: hooks, servicios ordenados, disponibilidad y diarios de recuperación; actualización manual desde Images mediante el flujo para la imagen elegida; automatización explícita que respeta políticas y horarios de imágenes. [→](docs/update-workflows.es.md).
