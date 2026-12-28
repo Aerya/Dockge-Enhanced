@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-28 - Git- und Image-Updates** - Bei nativen Stacks mit vertrauenswürdigen lokalen Git-Klonen können Sie Quellen aktualisieren und neu bauen, andere Images laden oder beides mit einem Compose up für laufende Dienste kombinieren. Saubere Repositories mit Tracking-Branch sind erforderlich. Bei Fehlern können Quellen bereits aktualisiert sein. Workflows und rollierende Updates behalten ihre Aktionen.
+
 **2026-12-27 - Größenmessung ohne neue Verzeichnisse** - Die Stack-Seite misst die Größe von Volumes nur bei laufenden Containern. Andere Mounts bleiben mit der Größenangabe N/V sichtbar. Ist der Speicher noch nicht eingebunden, legt die Messung keine fehlenden Verzeichnisse mehr auf dem Host an. Wird ein Container außerhalb von Dockge gestoppt, aktualisieren Sie die Volumes oder laden Sie die Stack-Seite neu, um die Größenanzeige zu aktualisieren. Auch bei der Transferplanung werden gestoppte Container übersprungen. Prüfen Sie vor dem Kopieren den freien Speicherplatz, wenn Größen fehlen.
 
 **2026-12-26 - Übersicht vor dem Löschen eines Stacks** - Der Dialog zeigt, was entfernt und was behalten wird. Gib den genauen Stack-Namen ein, um den Ordner zu löschen oder das Entfernen zu erzwingen. Beim Löschen des Ordners gehen alle darin enthaltenen Daten verloren.

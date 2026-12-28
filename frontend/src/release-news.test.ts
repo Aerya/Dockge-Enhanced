@@ -14,18 +14,22 @@ test("les nouvelles annonces sont courtes, traduites et visibles au premier pass
     assert.ok(additions.length > 0);
     const pathId = "2026-12-18-volume-host-path";
     const manualWorkflowId = "2026-12-17-manual-image-workflows";
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(null)).map(release => release.id), [ volumeId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds("2026-12-17-container-filter")).map(release => release.id), [ manualWorkflowId, pathId, logId, favoritesId, profilesId, externalId, deletionId, volumeId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(manualWorkflowId)).map(release => release.id), [ pathId, logId, favoritesId, profilesId, externalId, deletionId, volumeId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(pathId)).map(release => release.id), [ logId, favoritesId, profilesId, externalId, deletionId, volumeId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(logId)).map(release => release.id), [ favoritesId, profilesId, externalId, deletionId, volumeId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(favoritesId)).map(release => release.id), [ profilesId, externalId, deletionId, volumeId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(profilesId)).map(release => release.id), [ externalId, deletionId, volumeId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(externalId)).map(release => release.id), [ deletionId, volumeId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(deletionId)).map(release => release.id), [ volumeId ]);
-    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(volumeId)), []);
+    const previous = [ "2026-12-17-container-filter", manualWorkflowId, pathId, logId, favoritesId, profilesId, externalId, deletionId, volumeId ];
+    const recent = RELEASE_NEWS.slice(RELEASE_NEWS.findIndex(release => release.id === volumeId) + 1);
+    assert.ok(recent.length > 0);
+    assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(null)), recent.slice(-1));
+    for (const [ index, id ] of previous.entries()) {
+        assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(id)).map(release => release.id),
+            [ ...previous.slice(index + 1), ...recent.map(release => release.id) ]);
+    }
+    for (const [ index, release ] of recent.entries()) {
+        assert.deepEqual(getUnreadReleaseNews(getInitialSeenReleaseNewsIds(release.id)), recent.slice(index + 1));
+    }
     for (const locale of [ "en", "fr", "de", "es", "zh-CN", "zh-TW", "ru" ]) {
         const messages = JSON.parse(readFileSync(new URL(`./lang/${locale}.json`, import.meta.url), "utf8"));
+        for (const key of recent.flatMap(release => release.items)) {
+            assert.ok(messages[key]?.trim() && messages[key].length < 500, key);
+        }
         assert.ok(messages["releaseNews.item.volumeScan"]?.trim());
         assert.ok(messages["releaseNews.item.stackDeletion"]?.trim());
         assert.ok(messages["stackDelete.type"]?.includes("{name}"));

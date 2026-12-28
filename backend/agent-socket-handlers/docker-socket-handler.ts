@@ -1,3 +1,4 @@
+import { validGitUpdateMode } from "../git-build-update";
 import { registerContainerManager } from "./container-manager";
 import { registerHosts } from "./hosts-socket-handler";
 import { HostManager } from "../hosts/manager";
@@ -1105,6 +1106,32 @@ export class DockerSocketHandler extends AgentSocketHandler {
                 server.sendStackList();
             } catch (e) {
                 callbackError(e, callback);
+            }
+        });
+
+        agentSocket.on("updateGitBuild", async (name: unknown, mode: unknown, preview: unknown, callback) => {
+            try {
+                checkLogin(socket);
+                if (typeof name !== "string" || !validGitUpdateMode(mode)) {
+                    throw new ValidationError("gitBuild.changed");
+                }
+                const stack = await Stack.getStack(server, name);
+                try {
+                    await stack.updateGitBuild(socket, mode, preview);
+                } catch (error) {
+                    await this.auditStack(socket, "stack.git_update", name, "failure", null, { mode });
+                    throw error instanceof ValidationError ? error : new ValidationError("gitBuild.failed");
+                } finally {
+                    server.sendStackList();
+                }
+                await this.auditStack(socket, "stack.git_update", name, "success", null, { mode });
+                callbackResult({
+                    ok: true,
+                    msg: "Updated",
+                    msgi18n: true,
+                }, callback);
+            } catch (error) {
+                callbackError(error, callback);
             }
         });
 

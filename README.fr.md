@@ -66,6 +66,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Mises à jour Git et images** - Pour les stacks natives construites depuis des dépôts Git locaux de confiance, actualisez les sources et reconstruisez, récupérez les autres images ou combinez les deux avec un seul Compose up pour les services actifs. Les dépôts doivent être propres et suivre une branche distante. Un échec peut laisser les sources à jour. Les workflows et déploiements progressifs gardent leurs actions habituelles.
+
 **Mesure des volumes sans création de dossiers** - La fiche de stack mesure uniquement les volumes des conteneurs en cours d'exécution. Les autres montages restent visibles avec la taille N/A. Si le stockage n'est pas encore monté, la mesure ne crée plus les dossiers manquants sur l'hôte. Si le conteneur est arrêté hors de Dockge, actualisez les volumes ou rechargez la fiche pour mettre à jour la taille affichée. Aucune mesure sur les conteneurs arrêtés, même lors de la préparation d'un transfert. Si une taille manque, vérifiez l'espace disponible avant de copier les données.
 
 **Bilan avant suppression d'une stack** - La fenêtre de suppression distingue ce qui sera supprimé et conservé. Saisissez le nom exact de la stack pour effacer son dossier ou forcer la suppression. Toutes les données du dossier seront perdues si vous l'effacez.
@@ -771,6 +773,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Mises à jour & ImageWatcher
 
+- Reconstruction depuis Git et mise à jour des images, ensemble ou séparément
 - Mode de compatibilité Synology : json-file (3 × 10 MB). Délai maximal de démarrage (1–30 min). [Mode de compatibilité Synology](docs/self-update-recovery.fr.md)
 - File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées.
 - Workflows de stack facultatifs : hooks, groupes ordonnés, disponibilité et journaux de récupération ; mise à jour manuelle depuis Images via le workflow pour l’image choisie ; automatisation explicite respectant politiques et horaires des images. [→](docs/update-workflows.fr.md).
@@ -1291,6 +1294,7 @@ Les clients tiers commerciaux sont autorisés par la licence, mais ne doivent pa
 ## Crédits
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — passerelle de notifications multi-plateformes
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Source d’inspiration pour les mises à jour des stacks, la personnalisation et la conservation des fichiers
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — source d’améliorations importantes de l’UI/UX, des thèmes, de l’internationalisation et de l’architecture frontend adaptées dans ce projet
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiration pour la détection des conflits de ports, le contrôle des écarts Compose et l’intégration Home Assistant.
 - [**Dockge**](https://github.com/louislam/dockge) par louislam — le projet d'origine (licence MIT)

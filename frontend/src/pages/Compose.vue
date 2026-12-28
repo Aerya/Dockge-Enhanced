@@ -107,7 +107,12 @@
                             <font-awesome-icon icon="network-wired" />
                             <span class="stack-action-label">{{ $t("networkRestart.title") }}</span>
                         </button>
-                        <button v-if="!isEditMode" class="btn btn-normal stack-action" :title="$t('stackActionHelp.update')" :aria-label="$t('updateStack')" :disabled="processing" @click="updateStack">
+                        <BDropdown v-if="!isEditMode && stack.gitBuildPlan" variant="normal" :disabled="processing" :text="$t('updateStack') + ' · Git'">
+                            <BDropdownItem v-if="stack.gitBuildPlan.images.length" @click="updateGitBuild('all')">{{ $t("gitBuild.all") }}</BDropdownItem>
+                            <BDropdownItem @click="updateGitBuild('git')">{{ $t("gitBuild.git") }}</BDropdownItem>
+                            <BDropdownItem v-if="stack.gitBuildPlan.images.length" @click="updateGitBuild('images')">{{ $t("gitBuild.images") }}</BDropdownItem>
+                        </BDropdown>
+                        <button v-else-if="!isEditMode" class="btn btn-normal stack-action" :title="$t('stackActionHelp.update')" :aria-label="$t('updateStack')" :disabled="processing" @click="updateStack">
                             <font-awesome-icon icon="cloud-arrow-down" />
                             <span class="stack-action-label">{{ $t("updateStack") }}</span>
                         </button>
@@ -2712,6 +2717,31 @@ export default {
                 this.processing = false;
                 this.$root.toastRes(res);
                 if (res.ok) {
+                    this.refreshSelectedLogTerminal();
+                }
+            });
+        },
+
+        updateGitBuild(mode) {
+            const plan = this.stack.gitBuildPlan;
+            const steps = [ this.$t("gitBuild." + mode) ];
+            if (mode !== "images") {
+                steps.push("git pull --ff-only · " + plan.repos.join(", "), "build · " + plan.built.join(", "));
+            }
+            if (mode !== "git") {
+                steps.push("pull · " + plan.images.join(", "));
+            }
+            if (!confirm([ ...steps, this.$t("gitBuild.confirm") ].join("\n"))) {
+                return;
+            }
+            this.processing = true;
+            const { name } = this.stack;
+            const endpoint = this.endpoint;
+            this.$root.emitAgent(endpoint, "updateGitBuild", name, mode, plan, (res) => {
+                this.processing = false;
+                this.$root.toastRes(res);
+                if (this.stack.name === name && this.endpoint === endpoint && !this.isEditMode) {
+                    this.loadStack();
                     this.refreshSelectedLogTerminal();
                 }
             });

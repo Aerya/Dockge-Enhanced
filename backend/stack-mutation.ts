@@ -25,6 +25,7 @@ const methodOperations: Record<string, string> = {
     recreate: "recreate",
     recreateInBackground: "recreate",
     down: "down",
+    executeGitUpdate: "update",
     executePullAndRecreate: "update",
     buildAndRecreate: "build",
     runContainerInstanceAction: "container",
