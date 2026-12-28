@@ -65,6 +65,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Eigener Name und eigenes Logo** - Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen den Namen leeren, auf Logo entfernen klicken und speichern.
+
 **Stack-Dateien standardmäßig behalten** - Beim Löschen eines verwalteten Stacks werden die Container entfernt. Der Ordner bleibt standardmäßig bearbeitbar. Um ihn mit allen Daten zu löschen, aktivieren Sie die Option und geben Sie den genauen Stack-Namen ein.
 
 **Größenmessung ohne neue Verzeichnisse** - Die Stack-Seite misst die Größe von Volumes nur bei laufenden Containern. Andere Mounts bleiben mit der Größenangabe N/V sichtbar. Ist der Speicher noch nicht eingebunden, legt die Messung keine fehlenden Verzeichnisse mehr auf dem Host an. Wird ein Container außerhalb von Dockge gestoppt, aktualisieren Sie die Volumes oder laden Sie die Stack-Seite neu, um die Größenanzeige zu aktualisieren. Auch bei der Transferplanung werden gestoppte Container übersprungen. Prüfen Sie vor dem Kopieren den freien Speicherplatz, wenn Größen fehlen.
@@ -867,6 +869,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Home Assistant
 
 ### Darstellung & Sprachen
+- Name, Logo und Favicon je Instanz
 - Optionale Navigationslinks pro Konto; Startseite und Enhanced bleiben sichtbar. Desktop-Navigation mit Zeilenumbruch ohne Überlappung des Logos.
 - **Dienstlinks** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Getrennte Tag- und Nachtpaletten, einschließlich der ursprünglichen Dockge-Enhanced-Themes

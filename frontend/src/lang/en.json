@@ -1,5 +1,11 @@
 {
     "releaseNews.item.keepFiles": "Deleting a managed stack removes its containers but keeps the folder editable by default. To erase the folder and all its data, select the option and type the exact stack name.",
+    "branding.saveFailed": "Unable to save. Reload the page.",
+    "releaseNews.item.branding": "In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.",
+    "branding.name": "Public application name",
+    "branding.icon": "Public logo and favicon",
+    "branding.remove": "Remove logo",
+    "branding.invalid": "Check the name and PNG file.",
     "stackTransfer.issue.space-incomplete": "Some sizes are unknown. Check that the available space ({available}) is sufficient before transferring data.",
     "releaseNews.item.volumeScan": "The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. If a container stops outside Dockge, refresh the volumes or reload the stack page to update the displayed size.",
     "stackDelete.removed": "Scheduled for removal",
