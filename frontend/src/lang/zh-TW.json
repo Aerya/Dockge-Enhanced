@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.keepFiles": "刪除原生 Stack 時會移除容器，預設保留可編輯的資料夾。若要刪除資料夾及其中的所有資料，請勾選對應選項並輸入完整且正確的 Stack 名稱。",
     "branding.saveFailed": "無法儲存，請重新載入頁面。",
     "releaseNews.item.branding": "管理員可在外觀設定中為此執行個體設定公開名稱和 PNG 圖示。兩者會顯示於頁首、登入頁及瀏覽器分頁。清空名稱，點選移除標誌並儲存即可還原預設值。",
     "branding.name": "應用程式公開名稱",

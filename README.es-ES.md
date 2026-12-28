@@ -67,6 +67,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 **Nombre y logotipo personalizados** - En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Para restablecer los valores predeterminados, borra el nombre, pulsa Quitar logotipo y guarda.
 
+**Conservación de archivos por defecto** - Al eliminar un stack nativo se retiran los contenedores y se conserva la carpeta editable por defecto. Para borrar la carpeta y todos sus datos, marca la opción y escribe el nombre exacto del stack.
+
 **Medición de volúmenes sin crear directorios** - La página del stack solo mide los volúmenes de los contenedores en ejecución. Los demás montajes siguen visibles con el tamaño N/D. Si el almacenamiento aún no está montado, la medición ya no crea directorios ausentes en el host. Si un contenedor se detiene fuera de Dockge, actualiza los volúmenes o recarga la página del stack para actualizar el tamaño mostrado. Tampoco se miden los contenedores detenidos al preparar una transferencia. Si falta algún tamaño, comprueba el espacio disponible antes de copiar los datos.
 
 **Resumen antes de eliminar un stack** - El diálogo muestra qué se elimina y qué se conserva. Escribe el nombre exacto del stack para borrar su carpeta o forzar la eliminación. Borrar la carpeta elimina todos los datos que contiene.
@@ -696,7 +698,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Gestión de stacks
 
-- Resumen antes de eliminar un stack
+- Resumen de eliminación y conservación de archivos por defecto
 - Ocultar contenedores detenidos
 - Progreso de despliegues con etapas reales, consola limitada y reintento explícito.
 

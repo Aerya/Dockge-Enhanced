@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.keepFiles": "Deleting a managed stack removes its containers but keeps the folder editable by default. To erase the folder and all its data, select the option and type the exact stack name.",
     "branding.saveFailed": "Unable to save. Reload the page.",
     "releaseNews.item.branding": "In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.",
     "branding.name": "Public application name",

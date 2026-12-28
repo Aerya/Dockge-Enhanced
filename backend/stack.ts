@@ -1122,10 +1122,8 @@ export class Stack {
      * Supprime une stack.
      * @param socket
      * @param options
-     *   - removeFiles : si false, on exécute `down` mais on conserve les fichiers
-     *     sur le disque (la stack reste éditable). Défaut : true.
-     *   - force : si true, en cas d'échec du `down` on supprime quand même le
-     *     dossier (utile quand `down` échoue mais qu'on veut nettoyer). Défaut : false.
+     *   - removeFiles : seule la valeur true autorise la suppression des fichiers.
+     *   - force : permet de poursuivre si down échoue, sans modifier removeFiles.
      */
     @stackMutation
     async delete(socket: DockgeSocket, options: {
@@ -1134,10 +1132,8 @@ export class Stack {
         confirmExternalSourceDelete?: boolean;
         confirmExternalSourcePath?: string;
     } = {}) : Promise<number> {
-        // Existing managed stacks keep their historical behaviour. External stacks
-        // default to unregister-only so an older client can never erase a host path.
-        const removeFiles = options.removeFiles ?? !this.isExternal;
-        const force = options.force ?? false;
+        const removeFiles = options.removeFiles === true;
+        const force = options.force === true;
 
         let externalRegistration = this.isExternal ? await this.server.externalStacks.get(this.name) : undefined;
         let externalDeletePath: string | undefined;

@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.keepFiles": "Supprimer une stack native retire ses conteneurs et conserve par défaut son dossier modifiable. Pour effacer le dossier et toutes ses données, cochez l’option et saisissez le nom exact de la stack.",
     "branding.saveFailed": "Enregistrement impossible. Rechargez la page.",
     "releaseNews.item.branding": "Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Pour rétablir les valeurs par défaut, effacez le nom, cliquez sur Retirer le logo puis enregistrez.",
     "branding.name": "Nom public de l’application",
