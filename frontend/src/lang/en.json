@@ -1,4 +1,11 @@
 {
+    "releaseNews.item.keepFiles": "Deleting a managed stack removes its containers but keeps the folder editable by default. To erase the folder and all its data, select the option and type the exact stack name.",
+    "branding.saveFailed": "Unable to save. Reload the page.",
+    "releaseNews.item.branding": "In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.",
+    "branding.name": "Public application name",
+    "branding.icon": "Public logo and favicon",
+    "branding.remove": "Remove logo",
+    "branding.invalid": "Check the name and PNG file.",
     "releaseNews.item.gitBuild": "For native stacks built from trusted local Git clones, update sources and rebuild, pull other images, or do both with one Compose up for running services. Use clean repositories with a tracking branch. A failure can leave sources updated. Workflows and rolling updates retain their usual actions.",
     "gitBuild.all": "Git, build and images",
     "gitBuild.git": "Git and build only",

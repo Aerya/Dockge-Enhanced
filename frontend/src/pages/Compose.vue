@@ -1198,7 +1198,7 @@ export default {
             displayNameDraft: "",
             displayNameSaving: false,
             displayNameSaveTimeout: null,
-            deleteRemoveFiles: true,
+            deleteRemoveFiles: false,
             deleteForce: false,
             deleteExternalConfirmed: false,
             fullscreenEditor: null,
@@ -2874,7 +2874,7 @@ export default {
         openDeleteDialog() {
             this.deleteTarget = this.currentDeleteTarget;
             this.deleteTypedName = "";
-            this.deleteRemoveFiles = !this.stack.isExternal;
+            this.deleteRemoveFiles = false;
             this.deleteForce = false;
             this.deleteExternalConfirmed = false;
             this.showDeleteDialog = true;
