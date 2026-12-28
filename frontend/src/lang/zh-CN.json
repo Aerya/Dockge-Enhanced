@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.keepFiles": "删除原生 Stack 时会移除容器，默认保留可编辑的目录。如要删除目录及其中的所有数据，请勾选对应选项并输入完整且准确的 Stack 名称。",
     "stackTransfer.issue.space-incomplete": "部分挂载的大小未知。请在传输数据前确认可用空间（{available}）是否足够。",
     "releaseNews.item.volumeScan": "Stack 页面仅测量运行中容器的卷大小。其他挂载仍会列出，大小显示为不可用。存储尚未挂载时，测量过程不再在主机上创建缺失的目录。如果在 Dockge 外停止容器，请刷新卷列表或重新加载 Stack 页面以更新显示的大小。",
     "stackDelete.removed": "将删除",
