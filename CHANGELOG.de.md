@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-28 - Eigener Name und eigenes Logo** - Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen beide Felder leeren und speichern.
+**2026-12-28 - Eigener Name und eigenes Logo** - Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen den Namen leeren, auf Logo entfernen klicken und speichern.
 
 **2026-12-27 - Größenmessung ohne neue Verzeichnisse** - Die Stack-Seite misst die Größe von Volumes nur bei laufenden Containern. Andere Mounts bleiben mit der Größenangabe N/V sichtbar. Ist der Speicher noch nicht eingebunden, legt die Messung keine fehlenden Verzeichnisse mehr auf dem Host an. Wird ein Container außerhalb von Dockge gestoppt, aktualisieren Sie die Volumes oder laden Sie die Stack-Seite neu, um die Größenanzeige zu aktualisieren. Auch bei der Transferplanung werden gestoppte Container übersprungen. Prüfen Sie vor dem Kopieren den freien Speicherplatz, wenn Größen fehlen.
 

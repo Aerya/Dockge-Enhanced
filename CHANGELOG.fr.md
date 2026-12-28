@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-28 - Nom et logo personnalisés** - Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Videz les deux champs et enregistrez pour rétablir les valeurs par défaut.
+**2026-12-28 - Nom et logo personnalisés** - Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Pour rétablir les valeurs par défaut, effacez le nom, cliquez sur Retirer le logo puis enregistrez.
 
 **2026-12-27 - Mesure des volumes sans création de dossiers** - La fiche de stack mesure uniquement les volumes des conteneurs en cours d'exécution. Les autres montages restent visibles avec la taille N/A. Si le stockage n'est pas encore monté, la mesure ne crée plus les dossiers manquants sur l'hôte. Si le conteneur est arrêté hors de Dockge, actualisez les volumes ou rechargez la fiche pour mettre à jour la taille affichée. Aucune mesure sur les conteneurs arrêtés, même lors de la préparation d'un transfert. Si une taille manque, vérifiez l'espace disponible avant de copier les données.
 

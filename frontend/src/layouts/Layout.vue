@@ -533,24 +533,6 @@ export default {
             this.showMobileNav = false;
         },
 
-        appName: "updateDocumentTitle",
-        appIcon: {
-            immediate: true,
-            handler(icon) {
-                const link = document.getElementById("app-favicon");
-                if (link) {
-                    link.type = icon === "/icon.svg" ? "image/svg+xml" : "image/png";
-                    link.href = icon;
-                }
-            },
-        },
-        localInstanceName: {
-            immediate: true,
-            handler() {
-                this.updateDocumentTitle();
-            },
-        },
-
     },
 
     mounted() {
@@ -577,10 +559,6 @@ export default {
     },
 
     methods: {
-        updateDocumentTitle() {
-            document.title = `${this.localInstanceName} · ${this.appName}`;
-        },
-
         async checkRemoteAnnouncements() {
             if (!this.$root.loggedIn) {
                 this.remoteAnnouncements = [];

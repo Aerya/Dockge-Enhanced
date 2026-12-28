@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-28 - Custom name and logo** - In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. Clear both fields and save to restore the defaults.
+**2026-12-28 - Custom name and logo** - In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.
 
 **2026-12-27 - Volume scans no longer create directories** - The stack page measures volumes only for running containers. Other mounts remain visible with N/A for size. If storage is not mounted yet, the scan no longer creates missing directories on the host. If a container stops outside Dockge, refresh the volumes or reload the stack page to update the displayed size. Stopped containers are skipped even when planning a transfer. If any sizes are unknown, check free space before copying data.
 

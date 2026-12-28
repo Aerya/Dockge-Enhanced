@@ -1,6 +1,6 @@
 {
     "branding.saveFailed": "Speichern fehlgeschlagen. Seite neu laden.",
-    "releaseNews.item.branding": "Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen beide Felder leeren und speichern.",
+    "releaseNews.item.branding": "Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen den Namen leeren, auf Logo entfernen klicken und speichern.",
     "branding.name": "Öffentlicher Anwendungsname",
     "branding.icon": "Öffentliches Logo und Favicon",
     "branding.remove": "Logo entfernen",

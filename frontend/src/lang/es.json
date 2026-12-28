@@ -1,6 +1,6 @@
 {
     "branding.saveFailed": "No se pudo guardar. Recarga la página.",
-    "releaseNews.item.branding": "En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Vacía ambos campos y guarda para restaurar los valores predeterminados.",
+    "releaseNews.item.branding": "En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Para restablecer los valores predeterminados, borra el nombre, pulsa Quitar logotipo y guarda.",
     "branding.name": "Nombre público de la aplicación",
     "branding.icon": "Logotipo y favicon públicos",
     "branding.remove": "Quitar logotipo",

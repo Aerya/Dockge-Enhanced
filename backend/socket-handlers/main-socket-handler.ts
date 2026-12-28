@@ -364,6 +364,7 @@ export class MainSocketHandler extends SocketHandler {
                     throw new ValidationError("branding.invalid");
                 }
                 await Settings.set("branding", branding, "appearance");
+                server.branding = branding;
                 server.io.emit("branding", branding);
                 callback({ ok: true,
                     msg: "Saved" });

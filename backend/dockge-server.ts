@@ -168,6 +168,7 @@ export class DockgeServer {
      */
     needSetup = false;
 
+    branding: ReturnType<typeof publicBranding> = null;
     jwtSecret : string = "";
 
     stacksDir : string = "";
@@ -621,6 +622,7 @@ export class DockgeServer {
         // Connect to database
         try {
             await Database.init(this);
+            this.branding = publicBranding((await Settings.getSettings("appearance")).branding);
             setSchedulingTimezone(await Settings.get("schedulingTimezone"));
         } catch (e) {
             if (e instanceof Error) {
@@ -782,7 +784,6 @@ export class DockgeServer {
         const oidcConfig = await activeOidcConfig();
 
         socket.emit("info", {
-            branding: publicBranding((await Settings.getSettings("appearance")).branding),
             hubOnly: hubOnly(),
             version: versionProperty,
             latestVersion: latestVersionProperty,
@@ -797,6 +798,8 @@ export class DockgeServer {
             turnstileEnabled: !!generalSettings.turnstileEnabled && !!generalSettings.turnstileSiteKey,
             turnstileSiteKey: generalSettings.turnstileEnabled ? (generalSettings.turnstileSiteKey ?? "") : "",
             schedulingTimezone: getSchedulingTimezone(),
+            // Read after all awaits so an older snapshot cannot overtake a live update.
+            branding: this.branding,
             //serverTimezoneOffset: this.getTimezoneOffset(),
         });
     }

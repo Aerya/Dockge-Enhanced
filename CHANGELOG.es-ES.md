@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-28 - Nombre y logotipo personalizados** - En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Vacía ambos campos y guarda para restaurar los valores predeterminados.
+**2026-12-28 - Nombre y logotipo personalizados** - En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Para restablecer los valores predeterminados, borra el nombre, pulsa Quitar logotipo y guarda.
 
 **2026-12-27 - Medición de volúmenes sin crear directorios** - La página del stack solo mide los volúmenes de los contenedores en ejecución. Los demás montajes siguen visibles con el tamaño N/D. Si el almacenamiento aún no está montado, la medición ya no crea directorios ausentes en el host. Si un contenedor se detiene fuera de Dockge, actualiza los volúmenes o recarga la página del stack para actualizar el tamaño mostrado. Tampoco se miden los contenedores detenidos al preparar una transferencia. Si falta algún tamaño, comprueba el espacio disponible antes de copiar los datos.
 

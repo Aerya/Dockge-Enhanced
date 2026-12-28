@@ -1,6 +1,6 @@
 <template>
     <div>
-        <fieldset v-if="$root.userAccess?.role === 'admin'" class="my-4" :disabled="savingBrand || readingIcon">
+        <fieldset v-if="$root.userAccess?.role === 'admin'" class="my-4" :disabled="savingBrand || readingIcon || $root.info.branding === undefined">
             <label for="app-name" class="form-label">{{ $t("branding.name") }}</label>
             <input id="app-name" v-model="brandName" class="form-control" maxlength="64" placeholder="Dockge-Enhanced">
             <label for="app-icon" class="form-label mt-3">{{ $t("branding.icon") }} (PNG ≤ 128 KiB, 512 × 512 px max.)</label>
@@ -129,8 +129,8 @@ import { NAVIGATION_ITEMS } from "../../../../common/ui-preferences";
 export default {
     data() {
         return {
-            brandName: this.$root.info.branding?.name || "",
-            brandIcon: this.$root.info.branding?.icon || "",
+            draftName: null,
+            draftIcon: null,
             savingBrand: false,
             readingIcon: false,
             lightPalettes: LIGHT_PALETTES,
@@ -138,6 +138,25 @@ export default {
             darkPalettes: DARK_PALETTES,
             logTimestampsDefault: localStorage.getItem("logTimestampsDefault") === "true",
         };
+    },
+    computed: {
+        // Follow broadcasts until the corresponding field has a local edit.
+        brandName: {
+            get() {
+                return this.draftName ?? this.$root.info.branding?.name ?? "";
+            },
+            set(value) {
+                this.draftName = value;
+            },
+        },
+        brandIcon: {
+            get() {
+                return this.draftIcon ?? this.$root.info.branding?.icon ?? "";
+            },
+            set(value) {
+                this.draftIcon = value;
+            },
+        },
     },
     watch: {
         logTimestampsDefault(value) {
@@ -187,7 +206,8 @@ export default {
                 }
                 this.$root.toastRes(res);
                 if (res.ok) {
-                    this.brandName = this.brandName.trim();
+                    this.draftName = null;
+                    this.draftIcon = null;
                 }
             });
         },

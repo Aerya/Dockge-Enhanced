@@ -1,6 +1,6 @@
 {
     "branding.saveFailed": "无法保存，请重新加载页面。",
-    "releaseNews.item.branding": "管理员可以在外观设置中为本实例设置公开名称和 PNG 图标。它们会显示在页眉、登录页及浏览器标签页上。清空两项并保存即可恢复默认设置。",
+    "releaseNews.item.branding": "管理员可以在外观设置中为本实例设置公开名称和 PNG 图标。它们会显示在页眉、登录页及浏览器标签页上。清空名称，点击移除标志并保存即可恢复默认设置。",
     "branding.name": "应用公开名称",
     "branding.icon": "公开标志和网站图标",
     "branding.remove": "移除标志",

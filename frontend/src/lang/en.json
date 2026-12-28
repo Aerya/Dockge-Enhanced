@@ -1,6 +1,6 @@
 {
     "branding.saveFailed": "Unable to save. Reload the page.",
-    "releaseNews.item.branding": "In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. Clear both fields and save to restore the defaults.",
+    "releaseNews.item.branding": "In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.",
     "branding.name": "Public application name",
     "branding.icon": "Public logo and favicon",
     "branding.remove": "Remove logo",

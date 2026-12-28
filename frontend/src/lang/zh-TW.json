@@ -1,6 +1,6 @@
 {
     "branding.saveFailed": "無法儲存，請重新載入頁面。",
-    "releaseNews.item.branding": "管理員可在外觀設定中為此執行個體設定公開名稱和 PNG 圖示。兩者會顯示於頁首、登入頁及瀏覽器分頁。清空兩個欄位並儲存即可還原預設值。",
+    "releaseNews.item.branding": "管理員可在外觀設定中為此執行個體設定公開名稱和 PNG 圖示。兩者會顯示於頁首、登入頁及瀏覽器分頁。清空名稱，點選移除標誌並儲存即可還原預設值。",
     "branding.name": "應用程式公開名稱",
     "branding.icon": "公開標誌和網站圖示",
     "branding.remove": "移除標誌",

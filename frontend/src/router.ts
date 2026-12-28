@@ -13,7 +13,6 @@ const ExternalStacks = () => import("./pages/ExternalStacks.vue");
 const Files = () => import("./pages/Files.vue");
 const AppCatalog = () => import("./pages/AppCatalog.vue");
 import WatcherSettings from "./components/WatcherSettings.vue";
-import { i18n } from "./i18n";
 
 const Settings = () => import("./pages/Settings.vue");
 
@@ -306,10 +305,4 @@ export const router = createRouter({
     linkActiveClass: "active",
     history: createWebHistory(),
     routes,
-});
-
-router.afterEach((to) => {
-    const key = to.meta.title;
-    const title = typeof key === "string" ? i18n.global.t(key) : "";
-    document.title = (title ? `${title} - ` : "") + "Dockge Enhanced - " + location.host;
 });

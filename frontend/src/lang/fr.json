@@ -1,6 +1,6 @@
 {
     "branding.saveFailed": "Enregistrement impossible. Rechargez la page.",
-    "releaseNews.item.branding": "Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Videz les deux champs et enregistrez pour rétablir les valeurs par défaut.",
+    "releaseNews.item.branding": "Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Pour rétablir les valeurs par défaut, effacez le nom, cliquez sur Retirer le logo puis enregistrez.",
     "branding.name": "Nom public de l’application",
     "branding.icon": "Logo et favicon publics",
     "branding.remove": "Retirer le logo",
