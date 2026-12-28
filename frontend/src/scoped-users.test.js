@@ -79,3 +79,29 @@ test("editing service grants preserves different rights and never silently grant
     assert.equal(JSON.stringify(context.permissionsByStack['["offline:5001","app","web"]']), '["view","restart"]');
     assert.equal(users.computed.stackOptions.call(context).length, 2);
 });
+
+test("the mounted root follows route and branding changes even in a restricted workspace", () => {
+    const link = {};
+    const document = { getElementById: id => id === "app-favicon" ? link : null };
+    const app = component("./App.vue", { ScopedWorkspace: {}, document, location: { host: "test" } });
+    const refresh = [];
+    const context = {
+        $route: { meta: { title: "home" } },
+        $root: { info: { branding: null }, userAccess: { role: "restricted" } },
+        $t: key => key,
+        $watch(source, callback, options) {
+            const update = () => callback(typeof source === "function" ? source() : app.computed[source].call(this));
+            refresh.push(update);
+            if (options.immediate) update();
+        },
+    };
+    app.mounted.call(context);
+    assert.equal(document.title, "home · test · Dockge-Enhanced");
+    assert.equal(link.href, "/icon.svg");
+    context.$route.meta.title = "settings";
+    context.$root.info.branding = { name: "Maison", icon: "data:image/png;base64,test" };
+    refresh.forEach(update => update());
+    assert.equal(document.title, "settings · test · Maison");
+    assert.equal(link.href, context.$root.info.branding.icon);
+    assert.equal(link.type, "image/png");
+});

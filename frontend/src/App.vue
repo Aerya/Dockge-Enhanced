@@ -16,23 +16,17 @@ export default {
             return [ page, instance, name ].filter(Boolean).join(" · ");
         },
     },
-    watch: {
-        browserTitle: {
-            immediate: true,
-            handler(value) {
-                document.title = value;
-            },
-        },
-        "$root.info.branding.icon": {
-            immediate: true,
-            handler(icon) {
-                const link = document.getElementById("app-favicon");
-                if (link) {
-                    link.type = icon ? "image/png" : "image/svg+xml";
-                    link.href = icon || "/icon.svg";
-                }
-            },
-        },
+    mounted() {
+        this.$watch("browserTitle", value => {
+            document.title = value;
+        }, { immediate: true });
+        this.$watch(() => this.$root.info.branding?.icon, icon => {
+            const link = document.getElementById("app-favicon");
+            if (link) {
+                link.type = icon ? "image/png" : "image/svg+xml";
+                link.href = icon || "/icon.svg";
+            }
+        }, { immediate: true });
     },
 };
 </script>
