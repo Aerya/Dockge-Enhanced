@@ -126,7 +126,7 @@ test("flow list additions keep quoted mounts, anchors, aliases, blank lines and 
     const config = parseDocument(source).toJS();
     config.services.web.volumes.push("./more:/more");
     const result = editComposeYAML(source, config);
-    assert.equal(result, source.replace("]", ", ./more:/more]"));
+    assert.equal(result, "services:\r\n  web:\r\n    volumes: [&data './one:/one', # keep\r\n\r\n      \"./two:/two\", ./more:/more] # end\r\nx-volume: *data\r\n");
     config.services.web.volumes.pop();
     assert.equal(editComposeYAML(result, config), source);
     config.services.web.volumes.shift();
@@ -137,7 +137,7 @@ test("insertion before tagged and anchored values keeps their prefixes attached"
     const source = "ports: !override [&port '80:80', \"90:90\",] # end\nother: *port\n";
     const config = parseDocument(source).toJS();
     config.ports.unshift("70:70");
-    assert.equal(editComposeYAML(source, config), source.replace("[", "[70:70, "));
+    assert.equal(editComposeYAML(source, config), "ports: !override [70:70, &port '80:80', \"90:90\",] # end\nother: *port\n");
 });
 
 test("flow maps preserve retained entries when adding, deleting and editing keys together", () => {
@@ -169,4 +169,36 @@ test("a shared anchor is edited once without expanding its aliases", () => {
     assert.equal(editComposeYAML(source, config), source.replace("'1'", "'2'"));
     config.services.app.labels = { version: "3" };
     assert.throws(() => editComposeYAML(source, config));
+});
+
+test("flow maps allow shorthand networks and explicit key indicators", () => {
+    const source = "networks: {default, ? extra: {}}\n";
+    assert.equal(editComposeYAML(source, { networks: { default: null } }), "networks: {default}\n");
+    const result = editComposeYAML("networks: {default}\n", { networks: { default: null,
+        extra: {} } });
+    assert.ok(result.startsWith("networks: {default, extra:"));
+    assert.deepEqual(parseDocument(result).toJS(), parseDocument(source).toJS());
+    assert.equal(editComposeYAML(source, { networks: {} }), "networks: {}\n");
+});
+
+test("insertion before a commented list item keeps its comment next to it", () => {
+    assert.equal(editComposeYAML("items: [a, # for b\n  b]", { items: [ "a", "new", "b" ] }),
+        "items: [a, new, # for b\n  b]");
+});
+
+test("a closing bracket aligned with the key keeps its own line after appending", () => {
+    const source = "services:\n  web:\n    volumes: [\n      ./one:/one,\n      ./two:/two\n    ] # end\n";
+    const config = parseDocument(source).toJS();
+    config.services.web.volumes.push("./more:/more");
+    assert.equal(editComposeYAML(source, config), source.replace("./two:/two", "./two:/two,\n      ./more:/more"));
+});
+
+test("editing a plain scalar inside a flow collection quotes reserved punctuation", () => {
+    const source = "items: [a, b, c] # keep\nlabels: {key: plain}\n";
+    const config = parseDocument(source).toJS();
+    config.items[1] = "a,b";
+    config.labels.key = "item[1]";
+    const result = editComposeYAML(source, config);
+    assert.deepEqual(parseDocument(result).toJS(), config);
+    assert.ok(result.includes(", c] # keep"));
 });

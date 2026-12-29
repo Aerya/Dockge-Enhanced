@@ -58,12 +58,12 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
         for (let index = 0; index < node.items.length; index++) {
             const item = node.items[index];
             const key = (isMap(node) ? node.items[index].key : item) as Node;
-            const value = (isMap(node) ? node.items[index].value : item) as Node;
+            const value = (isMap(node) ? node.items[index].value ?? key : item) as Node;
             if (!key?.range || !value?.range) {
                 throw new Error("Unsupported flow entry");
             }
             const prefix = token.items[index].start;
-            const start = prefix.find(part => part.type === "anchor" || part.type === "tag")?.offset ?? key.range[0];
+            const start = prefix.find(part => part.type === "anchor" || part.type === "tag" || part.type === "explicit-key-ind")?.offset ?? key.range[0];
             const separator = comma(index);
             if (separator && (removed.has(index) || !kept)) {
                 edits.push({ start: separator.offset,
@@ -79,7 +79,7 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
                     text: "" });
             } else {
                 if (index >= at && insertBefore === undefined) {
-                    insertBefore = start;
+                    insertBefore = prefix.find(part => part.type === "comment")?.offset ?? start;
                 }
                 kept++;
                 lastEnd = value.range[1];
@@ -109,14 +109,15 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
                     end: lastEnd,
                     text: "," });
             }
-            const offset = multiline ? close : lastEnd;
+            const offset = multiline ? lineStart(close) : lastEnd;
+            const indent = " ".repeat(indentAt(token.start.offset) + 2);
             edits.push({ start: offset,
                 end: offset,
-                text: (!multiline && kept ? ", " : "") + text + (multiline && trailing ? "," : "") });
+                text: multiline ? indent + text + (trailing ? "," : "") + eol : (kept ? ", " : "") + text });
         }
     };
 
-    const patch = (node: Node | null, before: unknown, after: unknown) => {
+    const patch = (node: Node | null, before: unknown, after: unknown, inFlow = false) => {
         if (equal(before, after)) {
             return;
         }
@@ -154,7 +155,7 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
                             end,
                             text: "" });
                     } else {
-                        patch(pair.value as Node | null, oldMap[key], newMap[key]);
+                        patch(pair.value as Node | null, oldMap[key], newMap[key], node.flow);
                     }
                 }
                 for (const key of Object.keys(newMap)) {
@@ -179,7 +180,7 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
             }
         }
         if (isSeq(node) && Array.isArray(before) && Array.isArray(after) && before.length === after.length) {
-            node.items.forEach((item, index) => patch(item as Node | null, before[index], after[index]));
+            node.items.forEach((item, index) => patch(item as Node | null, before[index], after[index], node.flow));
             return;
         }
         if (isSeq(node) && Array.isArray(before) && Array.isArray(after) && (node.flow || after.length)) {
@@ -223,8 +224,16 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
             replacement.comment = undefined;
             replacement.commentBefore = undefined;
             const fragment = new Document();
-            fragment.contents = replacement;
-            const serialized = fragment.toString({ lineWidth: 0 }).trimEnd();
+            // Commas and brackets in a plain scalar require quoting in flow context.
+            if (inFlow) {
+                const wrapper = fragment.createNode([ replacement ]);
+                wrapper.flow = true;
+                fragment.contents = wrapper;
+            } else {
+                fragment.contents = replacement;
+            }
+            const rendered = fragment.toString({ lineWidth: 0 }).trimEnd();
+            const serialized = inFlow ? rendered.slice(1, -1).trim() : rendered;
             const indent = indentAt(node.range[0]) + (/^[|>]/.test(serialized) ? 2 : 0);
             text = serialized.split("\n").join(eol + " ".repeat(indent));
         } else {
