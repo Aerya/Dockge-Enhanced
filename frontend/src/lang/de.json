@@ -11,6 +11,7 @@
     "branding.iconHint": "Statisches PNG, JPEG oder WebP. Maximal 512 × 512 px und 128 KiB, auch nach der Umwandlung in PNG im Browser.",
     "branding.invalidIcon": "Logo konnte nicht importiert werden. Format, Abmessungen und Dateigröße nach der Umwandlung prüfen.",
     "branding.invalid": "Namen und Logo prüfen.",
+    "releaseNews.item.imageRecovery": "Bei regulären Updates prüft ImageWatcher Images, Replikate und Zustand. Bei geeigneten, nie gestarteten Ersatzcontainern im Status Created ist ein Startversuch möglich. Gestoppte Dienste bleiben gestoppt. Workflows und rollierende Updates behalten ihre eigenen Wiederherstellungsregeln. Zeitlimit für die Neuerstellung pro Instanz in ganzen Sekunden (nur Ziffern, 30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden.",
     "releaseNews.item.gitBuild": "Bei nativen Stacks mit vertrauenswürdigen lokalen Git-Klonen können Sie Quellen aktualisieren und neu bauen, andere Images laden oder beides mit einem Compose up für laufende Dienste kombinieren. Saubere Repositories mit Tracking-Branch sind erforderlich. Bei Fehlern können Quellen bereits aktualisiert sein. Workflows und rollierende Updates behalten ihre Aktionen.",
     "gitBuild.all": "Git, Build und Images",
     "gitBuild.git": "Nur Git und Build",

@@ -71,6 +71,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 **SSH key per repository** - The Git panel and Git build updates can use a dedicated key for each repository. Mount keys and verified host keys read-only on the instance hosting the stack. Prefer a read-only deploy key for updates. [SSH key per repository](docs/git-ssh.md)
 
+**ImageWatcher startup recovery** - During ordinary updates, ImageWatcher checks images, replicas and health. It may try once to start an eligible replacement that has never started and remains in Created. Stopped services stay stopped. Workflows and rolling updates keep their own recovery rules. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Per-instance recreation timeout in whole seconds (digits only, 30 to 1800). Invalid values fall back to 300.
+
 **Git and image updates** - For native stacks built from trusted local Git clones, update sources and rebuild, pull other images, or do both with one Compose up for running services. Use clean repositories with a tracking branch. A failure can leave sources updated. Workflows and rolling updates retain their usual actions.
 
 **Custom name and logo** - In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.
@@ -782,6 +784,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Updates & ImageWatcher
 
+- ImageWatcher startup recovery (`DOCKGE_RECREATE_TIMEOUT_SECONDS`)
 - Combined or separate Git builds and image pulls
 - [SSH key per repository](docs/git-ssh.md)
 - Synology compatibility mode : json-file (3 × 10 MB). Startup timeout (1–30 min). [Synology compatibility mode](docs/self-update-recovery.md)
@@ -1181,6 +1184,7 @@ To publish a service, edit its stack and use **PlugNPiN publication (optional)**
 | Variable | Default | Description |
 |---|---|---|
 | `DOCKGE_IMAGE_AUTO_UPDATE_MODE` | `off` | Global mode: `off` (manual), `immediate` or `scheduled`. Overrides the saved default at startup; automatic modes also enable ImageWatcher. Per-image exceptions remain unchanged. UI edits apply until the next restart. |
+| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | Per-instance recreation timeout in whole seconds (digits only, 30 to 1800). Invalid values fall back to 300. |
 | `DOCKGE_IMAGE_AUTO_UPDATE_TIME` | `02:00` | Global scheduled time (`HH:MM`), also suggested for new explicit schedules. Overrides the saved default at startup; existing explicit times are unchanged. Uses the instance scheduling timezone. |
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Directory containing Docker Compose stacks |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME selects compose.yaml (default), compose.yml, docker-compose.yaml or docker-compose.yml for new stacks only. Existing and adopted stacks keep their filenames. Other names and paths are rejected. |

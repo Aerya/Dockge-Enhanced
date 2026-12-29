@@ -15,6 +15,8 @@
 
 **2026-12-29 - Clé SSH par dépôt** - Le panneau Git et les mises à jour avec reconstruction peuvent utiliser une clé dédiée par dépôt. Montez les clés et les clés d’hôte vérifiées en lecture seule sur l’instance qui héberge la stack. Privilégiez une clé de déploiement en lecture seule pour les mises à jour. [Clé SSH par dépôt](docs/git-ssh.fr.md)
 
+**2026-12-29 - Reprise du démarrage avec ImageWatcher** - Lors des mises à jour ordinaires, ImageWatcher vérifie les images, les répliques et leur santé. Il peut tenter une fois de démarrer un remplacement admissible resté en Created et jamais démarré. Les services arrêtés restent arrêtés. Les workflows et déploiements progressifs gardent leurs propres règles de reprise. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Délai de recréation par instance en secondes entières (chiffres seuls, de 30 à 1800). Valeur de repli de 300 secondes.
+
 **2026-12-28 - Mises à jour Git et images** - Pour les stacks natives construites depuis des dépôts Git locaux de confiance, actualisez les sources et reconstruisez, récupérez les autres images ou combinez les deux avec un seul Compose up pour les services actifs. Les dépôts doivent être propres et suivre une branche distante. Un échec peut laisser les sources à jour. Les workflows et déploiements progressifs gardent leurs actions habituelles.
 
 **2026-12-28 - Nom et logo personnalisés** - Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Pour rétablir les valeurs par défaut, effacez le nom, cliquez sur Retirer le logo puis enregistrez.

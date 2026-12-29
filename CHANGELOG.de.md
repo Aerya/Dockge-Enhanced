@@ -15,6 +15,8 @@
 
 **2026-12-29 - SSH-Schlüssel pro Repository** - Das Git-Panel und Git-Updates mit Build können für jedes Repository einen eigenen Schlüssel verwenden. Binden Sie Schlüssel und geprüfte Hostschlüssel auf der Instanz des Stacks schreibgeschützt ein. Für Updates empfiehlt sich ein Deploy-Schlüssel mit reinem Lesezugriff. [SSH-Schlüssel pro Repository](docs/git-ssh.de.md)
 
+**2026-12-29 - Starthilfe für ImageWatcher** - Bei regulären Updates prüft ImageWatcher Images, Replikate und Zustand. Bei geeigneten, nie gestarteten Ersatzcontainern im Status Created ist ein Startversuch möglich. Gestoppte Dienste bleiben gestoppt. Workflows und rollierende Updates behalten ihre eigenen Wiederherstellungsregeln. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Zeitlimit für die Neuerstellung pro Instanz in ganzen Sekunden (nur Ziffern, 30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden.
+
 **2026-12-28 - Git- und Image-Updates** - Bei nativen Stacks mit vertrauenswürdigen lokalen Git-Klonen können Sie Quellen aktualisieren und neu bauen, andere Images laden oder beides mit einem Compose up für laufende Dienste kombinieren. Saubere Repositories mit Tracking-Branch sind erforderlich. Bei Fehlern können Quellen bereits aktualisiert sein. Workflows und rollierende Updates behalten ihre Aktionen.
 
 **2026-12-28 - Eigener Name und eigenes Logo** - Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen den Namen leeren, auf Logo entfernen klicken und speichern.

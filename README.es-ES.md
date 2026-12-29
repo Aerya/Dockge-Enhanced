@@ -71,6 +71,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 **Clave SSH por repositorio** - El panel Git y las actualizaciones con compilación pueden usar una clave dedicada por repositorio. Monte las claves y las claves de host verificadas en modo de solo lectura en la instancia que aloja la stack. Para actualizar, es preferible una clave de despliegue de solo lectura. [Clave SSH por repositorio](docs/git-ssh.es.md)
 
+**Recuperación del arranque con ImageWatcher** - En actualizaciones normales, ImageWatcher verifica imágenes, réplicas y salud. Puede intentar iniciar una vez un reemplazo apto que nunca arrancó y sigue en Created. Los servicios detenidos siguen detenidos. Los flujos de trabajo y despliegues graduales conservan sus reglas de recuperación. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Tiempo límite de recreación por instancia en segundos enteros (solo dígitos, de 30 a 1800). Si el valor no es válido, se aplican 300 segundos.
+
 **Actualizaciones de Git e imágenes** - En stacks nativos con clones Git locales de confianza puedes actualizar y reconstruir, descargar las demás imágenes o combinar ambas acciones con un solo Compose up para servicios activos. Usa repositorios limpios con rama de seguimiento. Si falla, las fuentes pueden quedar actualizadas. Los flujos y despliegues progresivos conservan sus acciones.
 
 **Nombre y logotipo personalizados** - En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Para restablecer los valores predeterminados, borra el nombre, pulsa Quitar logotipo y guarda.
@@ -785,6 +787,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Actualizaciones e ImageWatcher
 
+- Recuperación del arranque con ImageWatcher (`DOCKGE_RECREATE_TIMEOUT_SECONDS`)
 - Reconstrucción desde Git y descarga de imágenes juntas o por separado
 - [Clave SSH por repositorio](docs/git-ssh.es.md)
 - Modo de compatibilidad Synology : json-file (3 × 10 MB). Tiempo máximo de arranque (1–30 min). [Modo de compatibilidad Synology](docs/self-update-recovery.es.md)
@@ -1183,6 +1186,7 @@ Para publicar un servicio, edita su stack y usa **Publicación PlugNPiN (opciona
 | Variable | Predeterminado | Descripción |
 |---|---|---|
 | `DOCKGE_IMAGE_AUTO_UPDATE_MODE` | `off` | Modo global: `off` (manual), `immediate` o `scheduled`. Sustituye el valor guardado al iniciar; los modos automáticos también activan ImageWatcher. Las excepciones por imagen no cambian. Los cambios de la interfaz duran hasta el próximo reinicio. |
+| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | Tiempo límite de recreación por instancia en segundos enteros (solo dígitos, de 30 a 1800). Si el valor no es válido, se aplican 300 segundos. |
 | `DOCKGE_IMAGE_AUTO_UPDATE_TIME` | `02:00` | Hora global programada (`HH:MM`), también propuesta para nuevas programaciones explícitas. Sustituye el valor guardado al iniciar; los horarios específicos existentes no cambian. Zona horaria de planificación de la instancia. |
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Directorio que contiene los stacks Docker Compose |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME permite elegir compose.yaml (predeterminado), compose.yml, docker-compose.yaml o docker-compose.yml solo para stacks nuevos. Los stacks existentes y adoptados conservan sus archivos. Se rechazan otros nombres y rutas. |
