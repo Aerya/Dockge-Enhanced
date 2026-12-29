@@ -28,11 +28,18 @@ body.light[data-palette="autolog"] {
     --bs-danger-rgb: 168, 71, 79;
 }
 
+// Keep Bootstrap's glyphs and replace only their white ink on the lime surface.
+$autolog-ink: #101113;
+
+@function autolog-glyph($image, $color) {
+    @return escape-svg(str-replace($image, "#{$color}", "#{$autolog-ink}"));
+}
+
 body.dark[data-palette="autolog"] {
     --primary: #a3e635;
     --primary-hover: #b7ee62;
     --primary-strong: #a3e635;
-    --primary-text: #101113;
+    --primary-text: #{$autolog-ink};
     --primary-soft: #273021;
     --hover-soft: #232529;
     --success: #4ade80;
@@ -54,6 +61,30 @@ body.dark[data-palette="autolog"] {
     --bs-success-rgb: 74, 222, 128;
     --bs-warning-rgb: 251, 191, 36;
     --bs-danger-rgb: 248, 113, 113;
+
+    .form-check-input:checked[type="checkbox"] {
+        --bs-form-check-bg-image: #{autolog-glyph($form-check-input-checked-bg-image, $form-check-input-checked-color)};
+    }
+
+    .form-check-input:checked[type="radio"] {
+        --bs-form-check-bg-image: #{autolog-glyph($form-check-radio-checked-bg-image, $form-check-input-checked-color)};
+    }
+
+    .form-switch .form-check-input:checked {
+        --bs-form-switch-bg: #{autolog-glyph($form-switch-checked-bg-image, $form-switch-checked-color)};
+    }
+
+    .form-check-input[type="checkbox"]:indeterminate {
+        background-color: var(--primary);
+        --bs-form-check-bg-image: #{autolog-glyph($form-check-input-indeterminate-bg-image, $form-check-input-indeterminate-color)};
+    }
+
+    .btn-success {
+        --bs-btn-hover-bg: color-mix(in srgb, var(--success) 90%, black);
+        --bs-btn-active-bg: color-mix(in srgb, var(--success) 80%, black);
+        --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+        --bs-btn-active-border-color: var(--bs-btn-active-bg);
+    }
 
     .dark {
         --shadow-card: inherit;
