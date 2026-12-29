@@ -202,3 +202,26 @@ test("editing a plain scalar inside a flow collection quotes reserved punctuatio
     assert.deepEqual(parseDocument(result).toJS(), config);
     assert.ok(result.includes(", c] # keep"));
 });
+
+test("prepending never separates an anchor from its commented value", () => {
+    const source = "ports: [&port # keep\n  '80:80', '90:90']\nother: *port\n";
+    const config = parseDocument(source).toJS();
+    config.ports.unshift("70:70");
+    assert.equal(editComposeYAML(source, config), "ports: [70:70, &port # keep\n  '80:80', '90:90']\nother: *port\n");
+});
+
+test("replacing a multiline scalar cannot insert inside the deleted token", () => {
+    assert.equal(editComposeYAML("items: [\"a\n b\", c]\n", { items: [ "new" ] }), "items: [new]\n");
+});
+
+test("multiline append and removal restore both comma styles and line endings", () => {
+    for (const newline of [ "\n", "\r\n" ]) {
+        for (const comma of [ "", "," ]) {
+            for (const note of [ "", " # keep" ]) {
+                const source = "items: [a, b" + comma + note + newline + "]" + newline;
+                const added = editComposeYAML(source, { items: [ "a", "b", "c" ] });
+                assert.equal(editComposeYAML(added, { items: [ "a", "b" ] }), source);
+            }
+        }
+    }
+});

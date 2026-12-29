@@ -52,6 +52,7 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
         }
         const token = node.srcToken;
         const comma = (index: number) => token.items[index]?.start.find(part => part.type === "comma");
+        let trailing = comma(node.items.length);
         let kept = 0;
         let lastEnd = token.start.offset + 1;
         let insertBefore: number | undefined;
@@ -65,7 +66,15 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
             const prefix = token.items[index].start;
             const start = prefix.find(part => part.type === "anchor" || part.type === "tag" || part.type === "explicit-key-ind")?.offset ?? key.range[0];
             const separator = comma(index);
-            if (separator && (removed.has(index) || !kept)) {
+            // A standalone final entry owns its line. If it has a trailing
+            // comma, leave the preceding separator as the new trailing comma.
+            const finalRemoval = removed.has(index) && index === node.items.length - 1;
+            const end = value.range[1];
+            const line = lineStart(start);
+            const suffix = finalRemoval ? source.slice(end, token.end[0].offset).match(/^[ \t]*(?:,[ \t]*)?\r?\n/) : null;
+            const wholeLine = suffix && !source.slice(line, start).trim();
+            const keepSeparator = wholeLine && kept && trailing && suffix[0].includes(",") && !removed.has(index - 1);
+            if (separator && !keepSeparator && (removed.has(index) || !kept)) {
                 edits.push({ start: separator.offset,
                     end: separator.offset + 1,
                     text: "" });
@@ -74,18 +83,21 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
                 const space = prefix.find(part => part.type === "space" && part.offset + part.source.length === start);
                 // Remove the space after a deleted comma, never indentation on another line.
                 const from = separator && space?.offset === separator.offset + 1 ? space.offset : start;
-                edits.push({ start: from,
-                    end: value.range[1],
+                if (wholeLine && suffix[0].includes(",")) {
+                    // The trailing comma is part of the removed line.
+                    trailing = keepSeparator ? separator : undefined;
+                }
+                edits.push({ start: wholeLine ? line : from,
+                    end: wholeLine ? end + suffix[0].length : end,
                     text: "" });
             } else {
                 if (index >= at && insertBefore === undefined) {
-                    insertBefore = prefix.find(part => part.type === "comment")?.offset ?? start;
+                    insertBefore = Math.min(start, prefix.find(part => part.type === "comment")?.offset ?? start);
                 }
                 kept++;
                 lastEnd = value.range[1];
             }
         }
-        const trailing = comma(node.items.length);
         if (!kept && trailing) {
             edits.push({ start: trailing.offset,
                 end: trailing.offset + 1,
@@ -103,7 +115,7 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
                 text: text + ", " });
         } else {
             const close = token.end[0].offset;
-            const multiline = source.slice(lastEnd, close).includes("\n");
+            const multiline = lineStart(close) > lastEnd && !source.slice(lineStart(close), close).trim();
             if (multiline && kept && !trailing) {
                 edits.push({ start: lastEnd,
                     end: lastEnd,
