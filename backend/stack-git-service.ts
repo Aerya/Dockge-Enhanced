@@ -55,14 +55,17 @@ function trimOutput(value: unknown): string {
 }
 
 function sanitizeRemote(value: string): string {
-    const remote = value.trim();
+    // An existing checkout can predate validation or be managed outside Dockge.
+    const remote = value.trim().split(/[?#]/, 1)[0];
     try {
         const url = new URL(remote);
-        url.username = "";
+        if (url.protocol !== "ssh:") {
+            url.username = "";
+        }
         url.password = "";
         return url.toString();
     } catch {
-        return remote.replace(/(https?:\/\/)[^/@\s]+@/i, "$1***@");
+        return remote.includes("://") ? "" : remote;
     }
 }
 
@@ -71,11 +74,21 @@ export function validateGitRemote(value: unknown): string {
     if (!remote || remote.length > 2048 || /[\r\n\u0000]/.test(remote)) {
         throw new ValidationError("Invalid Git remote URL");
     }
-    if (/^https?:\/\/[^/\s]*@/i.test(remote)) {
-        throw new ValidationError("Credentials must not be embedded in a Git remote URL");
+    if (/[?#]/.test(remote)) {
+        throw new ValidationError("Git remote URLs must not contain a query or fragment");
     }
-    if (!/^https?:\/\/[^\s]+$/i.test(remote) && !/^(?:ssh:\/\/[^\s]+|git@[A-Za-z0-9_.-]+:[^\s]+)$/.test(remote)) {
+    if (/^git@[A-Za-z0-9_.-]+:[^\s]+$/.test(remote)) {
+        return remote;
+    }
+    if (!/^(?:https?|ssh):\/\/[^\s\\]+$/i.test(remote)) {
         throw new ValidationError("Git remote must use HTTPS or SSH");
+    }
+    const url = URL.parse(remote);
+    if (!url?.hostname) {
+        throw new ValidationError("Invalid Git remote URL");
+    }
+    if (url.password || (url.protocol !== "ssh:" && url.username)) {
+        throw new ValidationError("Credentials must not be embedded in a Git remote URL");
     }
     return remote;
 }
@@ -301,7 +314,8 @@ export class StackGitService {
     }
 
     private async run(cwd: string, args: string[], allowFailure = false): Promise<GitResult> {
-        const ssh = args[0] === "pull" || args[0] === "push"
+        const transfer = args[0] === "pull" || args[0] === "push";
+        const ssh = transfer
             ? await repositorySsh((await this.run(cwd, [ "rev-parse", "--show-toplevel" ])).stdout.replace(/\n$/, ""))
             : undefined;
         try {
@@ -328,7 +342,8 @@ export class StackGitService {
             return { stdout,
                 stderr };
         } catch (error) {
-            if (ssh) {
+            // Git can echo a pre-existing remote (including its credentials) on failure.
+            if (transfer) {
                 throw new ValidationError("gitBuild.pullFailed");
             }
             if (allowFailure) {

@@ -1313,14 +1313,13 @@ MIT 许可证允许商业第三方客户端，但未经许可不得暗示其与 
 ## 致谢
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — 多平台通知网关
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Stack 更新、外观自定义及文件保留功能的灵感来源
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - 为 Stack 更新、Compose 进度显示、外观自定义、标志格式、文件保留和通过 SSH 访问私有仓库提供了灵感。
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — 已整合的重要 UI/UX、主题、国际化和前端架构改进来源
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — 端口冲突检测、Compose 差异检查和 Home Assistant 集成的灵感来源。
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — 原始项目（MIT）
 - [**Dozzle**](https://github.com/amir20/dozzle) by Amir Rajan — Docker 实时日志查看器
 - [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — 文件历史、合并 Compose、`.env` 表单和诊断功能的灵感来源。 紧凑界面.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) by hamphh — 按服务排除整体状态和镜像更新功能的灵感及兼容标签来源
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - 为 Compose 进度显示、标志格式和通过 SSH 访问私有仓库提供了灵感。
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — 为可选的服务级 CPU/RAM 限制提供灵感，适配时保留受限账户权限
 - [**Kula**](https://github.com/c0m4r/kula) by c0m4r — 轻量系统监控
 - [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — 应用目录（测试版）.

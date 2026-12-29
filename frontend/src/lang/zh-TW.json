@@ -1425,7 +1425,7 @@
     "stackGit.branch": "分支",
     "stackGit.remote": "遠端倉庫",
     "stackGit.saveRemote": "儲存遠端倉庫",
-    "stackGit.credentialsHint": "請為每個儲存庫使用獨立的 SSH 金鑰，或使用現有的 SSH 代理程式或 Git 認證助手。禁止在 URL 中嵌入認證資訊或權杖。",
+    "stackGit.credentialsHint": "請為每個儲存庫使用獨立的 SSH 金鑰，或使用 SSH 代理程式或 Git 認證助手。請勿在 URL 中加入機密資訊。系統會拒絕 HTTP 認證資訊、密碼、查詢參數和片段。",
     "stackGit.changes": "變更",
     "stackGit.sensitiveBlocked": "已阻止敏感檔案",
     "stackGit.showDiff": "顯示安全差異",

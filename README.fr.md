@@ -1311,14 +1311,13 @@ Les clients tiers commerciaux sont autorisés par la licence, mais ne doivent pa
 ## Crédits
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — passerelle de notifications multi-plateformes
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Source d’inspiration pour les mises à jour des stacks, la personnalisation et la conservation des fichiers
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Source d’inspiration pour les mises à jour des stacks, la progression Compose, la personnalisation et les formats de logo, la conservation des fichiers et l’accès SSH aux dépôts privés.
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — source d’améliorations importantes de l’UI/UX, des thèmes, de l’internationalisation et de l’architecture frontend adaptées dans ce projet
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiration pour la détection des conflits de ports, le contrôle des écarts Compose et l’intégration Home Assistant.
 - [**Dockge**](https://github.com/louislam/dockge) par louislam — le projet d'origine (licence MIT)
 - [**Dozzle**](https://github.com/amir20/dozzle) par Amir Rajan — visualisation en temps réel des logs Docker (licence MIT)
 - [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — inspiration pour l’historique des fichiers, le Compose fusionné, le formulaire `.env` et la page de diagnostic. Interface compacte.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) par hamphh — inspiration et labels compatibles pour les exclusions par service du statut global et des mises à jour d’image
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiration pour la progression Compose, les formats de logo et l’accès SSH aux dépôts privés.
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — inspiration pour les limites CPU/RAM facultatives par service, adaptées sans modifier les permissions des comptes limités
 - [**Kula**](https://github.com/c0m4r/kula) par c0m4r — monitoring système léger (AGPLv3)
 - [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — Catalogue d’applications (BÊTA).

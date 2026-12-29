@@ -2354,7 +2354,7 @@
     "stackGit.branch": "Branche",
     "stackGit.remote": "Dépôt distant",
     "stackGit.saveRemote": "Enregistrer le dépôt",
-    "stackGit.credentialsHint": "Utilisez une clé SSH dédiée par dépôt, l’agent SSH existant ou le gestionnaire d’identifiants Git. Les identifiants et jetons intégrés dans l’URL sont refusés.",
+    "stackGit.credentialsHint": "Utilisez une clé SSH dédiée par dépôt, l’agent SSH ou le gestionnaire d’identifiants Git. N’insérez aucun secret dans l’URL. Les identifiants HTTP, mots de passe, paramètres de requête et fragments sont refusés.",
     "stackGit.changes": "Modifications",
     "stackGit.sensitiveBlocked": "fichier sensible bloqué",
     "stackGit.showDiff": "Afficher le diff sûr",

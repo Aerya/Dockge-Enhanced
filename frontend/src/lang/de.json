@@ -2393,7 +2393,7 @@
     "stackGit.branch": "Branch",
     "stackGit.remote": "Remote",
     "stackGit.saveRemote": "Remote speichern",
-    "stackGit.credentialsHint": "Verwenden Sie einen eigenen SSH-Schlüssel pro Repository, den vorhandenen SSH-Agenten oder einen Git-Anmeldeinformationshelfer. Anmeldedaten und Tokens in der URL werden abgelehnt.",
+    "stackGit.credentialsHint": "Verwenden Sie einen SSH-Schlüssel pro Repository, den SSH-Agenten oder einen Git-Anmeldeinformationshelfer. Geben Sie keine Geheimnisse in der URL an. HTTP-Zugangsdaten, Passwörter, Abfrageparameter und Fragmente werden abgelehnt.",
     "stackGit.changes": "Änderungen",
     "stackGit.sensitiveBlocked": "sensible Datei blockiert",
     "stackGit.showDiff": "Sicheren Diff anzeigen",

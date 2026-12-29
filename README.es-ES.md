@@ -1312,14 +1312,13 @@ Los clientes de terceros comerciales están permitidos por la licencia, pero no 
 ## Créditos
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — gateway de notificación multiplataforma
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiración para las actualizaciones de stacks, la personalización y la conservación de archivos
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiración para las actualizaciones de stacks, el progreso de Compose, la personalización y los formatos de logotipo, la conservación de archivos y el acceso SSH a repositorios privados.
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — fuente de mejoras importantes de UI/UX, temas, internacionalización y arquitectura frontend adaptadas en este proyecto
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiración para la detección de conflictos de puertos, diferencias Compose e integración Home Assistant.
 - [**Dockge**](https://github.com/louislam/dockge) por louislam — el proyecto original (licencia MIT)
 - [**Dozzle**](https://github.com/amir20/dozzle) por Amir Rajan — visor de registros Docker en tiempo real (licencia MIT)
 - [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — inspiración para el historial, Compose combinado, formulario `.env` y diagnóstico. Interfaz compacta.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) por hamphh — inspiración y etiquetas compatibles para excluir por servicio el estado global y las actualizaciones de imágenes
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiración para el progreso de Compose, los formatos de logotipo y el acceso SSH a repositorios privados.
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — inspiración para límites opcionales de CPU/RAM por servicio, sin modificar los permisos restringidos
 - [**Kula**](https://github.com/c0m4r/kula) por c0m4r — monitor de sistema ligero (AGPLv3)
 - [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — Catálogo de aplicaciones (BETA).

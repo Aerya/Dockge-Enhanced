@@ -48,3 +48,5 @@ services:
 Vérifiez qu’un `pull` sur une branche déjà à jour réussit. La destination SSH effective doit correspondre à `remote` après toute réécriture Git, y compris pour `push`. Pour un port personnalisé, utilisez par exemple `ssh://git@git.example.org:2222/team/wiki.git` et `[git.example.org]:2222` dans le fichier d’hôtes. Une clé d’hôte inconnue ou modifiée bloque le transfert. Vérifiez la nouvelle empreinte avant de remplacer l’entrée.
 
 Les transferts associés désactivent les hooks Git et ne prennent pas en charge Git LFS. Sans montage par défaut ni variable, ou pour une racine absente d’un manifeste valide, Git conserve son comportement habituel. Un chemin explicitement configuré mais absent ou un manifeste illisible bloque les transferts.
+
+Le panneau Git refuse les identifiants HTTP, les mots de passe, les paramètres de requête et les fragments dans les URL. Il masque les paramètres et fragments des dépôts existants sans modifier leur configuration. Pour IPv6, utilisez la forme `ssh://git@[2001:db8::1]:2222/team/wiki.git`.

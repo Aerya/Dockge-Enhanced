@@ -48,3 +48,5 @@ services:
 Testen Sie `pull` mit einem bereits aktuellen Branch. Das tatsächliche SSH-Ziel muss nach allen Git-Umschreibungen mit `remote` übereinstimmen, auch bei `push`. Verwenden Sie für einen anderen Port etwa `ssh://git@git.example.org:2222/team/wiki.git` und `[git.example.org]:2222` in der Hostdatei. Unbekannte oder geänderte Hostschlüssel blockieren die Übertragung. Prüfen Sie den neuen Fingerabdruck, bevor Sie den Eintrag ersetzen.
 
 Bei zugeordneten Übertragungen sind Git-Hooks deaktiviert und Git LFS wird nicht unterstützt. Fehlen sowohl die Standardeinbindung als auch die Variable oder fehlt ein Stammverzeichnis im gültigen Manifest, verhält sich Git wie bisher. Ein ausdrücklich konfigurierter, aber fehlender Pfad oder ein unlesbares Manifest blockiert Übertragungen.
+
+Das Git-Panel lehnt HTTP-Zugangsdaten, Passwörter, Abfrageparameter und Fragmente in URLs ab. Bei vorhandenen Remotes blendet es Abfragen und Fragmente aus, ohne die Konfiguration zu ändern. Verwenden Sie für IPv6 `ssh://git@[2001:db8::1]:2222/team/wiki.git`.

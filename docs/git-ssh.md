@@ -48,3 +48,5 @@ services:
 Verify that `pull` succeeds on an up-to-date branch. The effective SSH destination must match `remote` after any Git rewrites, including for `push`. For a custom port, use e.g. `ssh://git@git.example.org:2222/team/wiki.git` and `[git.example.org]:2222` in the hosts file. Unknown or changed host keys block the transfer. Verify the new fingerprint before replacing the entry.
 
 Mapped transfers disable Git hooks and do not support Git LFS. Git retains its usual behavior if both the default mount and variable are absent, or for a root missing from a valid manifest. An explicitly configured but missing path or an unreadable manifest blocks transfers.
+
+The Git panel rejects HTTP credentials, passwords, query strings and fragments in URLs. It hides queries and fragments on existing remotes without changing their configuration. For IPv6, use `ssh://git@[2001:db8::1]:2222/team/wiki.git`.

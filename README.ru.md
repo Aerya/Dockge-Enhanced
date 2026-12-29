@@ -1310,14 +1310,13 @@ Dockge-Enhanced - бесплатный проект с открытым исхо
 ## Благодарности
 
 - [**Apprise**](https://github.com/caronc/apprise-api) - шлюз уведомлений для разных платформ
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Идеи для обновления стеков, настройки оформления и сохранения файлов
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Идеи для обновления стеков, отображения прогресса Compose, настройки оформления и форматов логотипов, сохранения файлов и доступа к приватным репозиториям по SSH.
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) - источник важных улучшений интерфейса, тем, локализации и архитектуры клиентской части, адаптированных для проекта
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) - идеи для обнаружения конфликтов портов, проверки расхождений Compose и интеграции с Home Assistant
 - [**Dockge**](https://github.com/louislam/dockge) от louislam - исходный проект (лицензия MIT)
 - [**Dozzle**](https://github.com/amir20/dozzle) от Amir Rajan - просмотр логов Docker в реальном времени (лицензия MIT)
 - [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) - идеи для истории файлов, объединённого Compose, формы `.env`, диагностики и компактного режима
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) от hamphh - идеи и совместимые метки для исключения сервисов из расчёта статуса стека и обновления образов
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Источник идей для отображения прогресса Compose, форматов логотипов и доступа к приватным репозиториям по SSH.
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) - идея необязательных лимитов CPU/RAM для сервисов, реализованная без изменения прав ограниченных учётных записей
 - [**Kula**](https://github.com/c0m4r/kula) от c0m4r - лёгкий системный монитор (AGPLv3)
 - [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) - каталог приложений (бета)

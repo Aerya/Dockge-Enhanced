@@ -2366,7 +2366,7 @@
     "stackGit.branch": "Branch",
     "stackGit.remote": "Remote",
     "stackGit.saveRemote": "Save remote",
-    "stackGit.credentialsHint": "Use a dedicated SSH key per repository, the existing SSH agent or a Git credential helper. Embedded credentials and tokens are rejected.",
+    "stackGit.credentialsHint": "Use a dedicated SSH key per repository, the SSH agent or a Git credential helper. Keep secrets out of the URL. HTTP credentials, passwords, query strings and fragments are rejected.",
     "stackGit.changes": "Changes",
     "stackGit.sensitiveBlocked": "blocked sensitive file",
     "stackGit.showDiff": "Show safe diff",

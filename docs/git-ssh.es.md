@@ -48,3 +48,5 @@ services:
 Comprueba que `pull` funciona en una rama ya actualizada. El destino SSH efectivo debe coincidir con `remote` después de las reescrituras de Git, también para `push`. Para un puerto personalizado, usa por ejemplo `ssh://git@git.example.org:2222/team/wiki.git` y `[git.example.org]:2222` en el archivo de hosts. Las claves de host desconocidas o modificadas bloquean la transferencia. Verifica la nueva huella antes de sustituir la entrada.
 
 Las transferencias asociadas desactivan los hooks de Git y no admiten Git LFS. Git conserva su comportamiento habitual si faltan tanto el montaje predeterminado como la variable, o si la raíz no figura en un manifiesto válido. Una ruta configurada explícitamente pero ausente o un manifiesto ilegible bloquean las transferencias.
+
+El panel Git rechaza credenciales HTTP, contraseñas, parámetros de consulta y fragmentos en las URL. Oculta las consultas y los fragmentos de los repositorios existentes sin cambiar su configuración. Para IPv6, use `ssh://git@[2001:db8::1]:2222/team/wiki.git`.

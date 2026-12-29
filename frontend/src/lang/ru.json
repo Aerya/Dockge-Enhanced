@@ -2366,7 +2366,7 @@
     "stackGit.branch": "Ветка",
     "stackGit.remote": "Remote",
     "stackGit.saveRemote": "Сохранить remote",
-    "stackGit.credentialsHint": "Используйте отдельный SSH-ключ для каждого репозитория, существующий SSH-агент или менеджер учётных данных Git. Учётные данные и токены в URL запрещены.",
+    "stackGit.credentialsHint": "Используйте отдельный SSH-ключ для каждого репозитория, SSH-агент или менеджер учётных данных Git. Не указывайте секреты в URL. Учётные данные HTTP, пароли, параметры запроса и фрагменты запрещены.",
     "stackGit.changes": "Изменения",
     "stackGit.sensitiveBlocked": "заблокированный секретный файл",
     "stackGit.showDiff": "Показать безопасный diff",

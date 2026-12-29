@@ -1467,7 +1467,7 @@
     "stackGit.clean": "Git 工作区是干净的。",
     "stackGit.commit": "提交安全文件",
     "stackGit.commitMessage": "提交信息",
-    "stackGit.credentialsHint": "请为每个仓库使用独立的 SSH 密钥，或使用现有 SSH 代理或 Git 凭据助手。禁止在 URL 中嵌入凭据或令牌。",
+    "stackGit.credentialsHint": "请为每个仓库使用独立的 SSH 密钥，或使用 SSH 代理或 Git 凭据助手。请勿在 URL 中包含机密信息。系统拒绝 HTTP 凭据、密码、查询参数和片段。",
     "stackGit.emptyDiff": "没有已跟踪的差异。",
     "stackGit.hint": "手动管理此堆栈文件的版本。敏感文件会被阻止，且不执行自动同步。",
     "stackGit.history": "历史记录",
