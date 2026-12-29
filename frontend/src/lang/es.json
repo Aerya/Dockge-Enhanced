@@ -1112,6 +1112,8 @@
     "themePalette.day": "Paleta de día",
     "themePalette.night": "Paleta de noche",
     "themePalette.help": "Seleccione Claro u Oscuro arriba para previsualizar cada paleta. Auto sigue la preferencia del sistema.",
+    "releaseNews.item.autolog": "En Configuración > Apariencia, elija AutoLog para el día, la noche o ambos. El modo automático sigue al sistema. La selección se guarda en este navegador.",
+    "themePalette.autolog": "AutoLog",
     "themePalette.default": "Dockge-Enhanced (predeterminado)",
     "themePalette.cat-latte": "Catppuccin Latte",
     "themePalette.cat-mocha": "Catppuccin Mocha",

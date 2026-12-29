@@ -65,6 +65,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**AutoLog en modo claro y oscuro** - En **Configuración → Apariencia**, elige **AutoLog** en **Paleta de día**, en **Paleta de noche** o en ambas. Cada navegador recuerda tus preferencias. El modo **Auto** cambia de paleta según el tema del sistema.
+
 **Progreso de Compose línea por línea** - El terminal de progreso muestra los eventos con `--progress plain` sin volver a dibujar grandes tablas de estado. El terminal interactivo no cambia.
 
 **Logotipos JPEG y WebP** - El navegador convierte archivos JPEG y WebP estáticos a PNG. Los límites de 512 × 512 px y 128 KiB se aplican antes y después de la conversión. Los PNG se conservan sin cambios.
@@ -888,7 +890,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Enlaces de navegación opcionales por cuenta; Inicio y Enhanced siempre visibles. Navegación de escritorio en varias filas sin solapar la marca.
 - **Enlaces de servicios** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Paletas de día y de noche separadas, incluidos los temas originales de Dockge-Enhanced
-- Opciones Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night y Rosé Pine
+- Opciones AutoLog (claro y oscuro), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night y Rosé Pine
 - Preferencias guardadas en el navegador y modo Auto que sigue al sistema
 - Funciones de Enhanced traducidas al inglés, francés, alemán, español, ruso y chino simplificado; los demás idiomas de la interfaz usan el inglés para estas funciones, igual que las traducciones españolas aún pendientes; los conflictos de stack indican la operación activa y su duración
 
@@ -1312,7 +1314,7 @@ Los clientes de terceros comerciales están permitidos por la licencia, pero no 
 ## Créditos
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — gateway de notificación multiplataforma
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiración para las actualizaciones de stacks, el progreso de Compose, la personalización y los formatos de logotipo, la conservación de archivos y el acceso SSH a repositorios privados.
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiración para las actualizaciones de stacks, el progreso de Compose, la personalización y los formatos de logotipo, la conservación de archivos y el acceso SSH a repositorios privados. Ambas paletas se inspiran en el [tema AutoLog](https://github.com/senpaiSubby/dockge/commit/1fcc5362b3115ddab515b4091f7f04dfbd1c2595) de [Facinorous-420](https://github.com/Facinorous-420).
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — fuente de mejoras importantes de UI/UX, temas, internacionalización y arquitectura frontend adaptadas en este proyecto
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiración para la detección de conflictos de puertos, diferencias Compose e integración Home Assistant.
 - [**Dockge**](https://github.com/louislam/dockge) por louislam — el proyecto original (licencia MIT)

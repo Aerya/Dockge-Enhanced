@@ -1683,6 +1683,8 @@
     "themePalette.day": "日間配色",
     "themePalette.night": "夜間配色",
     "themePalette.help": "選擇上方的淺色或深色即可預覽配色；自動模式會跟隨系統設定。",
+    "releaseNews.item.autolog": "在設定 > 外觀中，可為日間、夜間或兩者選擇 AutoLog 配色。自動模式會跟隨系統設定。選擇會儲存在目前的瀏覽器中。",
+    "themePalette.autolog": "AutoLog",
     "themePalette.default": "Dockge-Enhanced（預設）",
     "themePalette.cat-latte": "Catppuccin Latte",
     "themePalette.cat-mocha": "Catppuccin Mocha",

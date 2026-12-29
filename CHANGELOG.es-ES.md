@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-29 - AutoLog en modo claro y oscuro** - En **Configuración → Apariencia**, elige **AutoLog** en **Paleta de día**, en **Paleta de noche** o en ambas. Cada navegador recuerda tus preferencias. El modo **Auto** cambia de paleta según el tema del sistema.
+
 **2026-12-29 - Progreso de Compose línea por línea** - El terminal de progreso muestra los eventos con `--progress plain` sin volver a dibujar grandes tablas de estado. El terminal interactivo no cambia.
 
 **2026-12-29 - Logotipos JPEG y WebP** - El navegador convierte archivos JPEG y WebP estáticos a PNG. Los límites de 512 × 512 px y 128 KiB se aplican antes y después de la conversión. Los PNG se conservan sin cambios.

@@ -64,6 +64,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**AutoLog 浅色和深色配色** - 在 **设置 → 外观** 中，可将 **日间配色** 或 **夜间配色** 设为 **AutoLog**，也可以同时选择两者。每个浏览器都会记住你的选择。**自动** 模式会根据系统主题切换配色。
+
 **逐行显示 Compose 进度** - 进度终端通过 `--progress plain` 逐行显示事件，避免重复绘制大型状态表。交互式终端保持不变。
 
 **JPEG 和 WebP 标志** - 浏览器将 JPEG 和静态 WebP 文件转换为 PNG。转换前后均不得超过 512 × 512 像素和 128 KiB。PNG 文件保持原样。
@@ -886,7 +888,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - 按账户保存可选导航链接；首页和 Enhanced 始终可见。桌面导航自动换行，不再与品牌标识重叠。
 - **服务链接** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - 独立的日间和夜间配色，包括 Dockge-Enhanced 原有主题
-- Catppuccin、Nord、Solarized、Dracula、Gruvbox、Tokyo Night 和 Rosé Pine 选项
+- AutoLog（浅色和深色）、Catppuccin、Nord、Solarized、Dracula、Gruvbox、Tokyo Night 和 Rosé Pine 选项
 - 偏好保存在浏览器中，“自动”模式跟随系统
 - Enhanced 功能提供英语、法语、德语、西班牙语、俄语和简体中文版本；其他界面语言对这些功能回退为英语；堆栈冲突显示当前操作及已运行时间
 
@@ -1313,7 +1315,7 @@ MIT 许可证允许商业第三方客户端，但未经许可不得暗示其与 
 ## 致谢
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — 多平台通知网关
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - 为 Stack 更新、Compose 进度显示、外观自定义、标志格式、文件保留和通过 SSH 访问私有仓库提供了灵感。
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - 为 Stack 更新、Compose 进度显示、外观自定义、标志格式、文件保留和通过 SSH 访问私有仓库提供了灵感。两种配色均受 [Facinorous-420](https://github.com/Facinorous-420) 设计的 [AutoLog 主题](https://github.com/senpaiSubby/dockge/commit/1fcc5362b3115ddab515b4091f7f04dfbd1c2595) 启发。
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — 已整合的重要 UI/UX、主题、国际化和前端架构改进来源
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — 端口冲突检测、Compose 差异检查和 Home Assistant 集成的灵感来源。
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — 原始项目（MIT）

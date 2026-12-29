@@ -14,6 +14,7 @@ import Toast, { POSITION, useToast } from "vue-toastification";
 import "@xterm/xterm/lib/xterm.js";
 
 // CSS
+import "@fontsource-variable/inter";
 import "@fontsource/jetbrains-mono";
 import "vue-toastification/dist/index.css";
 import "@xterm/xterm/css/xterm.css";

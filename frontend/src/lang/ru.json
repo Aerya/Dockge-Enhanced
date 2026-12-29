@@ -2661,6 +2661,8 @@
     "themePalette.day": "Дневная палитра",
     "themePalette.night": "Ночная палитра",
     "themePalette.help": "Выберите Светлую или Тёмную выше для предпросмотра. «Авто» следует теме системы.",
+    "releaseNews.item.autolog": "В настройках внешнего вида выберите AutoLog для дневной или ночной палитры либо для обеих. В автоматическом режиме тема следует за настройками системы. Выбор сохраняется в этом браузере.",
+    "themePalette.autolog": "AutoLog",
     "themePalette.default": "Dockge-Enhanced (по умолчанию)",
     "themePalette.cat-latte": "Catppuccin Latte",
     "themePalette.cat-mocha": "Catppuccin Mocha",

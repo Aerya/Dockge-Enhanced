@@ -1,0 +1,215 @@
+// Adapted from Facinorous-420's AutoLog design in senpaiSubby/dockge (1fcc536).
+// Keep Enhanced's independent day/night preferences, density and responsive layout.
+body.light[data-palette="autolog"] {
+    --primary: #4c6d94;
+    --primary-hover: #405e81;
+    --primary-strong: #405e81;
+    --primary-text: #fff;
+    --primary-soft: #dce5f0;
+    --hover-soft: #e5e9f0;
+    --success: #4f7444;
+    --success-soft: #e5efe2;
+    --warning: #836424;
+    --warning-soft: #f6ecd5;
+    --danger: #a8474f;
+    --danger-soft: #fae7e9;
+    --bg-body: #eceff4;
+    --bg-surface: #fff;
+    --bg-raised: #d8dee9;
+    --bg-input: #eceff4;
+    --border-color: #d8dee9;
+    --border-strong: #b6c0cf;
+    --text-color: #2e3440;
+    --text-muted: #566273;
+    --shadow-card: 0 1px 2px rgb(46 52 64 / 7%);
+    --bs-primary-rgb: 76, 109, 148;
+    --bs-success-rgb: 79, 116, 68;
+    --bs-warning-rgb: 131, 100, 36;
+    --bs-danger-rgb: 168, 71, 79;
+}
+
+// Keep Bootstrap's glyphs and replace only their white ink on the lime surface.
+$autolog-ink: #101113;
+
+@function autolog-glyph($image, $color) {
+    @return escape-svg(str-replace($image, "#{$color}", "#{$autolog-ink}"));
+}
+
+body.dark[data-palette="autolog"] {
+    --primary: #a3e635;
+    --primary-hover: #b7ee62;
+    --primary-strong: #a3e635;
+    --primary-text: #{$autolog-ink};
+    --primary-soft: #273021;
+    --hover-soft: #232529;
+    --success: #4ade80;
+    --success-soft: #162e21;
+    --warning: #fbbf24;
+    --warning-soft: #352b16;
+    --danger: #f87171;
+    --danger-soft: #3b2023;
+    --bg-body: #101113;
+    --bg-surface: #17181b;
+    --bg-raised: #1c1e22;
+    --bg-input: #101113;
+    --border-color: #26282c;
+    --border-strong: #3a3d42;
+    --text-color: #f2f3f5;
+    --text-muted: #9aa0a6;
+    --shadow-card: 0 1px 2px rgb(0 0 0 / 40%);
+    --bs-primary-rgb: 163, 230, 53;
+    --bs-success-rgb: 74, 222, 128;
+    --bs-warning-rgb: 251, 191, 36;
+    --bs-danger-rgb: 248, 113, 113;
+
+    .form-check-input:checked[type="checkbox"] {
+        --bs-form-check-bg-image: #{autolog-glyph($form-check-input-checked-bg-image, $form-check-input-checked-color)};
+    }
+
+    .form-check-input:checked[type="radio"] {
+        --bs-form-check-bg-image: #{autolog-glyph($form-check-radio-checked-bg-image, $form-check-input-checked-color)};
+    }
+
+    .form-switch .form-check-input:checked {
+        --bs-form-switch-bg: #{autolog-glyph($form-switch-checked-bg-image, $form-switch-checked-color)};
+    }
+
+    .form-check-input[type="checkbox"]:indeterminate {
+        background-color: var(--primary);
+        --bs-form-check-bg-image: #{autolog-glyph($form-check-input-indeterminate-bg-image, $form-check-input-indeterminate-color)};
+    }
+
+    .btn-success {
+        --bs-btn-hover-bg: color-mix(in srgb, var(--success) 90%, black);
+        --bs-btn-active-bg: color-mix(in srgb, var(--success) 80%, black);
+        --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
+        --bs-btn-active-border-color: var(--bs-btn-active-bg);
+    }
+
+    .dark {
+        --shadow-card: inherit;
+    }
+}
+
+body[data-palette="autolog"] {
+    --font-sans: "Inter Variable", system-ui, sans-serif;
+    --bs-primary: var(--primary);
+    --bs-warning: var(--warning);
+    --bs-success: var(--success);
+    --bs-danger: var(--danger);
+    --bs-body-font-family: var(--font-sans);
+    --bs-font-monospace: var(--font-mono);
+    --bs-border-radius: 8px;
+    --radius-lg: 12px;
+    --bs-focus-ring-color: color-mix(in srgb, var(--primary) 30%, transparent);
+
+    .desktop-header,
+    .mobile-header {
+        background: var(--bg-body);
+        border-bottom-color: var(--border-color) !important;
+    }
+
+    // Tabs remain underlined when Enhanced wraps navigation onto several rows.
+    .desktop-header .desktop-nav.nav-pills > .nav-item > .nav-link {
+        color: var(--text-muted);
+        border-radius: 0;
+        padding-inline: var(--space-2);
+        font-size: var(--fs-md);
+        font-weight: 500;
+
+        &:hover,
+        &:focus-visible,
+        &.active {
+            background: transparent;
+            color: var(--text-color);
+        }
+
+        &.active {
+            box-shadow: inset 0 -2px var(--primary);
+        }
+    }
+
+    .shadow-box:not(.editor-fullscreen),
+    .card {
+        border: 1px solid var(--border-color);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+    }
+
+    .first-row .overview-title ~ .row h3,
+    .summary-label {
+        font-size: var(--fs-sm);
+        text-transform: uppercase;
+        letter-spacing: 0.045em;
+        color: var(--text-muted);
+    }
+
+    .first-row .num {
+        font-family: var(--font-mono);
+        font-size: var(--fs-xl);
+        font-weight: 500;
+
+        &.active {
+            color: var(--success);
+        }
+    }
+
+    .logs-panel .log-tabs button.active,
+    .btn-success,
+    .badge:is(.bg-success, .bg-warning, .bg-danger) {
+        color: var(--primary-text) !important;
+    }
+
+    .badge.bg-primary {
+        color: var(--primary-strong);
+        background: var(--primary-soft) !important;
+        border: 1px solid color-mix(in srgb, var(--primary) 36%, transparent);
+        border-radius: var(--radius-sm) !important;
+    }
+
+    .compact-interface .stack-sidebar .item.active {
+        border-left: none;
+    }
+
+    .stack-sidebar .item.active {
+        background: var(--hover-soft);
+        box-shadow: inset 3px 0 var(--primary);
+    }
+
+    .btn {
+        --bs-btn-border-radius: var(--bs-border-radius);
+        font-weight: 500;
+    }
+
+    .btn-sm {
+        --bs-btn-border-radius: var(--radius-sm);
+        border-radius: var(--bs-btn-border-radius);
+    }
+
+    .btn-outline-primary {
+        --bs-btn-color: var(--primary-strong);
+        --bs-btn-border-color: var(--primary);
+        --bs-btn-hover-bg: var(--primary-hover);
+        --bs-btn-hover-color: var(--primary-text);
+        --bs-btn-hover-border-color: var(--primary-hover);
+        --bs-btn-active-bg: var(--primary);
+        --bs-btn-active-color: var(--primary-text);
+        --bs-btn-active-border-color: var(--primary);
+    }
+
+    .btn-danger {
+        --bs-btn-bg: var(--danger);
+        --bs-btn-border-color: var(--danger);
+        --bs-btn-color: var(--primary-text);
+    }
+
+    .form-select,
+    .form-control {
+        border-color: var(--border-strong);
+
+        &:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--bs-focus-ring-color);
+        }
+    }
+}

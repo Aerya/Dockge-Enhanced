@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-29 - AutoLog 浅色和深色配色** - 在 **设置 → 外观** 中，可将 **日间配色** 或 **夜间配色** 设为 **AutoLog**，也可以同时选择两者。每个浏览器都会记住你的选择。**自动** 模式会根据系统主题切换配色。
+
 **2026-12-29 - 逐行显示 Compose 进度** - 进度终端通过 `--progress plain` 逐行显示事件，避免重复绘制大型状态表。交互式终端保持不变。
 
 **2026-12-29 - JPEG 和 WebP 标志** - 浏览器将 JPEG 和静态 WebP 文件转换为 PNG。转换前后均不得超过 512 × 512 像素和 128 KiB。PNG 文件保持原样。
