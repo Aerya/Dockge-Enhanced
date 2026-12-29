@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.flowYaml": "Beim Hinzufügen oder Entfernen eines Eintrags in eckigen oder geschweiften Klammern bewahrt der visuelle Editor Kommentare, Leerzeilen, Anführungszeichen und Anker der übrigen Einträge. Nutze den Texteditor, wenn eine Änderung einen Alias ungültig machen würde.",
     "releaseNews.item.composePlain": "Das Fortschrittsterminal gibt Ereignisse mit --progress plain zeilenweise aus, ohne große Statustabellen immer wieder neu zu zeichnen. Das interaktive Terminal bleibt unverändert.",
     "releaseNews.item.rasterLogos": "Der Browser wandelt JPEG- und statische WebP-Dateien in PNG um. Vor und nach der Umwandlung gelten die Grenzen von 512 × 512 px und 128 KiB. PNG-Dateien bleiben unverändert.",
     "releaseNews.item.gitSsh": "Das Git-Panel und Git-Updates mit Build können für jedes Repository einen eigenen Schlüssel verwenden. Binden Sie Schlüssel und geprüfte Hostschlüssel auf der Instanz des Stacks schreibgeschützt ein. Für Updates empfiehlt sich ein Deploy-Schlüssel mit reinem Lesezugriff.",

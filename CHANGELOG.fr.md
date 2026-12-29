@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-29 - Listes et objets YAML en ligne** - Dans l'éditeur visuel, ajouter ou retirer une entrée entre crochets ou accolades préserve les commentaires, les lignes vides, les guillemets et les ancres des entrées conservées. Si une modification risque de rompre un alias, utilisez l'éditeur de texte.
+
 **2026-12-29 - AutoLog en clair et en sombre** - Dans **Paramètres → Apparence**, choisissez **AutoLog** pour la **Palette de jour**, la **Palette de nuit** ou les deux. Chaque navigateur mémorise vos choix. Le mode **Auto** passe d’une palette à l’autre selon le thème du système.
 
 **2026-12-29 - Progression Compose lisible** - Le terminal de progression affiche les événements ligne par ligne avec `--progress plain`. Les grandes stacks évitent ainsi les tableaux répétés. Le terminal interactif reste inchangé.

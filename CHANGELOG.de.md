@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-29 - YAML-Listen und Zuordnungen in Flussschreibweise** - Beim Hinzufügen oder Entfernen eines Eintrags in eckigen oder geschweiften Klammern bewahrt der visuelle Editor Kommentare, Leerzeilen, Anführungszeichen und Anker der übrigen Einträge. Nutze den Texteditor, wenn eine Änderung einen Alias ungültig machen würde.
+
 **2026-12-29 - AutoLog im Hell- und Dunkelmodus** - Wählen Sie unter **Einstellungen → Erscheinungsbild** die Option **AutoLog** für die **Tag-Palette**, die **Nacht-Palette** oder beide. Jeder Browser speichert Ihre Auswahl. **Auto** wechselt je nach Systemdesign zwischen beiden Paletten.
 
 **2026-12-29 - Zeilenweiser Compose-Fortschritt** - Das Fortschrittsterminal gibt Ereignisse mit `--progress plain` zeilenweise aus, ohne große Statustabellen immer wieder neu zu zeichnen. Das interaktive Terminal bleibt unverändert.

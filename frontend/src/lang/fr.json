@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.flowYaml": "Dans l'éditeur visuel, ajouter ou retirer une entrée entre crochets ou accolades préserve les commentaires, les lignes vides, les guillemets et les ancres des entrées conservées. Si une modification risque de rompre un alias, utilisez l'éditeur de texte.",
     "releaseNews.item.composePlain": "Le terminal de progression affiche les événements ligne par ligne avec --progress plain. Les grandes stacks évitent ainsi les tableaux répétés. Le terminal interactif reste inchangé.",
     "releaseNews.item.rasterLogos": "Le navigateur convertit les fichiers JPEG et WebP statiques en PNG. Les limites de 512 × 512 px et 128 Kio s’appliquent avant et après conversion. Les PNG restent acceptés sans conversion.",
     "releaseNews.item.gitSsh": "Le panneau Git et les mises à jour avec reconstruction peuvent utiliser une clé dédiée par dépôt. Montez les clés et les clés d’hôte vérifiées en lecture seule sur l’instance qui héberge la stack. Privilégiez une clé de déploiement en lecture seule pour les mises à jour.",
