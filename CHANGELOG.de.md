@@ -9,6 +9,12 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-29 - Zeilenweiser Compose-Fortschritt** - Das Fortschrittsterminal gibt Ereignisse mit `--progress plain` zeilenweise aus, ohne große Statustabellen immer wieder neu zu zeichnen. Das interaktive Terminal bleibt unverändert.
+
+**2026-12-29 - JPEG- und WebP-Logos** - Der Browser wandelt JPEG- und statische WebP-Dateien in PNG um. Vor und nach der Umwandlung gelten die Grenzen von 512 × 512 px und 128 KiB. PNG-Dateien bleiben unverändert.
+
+**2026-12-29 - SSH-Schlüssel pro Repository** - Das Git-Panel und Git-Updates mit Build können für jedes Repository einen eigenen Schlüssel verwenden. Binden Sie Schlüssel und geprüfte Hostschlüssel auf der Instanz des Stacks schreibgeschützt ein. Für Updates empfiehlt sich ein Deploy-Schlüssel mit reinem Lesezugriff. [SSH-Schlüssel pro Repository](docs/git-ssh.de.md)
+
 **2026-12-28 - Git- und Image-Updates** - Bei nativen Stacks mit vertrauenswürdigen lokalen Git-Klonen können Sie Quellen aktualisieren und neu bauen, andere Images laden oder beides mit einem Compose up für laufende Dienste kombinieren. Saubere Repositories mit Tracking-Branch sind erforderlich. Bei Fehlern können Quellen bereits aktualisiert sein. Workflows und rollierende Updates behalten ihre Aktionen.
 
 **2026-12-28 - Eigener Name und eigenes Logo** - Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen den Namen leeren, auf Logo entfernen klicken und speichern.

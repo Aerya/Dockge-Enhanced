@@ -65,6 +65,12 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Line-by-line Compose progress** - The progress terminal uses `--progress plain` to print events without redrawing large status tables. The interactive terminal is unchanged.
+
+**JPEG and WebP logos** - The browser converts JPEG and static WebP files to PNG. The 512 × 512 px and 128 KiB limits apply before and after conversion. PNG files are accepted unchanged.
+
+**SSH key per repository** - The Git panel and Git build updates can use a dedicated key for each repository. Mount keys and verified host keys read-only on the instance hosting the stack. Prefer a read-only deploy key for updates. [SSH key per repository](docs/git-ssh.md)
+
 **Git and image updates** - For native stacks built from trusted local Git clones, update sources and rebuild, pull other images, or do both with one Compose up for running services. Use clean repositories with a tracking branch. A failure can leave sources updated. Workflows and rolling updates retain their usual actions.
 
 **Custom name and logo** - In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.
@@ -777,8 +783,9 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 ### Updates & ImageWatcher
 
 - Combined or separate Git builds and image pulls
+- [SSH key per repository](docs/git-ssh.md)
 - Synology compatibility mode : json-file (3 × 10 MB). Startup timeout (1–30 min). [Synology compatibility mode](docs/self-update-recovery.md)
-- Per-instance manual update queue with terminal progress, duplicate rejection and existing protections preserved.
+- Per-instance manual update queue with terminal progress, duplicate rejection and existing protections preserved (`--progress plain`).
 - Optional stack update workflows: container hooks, ordered groups, readiness and recovery journals; manual Images updates use the workflow for the selected image; opt-in automatic execution respects image policies and schedules. [→](docs/update-workflows.md).
 
 - **Compare image vulnerabilities** — Before deployment, compare the running image with the current target of its configured tag: CVEs no longer detected, new and persistent. Administrator-only, on demand with confirmation; both scans use the same databases. Temporary scanner, disk space and downloads required. No deployment or change to automatic updates; a missing CVE does not guarantee a fix. Linked instances must also be updated.
@@ -872,7 +879,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Home Assistant
 
 ### Appearance & languages
-- Custom name, logo and favicon per instance
+- Custom name, logo and favicon per instance (PNG, JPEG, WebP)
 - Optional navigation links saved per account; Home and Enhanced remain visible. Desktop navigation wraps without overlapping the brand.
 - **Service links** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Separate day and night palettes, including the original Dockge-Enhanced themes
@@ -1178,6 +1185,7 @@ To publish a service, edit its stack and use **PlugNPiN publication (optional)**
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Directory containing Docker Compose stacks |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME selects compose.yaml (default), compose.yml, docker-compose.yaml or docker-compose.yml for new stacks only. Existing and adopted stacks keep their filenames. Other names and paths are rejected. |
 | `DOCKGE_DATA_DIR` | `/app/data` | Dockge data directory; override only for a custom persistent mount |
+| `DOCKGE_GIT_SSH_DIR` | `/run/dockge-git-ssh` | Optional directory for Git SSH keys and repositories.json |
 | `DOCKGE_AGENT_ONLY` | `0` | Agent without WebUI (`1`) |
 | `DOCKGE_HUB_ONLY` | `0` | Hub only — select a linked instance for Docker operations. (`1`) |
 | `DOCKGE_DISABLE_VOLUME_USAGE` | `0` | Disable volume size scans (`1`); default `0`. Recreate the hosting Enhanced container. |
@@ -1305,6 +1313,7 @@ Commercial third-party clients are allowed by the license, but must not imply of
 - [**Dozzle**](https://github.com/amir20/dozzle) by Amir Rajan — real-time Docker log viewer (MIT licence)
 - [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — inspiration for file history, merged Compose, the `.env` form and diagnostics. Compact layout.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) by hamphh — inspiration and compatible labels for per-service stack-status and image-update exclusions
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiration for Compose progress, logo formats and SSH access to private repositories.
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — inspiration for optional per-service CPU/RAM limits, adapted without changing restricted-account permissions
 - [**Kula**](https://github.com/c0m4r/kula) by c0m4r — lightweight system monitor (AGPLv3)
 - [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — Application catalog (BETA).

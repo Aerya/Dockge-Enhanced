@@ -31,7 +31,7 @@ import {
     UNKNOWN
 } from "../common/util-common";
 import { composeLabelIsTrue, LABEL_STATUS_IGNORE } from "../common/compose-labels";
-import { InteractiveTerminal, Terminal } from "./terminal";
+import { composeProgressArgs, InteractiveTerminal, Terminal } from "./terminal";
 import childProcessAsync from "./buffered-process";
 import { Settings } from "./settings";
 import { intervals } from "./low-power";
@@ -1500,7 +1500,7 @@ export class Stack {
         const quote = (value: string) => /^[a-zA-Z0-9_./:=,+@%-]+$/.test(value)
             ? value
             : `'${value.replace(/'/g, "'\\''")}'`;
-        const command = (action: string, ...options: string[]) => [ "docker", ...this.getComposeOptions(action, ...options) ].map(quote).join(" ");
+        const command = (action: string, ...options: string[]) => [ "docker", ...composeProgressArgs(this.getComposeOptions(action, ...options)) ].map(quote).join(" ");
         const buildServices = this.getBuildServices();
 
         return {

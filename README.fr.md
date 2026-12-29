@@ -66,6 +66,12 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Progression Compose lisible** - Le terminal de progression affiche les événements ligne par ligne avec `--progress plain`. Les grandes stacks évitent ainsi les tableaux répétés. Le terminal interactif reste inchangé.
+
+**Logos JPEG et WebP** - Le navigateur convertit les fichiers JPEG et WebP statiques en PNG. Les limites de 512 × 512 px et 128 Kio s’appliquent avant et après conversion. Les PNG restent acceptés sans conversion.
+
+**Clé SSH par dépôt** - Le panneau Git et les mises à jour avec reconstruction peuvent utiliser une clé dédiée par dépôt. Montez les clés et les clés d’hôte vérifiées en lecture seule sur l’instance qui héberge la stack. Privilégiez une clé de déploiement en lecture seule pour les mises à jour. [Clé SSH par dépôt](docs/git-ssh.fr.md)
+
 **Mises à jour Git et images** - Pour les stacks natives construites depuis des dépôts Git locaux de confiance, actualisez les sources et reconstruisez, récupérez les autres images ou combinez les deux avec un seul Compose up pour les services actifs. Les dépôts doivent être propres et suivre une branche distante. Un échec peut laisser les sources à jour. Les workflows et déploiements progressifs gardent leurs actions habituelles.
 
 **Nom et logo personnalisés** - Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Pour rétablir les valeurs par défaut, effacez le nom, cliquez sur Retirer le logo puis enregistrez.
@@ -778,8 +784,9 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 ### Mises à jour & ImageWatcher
 
 - Reconstruction depuis Git et mise à jour des images, ensemble ou séparément
+- [Clé SSH par dépôt](docs/git-ssh.fr.md)
 - Mode de compatibilité Synology : json-file (3 × 10 MB). Délai maximal de démarrage (1–30 min). [Mode de compatibilité Synology](docs/self-update-recovery.fr.md)
-- File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées.
+- File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées (`--progress plain`).
 - Workflows de stack facultatifs : hooks, groupes ordonnés, disponibilité et journaux de récupération ; mise à jour manuelle depuis Images via le workflow pour l’image choisie ; automatisation explicite respectant politiques et horaires des images. [→](docs/update-workflows.fr.md).
 
 - **Comparer les vulnérabilités des images** — Avant déploiement, comparez l’image exécutée à la cible actuelle de son tag : CVE non détectées dans la cible, nouvelles et persistantes. Réservé aux administrateurs, à la demande avec confirmation ; les deux scans utilisent les mêmes bases. Scanner temporaire, espace disque et téléchargements nécessaires. Aucun déploiement ni changement des mises à jour automatiques ; une CVE absente ne garantit pas un correctif. Mettez aussi les instances liées à jour.
@@ -873,7 +880,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Home Assistant
 
 ### Apparence & langues
-- Nom, logo et favicon par instance
+- Nom, logo et favicon par instance (PNG, JPEG, WebP)
 - Liens de navigation au choix, enregistrés par compte ; Accueil et Enhanced toujours visibles. Navigation ordinateur sur plusieurs lignes sans chevaucher la marque.
 - **Liens des services** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Palettes jour et nuit distinctes, y compris les thèmes d’origine de Dockge-Enhanced
@@ -1179,6 +1186,7 @@ Pour publier un service, éditez sa stack puis utilisez **Publication PlugNPiN (
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Dossier contenant les stacks Docker Compose |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME choisit compose.yaml (par défaut), compose.yml, docker-compose.yaml ou docker-compose.yml uniquement pour les nouvelles stacks. Les stacks existantes et adoptées conservent leurs fichiers. Les autres noms et chemins sont refusés. |
 | `DOCKGE_DATA_DIR` | `/app/data` | Dossier de données Dockge ; ne le modifier que pour un montage persistant personnalisé |
+| `DOCKGE_GIT_SSH_DIR` | `/run/dockge-git-ssh` | Dossier facultatif des clés Git SSH et du fichier repositories.json |
 | `DOCKGE_AGENT_ONLY` | `0` | Agent sans interface Web (`1`) |
 | `DOCKGE_HUB_ONLY` | `0` | Hub uniquement — sélectionnez une instance liée pour les opérations Docker. (`1`) |
 | `DOCKGE_DISABLE_VOLUME_USAGE` | `0` | Désactive les mesures de taille des volumes (`1`) ; défaut `0`. Recréer le conteneur Enhanced hôte. |
@@ -1306,6 +1314,7 @@ Les clients tiers commerciaux sont autorisés par la licence, mais ne doivent pa
 - [**Dozzle**](https://github.com/amir20/dozzle) par Amir Rajan — visualisation en temps réel des logs Docker (licence MIT)
 - [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — inspiration pour l’historique des fichiers, le Compose fusionné, le formulaire `.env` et la page de diagnostic. Interface compacte.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) par hamphh — inspiration et labels compatibles pour les exclusions par service du statut global et des mises à jour d’image
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiration pour la progression Compose, les formats de logo et l’accès SSH aux dépôts privés.
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — inspiration pour les limites CPU/RAM facultatives par service, adaptées sans modifier les permissions des comptes limités
 - [**Kula**](https://github.com/c0m4r/kula) par c0m4r — monitoring système léger (AGPLv3)
 - [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — Catalogue d’applications (BÊTA).

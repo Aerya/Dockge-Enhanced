@@ -9,6 +9,12 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-29 - Progression Compose lisible** - Le terminal de progression affiche les événements ligne par ligne avec `--progress plain`. Les grandes stacks évitent ainsi les tableaux répétés. Le terminal interactif reste inchangé.
+
+**2026-12-29 - Logos JPEG et WebP** - Le navigateur convertit les fichiers JPEG et WebP statiques en PNG. Les limites de 512 × 512 px et 128 Kio s’appliquent avant et après conversion. Les PNG restent acceptés sans conversion.
+
+**2026-12-29 - Clé SSH par dépôt** - Le panneau Git et les mises à jour avec reconstruction peuvent utiliser une clé dédiée par dépôt. Montez les clés et les clés d’hôte vérifiées en lecture seule sur l’instance qui héberge la stack. Privilégiez une clé de déploiement en lecture seule pour les mises à jour. [Clé SSH par dépôt](docs/git-ssh.fr.md)
+
 **2026-12-28 - Mises à jour Git et images** - Pour les stacks natives construites depuis des dépôts Git locaux de confiance, actualisez les sources et reconstruisez, récupérez les autres images ou combinez les deux avec un seul Compose up pour les services actifs. Les dépôts doivent être propres et suivre une branche distante. Un échec peut laisser les sources à jour. Les workflows et déploiements progressifs gardent leurs actions habituelles.
 
 **2026-12-28 - Nom et logo personnalisés** - Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Pour rétablir les valeurs par défaut, effacez le nom, cliquez sur Retirer le logo puis enregistrez.

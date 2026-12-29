@@ -65,6 +65,12 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Zeilenweiser Compose-Fortschritt** - Das Fortschrittsterminal gibt Ereignisse mit `--progress plain` zeilenweise aus, ohne große Statustabellen immer wieder neu zu zeichnen. Das interaktive Terminal bleibt unverändert.
+
+**JPEG- und WebP-Logos** - Der Browser wandelt JPEG- und statische WebP-Dateien in PNG um. Vor und nach der Umwandlung gelten die Grenzen von 512 × 512 px und 128 KiB. PNG-Dateien bleiben unverändert.
+
+**SSH-Schlüssel pro Repository** - Das Git-Panel und Git-Updates mit Build können für jedes Repository einen eigenen Schlüssel verwenden. Binden Sie Schlüssel und geprüfte Hostschlüssel auf der Instanz des Stacks schreibgeschützt ein. Für Updates empfiehlt sich ein Deploy-Schlüssel mit reinem Lesezugriff. [SSH-Schlüssel pro Repository](docs/git-ssh.de.md)
+
 **Git- und Image-Updates** - Bei nativen Stacks mit vertrauenswürdigen lokalen Git-Klonen können Sie Quellen aktualisieren und neu bauen, andere Images laden oder beides mit einem Compose up für laufende Dienste kombinieren. Saubere Repositories mit Tracking-Branch sind erforderlich. Bei Fehlern können Quellen bereits aktualisiert sein. Workflows und rollierende Updates behalten ihre Aktionen.
 
 **Eigener Name und eigenes Logo** - Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen den Namen leeren, auf Logo entfernen klicken und speichern.
@@ -777,8 +783,9 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 ### Updates & ImageWatcher
 
 - Git-Builds und Image-Updates zusammen oder getrennt
+- [SSH-Schlüssel pro Repository](docs/git-ssh.de.md)
 - Synology-Kompatibilitätsmodus : json-file (3 × 10 MB). Zeitlimit für den Start (1–30 min). [Synology-Kompatibilitätsmodus](docs/self-update-recovery.de.md)
-- Manuelle Update-Warteschlange pro Instanz mit Terminalmeldungen, Ablehnung doppelter Anfragen und unveränderten Schutzmaßnahmen.
+- Manuelle Update-Warteschlange pro Instanz mit Terminalmeldungen, Ablehnung doppelter Anfragen und unveränderten Schutzmaßnahmen (`--progress plain`).
 - Optionale Stack-Workflows: Hooks, geordnete Dienste, Bereitschaft und Wiederherstellungsjournale; manuelle Updates unter Images nutzen den Workflow für das gewählte Image; explizite Automatik beachtet Image-Richtlinien und Zeitpläne. [→](docs/update-workflows.de.md).
 
 - **Schwachstellen von Images vergleichen** — Vor der Bereitstellung das laufende Image mit dem aktuellen Ziel seines Tags vergleichen: nicht mehr, neu und weiterhin erkannte CVEs. Nur für Administratoren, auf Anfrage mit Bestätigung; beide Analysen verwenden dieselben Datenbanken. Temporärer Scanner, Speicherplatz und Downloads erforderlich. Keine Bereitstellung oder Änderung automatischer Updates; fehlende CVEs garantieren keine Behebung. Verknüpfte Instanzen ebenfalls aktualisieren.
@@ -872,7 +879,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Home Assistant
 
 ### Darstellung & Sprachen
-- Name, Logo und Favicon je Instanz
+- Name, Logo und Favicon je Instanz (PNG, JPEG, WebP)
 - Optionale Navigationslinks pro Konto; Startseite und Enhanced bleiben sichtbar. Desktop-Navigation mit Zeilenumbruch ohne Überlappung des Logos.
 - **Dienstlinks** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Getrennte Tag- und Nachtpaletten, einschließlich der ursprünglichen Dockge-Enhanced-Themes
@@ -1178,6 +1185,7 @@ Um einen Dienst zu veröffentlichen, bearbeiten Sie dessen Stack und verwenden S
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Verzeichnis mit Docker-Compose-Stacks |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME wählt compose.yaml (Standard), compose.yml, docker-compose.yaml oder docker-compose.yml nur für neue Stacks. Bestehende und übernommene Stacks behalten ihre Dateinamen. Andere Namen und Pfade werden abgelehnt. |
 | `DOCKGE_DATA_DIR` | `/app/data` | Dockge-Datenverzeichnis; nur für einen benutzerdefinierten persistenten Einhängepunkt überschreiben |
+| `DOCKGE_GIT_SSH_DIR` | `/run/dockge-git-ssh` | Optionales Verzeichnis für Git-SSH-Schlüssel und repositories.json |
 | `DOCKGE_AGENT_ONLY` | `0` | Agent ohne Weboberfläche (`1`) |
 | `DOCKGE_HUB_ONLY` | `0` | Reiner Hub — wählen Sie eine verbundene Instanz für Docker-Aktionen. (`1`) |
 | `DOCKGE_DISABLE_VOLUME_USAGE` | `0` | Volume-Größenmessung deaktivieren (`1`); Standard `0`. Enhanced-Hostcontainer neu erstellen. |
@@ -1305,6 +1313,7 @@ Kommerzielle Drittanbieter-Clients sind durch die Lizenz gestattet, dürfen jedo
 - [**Dozzle**](https://github.com/amir20/dozzle) von Amir Rajan – Echtzeit-Docker-Protokollviewer (MIT-Lizenz)
 - [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — Inspiration für Dateiverlauf, zusammengeführtes Compose, `.env`-Formular und Diagnose. Kompakte Oberfläche.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) von hamphh – Inspiration und kompatible Labels für den Stack-Status pro Dienst und den Ausschluss von Image-Updates
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Anregungen für die Compose-Fortschrittsanzeige, Logoformate und den SSH-Zugriff auf private Repositorys.
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — Inspiration für optionale CPU-/RAM-Limits pro Dienst, ohne Änderungen an eingeschränkten Kontorechten
 - [**Kula**](https://github.com/c0m4r/kula) von c0m4r – leichtgewichtiger Systemmonitor (AGPLv3)
 - [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — Anwendungskatalog (BETA).

@@ -1,3 +1,4 @@
+import { repositorySsh } from "./git-ssh";
 import childProcessAsync from "./buffered-process";
 import { promises as fs } from "node:fs";
 import * as path from "node:path";
@@ -300,15 +301,22 @@ export class StackGitService {
     }
 
     private async run(cwd: string, args: string[], allowFailure = false): Promise<GitResult> {
+        const ssh = args[0] === "pull" || args[0] === "push"
+            ? await repositorySsh((await this.run(cwd, [ "rev-parse", "--show-toplevel" ])).stdout.replace(/\n$/, ""))
+            : undefined;
         try {
-            const gitArgs = [ "-c", `safe.directory=${cwd}`, ...args ];
+            const gitArgs = [ "-c", `safe.directory=${cwd}`,
+                ...(ssh ? [ "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "submodule.recurse=false" ] : []),
+                ...args ];
             const result = await childProcessAsync.spawn("git", gitArgs, {
                 cwd,
                 encoding: "utf8",
                 maxBuffer: MAX_GIT_OUTPUT,
+                ...(ssh ? { timeout: 120000 } : {}),
                 env: {
                     ...process.env,
                     GIT_TERMINAL_PROMPT: "0",
+                    ...ssh,
                 },
             });
             const code = result.code ?? 0;
@@ -320,6 +328,9 @@ export class StackGitService {
             return { stdout,
                 stderr };
         } catch (error) {
+            if (ssh) {
+                throw new ValidationError("gitBuild.pullFailed");
+            }
             if (allowFailure) {
                 return { stdout: "",
                     stderr: error instanceof Error ? error.message : String(error) };

@@ -64,6 +64,12 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**逐行显示 Compose 进度** - 进度终端通过 `--progress plain` 逐行显示事件，避免重复绘制大型状态表。交互式终端保持不变。
+
+**JPEG 和 WebP 标志** - 浏览器将 JPEG 和静态 WebP 文件转换为 PNG。转换前后均不得超过 512 × 512 像素和 128 KiB。PNG 文件保持原样。
+
+**每个仓库使用独立的 SSH 密钥** - Git 面板和重新构建时的 Git 更新可为每个仓库使用独立密钥。在运行该 Stack 的实例上以只读方式挂载密钥和已验证的主机密钥。更新时建议使用只读部署密钥。 [每个仓库使用独立的 SSH 密钥](docs/git-ssh.zh-CN.md)
+
 **Git 和镜像更新** - 对于使用受信任的本地 Git 克隆构建的原生 Stack，可更新源码并重新构建、拉取其他镜像，或同时执行两项操作，仅对运行中的服务执行一次 Compose up。仓库须干净且有跟踪分支。失败时源码可能已更新。工作流和滚动更新保留原有操作。
 
 **自定义名称和图标** - 管理员可以在外观设置中为本实例设置公开名称和 PNG 图标。它们会显示在页眉、登录页及浏览器标签页上。清空名称，点击移除标志并保存即可恢复默认设置。
@@ -777,8 +783,9 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 ### 更新与 ImageWatcher
 
 - 合并或分别执行 Git 构建和镜像拉取
+- [每个仓库使用独立的 SSH 密钥](docs/git-ssh.zh-CN.md)
 - Synology 兼容模式 : json-file (3 × 10 MB). 启动超时时间 (1–30 min). [Synology 兼容模式](docs/self-update-recovery.zh-CN.md)
-- 每个实例的手动更新队列，提供终端状态提示、重复请求检查，并保留现有保护机制。
+- 每个实例的手动更新队列，提供终端状态提示、重复请求检查，并保留现有保护机制。 (`--progress plain`)
 - 可选 stack 更新工作流：容器 hooks、有序服务、就绪检查及恢复日志；镜像页面手动更新通过工作流更新所选镜像；显式启用的自动执行遵守镜像策略和计划。[→](docs/update-workflows.zh-CN.md)。
 
 - **比较镜像漏洞** — 部署前比较运行中的镜像与其标签当前指向的目标：不再检测到、新增和持续存在的 CVE。仅管理员可在确认后按需执行；两次扫描使用相同数据库。需要临时扫描器、磁盘空间和下载。不会部署或改变自动更新；未检测到某项 CVE 不保证已修复。关联实例也需更新。
@@ -872,7 +879,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - Home Assistant
 
 ### 外观与语言
-- 按实例设置名称、标志和网站图标
+- 按实例设置名称、标志和网站图标 (PNG, JPEG, WebP)
 - 按账户保存可选导航链接；首页和 Enhanced 始终可见。桌面导航自动换行，不再与品牌标识重叠。
 - **服务链接** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - 独立的日间和夜间配色，包括 Dockge-Enhanced 原有主题
@@ -1180,6 +1187,7 @@ PlugNPiN 需要 Nginx Proxy Manager 凭据。Pi-hole、AdGuard Home、metrics �
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Docker Compose Stack 所在目录 |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME 仅为新建 Stack 选择 compose.yaml（默认）、compose.yml、docker-compose.yaml 或 docker-compose.yml。现有和已接管的 Stack 保留原文件名。其他名称和路径将被拒绝。 |
 | `DOCKGE_DATA_DIR` | `/app/data` | Dockge 数据目录；仅在使用自定义持久化挂载时覆盖 |
+| `DOCKGE_GIT_SSH_DIR` | `/run/dockge-git-ssh` | 存放 Git SSH 密钥和 repositories.json 的可选目录 |
 | `DOCKGE_AGENT_ONLY` | `0` | 无 WebUI 的代理 (`1`) |
 | `DOCKGE_HUB_ONLY` | `0` | 仅中心模式 — 请为 Docker 操作选择关联实例。 (`1`) |
 | `DOCKGE_DISABLE_VOLUME_USAGE` | `0` | 禁用卷大小扫描（`1`）；默认 `0`。需重新创建承载堆栈的 Enhanced 容器。 |
@@ -1308,6 +1316,7 @@ MIT 许可证允许商业第三方客户端，但未经许可不得暗示其与 
 - [**Dozzle**](https://github.com/amir20/dozzle) by Amir Rajan — Docker 实时日志查看器
 - [**ethanpil/dockge-mod**](https://github.com/ethanpil/dockge-mod) — 文件历史、合并 Compose、`.env` 表单和诊断功能的灵感来源。 紧凑界面.
 - [**hamphh/dockge**](https://github.com/hamphh/dockge) by hamphh — 按服务排除整体状态和镜像更新功能的灵感及兼容标签来源
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - 为 Compose 进度显示、标志格式和通过 SSH 访问私有仓库提供了灵感。
 - [**Isurupro7**](https://github.com/Isurupro7) / [**Dockge #1006**](https://github.com/louislam/dockge/pull/1006) — 为可选的服务级 CPU/RAM 限制提供灵感，适配时保留受限账户权限
 - [**Kula**](https://github.com/c0m4r/kula) by c0m4r — 轻量系统监控
 - [**Lissy93/portainer-templates**](https://github.com/Lissy93/portainer-templates) — 应用目录（测试版）.
