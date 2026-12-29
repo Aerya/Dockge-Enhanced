@@ -1,3 +1,4 @@
+import { recreateTimeoutMs } from "./recreate-timeout";
 import { portabaseFor } from "./integrations/portabase-manager";
 import { composeInvocation, composeOverrideNames, managedComposeEnvFiles } from "./compose-invocation";
 import { DockgeServer } from "./dockge-server";
@@ -2125,7 +2126,7 @@ export class Stack {
             });
             const remaining = names.filter(name => !plan.services.includes(name) && !plan.managedServices.includes(name));
             if (remaining.length) {
-                await compose([ "up", "-d", "--force-recreate", "--no-deps", ...remaining ], 120_000);
+                await compose([ "up", "-d", "--force-recreate", "--no-deps", ...remaining ], recreateTimeoutMs());
             }
             await this.writeMeta({ lastUpdated: new Date().toISOString(),
                 lastStartedAt: new Date().toISOString() });

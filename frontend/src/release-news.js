@@ -708,6 +708,7 @@ export const RELEASE_NEWS = [
     { id: "2026-12-28-keep-files", items: [ "releaseNews.item.keepFiles" ] },
     { id: "2026-12-28-branding", items: [ "releaseNews.item.branding" ] },
     { id: "2026-12-28-git-build", items: [ "releaseNews.item.gitBuild" ] },
+    { id: "2026-12-29-image-recovery", items: [ "releaseNews.item.imageRecovery" ] },
 ];
 
 function currentReleaseNewsIds() {

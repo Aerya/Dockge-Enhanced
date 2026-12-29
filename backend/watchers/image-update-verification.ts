@@ -1,5 +1,7 @@
 /** Verify immutable image IDs and every expected Compose replica, not CLI exit status. */
-import { parseResolvedComposeModel } from "../compose-network-namespace";
+import { setTimeout as sleep } from "node:timers/promises";
+import { recreateTimeoutMs } from "../recreate-timeout";
+import { parseResolvedComposeModel, targetedComposeRecreateArgsForTargets } from "../compose-network-namespace";
 
 export type VerificationCommand = (args: string[], timeout: number) => Promise<string>;
 export interface ServiceImageTarget {
@@ -22,8 +24,13 @@ async function containers(compose: VerificationCommand, docker: VerificationComm
         }
         const output = await docker([ "container", "inspect", "--format", "{{json .}}", ...ids ], 15_000);
         return output.trim().split("\n").filter(Boolean).map(line => JSON.parse(line) as {
+            Id?: string;
             Image?: string;
             State?: { Running?: boolean;
+                Status?: string;
+                Paused?: boolean;
+                Restarting?: boolean;
+                StartedAt?: string;
                 Health?: { Status?: string } };
             Config?: { Image?: string;
                 Labels?: Record<string, string> };
@@ -73,20 +80,99 @@ export async function resolveServiceImageTargets(targets: ServiceImageTarget[], 
     }
 }
 
+type Replica = Awaited<ReturnType<typeof containers>>[number];
+
+function active(container: Replica): boolean {
+    const state = container.State;
+    return !!state?.Running && !state.Paused && !state.Restarting && (!state.Status || state.Status === "running");
+}
+
+function matches(container: Replica, target: ServiceImageTarget): boolean {
+    return container.Config?.Labels?.["com.docker.compose.service"] === target.service
+        && container.Image === target.imageId;
+}
+
+async function replicas(target: ServiceImageTarget, compose: VerificationCommand, docker: VerificationCommand) {
+    const current = await containers(compose, docker, target.service);
+    if (current.length !== target.replicas) {
+        throw new ImageUpdateVerificationError(`Service ${target.service}: expected ${target.replicas} replicas, found ${current.length}`);
+    }
+    return current;
+}
+
 export async function verifyServiceImageTargets(
     targets: ServiceImageTarget[], compose: VerificationCommand, docker: VerificationCommand,
+    initial = new Map<string, Replica[]>(),
 ): Promise<void> {
-    for (const target of targets) {
-        const current = await containers(compose, docker, target.service);
-        if (current.length !== target.replicas) {
-            throw new ImageUpdateVerificationError(`Service ${target.service}: expected ${target.replicas} replicas, found ${current.length}`);
-        }
-        for (const container of current) {
-            if (container.Config?.Labels?.["com.docker.compose.service"] !== target.service
-                || !container.State?.Running || container.State.Health?.Status === "unhealthy"
-                || container.Image !== target.imageId) {
+    const deadline = Date.now() + recreateTimeoutMs();
+    for (;;) {
+        let pending = "";
+        for (const target of targets) {
+            const current = initial.get(target.service) ?? await replicas(target, compose, docker);
+            if (current.some(c => !matches(c, target) || !active(c)
+                || (c.State?.Health && ![ "starting", "healthy" ].includes(c.State.Health.Status ?? "")))) {
                 throw new ImageUpdateVerificationError(`Service ${target.service}: a replica is stopped, unhealthy or does not run expected image ${target.imageId}`);
             }
+            if (current.some(c => c.State?.Health?.Status === "starting")) {
+                pending = target.service;
+            }
+        }
+        if (!pending) {
+            return;
+        }
+        if (Date.now() >= deadline) {
+            throw new ImageUpdateVerificationError(`Service ${pending}: health check still starting`);
+        }
+        initial.clear();
+        await sleep(1000);
+    }
+}
+
+/** Only the current update owns a recovery attempt. Never infer intent from an old failed history entry. */
+export async function recreateAndVerify(
+    targets: ServiceImageTarget[], compose: VerificationCommand, docker: VerificationCommand, allowed: () => boolean,
+): Promise<void> {
+    const previous = new Map<string, Replica[]>();
+    for (const target of targets) {
+        const before = await replicas(target, compose, docker);
+        if (!before.every(active)) {
+            throw new ImageUpdateVerificationError(`Service ${target.service} stopped before recreation`);
+        }
+        previous.set(target.service, before);
+    }
+    if (!allowed()) {
+        throw new ImageUpdateVerificationError("Recreation cancelled by update policy");
+    }
+    const timeout = recreateTimeoutMs();
+    let failure: Error | undefined;
+    try {
+        await compose(targetedComposeRecreateArgsForTargets(targets.map(t => t.service)), timeout);
+    } catch (error) {
+        failure = error instanceof Error ? error : new Error(String(error));
+    }
+
+    // Use immutable IDs. A second compose up could replace a healthy sibling or undo a user stop.
+    const inspected = new Map<string, Replica[]>();
+    let recovered = false;
+    for (const target of targets) {
+        const before = previous.get(target.service)!;
+        const current = await replicas(target, compose, docker);
+        inspected.set(target.service, current);
+        for (const c of current) {
+            if (c.State?.Status !== "created" || c.State.Running !== false || !matches(c, target)
+                || !c.Id || !/^[a-f0-9]{64}$/.test(c.Id) || c.State.StartedAt !== "0001-01-01T00:00:00Z"
+                || !before.every(old => old.Id && old.Id !== c.Id && old.Config?.Labels?.["com.docker.compose.project"]
+                    && old.Config.Labels["com.docker.compose.project"] === c.Config?.Labels?.["com.docker.compose.project"])
+                || !allowed()) {
+                continue;
+            }
+            console.warn("[ImageWatcher] Starting a new replica left in Created:", target.service);
+            await docker([ "start", c.Id ], timeout);
+            recovered = true;
         }
     }
+    if (failure && !recovered) {
+        throw failure;
+    }
+    await verifyServiceImageTargets(targets, compose, docker, recovered ? undefined : inspected);
 }
