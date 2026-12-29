@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-29 - Starthilfe für ImageWatcher** - ImageWatcher prüft nach dem Austausch das Image, die Anzahl der Replikate und die Integritätsprüfungen. Für jeden neuen Container, der bei diesem Update im Status Created bleibt, erfolgt ein Startversuch. Gestoppte Dienste bleiben gestoppt. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Zeitlimit für die Neuerstellung in Sekunden pro Instanz (30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden.
+**2026-12-29 - Starthilfe für ImageWatcher** - Bei regulären Updates prüft ImageWatcher Images, Replikate und Zustand. Bei geeigneten, nie gestarteten Ersatzcontainern im Status Created ist ein Startversuch möglich. Gestoppte Dienste bleiben gestoppt. Workflows und rollierende Updates behalten ihre eigenen Wiederherstellungsregeln. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Zeitlimit für die Neuerstellung pro Instanz in ganzen Sekunden (nur Ziffern, 30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden.
 
 **2026-12-28 - Git- und Image-Updates** - Bei nativen Stacks mit vertrauenswürdigen lokalen Git-Klonen können Sie Quellen aktualisieren und neu bauen, andere Images laden oder beides mit einem Compose up für laufende Dienste kombinieren. Saubere Repositories mit Tracking-Branch sind erforderlich. Bei Fehlern können Quellen bereits aktualisiert sein. Workflows und rollierende Updates behalten ihre Aktionen.
 

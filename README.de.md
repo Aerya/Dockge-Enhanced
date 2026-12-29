@@ -65,7 +65,7 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
-**Starthilfe für ImageWatcher** - ImageWatcher prüft nach dem Austausch das Image, die Anzahl der Replikate und die Integritätsprüfungen. Für jeden neuen Container, der bei diesem Update im Status Created bleibt, erfolgt ein Startversuch. Gestoppte Dienste bleiben gestoppt. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Zeitlimit für die Neuerstellung in Sekunden pro Instanz (30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden.
+**Starthilfe für ImageWatcher** - Bei regulären Updates prüft ImageWatcher Images, Replikate und Zustand. Bei geeigneten, nie gestarteten Ersatzcontainern im Status Created ist ein Startversuch möglich. Gestoppte Dienste bleiben gestoppt. Workflows und rollierende Updates behalten ihre eigenen Wiederherstellungsregeln. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Zeitlimit für die Neuerstellung pro Instanz in ganzen Sekunden (nur Ziffern, 30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden.
 
 **Git- und Image-Updates** - Bei nativen Stacks mit vertrauenswürdigen lokalen Git-Klonen können Sie Quellen aktualisieren und neu bauen, andere Images laden oder beides mit einem Compose up für laufende Dienste kombinieren. Saubere Repositories mit Tracking-Branch sind erforderlich. Bei Fehlern können Quellen bereits aktualisiert sein. Workflows und rollierende Updates behalten ihre Aktionen.
 
@@ -1177,7 +1177,7 @@ Um einen Dienst zu veröffentlichen, bearbeiten Sie dessen Stack und verwenden S
 | Variable | Standardwert | Beschreibung |
 |---|---|---|
 | `DOCKGE_IMAGE_AUTO_UPDATE_MODE` | `off` | Globaler Modus: `off` (manuell), `immediate` oder `scheduled`. Überschreibt den gespeicherten Standard beim Start; automatische Modi aktivieren auch ImageWatcher. Image-Ausnahmen bleiben unverändert. Änderungen in der Oberfläche gelten bis zum nächsten Neustart. |
-| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | Zeitlimit für die Neuerstellung in Sekunden pro Instanz (30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden. |
+| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | Zeitlimit für die Neuerstellung pro Instanz in ganzen Sekunden (nur Ziffern, 30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden. |
 | `DOCKGE_IMAGE_AUTO_UPDATE_TIME` | `02:00` | Globale geplante Uhrzeit (`HH:MM`), auch als Vorschlag für neue eigene Zeitpläne. Überschreibt den gespeicherten Standard beim Start; bestehende eigene Zeiten bleiben unverändert. Planungszeitzone der Instanz. |
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Verzeichnis mit Docker-Compose-Stacks |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME wählt compose.yaml (Standard), compose.yml, docker-compose.yaml oder docker-compose.yml nur für neue Stacks. Bestehende und übernommene Stacks behalten ihre Dateinamen. Andere Namen und Pfade werden abgelehnt. |

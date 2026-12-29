@@ -66,7 +66,7 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
-**Reprise du démarrage avec ImageWatcher** - ImageWatcher vérifie l’image, le nombre de répliques et les contrôles de santé après remplacement. Il tente une fois de démarrer chaque nouveau conteneur bloqué en Created pendant cette mise à jour. Les services arrêtés restent arrêtés. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Délai de recréation en secondes par instance (30 à 1 800). Une valeur incorrecte rétablit le délai de 300 secondes.
+**Reprise du démarrage avec ImageWatcher** - Lors des mises à jour ordinaires, ImageWatcher vérifie les images, les répliques et leur santé. Il peut tenter une fois de démarrer un remplacement admissible resté en Created et jamais démarré. Les services arrêtés restent arrêtés. Les workflows et déploiements progressifs gardent leurs propres règles de reprise. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Délai de recréation par instance en secondes entières (chiffres seuls, de 30 à 1800). Valeur de repli de 300 secondes.
 
 **Mises à jour Git et images** - Pour les stacks natives construites depuis des dépôts Git locaux de confiance, actualisez les sources et reconstruisez, récupérez les autres images ou combinez les deux avec un seul Compose up pour les services actifs. Les dépôts doivent être propres et suivre une branche distante. Un échec peut laisser les sources à jour. Les workflows et déploiements progressifs gardent leurs actions habituelles.
 
@@ -1178,7 +1178,7 @@ Pour publier un service, éditez sa stack puis utilisez **Publication PlugNPiN (
 | Variable | Défaut | Description |
 |---|---|---|
 | `DOCKGE_IMAGE_AUTO_UPDATE_MODE` | `off` | Mode global : `off` (manuel), `immediate` ou `scheduled`. Remplace le défaut enregistré au démarrage ; les modes automatiques activent aussi ImageWatcher. Les exceptions par image restent inchangées. Les changements dans l’interface valent jusqu’au prochain redémarrage. |
-| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | Délai de recréation en secondes par instance (30 à 1 800). Une valeur incorrecte rétablit le délai de 300 secondes. |
+| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | Délai de recréation par instance en secondes entières (chiffres seuls, de 30 à 1800). Valeur de repli de 300 secondes. |
 | `DOCKGE_IMAGE_AUTO_UPDATE_TIME` | `02:00` | Heure globale planifiée (`HH:MM`), également proposée pour les nouvelles planifications explicites. Remplace le défaut enregistré au démarrage ; les horaires spécifiques existants restent inchangés. Fuseau des planifications de l’instance. |
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Dossier contenant les stacks Docker Compose |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME choisit compose.yaml (par défaut), compose.yml, docker-compose.yaml ou docker-compose.yml uniquement pour les nouvelles stacks. Les stacks existantes et adoptées conservent leurs fichiers. Les autres noms et chemins sont refusés. |

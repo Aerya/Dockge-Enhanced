@@ -64,7 +64,7 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
-**ImageWatcher 启动恢复** - 替换后，ImageWatcher 会检查镜像、副本数量和健康检查结果。对于本次更新中停留在 Created 状态的每个新容器，系统会尝试启动一次。已停止的服务仍保持停止状态。 `DOCKGE_RECREATE_TIMEOUT_SECONDS` 每个实例的容器重建超时时间（30 至 1800 秒）。无效值将回退到 300 秒。
+**ImageWatcher 启动恢复** - 常规更新时，ImageWatcher 会检查镜像、副本和健康状态。对于符合条件、从未启动且仍处于 Created 状态的替换容器，系统可尝试启动一次。已停止的服务仍保持停止状态。工作流和滚动更新沿用各自的恢复规则。 `DOCKGE_RECREATE_TIMEOUT_SECONDS` 每个实例的容器重建超时时间以整数秒为单位（仅限数字，30 至 1800）。无效值将回退到 300 秒。
 
 **Git 和镜像更新** - 对于使用受信任的本地 Git 克隆构建的原生 Stack，可更新源码并重新构建、拉取其他镜像，或同时执行两项操作，仅对运行中的服务执行一次 Compose up。仓库须干净且有跟踪分支。失败时源码可能已更新。工作流和滚动更新保留原有操作。
 
@@ -1179,7 +1179,7 @@ PlugNPiN 需要 Nginx Proxy Manager 凭据。Pi-hole、AdGuard Home、metrics �
 | 变量 | 默认值 | 说明 |
 |---|---|---|
 | `DOCKGE_IMAGE_AUTO_UPDATE_MODE` | `off` | 全局模式：`off`（手动）、`immediate` 或 `scheduled`。启动时覆盖已保存的默认值；自动模式还会启用 ImageWatcher。每个镜像的例外不变。界面中的修改持续到下次重启。 |
-| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | 每个实例的容器重建超时时间（30 至 1800 秒）。无效值将回退到 300 秒。 |
+| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | 每个实例的容器重建超时时间以整数秒为单位（仅限数字，30 至 1800）。无效值将回退到 300 秒。 |
 | `DOCKGE_IMAGE_AUTO_UPDATE_TIME` | `02:00` | 全局计划时间（`HH:MM`），也是新增单独计划的建议时间。启动时覆盖已保存的默认值；现有单独计划的时间不变。使用实例的计划时区。 |
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Docker Compose Stack 所在目录 |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME 仅为新建 Stack 选择 compose.yaml（默认）、compose.yml、docker-compose.yaml 或 docker-compose.yml。现有和已接管的 Stack 保留原文件名。其他名称和路径将被拒绝。 |
