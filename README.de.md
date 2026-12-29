@@ -65,6 +65,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**AutoLog im Hell- und Dunkelmodus** - Wählen Sie unter **Einstellungen → Erscheinungsbild** die Option **AutoLog** für die **Tag-Palette**, die **Nacht-Palette** oder beide. Jeder Browser speichert Ihre Auswahl. **Auto** wechselt je nach Systemdesign zwischen beiden Paletten.
+
 **Git- und Image-Updates** - Bei nativen Stacks mit vertrauenswürdigen lokalen Git-Klonen können Sie Quellen aktualisieren und neu bauen, andere Images laden oder beides mit einem Compose up für laufende Dienste kombinieren. Saubere Repositories mit Tracking-Branch sind erforderlich. Bei Fehlern können Quellen bereits aktualisiert sein. Workflows und rollierende Updates behalten ihre Aktionen.
 
 **Eigener Name und eigenes Logo** - Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen den Namen leeren, auf Logo entfernen klicken und speichern.
@@ -876,7 +878,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Optionale Navigationslinks pro Konto; Startseite und Enhanced bleiben sichtbar. Desktop-Navigation mit Zeilenumbruch ohne Überlappung des Logos.
 - **Dienstlinks** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Getrennte Tag- und Nachtpaletten, einschließlich der ursprünglichen Dockge-Enhanced-Themes
-- Optionen Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night und Rosé Pine
+- Optionen AutoLog (hell und dunkel), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night und Rosé Pine
 - Im Browser gespeicherte Einstellungen mit systemabhängigem Auto-Modus
 - Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch, Russisch und vereinfachtem Chinesisch; andere Oberflächensprachen verwenden dafür Englisch; Stack-Konflikte zeigen den aktiven Vorgang und seine Laufzeit
 
@@ -1298,7 +1300,7 @@ Kommerzielle Drittanbieter-Clients sind durch die Lizenz gestattet, dürfen jedo
 ## Mitwirkende
 
 - [**Apprise**](https://github.com/caronc/apprise-api) – plattformübergreifendes Benachrichtigung-Gateway
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Anregungen für Stack-Updates, Darstellung und Dateierhalt
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Anregungen für Stack-Updates, Darstellung und Dateierhalt. Beide Paletten basieren auf dem [AutoLog-Design](https://github.com/senpaiSubby/dockge/commit/1fcc5362b3115ddab515b4091f7f04dfbd1c2595) von [Facinorous-420](https://github.com/Facinorous-420).
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) – Quelle für bedeutende UI/UX-, Themen-, Internationalisierungs- und Frontend-Architekturverbesserungen, die in dieses Projekt übernommen wurden
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — Inspiration für Portkonflikt-Erkennung, Compose-Abweichungsprüfung und Home-Assistant-Integration.
 - [**Dockge**](https://github.com/louislam/dockge) von louislam – das ursprüngliche Projekt (MIT-Lizenz)

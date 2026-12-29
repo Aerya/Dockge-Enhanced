@@ -65,6 +65,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**AutoLog in light and dark modes** - In **Settings → Appearance**, choose **AutoLog** for **Day palette**, **Night palette** or both. Each browser remembers your choices. **Auto** switches between the two palettes with your system theme.
+
 **Git and image updates** - For native stacks built from trusted local Git clones, update sources and rebuild, pull other images, or do both with one Compose up for running services. Use clean repositories with a tracking branch. A failure can leave sources updated. Workflows and rolling updates retain their usual actions.
 
 **Custom name and logo** - In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.
@@ -876,7 +878,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Optional navigation links saved per account; Home and Enhanced remain visible. Desktop navigation wraps without overlapping the brand.
 - **Service links** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Separate day and night palettes, including the original Dockge-Enhanced themes
-- Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night and Rosé Pine options
+- AutoLog (light and dark), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night and Rosé Pine options
 - Browser-persisted preferences with a system-aware Auto mode
 - Enhanced features translated in English, French, German, Spanish, Russian and Simplified Chinese; other interface languages fall back to English for them; stack conflicts identify the active operation and elapsed time
 
@@ -1298,7 +1300,7 @@ Commercial third-party clients are allowed by the license, but must not imply of
 ## Credits
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — multi-platform notification gateway
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiration for stack updates, appearance settings and file preservation
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiration for stack updates, appearance settings and file preservation. The [AutoLog design](https://github.com/senpaiSubby/dockge/commit/1fcc5362b3115ddab515b4091f7f04dfbd1c2595) by [Facinorous-420](https://github.com/Facinorous-420) inspired both palettes.
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — source of significant UI/UX, theming, internationalization and frontend architecture improvements adapted into this project
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiration for port-conflict detection, Compose drift checks and the Home Assistant companion integration.
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — the original project (MIT licence)

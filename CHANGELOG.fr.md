@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-29 - AutoLog en clair et en sombre** - Dans **Paramètres → Apparence**, choisissez **AutoLog** pour la **Palette de jour**, la **Palette de nuit** ou les deux. Chaque navigateur mémorise vos choix. Le mode **Auto** passe d’une palette à l’autre selon le thème du système.
+
 **2026-12-28 - Mises à jour Git et images** - Pour les stacks natives construites depuis des dépôts Git locaux de confiance, actualisez les sources et reconstruisez, récupérez les autres images ou combinez les deux avec un seul Compose up pour les services actifs. Les dépôts doivent être propres et suivre une branche distante. Un échec peut laisser les sources à jour. Les workflows et déploiements progressifs gardent leurs actions habituelles.
 
 **2026-12-28 - Nom et logo personnalisés** - Dans Apparence, les administrateurs peuvent choisir un nom public et un logo PNG pour cette instance. Ils s’affichent dans l’en-tête, sur la page de connexion et dans l’onglet du navigateur. Pour rétablir les valeurs par défaut, effacez le nom, cliquez sur Retirer le logo puis enregistrez.
