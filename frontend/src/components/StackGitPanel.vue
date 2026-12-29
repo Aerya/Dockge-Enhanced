@@ -138,7 +138,7 @@ export default {
             });
             const data = await response.json().catch(() => ({}));
             if (!response.ok || data.ok === false) {
-                throw new Error(data.message || `HTTP ${response.status}`);
+                throw new Error(data.message === "gitBuild.pullFailed" ? this.$t("gitBuild.pullFailed") : data.message || `HTTP ${response.status}`);
             }
             return data.data;
         },

@@ -67,6 +67,12 @@ The most important recent changes are grouped here so you can quickly see what h
 
 **AutoLog in light and dark modes** - In **Settings → Appearance**, choose **AutoLog** for **Day palette**, **Night palette** or both. Each browser remembers your choices. **Auto** switches between the two palettes with your system theme.
 
+**Line-by-line Compose progress** - The progress terminal uses `--progress plain` to print events without redrawing large status tables. The interactive terminal is unchanged.
+
+**JPEG and WebP logos** - The browser converts JPEG and static WebP files to PNG. The 512 × 512 px and 128 KiB limits apply before and after conversion. PNG files are accepted unchanged.
+
+**SSH key per repository** - The Git panel and Git build updates can use a dedicated key for each repository. Mount keys and verified host keys read-only on the instance hosting the stack. Prefer a read-only deploy key for updates. [SSH key per repository](docs/git-ssh.md)
+
 **ImageWatcher startup recovery** - During ordinary updates, ImageWatcher checks images, replicas and health. It may try once to start an eligible replacement that has never started and remains in Created. Stopped services stay stopped. Workflows and rolling updates keep their own recovery rules. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Per-instance recreation timeout in whole seconds (digits only, 30 to 1800). Invalid values fall back to 300.
 
 **Git and image updates** - For native stacks built from trusted local Git clones, update sources and rebuild, pull other images, or do both with one Compose up for running services. Use clean repositories with a tracking branch. A failure can leave sources updated. Workflows and rolling updates retain their usual actions.
@@ -782,8 +788,9 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 - ImageWatcher startup recovery (`DOCKGE_RECREATE_TIMEOUT_SECONDS`)
 - Combined or separate Git builds and image pulls
+- [SSH key per repository](docs/git-ssh.md)
 - Synology compatibility mode : json-file (3 × 10 MB). Startup timeout (1–30 min). [Synology compatibility mode](docs/self-update-recovery.md)
-- Per-instance manual update queue with terminal progress, duplicate rejection and existing protections preserved.
+- Per-instance manual update queue with terminal progress, duplicate rejection and existing protections preserved (`--progress plain`).
 - Optional stack update workflows: container hooks, ordered groups, readiness and recovery journals; manual Images updates use the workflow for the selected image; opt-in automatic execution respects image policies and schedules. [→](docs/update-workflows.md).
 
 - **Compare image vulnerabilities** — Before deployment, compare the running image with the current target of its configured tag: CVEs no longer detected, new and persistent. Administrator-only, on demand with confirmation; both scans use the same databases. Temporary scanner, disk space and downloads required. No deployment or change to automatic updates; a missing CVE does not guarantee a fix. Linked instances must also be updated.
@@ -877,7 +884,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Home Assistant
 
 ### Appearance & languages
-- Custom name, logo and favicon per instance
+- Custom name, logo and favicon per instance (PNG, JPEG, WebP)
 - Optional navigation links saved per account; Home and Enhanced remain visible. Desktop navigation wraps without overlapping the brand.
 - **Service links** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Separate day and night palettes, including the original Dockge-Enhanced themes
@@ -1184,6 +1191,7 @@ To publish a service, edit its stack and use **PlugNPiN publication (optional)**
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Directory containing Docker Compose stacks |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME selects compose.yaml (default), compose.yml, docker-compose.yaml or docker-compose.yml for new stacks only. Existing and adopted stacks keep their filenames. Other names and paths are rejected. |
 | `DOCKGE_DATA_DIR` | `/app/data` | Dockge data directory; override only for a custom persistent mount |
+| `DOCKGE_GIT_SSH_DIR` | `/run/dockge-git-ssh` | Optional directory for Git SSH keys and repositories.json |
 | `DOCKGE_AGENT_ONLY` | `0` | Agent without WebUI (`1`) |
 | `DOCKGE_HUB_ONLY` | `0` | Hub only — select a linked instance for Docker operations. (`1`) |
 | `DOCKGE_DISABLE_VOLUME_USAGE` | `0` | Disable volume size scans (`1`); default `0`. Recreate the hosting Enhanced container. |
@@ -1304,7 +1312,7 @@ Commercial third-party clients are allowed by the license, but must not imply of
 ## Credits
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — multi-platform notification gateway
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiration for stack updates, appearance settings and file preservation. The [AutoLog design](https://github.com/senpaiSubby/dockge/commit/1fcc5362b3115ddab515b4091f7f04dfbd1c2595) by [Facinorous-420](https://github.com/Facinorous-420) inspired both palettes.
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Inspiration for stack updates, Compose progress, appearance settings and logo formats, file preservation and SSH access to private repositories. The [AutoLog design](https://github.com/senpaiSubby/dockge/commit/1fcc5362b3115ddab515b4091f7f04dfbd1c2595) by [Facinorous-420](https://github.com/Facinorous-420) inspired both palettes.
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — source of significant UI/UX, theming, internationalization and frontend architecture improvements adapted into this project
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiration for port-conflict detection, Compose drift checks and the Home Assistant companion integration.
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — the original project (MIT licence)

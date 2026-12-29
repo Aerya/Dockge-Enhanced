@@ -11,6 +11,12 @@
 
 **2026-12-29 - AutoLog in light and dark modes** - In **Settings → Appearance**, choose **AutoLog** for **Day palette**, **Night palette** or both. Each browser remembers your choices. **Auto** switches between the two palettes with your system theme.
 
+**2026-12-29 - Line-by-line Compose progress** - The progress terminal uses `--progress plain` to print events without redrawing large status tables. The interactive terminal is unchanged.
+
+**2026-12-29 - JPEG and WebP logos** - The browser converts JPEG and static WebP files to PNG. The 512 × 512 px and 128 KiB limits apply before and after conversion. PNG files are accepted unchanged.
+
+**2026-12-29 - SSH key per repository** - The Git panel and Git build updates can use a dedicated key for each repository. Mount keys and verified host keys read-only on the instance hosting the stack. Prefer a read-only deploy key for updates. [SSH key per repository](docs/git-ssh.md)
+
 **2026-12-29 - ImageWatcher startup recovery** - During ordinary updates, ImageWatcher checks images, replicas and health. It may try once to start an eligible replacement that has never started and remains in Created. Stopped services stay stopped. Workflows and rolling updates keep their own recovery rules. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Per-instance recreation timeout in whole seconds (digits only, 30 to 1800). Invalid values fall back to 300.
 
 **2026-12-28 - Git and image updates** - For native stacks built from trusted local Git clones, update sources and rebuild, pull other images, or do both with one Compose up for running services. Use clean repositories with a tracking branch. A failure can leave sources updated. Workflows and rolling updates retain their usual actions.

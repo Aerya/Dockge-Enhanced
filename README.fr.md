@@ -68,6 +68,12 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 **AutoLog en clair et en sombre** - Dans **Paramètres → Apparence**, choisissez **AutoLog** pour la **Palette de jour**, la **Palette de nuit** ou les deux. Chaque navigateur mémorise vos choix. Le mode **Auto** passe d’une palette à l’autre selon le thème du système.
 
+**Progression Compose lisible** - Le terminal de progression affiche les événements ligne par ligne avec `--progress plain`. Les grandes stacks évitent ainsi les tableaux répétés. Le terminal interactif reste inchangé.
+
+**Logos JPEG et WebP** - Le navigateur convertit les fichiers JPEG et WebP statiques en PNG. Les limites de 512 × 512 px et 128 Kio s’appliquent avant et après conversion. Les PNG restent acceptés sans conversion.
+
+**Clé SSH par dépôt** - Le panneau Git et les mises à jour avec reconstruction peuvent utiliser une clé dédiée par dépôt. Montez les clés et les clés d’hôte vérifiées en lecture seule sur l’instance qui héberge la stack. Privilégiez une clé de déploiement en lecture seule pour les mises à jour. [Clé SSH par dépôt](docs/git-ssh.fr.md)
+
 **Reprise du démarrage avec ImageWatcher** - Lors des mises à jour ordinaires, ImageWatcher vérifie les images, les répliques et leur santé. Il peut tenter une fois de démarrer un remplacement admissible resté en Created et jamais démarré. Les services arrêtés restent arrêtés. Les workflows et déploiements progressifs gardent leurs propres règles de reprise. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Délai de recréation par instance en secondes entières (chiffres seuls, de 30 à 1800). Valeur de repli de 300 secondes.
 
 **Mises à jour Git et images** - Pour les stacks natives construites depuis des dépôts Git locaux de confiance, actualisez les sources et reconstruisez, récupérez les autres images ou combinez les deux avec un seul Compose up pour les services actifs. Les dépôts doivent être propres et suivre une branche distante. Un échec peut laisser les sources à jour. Les workflows et déploiements progressifs gardent leurs actions habituelles.
@@ -783,8 +789,9 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 - Reprise du démarrage avec ImageWatcher (`DOCKGE_RECREATE_TIMEOUT_SECONDS`)
 - Reconstruction depuis Git et mise à jour des images, ensemble ou séparément
+- [Clé SSH par dépôt](docs/git-ssh.fr.md)
 - Mode de compatibilité Synology : json-file (3 × 10 MB). Délai maximal de démarrage (1–30 min). [Mode de compatibilité Synology](docs/self-update-recovery.fr.md)
-- File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées.
+- File d’attente des mises à jour manuelles par instance, avec progression dans le terminal, refus des doublons et protections conservées (`--progress plain`).
 - Workflows de stack facultatifs : hooks, groupes ordonnés, disponibilité et journaux de récupération ; mise à jour manuelle depuis Images via le workflow pour l’image choisie ; automatisation explicite respectant politiques et horaires des images. [→](docs/update-workflows.fr.md).
 
 - **Comparer les vulnérabilités des images** — Avant déploiement, comparez l’image exécutée à la cible actuelle de son tag : CVE non détectées dans la cible, nouvelles et persistantes. Réservé aux administrateurs, à la demande avec confirmation ; les deux scans utilisent les mêmes bases. Scanner temporaire, espace disque et téléchargements nécessaires. Aucun déploiement ni changement des mises à jour automatiques ; une CVE absente ne garantit pas un correctif. Mettez aussi les instances liées à jour.
@@ -878,7 +885,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Home Assistant
 
 ### Apparence & langues
-- Nom, logo et favicon par instance
+- Nom, logo et favicon par instance (PNG, JPEG, WebP)
 - Liens de navigation au choix, enregistrés par compte ; Accueil et Enhanced toujours visibles. Navigation ordinateur sur plusieurs lignes sans chevaucher la marque.
 - **Liens des services** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - Palettes jour et nuit distinctes, y compris les thèmes d’origine de Dockge-Enhanced
@@ -1185,6 +1192,7 @@ Pour publier un service, éditez sa stack puis utilisez **Publication PlugNPiN (
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Dossier contenant les stacks Docker Compose |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME choisit compose.yaml (par défaut), compose.yml, docker-compose.yaml ou docker-compose.yml uniquement pour les nouvelles stacks. Les stacks existantes et adoptées conservent leurs fichiers. Les autres noms et chemins sont refusés. |
 | `DOCKGE_DATA_DIR` | `/app/data` | Dossier de données Dockge ; ne le modifier que pour un montage persistant personnalisé |
+| `DOCKGE_GIT_SSH_DIR` | `/run/dockge-git-ssh` | Dossier facultatif des clés Git SSH et du fichier repositories.json |
 | `DOCKGE_AGENT_ONLY` | `0` | Agent sans interface Web (`1`) |
 | `DOCKGE_HUB_ONLY` | `0` | Hub uniquement — sélectionnez une instance liée pour les opérations Docker. (`1`) |
 | `DOCKGE_DISABLE_VOLUME_USAGE` | `0` | Désactive les mesures de taille des volumes (`1`) ; défaut `0`. Recréer le conteneur Enhanced hôte. |
@@ -1305,7 +1313,7 @@ Les clients tiers commerciaux sont autorisés par la licence, mais ne doivent pa
 ## Crédits
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — passerelle de notifications multi-plateformes
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Source d’inspiration pour les mises à jour des stacks, la personnalisation et la conservation des fichiers. Les deux palettes s’inspirent du [thème AutoLog](https://github.com/senpaiSubby/dockge/commit/1fcc5362b3115ddab515b4091f7f04dfbd1c2595) de [Facinorous-420](https://github.com/Facinorous-420).
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Source d’inspiration pour les mises à jour des stacks, la progression Compose, la personnalisation et les formats de logo, la conservation des fichiers et l’accès SSH aux dépôts privés. Les deux palettes s’inspirent du [thème AutoLog](https://github.com/senpaiSubby/dockge/commit/1fcc5362b3115ddab515b4091f7f04dfbd1c2595) de [Facinorous-420](https://github.com/Facinorous-420).
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — source d’améliorations importantes de l’UI/UX, des thèmes, de l’internationalisation et de l’architecture frontend adaptées dans ce projet
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — inspiration pour la détection des conflits de ports, le contrôle des écarts Compose et l’intégration Home Assistant.
 - [**Dockge**](https://github.com/louislam/dockge) par louislam — le projet d'origine (licence MIT)

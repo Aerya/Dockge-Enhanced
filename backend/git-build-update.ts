@@ -1,3 +1,4 @@
+import { repositorySsh } from "./git-ssh";
 import { execFile } from "./buffered-process";
 import { lstat, realpath } from "node:fs/promises";
 import path from "node:path";
@@ -111,7 +112,8 @@ async function git(cwd: string, args: string[]) {
             encoding: "utf8",
             env: { ...process.env,
                 GIT_TERMINAL_PROMPT: "0",
-                GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o StrictHostKeyChecking=yes" },
+                GIT_SSH_COMMAND: "ssh -o BatchMode=yes -o StrictHostKeyChecking=yes",
+                ...(args[0] === "pull" ? await repositorySsh(cwd) : undefined) },
         });
         return stdout.trim();
     } catch {

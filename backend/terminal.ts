@@ -13,6 +13,14 @@ import {
 import { sync as commandExistsSync } from "command-exists";
 import { log } from "./log";
 
+/** Large Compose status tables cannot be redrawn in the short progress PTY. */
+export function composeProgressArgs(args: string[]): string[] {
+    if (args[0] !== "compose" || args.some(arg => arg === "--progress" || arg.startsWith("--progress="))) {
+        return args;
+    }
+    return [ "compose", "--progress", "plain", ...args.slice(1) ];
+}
+
 /**
  * Terminal for running commands, no user interaction
  */
@@ -274,7 +282,8 @@ export class Terminal {
                 return;
             }
 
-            let terminal = new Terminal(server, terminalName, file, args, cwd, process.env);
+            const progressArgs = file === "docker" && Array.isArray(args) ? composeProgressArgs(args) : args;
+            let terminal = new Terminal(server, terminalName, file, progressArgs, cwd, process.env);
             terminal.rows = PROGRESS_TERMINAL_ROWS;
             if (onOutput) {
                 terminal.outputTransform = (data) => {
