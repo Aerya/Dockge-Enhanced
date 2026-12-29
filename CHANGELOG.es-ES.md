@@ -9,6 +9,12 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-29 - Progreso de Compose línea por línea** - El terminal de progreso muestra los eventos con `--progress plain` sin volver a dibujar grandes tablas de estado. El terminal interactivo no cambia.
+
+**2026-12-29 - Logotipos JPEG y WebP** - El navegador convierte archivos JPEG y WebP estáticos a PNG. Los límites de 512 × 512 px y 128 KiB se aplican antes y después de la conversión. Los PNG se conservan sin cambios.
+
+**2026-12-29 - Clave SSH por repositorio** - El panel Git y las actualizaciones con compilación pueden usar una clave dedicada por repositorio. Monte las claves y las claves de host verificadas en modo de solo lectura en la instancia que aloja la stack. Para actualizar, es preferible una clave de despliegue de solo lectura. [Clave SSH por repositorio](docs/git-ssh.es.md)
+
 **2026-12-29 - Recuperación del arranque con ImageWatcher** - En actualizaciones normales, ImageWatcher verifica imágenes, réplicas y salud. Puede intentar iniciar una vez un reemplazo apto que nunca arrancó y sigue en Created. Los servicios detenidos siguen detenidos. Los flujos de trabajo y despliegues graduales conservan sus reglas de recuperación. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Tiempo límite de recreación por instancia en segundos enteros (solo dígitos, de 30 a 1800). Si el valor no es válido, se aplican 300 segundos.
 
 **2026-12-28 - Actualizaciones de Git e imágenes** - En stacks nativos con clones Git locales de confianza puedes actualizar y reconstruir, descargar las demás imágenes o combinar ambas acciones con un solo Compose up para servicios activos. Usa repositorios limpios con rama de seguimiento. Si falla, las fuentes pueden quedar actualizadas. Los flujos y despliegues progresivos conservan sus acciones.

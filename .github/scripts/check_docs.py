@@ -16,6 +16,7 @@ README = {lang: f"README{suffix}.md" for lang, suffix in SUFFIXES.items()}
 CHANGELOG = {lang: f"CHANGELOG{suffix}.md" for lang, suffix in SUFFIXES.items()}
 # Projects that must stay credited in every README.
 CREDITS = [
+    "github.com/senpaiSubby/dockge",
     "github.com/louislam/dockge", "github.com/crossly/Dockge-Enhanced", "github.com/hamphh/dockge",
     "github.com/Lorwell/dockge", "github.com/darthrater78/dockge", "github.com/caronc/apprise-api",
     "github.com/amir20/dozzle", "github.com/c0m4r/kula", "github.com/DeepSpace2/PlugNPiN",

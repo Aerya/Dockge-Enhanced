@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { Stack } from "./stack";
 import { withStackMutation } from "./stack-mutation";
-import { StackGitService } from "./stack-git-service";
+import { StackGitService, validateGitRemote } from "./stack-git-service";
 import type { DockgeServer } from "./dockge-server";
 
 const execute = promisify(execFile);
@@ -219,4 +219,28 @@ test("operation detection uses linked-worktree metadata and rejects relative met
         await fs.rm(root, { recursive: true,
             force: true });
     }
+});
+
+test("the Git panel rejects URL credentials, queries and fragments and hides them on existing remotes", async t => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "dockge-remote-"));
+    t.after(() => fs.rm(dir, { recursive: true,
+        force: true }));
+    await git(dir, "init");
+    const service = new StackGitService({} as DockgeServer);
+    Object.assign(service, { stackPath: async () => dir });
+    const https = "https://example.invalid/team/app.git";
+    const ssh = "ssh://git@[::1]:2222/team/app.git";
+    for (const url of [ https, ssh, "git@example.invalid:team/app.git" ]) {
+        assert.equal(validateGitRemote(url), url);
+        assert.equal((await service.setRemote("fixture", url)).remote, url);
+    }
+    for (const url of [
+        https + "?token=private", https + "#private", ssh + "?key=private",
+        "https://private@example.invalid/team/app.git", "ssh://git:private@example.invalid/team/app.git",
+    ]) {
+        await assert.rejects(service.setRemote("fixture", url), /Credentials|query or fragment/);
+        assert.equal((await git(dir, "remote", "get-url", "origin")).stdout.trim(), "git@example.invalid:team/app.git");
+    }
+    await git(dir, "remote", "set-url", "origin", "https://user:private@example.invalid/team/app.git?token=private#private");
+    assert.equal((await service.status("fixture")).remote, https);
 });

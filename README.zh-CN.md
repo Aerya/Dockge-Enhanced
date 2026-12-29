@@ -64,6 +64,12 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**逐行显示 Compose 进度** - 进度终端通过 `--progress plain` 逐行显示事件，避免重复绘制大型状态表。交互式终端保持不变。
+
+**JPEG 和 WebP 标志** - 浏览器将 JPEG 和静态 WebP 文件转换为 PNG。转换前后均不得超过 512 × 512 像素和 128 KiB。PNG 文件保持原样。
+
+**每个仓库使用独立的 SSH 密钥** - Git 面板和重新构建时的 Git 更新可为每个仓库使用独立密钥。在运行该 Stack 的实例上以只读方式挂载密钥和已验证的主机密钥。更新时建议使用只读部署密钥。 [每个仓库使用独立的 SSH 密钥](docs/git-ssh.zh-CN.md)
+
 **ImageWatcher 启动恢复** - 常规更新时，ImageWatcher 会检查镜像、副本和健康状态。对于符合条件、从未启动且仍处于 Created 状态的替换容器，系统可尝试启动一次。已停止的服务仍保持停止状态。工作流和滚动更新沿用各自的恢复规则。 `DOCKGE_RECREATE_TIMEOUT_SECONDS` 每个实例的容器重建超时时间以整数秒为单位（仅限数字，30 至 1800）。无效值将回退到 300 秒。
 
 **Git 和镜像更新** - 对于使用受信任的本地 Git 克隆构建的原生 Stack，可更新源码并重新构建、拉取其他镜像，或同时执行两项操作，仅对运行中的服务执行一次 Compose up。仓库须干净且有跟踪分支。失败时源码可能已更新。工作流和滚动更新保留原有操作。
@@ -780,8 +786,9 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 - ImageWatcher 启动恢复 (`DOCKGE_RECREATE_TIMEOUT_SECONDS`)
 - 合并或分别执行 Git 构建和镜像拉取
+- [每个仓库使用独立的 SSH 密钥](docs/git-ssh.zh-CN.md)
 - Synology 兼容模式 : json-file (3 × 10 MB). 启动超时时间 (1–30 min). [Synology 兼容模式](docs/self-update-recovery.zh-CN.md)
-- 每个实例的手动更新队列，提供终端状态提示、重复请求检查，并保留现有保护机制。
+- 每个实例的手动更新队列，提供终端状态提示、重复请求检查，并保留现有保护机制。 (`--progress plain`)
 - 可选 stack 更新工作流：容器 hooks、有序服务、就绪检查及恢复日志；镜像页面手动更新通过工作流更新所选镜像；显式启用的自动执行遵守镜像策略和计划。[→](docs/update-workflows.zh-CN.md)。
 
 - **比较镜像漏洞** — 部署前比较运行中的镜像与其标签当前指向的目标：不再检测到、新增和持续存在的 CVE。仅管理员可在确认后按需执行；两次扫描使用相同数据库。需要临时扫描器、磁盘空间和下载。不会部署或改变自动更新；未检测到某项 CVE 不保证已修复。关联实例也需更新。
@@ -875,7 +882,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - Home Assistant
 
 ### 外观与语言
-- 按实例设置名称、标志和网站图标
+- 按实例设置名称、标志和网站图标 (PNG, JPEG, WebP)
 - 按账户保存可选导航链接；首页和 Enhanced 始终可见。桌面导航自动换行，不再与品牌标识重叠。
 - **服务链接** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
 - 独立的日间和夜间配色，包括 Dockge-Enhanced 原有主题
@@ -1184,6 +1191,7 @@ PlugNPiN 需要 Nginx Proxy Manager 凭据。Pi-hole、AdGuard Home、metrics �
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Docker Compose Stack 所在目录 |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME 仅为新建 Stack 选择 compose.yaml（默认）、compose.yml、docker-compose.yaml 或 docker-compose.yml。现有和已接管的 Stack 保留原文件名。其他名称和路径将被拒绝。 |
 | `DOCKGE_DATA_DIR` | `/app/data` | Dockge 数据目录；仅在使用自定义持久化挂载时覆盖 |
+| `DOCKGE_GIT_SSH_DIR` | `/run/dockge-git-ssh` | 存放 Git SSH 密钥和 repositories.json 的可选目录 |
 | `DOCKGE_AGENT_ONLY` | `0` | 无 WebUI 的代理 (`1`) |
 | `DOCKGE_HUB_ONLY` | `0` | 仅中心模式 — 请为 Docker 操作选择关联实例。 (`1`) |
 | `DOCKGE_DISABLE_VOLUME_USAGE` | `0` | 禁用卷大小扫描（`1`）；默认 `0`。需重新创建承载堆栈的 Enhanced 容器。 |
@@ -1305,7 +1313,7 @@ MIT 许可证允许商业第三方客户端，但未经许可不得暗示其与 
 ## 致谢
 
 - [**Apprise**](https://github.com/caronc/apprise-api) — 多平台通知网关
-- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - Stack 更新、外观自定义及文件保留功能的灵感来源
+- [**senpaiSubby/dockge**](https://github.com/senpaiSubby/dockge) - 为 Stack 更新、Compose 进度显示、外观自定义、标志格式、文件保留和通过 SSH 访问私有仓库提供了灵感。
 - [**crossly/Dockge-Enhanced**](https://github.com/crossly/Dockge-Enhanced) — 已整合的重要 UI/UX、主题、国际化和前端架构改进来源
 - [**darthrater78/dockge**](https://github.com/darthrater78/dockge) / [**ha-dockge**](https://github.com/darthrater78/ha-dockge) — 端口冲突检测、Compose 差异检查和 Home Assistant 集成的灵感来源。
 - [**Dockge**](https://github.com/louislam/dockge) by louislam — 原始项目（MIT）

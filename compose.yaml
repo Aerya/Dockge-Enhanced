@@ -10,6 +10,8 @@ services:
       - ../../data:/app/data
       # Same absolute path on the Docker host and inside Enhanced: Compose resolves relative bind mounts here.
       - /opt/stacks:/opt/stacks
+      # Optional, see docs/git-ssh.md. Keep dedicated deploy keys outside stacks.
+      # - /etc/dockge/git-ssh:/run/dockge-git-ssh:ro
       - ../../backup/dockge:/backup          # optionnel — volume dédié au backup local
       - ../../docker:/dockers-data           # optionnel — données des Dockers pour savuvegarde
     environment:

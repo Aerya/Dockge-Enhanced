@@ -85,7 +85,7 @@ jobs:
 
       - name: Tests de l’historique des fichiers et de l’éditeur de variables
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/stack-file-history.test.ts backend/stack-git-service.test.ts common/env-form.test.ts backend/stack-delete.test.ts common/stack-delete.test.ts frontend/src/stack-delete-ui.test.ts frontend/src/configuration-tools-ui.test.js
+        run: npx tsx --test backend/stack-file-history.test.ts backend/stack-git-service.test.ts backend/git-ssh.test.ts common/env-form.test.ts backend/stack-delete.test.ts common/stack-delete.test.ts frontend/src/stack-delete-ui.test.ts frontend/src/configuration-tools-ui.test.js
 
       - name: Tests des workflows de mise à jour
         if: steps.docs.outputs.docs_only != 'true'
@@ -97,7 +97,7 @@ jobs:
 
       - name: Tests des catalogues communautaires
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/app-catalog.test.ts backend/catalog-sources.test.ts backend/branding.test.ts backend/ui-preferences.test.ts frontend/src/ui-preferences.test.js
+        run: npx tsx --test backend/app-catalog.test.ts backend/catalog-sources.test.ts backend/branding.test.ts frontend/src/branding-icon.test.ts backend/ui-preferences.test.ts frontend/src/ui-preferences.test.js
 
       - name: Tests des variables Compose, des ports numériques et des erreurs de validation
         if: steps.docs.outputs.docs_only != 'true'
@@ -125,7 +125,7 @@ jobs:
 
       - name: Tests natifs du terminal web
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/terminal-env.test.ts backend/container-shell.test.ts frontend/src/terminal-focus.test.ts frontend/src/console-navigation.test.ts
+        run: npx tsx --test backend/terminal-env.test.ts backend/terminal.test.ts backend/stack-action-command-preview.test.ts backend/container-shell.test.ts frontend/src/terminal-focus.test.ts frontend/src/console-navigation.test.ts
 
       - name: Tests des connexions SSO et des jetons de fédération
         if: steps.docs.outputs.docs_only != 'true'
