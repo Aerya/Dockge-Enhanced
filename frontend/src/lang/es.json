@@ -6,7 +6,7 @@
     "branding.icon": "Logotipo y favicon públicos",
     "branding.remove": "Quitar logotipo",
     "branding.invalid": "Comprueba el nombre y el archivo PNG.",
-    "releaseNews.item.imageRecovery": "En actualizaciones normales, ImageWatcher verifica imágenes, réplicas y salud. Puede intentar iniciar una vez un reemplazo apto que nunca arrancó y sigue en Created. Los servicios detenidos siguen detenidos. Los flujos de trabajo y despliegues graduales conservan sus reglas de recuperación. Tiempo de recreación por instancia en segundos enteros (solo dígitos, de 30 a 1800). Si el valor no es válido, se aplican 300 segundos.",
+    "releaseNews.item.imageRecovery": "En actualizaciones normales, ImageWatcher verifica imágenes, réplicas y salud. Puede intentar iniciar una vez un reemplazo apto que nunca arrancó y sigue en Created. Los servicios detenidos siguen detenidos. Los flujos de trabajo y despliegues graduales conservan sus reglas de recuperación. Tiempo límite de recreación por instancia en segundos enteros (solo dígitos, de 30 a 1800). Si el valor no es válido, se aplican 300 segundos.",
     "releaseNews.item.gitBuild": "En stacks nativos con clones Git locales de confianza puedes actualizar y reconstruir, descargar las demás imágenes o combinar ambas acciones con un solo Compose up para servicios activos. Usa repositorios limpios con rama de seguimiento. Si falla, las fuentes pueden quedar actualizadas. Los flujos y despliegues progresivos conservan sus acciones.",
     "gitBuild.all": "Git, compilación e imágenes",
     "gitBuild.git": "Solo Git y compilación",
