@@ -1,16 +1,18 @@
 // Git invokes this transport for a mapped checkout. Validate the final host,
 // port and repository, including Git URL rewrites, before invoking OpenSSH.
 const { spawnSync } = require("node:child_process");
+const { isIP } = require("node:net");
 const { DOCKGE_SSH_IDENTITY: key, DOCKGE_SSH_HOSTS: hosts, DOCKGE_SSH_REMOTE: remote } = process.env;
 const args = process.argv.slice(2);
-const destination = /^([\w.][\w.-]*@[\w.][\w.-]*):([\w./-]+)$/.exec(remote);
-const url = /^ssh:\/\/([\w.][\w.-]*@[\w.][\w.-]*)(?::(\d{1,5}))?(\/[\w./-]+)$/.exec(remote);
-if (!destination && !url) {
+const destination = /^(?<user>[\w.][\w.-]*)@(?<host>[\w.][\w.-]*):(?<repository>[\w./-]+)$/.exec(remote)?.groups;
+const url = /^ssh:\/\/(?<user>[\w.][\w.-]*)@(?:(?<host>[\w.][\w.-]*)|\[(?<ipv6>[a-fA-F\d:.]+)\])(?::(?<port>\d{1,5}))?(?<repository>\/[\w./-]+)$/.exec(remote)?.groups;
+const endpoint = destination || url;
+if (!endpoint || (endpoint.ipv6 && isIP(endpoint.ipv6) !== 6)) {
     process.exit(1);
 }
-const target = destination ? destination[1] : url[1];
-const repository = destination ? destination[2] : url[3];
-const port = url?.[2];
+// Git removes the brackets around an IPv6 literal before invoking SSH.
+const { user, host, ipv6, repository, port } = endpoint;
+const target = user + "@" + (host || ipv6);
 if (args[0] === "-o" && args[1] === "SendEnv=GIT_PROTOCOL") {
     args.splice(0, 2);
 }

@@ -61,7 +61,7 @@ test("only map exact checkout roots with private, non-symlinked key files", asyn
     await assert.rejects(repositorySsh(app, keys), /gitBuild.pullFailed/);
 });
 
-test("Git build pull and stack push use the pinned endpoint and never follow a changed remote", async t => {
+async function localTransport(t: TestContext) {
     const { dir, keys, app, remote, configure, key, hosts } = await fixture(t);
     const git = (cwd: string, ...args: string[]) => exec("git", [
         "-c", "user.name=Test", "-c", "user.email=test@example.invalid", ...args,
@@ -91,9 +91,21 @@ exit 1
     t.after(() => {
         process.env = previous;
     });
-    await pullBuildRepositories(dir, [ "app" ]);
     const service = new StackGitService({} as DockgeServer);
     Object.assign(service, { stackPath: async () => app });
+    return { dir,
+        app,
+        git,
+        configure,
+        log,
+        key,
+        hosts,
+        service };
+}
+
+test("Git build pull and stack push use the pinned endpoint and never follow a changed remote", async t => {
+    const { dir, app, git, configure, log, key, hosts, service } = await localTransport(t);
+    await pullBuildRepositories(dir, [ "app" ]);
     await service.push("app");
     const output = await readFile(log, "utf8");
     for (const arg of [ key, "UserKnownHostsFile=" + hosts, "IdentitiesOnly=yes", "IdentityAgent=none",
@@ -109,4 +121,27 @@ exit 1
     await configure(custom);
     await pullBuildRepositories(dir, [ "app" ]);
     assert.ok((await readFile(log, "utf8")).includes("-p\n2222\n--\ngit@example.invalid\n"));
+});
+
+test("Git strips IPv6 brackets but must match the pinned literal, port and repository", async t => {
+    const { dir, app, git, configure, log, service } = await localTransport(t);
+    const remote = "ssh://git@[::1]:2222/team/app.git";
+    await configure(remote);
+    await git(app, "remote", "set-url", "origin", remote);
+    await pullBuildRepositories(dir, [ "app" ]);
+    await service.push("app");
+    const output = await readFile(log, "utf8");
+    for (const command of [ "git-upload-pack", "git-receive-pack" ]) {
+        assert.ok(output.includes(`-p\n2222\n--\ngit@::1\n${command} '/team/app.git'\n`));
+    }
+    for (const changed of [ remote.replace("::1", "::2"), remote.replace("2222", "2223"),
+        remote.replace(":2222", ""), remote.replace("app.git", "other.git") ]) {
+        await git(app, "remote", "set-url", "origin", changed);
+        await assert.rejects(pullBuildRepositories(dir, [ "app" ]), /gitBuild.pullFailed/);
+    }
+    const invalid = remote.replace("::1", ":::1");
+    await configure(invalid);
+    await git(app, "remote", "set-url", "origin", invalid);
+    await assert.rejects(pullBuildRepositories(dir, [ "app" ]), /gitBuild.pullFailed/);
+    assert.equal(await readFile(log, "utf8"), output);
 });
