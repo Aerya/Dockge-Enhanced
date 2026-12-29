@@ -1,3 +1,4 @@
+import { recreateTimeoutMs } from "../recreate-timeout";
 import { atomicWriteJson } from "../self-update/state-file";
 import { portabaseFor } from "../integrations/portabase-manager";
 import { composeInvocation, managedComposeEnvFiles } from "../compose-invocation";
@@ -14,7 +15,7 @@ import { PostUpdateCleanupQueue } from "../post-update-cleanup";
 import { capturePostUpdateSnapshot, resolvePostUpdateTargets, verifiedPostUpdateSnapshots, type PostUpdateSnapshot } from "../post-update-snapshot";
 import { ROLLBACK_RETENTION_MS } from "../../common/post-update-policy";
 import { createHash } from "node:crypto";
-import { captureServiceImageTargets, resolveServiceImageTargets, verifyServiceImageTargets, ImageUpdateVerificationError } from "./image-update-verification";
+import { captureServiceImageTargets, resolveServiceImageTargets, recreateAndVerify, ImageUpdateVerificationError } from "./image-update-verification";
 import { scheduleInTimezone } from "../scheduling-cron";
 import { schedulingClock } from "../scheduling-timezone";
 import { execFile } from "../buffered-process";
@@ -2680,7 +2681,6 @@ export class ImageWatcher {
                 console.log(`[ImageWatcher] Update deferred for ${key}: services stopped during pull: ${stoppedAfterPull.join(", ")}`);
                 return false;
             }
-            const upCommand = composeExecInvocation(composePath, recreateArgs, project, configFiles, workingDir, envFiles);
             // A pull already in progress is allowed to finish, but must not
             // recreate a service whose policy changed to ignored meanwhile.
             if (ignored()) {
@@ -2691,21 +2691,13 @@ export class ImageWatcher {
                 name: status.stack });
             if (rollout) {
                 retirementDeferred = (await rollout.execute(() => !ignored())).pending.length > 0;
-                const remaining = recreateArgs.filter(arg => !rollout.services.includes(arg) && !rollout.managedServices.includes(arg));
-                if (remaining.some(arg => !arg.startsWith("-") && arg !== "up")) {
-                    await docker(remaining.length === recreateArgs.length ? upCommand.args :
-                        composeExecInvocation(composePath, remaining, project, configFiles, workingDir, envFiles).args,
-                    { cwd: upCommand.cwd,
-                        timeout: 120000 });
-                }
-            } else {
-                await docker(upCommand.args, {
-                    cwd: upCommand.cwd,
-                    timeout: 120000,
-                });
             }
-
-            await verifyServiceImageTargets(verificationTargets, rolloutCompose, runDocker);
+            if (ordinaryTargets.length) {
+                if (ignored()) {
+                    return false;
+                }
+                await recreateAndVerify(verificationTargets, rolloutCompose, runDocker, () => !ignored());
+            }
             // Recheck pour mettre à jour le digest dans le store
             const newStatus = await this.checkOneImage(status.image, status.stack, watched);
             imageStatusStore.set(key, newStatus);
@@ -3329,7 +3321,7 @@ export class ImageWatcher {
             const upCommand = invocation(recreateArgs);
             await docker(upCommand.args, {
                 cwd: upCommand.cwd,
-                timeout: 120000,
+                timeout: recreateTimeoutMs(),
             });
 
             rollbackStore.delete(key);

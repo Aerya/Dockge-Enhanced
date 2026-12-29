@@ -11,6 +11,8 @@
 
 **2026-12-29 - AutoLog in light and dark modes** - In **Settings → Appearance**, choose **AutoLog** for **Day palette**, **Night palette** or both. Each browser remembers your choices. **Auto** switches between the two palettes with your system theme.
 
+**2026-12-29 - ImageWatcher startup recovery** - During ordinary updates, ImageWatcher checks images, replicas and health. It may try once to start an eligible replacement that has never started and remains in Created. Stopped services stay stopped. Workflows and rolling updates keep their own recovery rules. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Per-instance recreation timeout in whole seconds (digits only, 30 to 1800). Invalid values fall back to 300.
+
 **2026-12-28 - Git and image updates** - For native stacks built from trusted local Git clones, update sources and rebuild, pull other images, or do both with one Compose up for running services. Use clean repositories with a tracking branch. A failure can leave sources updated. Workflows and rolling updates retain their usual actions.
 
 **2026-12-28 - Custom name and logo** - In Appearance, administrators can set a public name and a PNG logo for this instance. They appear in the header, on the login page and in the browser tab. To reset, clear the name, click Remove logo and save.

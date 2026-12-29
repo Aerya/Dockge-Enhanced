@@ -6,6 +6,7 @@
     "branding.icon": "公開標誌和網站圖示",
     "branding.remove": "移除標誌",
     "branding.invalid": "請檢查名稱和 PNG 檔案。",
+    "releaseNews.item.imageRecovery": "一般更新時，ImageWatcher 會檢查映像檔、副本與健康狀態。符合條件、從未啟動且仍處於 Created 狀態的替代容器可嘗試啟動一次。已停止的服務仍維持停止狀態。工作流程與滾動更新沿用各自的復原規則。 每個執行個體的重建逾時時間以整秒計（僅限數字，30 至 1800）。無效值會回復為 300 秒。",
     "releaseNews.item.gitBuild": "使用受信任的本機 Git 複製庫建置的原生 Stack，可更新原始碼並重新建置、拉取其他映像，或同時執行兩項操作，僅對執行中的服務執行一次 Compose up。儲存庫須乾淨且有追蹤分支。失敗時原始碼可能已更新。工作流程及滾動更新保留原有操作。",
     "gitBuild.all": "Git、建置與映像",
     "gitBuild.git": "僅 Git 與建置",

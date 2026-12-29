@@ -67,6 +67,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 **AutoLog im Hell- und Dunkelmodus** - Wählen Sie unter **Einstellungen → Erscheinungsbild** die Option **AutoLog** für die **Tag-Palette**, die **Nacht-Palette** oder beide. Jeder Browser speichert Ihre Auswahl. **Auto** wechselt je nach Systemdesign zwischen beiden Paletten.
 
+**Starthilfe für ImageWatcher** - Bei regulären Updates prüft ImageWatcher Images, Replikate und Zustand. Bei geeigneten, nie gestarteten Ersatzcontainern im Status Created ist ein Startversuch möglich. Gestoppte Dienste bleiben gestoppt. Workflows und rollierende Updates behalten ihre eigenen Wiederherstellungsregeln. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Zeitlimit für die Neuerstellung pro Instanz in ganzen Sekunden (nur Ziffern, 30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden.
+
 **Git- und Image-Updates** - Bei nativen Stacks mit vertrauenswürdigen lokalen Git-Klonen können Sie Quellen aktualisieren und neu bauen, andere Images laden oder beides mit einem Compose up für laufende Dienste kombinieren. Saubere Repositories mit Tracking-Branch sind erforderlich. Bei Fehlern können Quellen bereits aktualisiert sein. Workflows und rollierende Updates behalten ihre Aktionen.
 
 **Eigener Name und eigenes Logo** - Unter Erscheinungsbild können Administratoren einen öffentlichen Namen und ein PNG-Logo für diese Instanz festlegen. Diese erscheinen in der Kopfzeile, auf der Anmeldeseite und im Browser-Tab. Zum Zurücksetzen den Namen leeren, auf Logo entfernen klicken und speichern.
@@ -778,6 +780,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Updates & ImageWatcher
 
+- Starthilfe für ImageWatcher (`DOCKGE_RECREATE_TIMEOUT_SECONDS`)
 - Git-Builds und Image-Updates zusammen oder getrennt
 - Synology-Kompatibilitätsmodus : json-file (3 × 10 MB). Zeitlimit für den Start (1–30 min). [Synology-Kompatibilitätsmodus](docs/self-update-recovery.de.md)
 - Manuelle Update-Warteschlange pro Instanz mit Terminalmeldungen, Ablehnung doppelter Anfragen und unveränderten Schutzmaßnahmen.
@@ -1176,6 +1179,7 @@ Um einen Dienst zu veröffentlichen, bearbeiten Sie dessen Stack und verwenden S
 | Variable | Standardwert | Beschreibung |
 |---|---|---|
 | `DOCKGE_IMAGE_AUTO_UPDATE_MODE` | `off` | Globaler Modus: `off` (manuell), `immediate` oder `scheduled`. Überschreibt den gespeicherten Standard beim Start; automatische Modi aktivieren auch ImageWatcher. Image-Ausnahmen bleiben unverändert. Änderungen in der Oberfläche gelten bis zum nächsten Neustart. |
+| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | Zeitlimit für die Neuerstellung pro Instanz in ganzen Sekunden (nur Ziffern, 30 bis 1800). Bei ungültigen Werten gelten 300 Sekunden. |
 | `DOCKGE_IMAGE_AUTO_UPDATE_TIME` | `02:00` | Globale geplante Uhrzeit (`HH:MM`), auch als Vorschlag für neue eigene Zeitpläne. Überschreibt den gespeicherten Standard beim Start; bestehende eigene Zeiten bleiben unverändert. Planungszeitzone der Instanz. |
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Verzeichnis mit Docker-Compose-Stacks |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME wählt compose.yaml (Standard), compose.yml, docker-compose.yaml oder docker-compose.yml nur für neue Stacks. Bestehende und übernommene Stacks behalten ihre Dateinamen. Andere Namen und Pfade werden abgelehnt. |

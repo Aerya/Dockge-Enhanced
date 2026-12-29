@@ -243,6 +243,12 @@ jobs:
         if: steps.docs.outputs.docs_only != 'true'
         run: npx tsx --test backend/watchers/image-watcher.test.ts backend/watchers/image-watcher-self-update.test.ts backend/watchers/image-watcher-ignore.test.ts backend/watchers/image-watcher-missing-tag.test.ts backend/watchers/image-update-verification.test.ts backend/watchers/pending-image-pulls.test.ts backend/watchers/image-update-notifications.test.ts backend/watchers/default-scheduled-time.test.ts backend/watchers/global-auto-update.test.ts backend/watchers/stack-auto-update.test.ts frontend/src/image-update-time.test.ts
 
+      - name: Reprise ImageWatcher avec Docker Compose
+        if: steps.docs.outputs.docs_only != 'true'
+        run: |
+          docker pull busybox:stable
+          DOCKGE_RECOVERY_DOCKER_TEST=1 npx tsx --test backend/watchers/image-recovery-docker.test.ts
+
       - name: Tests du fallback DNS configurable des registries
         if: steps.docs.outputs.docs_only != 'true'
         run: npx tsx --test backend/registry-dns-fallback.test.ts
