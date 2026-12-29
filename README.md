@@ -65,6 +65,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Inline YAML lists and maps** - Adding or removing an entry inside brackets or braces in the visual editor preserves comments, blank lines, quotes and anchors on retained entries. Use the text editor if a change would break an alias.
+
 **AutoLog in light and dark modes** - In **Settings → Appearance**, choose **AutoLog** for **Day palette**, **Night palette** or both. Each browser remembers your choices. **Auto** switches between the two palettes with your system theme.
 
 **Line-by-line Compose progress** - The progress terminal uses `--progress plain` to print events without redrawing large status tables. The interactive terminal is unchanged.
@@ -737,6 +739,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Compose editing
 
+- Inline YAML lists and maps
 - Compose profiles (Show profiles and services)
 - Favorite paths (Absolute host path)
 - Shared global.env with per-stack .env overrides; explicit precedence and instance scope in Settings.

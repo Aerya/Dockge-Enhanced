@@ -120,3 +120,53 @@ test("adding and removing list entries retain existing comments and spellings", 
         assert.ok(result.endsWith("    image: nginx\n"));
     }
 });
+
+test("flow list additions keep quoted mounts, anchors, aliases, blank lines and comments", () => {
+    const source = "services:\r\n  web:\r\n    volumes: [&data './one:/one', # keep\r\n\r\n      \"./two:/two\"] # end\r\nx-volume: *data\r\n";
+    const config = parseDocument(source).toJS();
+    config.services.web.volumes.push("./more:/more");
+    const result = editComposeYAML(source, config);
+    assert.equal(result, source.replace("]", ", ./more:/more]"));
+    config.services.web.volumes.pop();
+    assert.equal(editComposeYAML(result, config), source);
+    config.services.web.volumes.shift();
+    assert.throws(() => editComposeYAML(source, config));
+});
+
+test("insertion before tagged and anchored values keeps their prefixes attached", () => {
+    const source = "ports: !override [&port '80:80', \"90:90\",] # end\nother: *port\n";
+    const config = parseDocument(source).toJS();
+    config.ports.unshift("70:70");
+    assert.equal(editComposeYAML(source, config), source.replace("[", "[70:70, "));
+});
+
+test("flow maps preserve retained entries when adding, deleting and editing keys together", () => {
+    const source = "labels: {a: 'one', # group\n\n  b: &label \"002\", old: false,} # end\ncopy: *label\n";
+    const config = parseDocument(source).toJS();
+    config.labels.a = "two";
+    delete config.labels.old;
+    config.labels.extra = "a,b";
+    const result = editComposeYAML(source, config);
+    assert.ok(result.includes("a: 'two', # group\n\n  b: &label \"002\""));
+    assert.ok(result.endsWith(",} # end\ncopy: *label\n"));
+    assert.deepEqual(parseDocument(result).toJS(), config);
+});
+
+test("empty, multiline and trailing-comma flow collections retain their comments", () => {
+    for (const source of [ "items: [ # note\n  ]", "items: [a, b, # note\n  ]", "items: [a, b # note\n  ]" ]) {
+        for (const items of [[], [ "new" ], [ "a", "b", "new" ]]) {
+            const result = editComposeYAML(source, { items });
+            assert.ok(result.includes("# note\n"));
+            assert.deepEqual(parseDocument(result).toJS(), { items });
+        }
+    }
+});
+
+test("a shared anchor is edited once without expanding its aliases", () => {
+    const source = "x-labels: &labels {version: '1'}\nservices:\n  app:\n    labels: *labels # shared\n";
+    const config = parseDocument(source).toJS();
+    config.services.app.labels.version = "2";
+    assert.equal(editComposeYAML(source, config), source.replace("'1'", "'2'"));
+    config.services.app.labels = { version: "3" };
+    assert.throws(() => editComposeYAML(source, config));
+});

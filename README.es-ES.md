@@ -65,6 +65,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Listas y mapas YAML en línea** - Al añadir o quitar una entrada entre corchetes o llaves, el editor visual conserva los comentarios, las líneas en blanco, las comillas y las anclas de las demás entradas. Usa el editor de texto si el cambio rompe un alias.
+
 **AutoLog en modo claro y oscuro** - En **Configuración → Apariencia**, elige **AutoLog** en **Paleta de día**, en **Paleta de noche** o en ambas. Cada navegador recuerda tus preferencias. El modo **Auto** cambia de paleta según el tema del sistema.
 
 **Progreso de Compose línea por línea** - El terminal de progreso muestra los eventos con `--progress plain` sin volver a dibujar grandes tablas de estado. El terminal interactivo no cambia.
@@ -740,6 +742,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Edición de Compose
 
+- Listas y mapas YAML en línea
 - Perfiles de Compose (Mostrar perfiles y servicios)
 - Rutas favoritas (Ruta absoluta del host)
 - global.env compartido con prioridad del .env de cada stack; precedencia y ámbito por instancia explicados en la configuración.

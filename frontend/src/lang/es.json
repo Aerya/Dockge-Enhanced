@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.flowYaml": "Al añadir o quitar una entrada entre corchetes o llaves, el editor visual conserva los comentarios, las líneas en blanco, las comillas y las anclas de las demás entradas. Usa el editor de texto si el cambio rompe un alias.",
     "stackGit.credentialsHint": "Use una clave SSH por repositorio, el agente SSH o el gestor de credenciales de Git. No incluya secretos en la URL. Se rechazan las credenciales HTTP, las contraseñas, los parámetros de consulta y los fragmentos.",
     "releaseNews.item.composePlain": "El terminal de progreso muestra los eventos con --progress plain sin volver a dibujar grandes tablas de estado. El terminal interactivo no cambia.",
     "releaseNews.item.rasterLogos": "El navegador convierte archivos JPEG y WebP estáticos a PNG. Los límites de 512 × 512 px y 128 KiB se aplican antes y después de la conversión. Los PNG se conservan sin cambios.",

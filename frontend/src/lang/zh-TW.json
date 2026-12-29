@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.flowYaml": "在視覺化編輯器中於方括號或大括號內新增或移除項目時，保留其餘項目的註解、空行、引號與錨點。如果變更會破壞別名參照，請使用文字編輯器。",
     "releaseNews.item.composePlain": "進度終端機透過 --progress plain 逐行顯示事件，避免重複繪製大型狀態表。互動式終端機維持不變。",
     "releaseNews.item.rasterLogos": "瀏覽器會將 JPEG 與靜態 WebP 檔案轉換為 PNG。轉換前後皆不得超過 512 × 512 像素和 128 KiB。PNG 檔案維持原樣。",
     "releaseNews.item.gitSsh": "Git 面板與重新建置時的 Git 更新可為每個儲存庫使用獨立金鑰。請在執行該 Stack 的執行個體上以唯讀方式掛載金鑰和已驗證的主機金鑰。更新時建議使用唯讀部署金鑰。",

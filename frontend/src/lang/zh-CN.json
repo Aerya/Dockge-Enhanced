@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.flowYaml": "在可视化编辑器中向方括号或花括号内添加或删除条目时，保留其余条目的注释、空行、引号和锚点。如果更改会破坏别名引用，请使用文本编辑器。",
     "releaseNews.item.composePlain": "进度终端通过 --progress plain 逐行显示事件，避免重复绘制大型状态表。交互式终端保持不变。",
     "releaseNews.item.rasterLogos": "浏览器将 JPEG 和静态 WebP 文件转换为 PNG。转换前后均不得超过 512 × 512 像素和 128 KiB。PNG 文件保持原样。",
     "releaseNews.item.gitSsh": "Git 面板和重新构建时的 Git 更新可为每个仓库使用独立密钥。在运行该 Stack 的实例上以只读方式挂载密钥和已验证的主机密钥。更新时建议使用只读部署密钥。",

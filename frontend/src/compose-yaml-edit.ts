@@ -1,4 +1,4 @@
-import { Document, isMap, isScalar, isSeq, parseDocument, type Node } from "yaml";
+import { Document, isAlias, isMap, isScalar, isSeq, parseDocument, type Node } from "yaml";
 
 type Edit = { start: number;
     end: number;
@@ -44,6 +44,78 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
     const render = (value: unknown, indent: number): string => new Document(value).toString({ lineWidth: 0 })
         .trimEnd().split("\n").join(eol + " ".repeat(indent));
 
+    // Keep the original delimiters and trivia. Only remove the selected entries
+    // and their separators, and serialize just the new entries in flow context.
+    const resizeFlow = (node: Node, removed: Set<number>, added: unknown[] | Record<string, unknown>, at: number) => {
+        if ((!isMap(node) && !isSeq(node)) || node.srcToken?.type !== "flow-collection") {
+            throw new Error("Missing flow collection tokens");
+        }
+        const token = node.srcToken;
+        const comma = (index: number) => token.items[index]?.start.find(part => part.type === "comma");
+        let kept = 0;
+        let lastEnd = token.start.offset + 1;
+        let insertBefore: number | undefined;
+        for (let index = 0; index < node.items.length; index++) {
+            const item = node.items[index];
+            const key = (isMap(node) ? node.items[index].key : item) as Node;
+            const value = (isMap(node) ? node.items[index].value : item) as Node;
+            if (!key?.range || !value?.range) {
+                throw new Error("Unsupported flow entry");
+            }
+            const prefix = token.items[index].start;
+            const start = prefix.find(part => part.type === "anchor" || part.type === "tag")?.offset ?? key.range[0];
+            const separator = comma(index);
+            if (separator && (removed.has(index) || !kept)) {
+                edits.push({ start: separator.offset,
+                    end: separator.offset + 1,
+                    text: "" });
+            }
+            if (removed.has(index)) {
+                const space = prefix.find(part => part.type === "space" && part.offset + part.source.length === start);
+                // Remove the space after a deleted comma, never indentation on another line.
+                const from = separator && space?.offset === separator.offset + 1 ? space.offset : start;
+                edits.push({ start: from,
+                    end: value.range[1],
+                    text: "" });
+            } else {
+                if (index >= at && insertBefore === undefined) {
+                    insertBefore = start;
+                }
+                kept++;
+                lastEnd = value.range[1];
+            }
+        }
+        const trailing = comma(node.items.length);
+        if (!kept && trailing) {
+            edits.push({ start: trailing.offset,
+                end: trailing.offset + 1,
+                text: "" });
+        }
+        if (!Object.keys(added).length) {
+            return;
+        }
+        const fragment = new Document(added);
+        fragment.contents.flow = true;
+        const text = fragment.toString({ lineWidth: 0 }).trim().slice(1, -1).trim().replaceAll("\n", eol);
+        if (insertBefore !== undefined) {
+            edits.push({ start: insertBefore,
+                end: insertBefore,
+                text: text + ", " });
+        } else {
+            const close = token.end[0].offset;
+            const multiline = source.slice(lastEnd, close).includes("\n");
+            if (multiline && kept && !trailing) {
+                edits.push({ start: lastEnd,
+                    end: lastEnd,
+                    text: "," });
+            }
+            const offset = multiline ? close : lastEnd;
+            edits.push({ start: offset,
+                end: offset,
+                text: (!multiline && kept ? ", " : "") + text + (multiline && trailing ? "," : "") });
+        }
+    };
+
     const patch = (node: Node | null, before: unknown, after: unknown) => {
         if (equal(before, after)) {
             return;
@@ -51,20 +123,29 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
         if (!node?.range) {
             throw new Error("This YAML structure cannot be edited safely; use the text editor.");
         }
+        // An edit to the anchor already updates all its aliases. The final
+        // comparison rejects independent changes that would break that link.
+        if (isAlias(node)) {
+            return;
+        }
         if (isMap(node) && before && after && typeof before === "object" && typeof after === "object"
-            && !Array.isArray(before) && !Array.isArray(after)
-            && (!node.flow || equal(Object.keys(before).sort(), Object.keys(after).sort()))) {
+            && !Array.isArray(before) && !Array.isArray(after)) {
             const oldMap = before as Record<string, unknown>;
             const newMap = after as Record<string, unknown>;
             const additions: Record<string, unknown> = {};
+            const removed = new Set<number>();
             // Empty block maps have no valid insertion range; use the bounded replacement below.
-            if (node.items.length && Object.keys(newMap).length) {
-                for (const pair of node.items) {
+            if (node.flow || (node.items.length && Object.keys(newMap).length)) {
+                for (const [ index, pair ] of node.items.entries()) {
                     if (!isScalar(pair.key) || typeof pair.key.value !== "string" || !pair.key.range) {
                         throw new Error("This YAML mapping cannot be edited safely; use the text editor.");
                     }
                     const key = pair.key.value;
                     if (!Object.hasOwn(newMap, key)) {
+                        if (node.flow) {
+                            removed.add(index);
+                            continue;
+                        }
                         const value = pair.value as Node | null;
                         const start = lineStart(pair.key.range[0]);
                         const end = value?.range?.[2] ?? pair.key.range[2];
@@ -82,7 +163,11 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
                             enumerable: true });
                     }
                 }
-                if (Object.keys(additions).length) {
+                if (node.flow) {
+                    if (removed.size || Object.keys(additions).length) {
+                        resizeFlow(node, removed, additions, node.items.length);
+                    }
+                } else if (Object.keys(additions).length) {
                     const offset = node.range[1];
                     const indent = indentAt(node.range[0]);
                     const prefix = offset > 0 && source[offset - 1] !== "\n" ? eol : "";
@@ -97,7 +182,7 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
             node.items.forEach((item, index) => patch(item as Node | null, before[index], after[index]));
             return;
         }
-        if (isSeq(node) && !node.flow && Array.isArray(before) && Array.isArray(after) && after.length) {
+        if (isSeq(node) && Array.isArray(before) && Array.isArray(after) && (node.flow || after.length)) {
             let prefix = 0;
             let suffix = 0;
             while (prefix < Math.min(before.length, after.length) && equal(before[prefix], after[prefix])) {
@@ -107,11 +192,19 @@ export function editComposeYAML(source: string, next: Record<string, unknown>): 
                 && equal(before[before.length - 1 - suffix], after[after.length - 1 - suffix])) {
                 suffix++;
             }
+            const inserted = after.slice(prefix, after.length - suffix);
+            if (node.flow) {
+                const removed = new Set<number>();
+                for (let index = prefix; index < before.length - suffix; index++) {
+                    removed.add(index);
+                }
+                resizeFlow(node, removed, inserted, prefix);
+                return;
+            }
             const first = node.items[prefix] as Node | undefined;
             const last = node.items[before.length - suffix - 1] as Node | undefined;
             const start = first?.range ? lineStart(first.range[0]) : node.range[1];
             const end = before.length - suffix > prefix && last?.range ? last.range[2] : start;
-            const inserted = after.slice(prefix, after.length - suffix);
             const indent = indentAt(node.range[0]);
             const text = inserted.length ? (start > 0 && source[start - 1] !== "\n" ? eol : "")
                 + " ".repeat(indent) + render(inserted, indent) + eol : "";
