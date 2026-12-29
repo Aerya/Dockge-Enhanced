@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-29 - Recuperación del arranque con ImageWatcher** - ImageWatcher comprueba la imagen, el número de réplicas y los controles de salud tras la sustitución. Intenta iniciar una vez cada contenedor nuevo que esta actualización deja en estado Created. Los servicios detenidos siguen detenidos. `DOCKGE_RECREATE_TIMEOUT_SECONDS` Tiempo límite de recreación en segundos por instancia (30 a 1800). Si el valor no es válido, se aplican 300 segundos.
+
 **2026-12-28 - Actualizaciones de Git e imágenes** - En stacks nativos con clones Git locales de confianza puedes actualizar y reconstruir, descargar las demás imágenes o combinar ambas acciones con un solo Compose up para servicios activos. Usa repositorios limpios con rama de seguimiento. Si falla, las fuentes pueden quedar actualizadas. Los flujos y despliegues progresivos conservan sus acciones.
 
 **2026-12-28 - Nombre y logotipo personalizados** - En Apariencia, los administradores pueden elegir un nombre público y un logotipo PNG para esta instancia. Se muestran en la cabecera, al iniciar sesión y en la pestaña del navegador. Para restablecer los valores predeterminados, borra el nombre, pulsa Quitar logotipo y guarda.

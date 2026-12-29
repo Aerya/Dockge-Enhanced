@@ -64,6 +64,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 十二月 2026
 
+**ImageWatcher 启动恢复** - 替换后，ImageWatcher 会检查镜像、副本数量和健康检查结果。对于本次更新中停留在 Created 状态的每个新容器，系统会尝试启动一次。已停止的服务仍保持停止状态。 `DOCKGE_RECREATE_TIMEOUT_SECONDS` 每个实例的容器重建超时时间（30 至 1800 秒）。无效值将回退到 300 秒。
+
 **Git 和镜像更新** - 对于使用受信任的本地 Git 克隆构建的原生 Stack，可更新源码并重新构建、拉取其他镜像，或同时执行两项操作，仅对运行中的服务执行一次 Compose up。仓库须干净且有跟踪分支。失败时源码可能已更新。工作流和滚动更新保留原有操作。
 
 **自定义名称和图标** - 管理员可以在外观设置中为本实例设置公开名称和 PNG 图标。它们会显示在页眉、登录页及浏览器标签页上。清空名称，点击移除标志并保存即可恢复默认设置。
@@ -776,6 +778,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### 更新与 ImageWatcher
 
+- ImageWatcher 启动恢复 (`DOCKGE_RECREATE_TIMEOUT_SECONDS`)
 - 合并或分别执行 Git 构建和镜像拉取
 - Synology 兼容模式 : json-file (3 × 10 MB). 启动超时时间 (1–30 min). [Synology 兼容模式](docs/self-update-recovery.zh-CN.md)
 - 每个实例的手动更新队列，提供终端状态提示、重复请求检查，并保留现有保护机制。
@@ -1176,6 +1179,7 @@ PlugNPiN 需要 Nginx Proxy Manager 凭据。Pi-hole、AdGuard Home、metrics �
 | 变量 | 默认值 | 说明 |
 |---|---|---|
 | `DOCKGE_IMAGE_AUTO_UPDATE_MODE` | `off` | 全局模式：`off`（手动）、`immediate` 或 `scheduled`。启动时覆盖已保存的默认值；自动模式还会启用 ImageWatcher。每个镜像的例外不变。界面中的修改持续到下次重启。 |
+| `DOCKGE_RECREATE_TIMEOUT_SECONDS` | `300` | 每个实例的容器重建超时时间（30 至 1800 秒）。无效值将回退到 300 秒。 |
 | `DOCKGE_IMAGE_AUTO_UPDATE_TIME` | `02:00` | 全局计划时间（`HH:MM`），也是新增单独计划的建议时间。启动时覆盖已保存的默认值；现有单独计划的时间不变。使用实例的计划时区。 |
 | `DOCKGE_STACKS_DIR` | `/opt/stacks` | Docker Compose Stack 所在目录 |
 | `COMPOSE_FILENAME` | `compose.yaml` | COMPOSE_FILENAME 仅为新建 Stack 选择 compose.yaml（默认）、compose.yml、docker-compose.yaml 或 docker-compose.yml。现有和已接管的 Stack 保留原文件名。其他名称和路径将被拒绝。 |

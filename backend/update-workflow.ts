@@ -1,4 +1,5 @@
 /** Opt-in, coordinated stack updates. Commands run in service containers, never on the host. */
+import { recreateTimeoutMs } from "./recreate-timeout";
 import { createHash, randomUUID } from "node:crypto";
 import { mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -410,7 +411,7 @@ async function executeUpdateWorkflow(options: WorkflowOptions): Promise<void> {
         for (const service of workflow.services) {
             await assertUnchanged();
             await step("recreate:" + service);
-            await compose([ "up", "-d", "--no-deps", "--force-recreate", "--pull", "never", service ], 180_000, overridePath);
+            await compose([ "up", "-d", "--no-deps", "--force-recreate", "--pull", "never", service ], recreateTimeoutMs(), overridePath);
             await step("readiness:" + service);
             const h = workflow.readiness[service];
             const deadline = Date.now() + h.timeoutSeconds * 1000;

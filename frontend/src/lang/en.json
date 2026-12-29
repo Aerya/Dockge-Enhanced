@@ -6,6 +6,7 @@
     "branding.icon": "Public logo and favicon",
     "branding.remove": "Remove logo",
     "branding.invalid": "Check the name and PNG file.",
+    "releaseNews.item.imageRecovery": "ImageWatcher checks the image, replica count and health checks after replacement. It tries once to start each new container left in Created by this update. Stopped services stay stopped. Recreation timeout in seconds per instance (30 to 1800). Invalid values fall back to 300.",
     "releaseNews.item.gitBuild": "For native stacks built from trusted local Git clones, update sources and rebuild, pull other images, or do both with one Compose up for running services. Use clean repositories with a tracking branch. A failure can leave sources updated. Workflows and rolling updates retain their usual actions.",
     "gitBuild.all": "Git, build and images",
     "gitBuild.git": "Git and build only",
