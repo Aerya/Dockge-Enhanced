@@ -6,21 +6,26 @@ on:
     types: [completed]
     branches: ["dependabot/**"]
 
+  # Une approbation ou un autre contrôle peut retarder la fusion au-delà du job.
+  schedule:
+    - cron: "23 */2 * * *"
+
 permissions: {}
 
 concurrency:
-  group: dependabot-post-merge-${{ github.event.workflow_run.head_sha }}
+  group: dependabot-post-merge-main
   cancel-in-progress: false
 
 jobs:
   verify:
     if: >-
+      github.event_name == 'schedule' || (
       github.event.workflow_run.event == 'pull_request' &&
       github.event.workflow_run.path == '.github/workflows/ci.yml' &&
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+      github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 6
     permissions:
       actions: write
       contents: read
@@ -32,30 +37,34 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          SCHEDULED_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
           api="repos/$GITHUB_REPOSITORY"
           # Après la fusion, workflow_run.pull_requests peut déjà être vide.
-          pulls=$(gh api "$api/commits/$HEAD_SHA/pulls")
-          number=$(jq -r --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
-            map(select(.head.sha == $sha and .head.repo.full_name == $repo and
-              .user.login == "dependabot[bot]" and .base.ref == "main")) |
-            if length == 1 then .[0].number else empty end' <<<"$pulls")
-          [[ "$number" =~ ^[0-9]+$ ]] || exit 0
+          candidate=${HEAD_SHA:-$SCHEDULED_SHA}
+          pulls=$(gh api "$api/commits/$candidate/pulls")
+          match=$(jq -r --arg candidate "$candidate" --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            map(select(.head.repo.full_name == $repo and .user.login == "dependabot[bot]" and
+              .base.ref == "main" and (if $sha == "" then .merge_commit_sha == $candidate
+              else .head.sha == $sha end))) |
+            if length == 1 then .[0] | [.number, .head.sha] | @tsv else empty end' <<<"$pulls")
+          read -r number expected <<<"$match"
+          [[ "$number" =~ ^[0-9]+$ && "$expected" =~ ^[0-9a-f]{40}$ ]] || exit 0
 
           # La CI peut terminer avant les autres vérifications obligatoires.
-          for attempt in {1..40}; do
+          for attempt in {1..12}; do
             pr=$(gh api "$api/pulls/$number")
-            jq -e --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            jq -e --arg sha "$expected" --arg repo "$GITHUB_REPOSITORY" '
               .head.sha == $sha and .head.repo.full_name == $repo and
               .user.login == "dependabot[bot]" and .base.ref == "main"' <<<"$pr" >/dev/null || exit 0
             if jq -e '.merged == true' <<<"$pr" >/dev/null; then
               break
             fi
             jq -e '.state == "open" and .mergeable_state != "behind" and
-              .auto_merge.enabled_by.login == "github-actions[bot]"' <<<"$pr" >/dev/null || exit 0
-            if [[ "$attempt" == 40 ]]; then
-              echo "::warning::Fusion toujours en attente pour la PR #$number."
+              (.auto_merge == null or .auto_merge.enabled_by.login == "github-actions[bot]")' <<<"$pr" >/dev/null || exit 0
+            if [[ "$attempt" == 12 ]]; then
+              echo "PR #$number en attente, nouvelle vérification lors du passage planifié."
               exit 0
             fi
             sleep 15

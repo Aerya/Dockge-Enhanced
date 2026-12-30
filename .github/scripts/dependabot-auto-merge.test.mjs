@@ -121,12 +121,12 @@ test("post-merge dispatch uses trusted CI metadata and never checks out the PR",
     }
 });
 
-function dispatch({ changes = {}, main = mergedSha, pulls = [{ ...pr, number: 42 }], waiting = false, existing = {} } = {}) {
+function dispatch({ changes = {}, main = mergedSha, pulls = [{ ...pr, number: 42 }], waiting = false, existing = {}, scheduled = false, armedAtStart = true } = {}) {
     const response = spawnSync("bash", ["-c", `
         sleep() { export WAITING=false; }
         gh() {
             case "$*" in
-                "api repos/owner/repo/commits/$HEAD_SHA/pulls") echo "$PULLS" ;;
+                "api repos/owner/repo/commits/$candidate/pulls") echo "$PULLS" ;;
                 "api repos/owner/repo/pulls/42")
                     if [[ "$WAITING" == true ]]; then echo "$OPEN"; else echo "$PULL"; fi ;;
                 "api repos/owner/repo/commits/main --jq .sha") echo "$MAIN" ;;
@@ -140,9 +140,10 @@ function dispatch({ changes = {}, main = mergedSha, pulls = [{ ...pr, number: 42
     `], {
         encoding: "utf8", timeout: 5000,
         env: {
-            PATH: process.env.PATH, GITHUB_REPOSITORY: repo, HEAD_SHA: sha, MAIN: main, MERGE: mergedSha,
+            PATH: process.env.PATH, GITHUB_REPOSITORY: repo, HEAD_SHA: scheduled ? "" : sha, SCHEDULED_SHA: mergedSha,
+            MAIN: main, MERGE: mergedSha,
             PULLS: JSON.stringify(pulls), PULL: JSON.stringify({ ...merged, ...changes }),
-            WAITING: String(waiting), OPEN: JSON.stringify({ ...pr, ...armed }), EXISTING: JSON.stringify(existing),
+            WAITING: String(waiting), OPEN: JSON.stringify(armedAtStart ? { ...pr, ...armed } : pr), EXISTING: JSON.stringify(existing),
         },
     });
     assert.equal(response.status, 0, response.stderr);
@@ -154,6 +155,7 @@ const launch = name => `workflow run ${name} --repo owner/repo --ref main`;
 test("dispatch the four main workflows after a bot merge, including a delayed one", () => {
     assert.deepEqual(dispatch(), targets.map(launch));
     assert.deepEqual(dispatch({ waiting: true }), targets.map(launch));
+    assert.deepEqual(dispatch({ waiting: true, armedAtStart: false }), targets.map(launch));
 });
 
 test("do not duplicate a push or dispatch, even if an existing run failed", () => {
@@ -177,4 +179,15 @@ test("never dispatch for an ambiguous, obsolete, foreign, manual or unmerged PR"
     ]) {
         assert.deepEqual(dispatch({ changes }), []);
     }
+});
+
+test("reconcile a delayed bot merge on the scheduled main commit only", () => {
+    assert.ok(post.on.schedule.length);
+    const scheduled = { scheduled: true, pulls: [{ ...merged, number: 42 }] };
+    assert.deepEqual(dispatch(scheduled), targets.map(launch));
+    assert.deepEqual(dispatch({ ...scheduled, main: sha }), []);
+    assert.deepEqual(dispatch({ ...scheduled, pulls: [{ ...merged, number: 42, merge_commit_sha: sha }] }), []);
+    assert.deepEqual(dispatch({ ...scheduled, changes: { merged_by: { login: "human" } } }), []);
+    const existing = Object.fromEntries(targets.map(name => [name, [{ event: "workflow_dispatch" }]]));
+    assert.deepEqual(dispatch({ ...scheduled, existing }), []);
 });
