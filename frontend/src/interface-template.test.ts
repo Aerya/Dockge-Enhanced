@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { INTERFACE_TEMPLATES, loadPalettePair, normalizeTemplate, paletteKey, readSidebarWidths, readStackPanels, resolveSidebarWidth, sidebarWidthKey, stackPanelKey } from "./interface-template";
+import { INTERFACE_TEMPLATES, createLayoutStorage, loadPalettePair, normalizeTemplate, paletteKey, readSidebarWidths, readStackPanels, resolveSidebarWidth, sidebarWidthKey, stackPanelKey } from "./interface-template";
 import { DARK_PALETTES, LIGHT_PALETTES } from "./theme-palettes";
 
 function paletteStorage(settings: Map<string, string>) {
@@ -10,6 +10,45 @@ function paletteStorage(settings: Map<string, string>) {
         setItem: (key: string, value: string) => settings.set(key, value),
     };
 }
+
+test("storage failures keep layout choices and resets available in memory", () => {
+    const values = new Map([[ "dayPalette", "cat-latte" ], [ "stackSidebarWidth:orbit", "29" ]]);
+    let full = true;
+    const writable = () => {
+        if (full) {
+            throw new Error("quota exceeded");
+        }
+    };
+    const storage = createLayoutStorage(() => ({
+        getItem: key => values.get(key) ?? null,
+        setItem(key, value) {
+            writable();
+            values.set(key, value);
+        },
+        removeItem(key) {
+            writable();
+            values.delete(key);
+        },
+    }));
+    storage.setItem("interfaceTemplate", "orbit");
+    assert.equal(storage.getItem("interfaceTemplate"), "orbit");
+    assert.equal(loadPalettePair(storage, "orbit").day, "cat-latte");
+    storage.setItem("dayPalette", "autolog");
+    assert.equal(loadPalettePair(storage, "orbit").day, "cat-latte");
+    storage.removeItem(sidebarWidthKey("orbit"));
+    assert.equal(readSidebarWidths(storage).orbit, null);
+    assert.equal(values.get("stackSidebarWidth:orbit"), "29");
+    full = false;
+    storage.setItem(sidebarWidthKey("orbit"), "24");
+    assert.equal(readSidebarWidths(storage).orbit, 24);
+    assert.equal(values.get("stackSidebarWidth:orbit"), "24");
+    const denied = createLayoutStorage(() => {
+        throw new Error("storage blocked");
+    });
+    assert.equal(loadPalettePair(denied, "console").night, "default");
+    denied.setItem(stackPanelKey("console"), "false");
+    assert.equal(readStackPanels(denied).console, false);
+});
 
 test("the classic layout and its existing palette keys remain the default", () => {
     assert.equal(normalizeTemplate(null), "classic");

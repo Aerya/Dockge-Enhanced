@@ -67,7 +67,7 @@
 
 import { externalOverviewMixin } from "../external-overview";
 import StackList from "../components/StackList.vue";
-import { readSidebarWidths, resolveSidebarWidth, sidebarWidthKey } from "../interface-template";
+import { layoutStorage, readSidebarWidths, resolveSidebarWidth, sidebarWidthKey } from "../interface-template";
 
 export default {
     components: {
@@ -79,8 +79,8 @@ export default {
             height: 0,
             // Desktop: persisted collapse state. Mobile: always starts
             // collapsed (accordion), the state is not persisted.
-            sidebarCollapsed: this.$root.isMobile || localStorage.getItem("stackSidebarCollapsed") === "true",
-            sidebarWidths: readSidebarWidths(localStorage),
+            sidebarCollapsed: this.$root.isMobile || layoutStorage.getItem("stackSidebarCollapsed") === "true",
+            sidebarWidths: readSidebarWidths(layoutStorage),
             panelFilters: false,
             sidebarDrag: null,
             dashboardMinHeight: 240,
@@ -152,7 +152,7 @@ export default {
         toggleSidebar() {
             this.sidebarCollapsed = !this.sidebarCollapsed;
             if (!this.$root.isMobile) {
-                localStorage.setItem("stackSidebarCollapsed", String(this.sidebarCollapsed));
+                layoutStorage.setItem("stackSidebarCollapsed", String(this.sidebarCollapsed));
             }
         },
         observeDashboardHeader() {
@@ -208,7 +208,7 @@ export default {
             }
             const width = this.sidebarWidths[drag.view];
             if (width !== drag.previous) {
-                localStorage.setItem(sidebarWidthKey(drag.view), String(width));
+                layoutStorage.setItem(sidebarWidthKey(drag.view), String(width));
             }
             this.sidebarDrag = null;
             document.body.classList.remove("dashboard-resizing");
@@ -218,17 +218,19 @@ export default {
             window.removeEventListener("blur", this.stopDashboardResize);
         },
         resizeDashboardBy(delta) {
+            this.stopDashboardResize();
             const view = this.$root.interfaceTemplate;
             const width = Math.min(40, Math.max(18, this.effectiveSidebarWidth + delta));
             if (width !== this.effectiveSidebarWidth) {
                 this.sidebarWidths[view] = width;
-                localStorage.setItem(sidebarWidthKey(view), String(width));
+                layoutStorage.setItem(sidebarWidthKey(view), String(width));
             }
         },
         resetSidebarWidth() {
+            this.stopDashboardResize();
             const view = this.$root.interfaceTemplate;
             this.sidebarWidths[view] = null;
-            localStorage.removeItem(sidebarWidthKey(view));
+            layoutStorage.removeItem(sidebarWidthKey(view));
         },
     },
 };

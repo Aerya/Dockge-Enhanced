@@ -5,6 +5,41 @@ export type InterfaceTemplate = typeof INTERFACE_TEMPLATES[number];
 type PalettePair = { day: string;
     night: string };
 
+type LayoutStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+// Keep unsaved preferences usable for the current page if browser storage is full or disabled.
+export function createLayoutStorage(storage: () => LayoutStorage): LayoutStorage {
+    const temporary = new Map<string, string | null>();
+    const persist = (key: string, value: string | null) => {
+        try {
+            if (value === null) {
+                storage().removeItem(key);
+            } else {
+                storage().setItem(key, value);
+            }
+            temporary.delete(key);
+        } catch {
+            temporary.set(key, value);
+        }
+    };
+    return {
+        getItem(key) {
+            if (temporary.has(key)) {
+                return temporary.get(key) ?? null;
+            }
+            try {
+                return storage().getItem(key);
+            } catch {
+                return null;
+            }
+        },
+        setItem: persist,
+        removeItem: key => persist(key, null),
+    };
+}
+
+export const layoutStorage = createLayoutStorage(() => window.localStorage);
+
 export function normalizeTemplate(value: string | null): InterfaceTemplate {
     return INTERFACE_TEMPLATES.find(option => option === value) ?? "classic";
 }
