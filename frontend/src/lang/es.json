@@ -1,5 +1,5 @@
 {
-    "releaseNews.item.catalogLinks": "El botón \"Sitio de la aplicación\" abre la dirección correcta cuando la descripción contiene un enlace Markdown, como en la ficha de Bambu Studio. Dockge elimina el paréntesis que cierra el enlace y conserva los que forman parte de la URL.",
+    "releaseNews.item.catalogLinks": "Cuando el botón \"Sitio de la aplicación\" usa la primera URL HTTPS de la descripción, Dockge excluye el paréntesis que cierra el enlace Markdown, como en la ficha de Bambu Studio. Se conservan los paréntesis de la URL.",
     "releaseNews.item.flowYaml": "Al añadir o quitar una entrada entre corchetes o llaves, el editor visual conserva los comentarios, las líneas en blanco, las comillas y las anclas de las demás entradas. Usa el editor de texto si el cambio rompe un alias.",
     "stackGit.credentialsHint": "Use una clave SSH por repositorio, el agente SSH o el gestor de credenciales de Git. No incluya secretos en la URL. Se rechazan las credenciales HTTP, las contraseñas, los parámetros de consulta y los fragmentos.",
     "releaseNews.item.composePlain": "El terminal de progreso muestra los eventos con --progress plain sin volver a dibujar grandes tablas de estado. El terminal interactivo no cambia.",

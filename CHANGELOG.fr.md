@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-30 - Liens du catalogue d’applications** - Le bouton "Site de l’application" ouvre la bonne adresse lorsque la description contient un lien Markdown, comme pour Bambu Studio. Dockge retire la parenthèse qui ferme le lien et conserve celles qui font partie de l’adresse.
+**2026-12-30 - Liens du catalogue d’applications** - Quand le bouton "Site de l’application" utilise la première URL HTTPS de la description, Dockge exclut la parenthèse qui ferme le lien Markdown, comme pour Bambu Studio. Les parenthèses de l’adresse sont conservées.
 
 **2026-12-29 - Listes et objets YAML en ligne** - Dans l'éditeur visuel, ajouter ou retirer une entrée entre crochets ou accolades préserve les commentaires, les lignes vides, les guillemets et les ancres des entrées conservées. Si une modification risque de rompre un alias, utilisez l'éditeur de texte.
 

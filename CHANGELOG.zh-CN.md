@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-30 - 应用目录中的链接** - 当应用说明中包含 Markdown 链接时（例如 Bambu Studio），点击"应用网站"即可打开正确的地址。Dockge 会去掉 Markdown 链接末尾的右括号，并保留网址本身的括号。
+**2026-12-30 - 应用目录中的链接** - 当"应用网站"按钮使用说明中的第一个 HTTPS 网址时，Dockge 会去掉 Markdown 链接末尾的右括号，并保留网址本身的括号。Bambu Studio 就是一个例子。
 
 **2026-12-29 - 行内 YAML 列表和映射** - 在可视化编辑器中向方括号或花括号内添加或删除条目时，保留其余条目的注释、空行、引号和锚点。如果更改会破坏别名引用，请使用文本编辑器。
 

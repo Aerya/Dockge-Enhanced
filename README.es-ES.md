@@ -65,7 +65,7 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
-**Enlaces del catálogo de aplicaciones** - El botón "Sitio de la aplicación" abre la dirección correcta cuando la descripción contiene un enlace Markdown, como en la ficha de Bambu Studio. Dockge elimina el paréntesis que cierra el enlace y conserva los que forman parte de la URL.
+**Enlaces del catálogo de aplicaciones** - Cuando el botón "Sitio de la aplicación" usa la primera URL HTTPS de la descripción, Dockge excluye el paréntesis que cierra el enlace Markdown, como en la ficha de Bambu Studio. Se conservan los paréntesis de la URL.
 
 **Listas y mapas YAML en línea** - Al añadir o quitar una entrada entre corchetes o llaves, el editor visual conserva los comentarios, las líneas en blanco, las comillas y las anclas de las demás entradas. Usa el editor de texto si el cambio rompe un alias.
 

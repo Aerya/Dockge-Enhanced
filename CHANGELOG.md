@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-30 - Application catalog links** - The "Application website" button opens the correct address when the description contains a Markdown link, as in the Bambu Studio entry. Dockge removes the closing Markdown delimiter and keeps parentheses that belong to the URL.
+**2026-12-30 - Application catalog links** - When the "Application website" button uses the first HTTPS URL in the description, Dockge excludes the closing parenthesis of the Markdown link, as in the Bambu Studio entry. Parentheses within the URL are preserved.
 
 **2026-12-29 - Inline YAML lists and maps** - Adding or removing an entry inside brackets or braces in the visual editor preserves comments, blank lines, quotes and anchors on retained entries. Use the text editor if a change would break an alias.
 

@@ -65,7 +65,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
-**Application catalog links** - The "Application website" button opens the correct address when the description contains a Markdown link, as in the Bambu Studio entry. Dockge removes the closing Markdown delimiter and keeps parentheses that belong to the URL.
+**Application catalog links** - When the "Application website" button uses the first HTTPS URL in the description, Dockge excludes the closing parenthesis of the Markdown link, as in the Bambu Studio entry. Parentheses within the URL are preserved.
 
 **Inline YAML lists and maps** - Adding or removing an entry inside brackets or braces in the visual editor preserves comments, blank lines, quotes and anchors on retained entries. Use the text editor if a change would break an alias.
 

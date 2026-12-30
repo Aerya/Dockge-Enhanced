@@ -1,8 +1,10 @@
 import https from "node:https";
 import crypto from "node:crypto";
+import MarkdownIt from "markdown-it";
 import yaml from "yaml";
 
 export const DEFAULT_CATALOG = "https://raw.githubusercontent.com/Lissy93/portainer-templates/main/templates.json";
+const { parseLinkDestination } = new MarkdownIt().helpers;
 const MAX_BYTES = 5 * 1024 * 1024;
 type RecordValue = Record<string, unknown>;
 const object = (value: unknown): RecordValue => value && typeof value === "object" && !Array.isArray(value) ? value as RecordValue : {};
@@ -66,19 +68,9 @@ function descriptionWebsite(description: string): string {
     if (!description.slice(0, match.index).trimEnd().endsWith("(")) {
         return safeCatalogLink(url);
     }
-    // Stop at the closing delimiter of [label](url), keeping paired parentheses in the URL.
-    let depth = 0;
-    for (let i = 0; i < url.length; i++) {
-        if (url[i] === "(") {
-            depth++;
-        } else if (url[i] === ")") {
-            if (depth === 0) {
-                return safeCatalogLink(url.slice(0, i));
-            }
-            depth--;
-        }
-    }
-    return safeCatalogLink(url);
+    // Parse only the destination, preserving nested and escaped parentheses without rendering Markdown.
+    const destination = parseLinkDestination(url, 0, url.length);
+    return destination.ok ? safeCatalogLink(destination.str) : "";
 }
 
 export function parseCatalog(raw: string) {
