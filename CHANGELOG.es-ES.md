@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-30 - Enlaces del catálogo de aplicaciones** - Cuando el botón "Sitio de la aplicación" usa la primera URL HTTPS de la descripción, Dockge excluye el paréntesis que cierra el enlace Markdown, como en la ficha de Bambu Studio. Se conservan los paréntesis de la URL.
+
 **2026-12-29 - Listas y mapas YAML en línea** - Al añadir o quitar una entrada entre corchetes o llaves, el editor visual conserva los comentarios, las líneas en blanco, las comillas y las anclas de las demás entradas. Usa el editor de texto si el cambio rompe un alias.
 
 **2026-12-29 - AutoLog en modo claro y oscuro** - En **Configuración → Apariencia**, elige **AutoLog** en **Paleta de día**, en **Paleta de noche** o en ambas. Cada navegador recuerda tus preferencias. El modo **Auto** cambia de paleta según el tema del sistema.

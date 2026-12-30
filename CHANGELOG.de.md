@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-30 - Links im Anwendungskatalog** - Wenn die Schaltfläche "Website der Anwendung" die erste HTTPS-URL aus der Beschreibung verwendet, lässt Dockge die schließende Klammer des Markdown-Links wie bei Bambu Studio weg. Klammern innerhalb der URL bleiben erhalten.
+
 **2026-12-29 - YAML-Listen und Zuordnungen in Flussschreibweise** - Beim Hinzufügen oder Entfernen eines Eintrags in eckigen oder geschweiften Klammern bewahrt der visuelle Editor Kommentare, Leerzeilen, Anführungszeichen und Anker der übrigen Einträge. Nutze den Texteditor, wenn eine Änderung einen Alias ungültig machen würde.
 
 **2026-12-29 - AutoLog im Hell- und Dunkelmodus** - Wählen Sie unter **Einstellungen → Erscheinungsbild** die Option **AutoLog** für die **Tag-Palette**, die **Nacht-Palette** oder beide. Jeder Browser speichert Ihre Auswahl. **Auto** wechselt je nach Systemdesign zwischen beiden Paletten.

@@ -14,6 +14,36 @@ test("catalog restricts outbound requests to raw GitHub and rejects credentials 
         stackfile: "../../etc/passwd" }));
 });
 
+test("catalog websites exclude Markdown delimiters but keep parentheses in URLs", () => {
+    const description = "[Bambu Studio](https://bambulab.com/en/download/studio) is an open-source slicer.";
+    const items = parseCatalog(JSON.stringify({ templates: [
+        { description },
+        { description: "[App](https://example.org): documentation" },
+        { description: "[Guide](https://example.org/a_(b_(c))?lang=fr#part(1))." },
+        { description: "[Doc](https://example.org/a\\)/b\\(c?x=1&amp;y=2)" },
+        { description: "Code-server (https://coder.com) is VS Code running on a remote server." },
+        { description: "Website (https://example.org/search?q=(draft" },
+        { description: "Website (https://nas.local/search?q=(draft" },
+        { description: "See https://example.org/a_(b) or [Guide](https://example.org/doc)" },
+        { description: "[Local](https://nas.local/)" },
+        { description,
+            website: "https://example.org/official)" },
+    ] }));
+    assert.equal(items[0].description, description);
+    assert.deepEqual(items.map(item => item.website), [
+        "https://bambulab.com/en/download/studio",
+        "https://example.org/",
+        "https://example.org/a_(b_(c))?lang=fr#part(1)",
+        "https://example.org/a)/b(c?x=1&y=2",
+        "https://coder.com/",
+        "https://example.org/search?q=(draft",
+        "",
+        "https://example.org/a_(b)",
+        "",
+        "https://example.org/official)",
+    ]);
+});
+
 test("container conversion preserves execution options without executing anything", () => {
     const result = yaml.parse(containerCompose({ image: "nginx:alpine",
         env: [{ name: "PASSWORD" }],

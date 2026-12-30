@@ -1,8 +1,10 @@
 import https from "node:https";
 import crypto from "node:crypto";
+import MarkdownIt from "markdown-it";
 import yaml from "yaml";
 
 export const DEFAULT_CATALOG = "https://raw.githubusercontent.com/Lissy93/portainer-templates/main/templates.json";
+const { parseLinkDestination } = new MarkdownIt().helpers;
 const MAX_BYTES = 5 * 1024 * 1024;
 type RecordValue = Record<string, unknown>;
 const object = (value: unknown): RecordValue => value && typeof value === "object" && !Array.isArray(value) ? value as RecordValue : {};
@@ -57,6 +59,20 @@ export function fetchCatalogResource(hostname: "raw.githubusercontent.com" | "ap
     });
 }
 
+function descriptionWebsite(description: string): string {
+    const match = /https:\/\/[^\s<>]+/.exec(description);
+    if (!match) {
+        return "";
+    }
+    const url = match[0];
+    if (!description.slice(0, match.index).trimEnd().endsWith("(")) {
+        return safeCatalogLink(url);
+    }
+    // Parse only the destination, preserving nested and escaped parentheses without rendering Markdown.
+    const destination = parseLinkDestination(url, 0, url.length);
+    return safeCatalogLink(destination.ok ? destination.str : url);
+}
+
 export function parseCatalog(raw: string) {
     if (Buffer.byteLength(raw) > MAX_BYTES) {
         throw new Error("appCatalog.tooLarge");
@@ -67,12 +83,13 @@ export function parseCatalog(raw: string) {
     }
     return data.templates.map((value, index) => {
         const item = object(value);
+        const description = text(item.description);
         return { index,
             title: text(item.title, 160),
-            description: text(item.description),
+            description,
             logo: safeCatalogLink(item.logo),
             origin: safeCatalogLink(object(item.repository).url) || safeCatalogLink(item.maintainer),
-            website: safeCatalogLink(item.website || item.webpage || item.officialDoc) || safeCatalogLink(text(item.description).match(/https:\/\/[^\s<>]+/)?.[0]),
+            website: safeCatalogLink(item.website || item.webpage || item.officialDoc) || descriptionWebsite(description),
             note: text(item.note, 8000),
             categories: Array.isArray(item.categories) ? item.categories.filter(v => typeof v === "string").slice(0, 10) : [],
             supported: [ 1, 3 ].includes(Number(item.type)) && (!item.platform || item.platform === "linux"),

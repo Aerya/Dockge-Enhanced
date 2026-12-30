@@ -712,6 +712,7 @@ export const RELEASE_NEWS = [
     { id: "2026-12-29-compose-logos-ssh", items: [ "releaseNews.item.composePlain", "releaseNews.item.rasterLogos", "releaseNews.item.gitSsh" ] },
     { id: "2026-12-29-autolog", items: [ "releaseNews.item.autolog" ] },
     { id: "2026-12-29-flow-yaml", items: [ "releaseNews.item.flowYaml" ] },
+    { id: "2026-12-30-catalog-links", items: [ "releaseNews.item.catalogLinks" ] },
 ];
 
 function currentReleaseNewsIds() {

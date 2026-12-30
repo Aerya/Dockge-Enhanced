@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.catalogLinks": "Wenn die Schaltfläche \"Website der Anwendung\" die erste HTTPS-URL aus der Beschreibung verwendet, lässt Dockge die schließende Klammer des Markdown-Links wie bei Bambu Studio weg. Klammern innerhalb der URL bleiben erhalten.",
     "releaseNews.item.flowYaml": "Beim Hinzufügen oder Entfernen eines Eintrags in eckigen oder geschweiften Klammern bewahrt der visuelle Editor Kommentare, Leerzeilen, Anführungszeichen und Anker der übrigen Einträge. Nutze den Texteditor, wenn eine Änderung einen Alias ungültig machen würde.",
     "releaseNews.item.composePlain": "Das Fortschrittsterminal gibt Ereignisse mit --progress plain zeilenweise aus, ohne große Statustabellen immer wieder neu zu zeichnen. Das interaktive Terminal bleibt unverändert.",
     "releaseNews.item.rasterLogos": "Der Browser wandelt JPEG- und statische WebP-Dateien in PNG um. Vor und nach der Umwandlung gelten die Grenzen von 512 × 512 px und 128 KiB. PNG-Dateien bleiben unverändert.",

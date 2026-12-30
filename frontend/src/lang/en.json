@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.catalogLinks": "When the \"Application website\" button uses the first HTTPS URL in the description, Dockge excludes the closing parenthesis of the Markdown link, as in the Bambu Studio entry. Parentheses within the URL are preserved.",
     "releaseNews.item.flowYaml": "Adding or removing an entry inside brackets or braces in the visual editor preserves comments, blank lines, quotes and anchors on retained entries. Use the text editor if a change would break an alias.",
     "releaseNews.item.composePlain": "The progress terminal uses --progress plain to print events without redrawing large status tables. The interactive terminal is unchanged.",
     "releaseNews.item.rasterLogos": "The browser converts JPEG and static WebP files to PNG. The 512 × 512 px and 128 KiB limits apply before and after conversion. PNG files are accepted unchanged.",
