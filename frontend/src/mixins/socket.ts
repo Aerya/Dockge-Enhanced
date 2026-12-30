@@ -2,7 +2,7 @@ import { createWebUiSocket } from "../socket-connection";
 import { takeOidcRedirect } from "../oidc-redirect";
 import { Socket } from "socket.io-client";
 import { defineComponent } from "vue";
-import jwtDecode from "jwt-decode";
+import { jwtDecode } from "jwt-decode";
 import { Terminal } from "@xterm/xterm";
 import { AgentSocket } from "../../../common/agent-socket";
 import type { UserAccess } from "../../../common/user-access";
@@ -393,7 +393,7 @@ export default defineComponent({
             const jwtToken = this.storage().token;
 
             if (jwtToken && jwtToken !== "autoLogin") {
-                return jwtDecode(jwtToken);
+                return jwtDecode<{ username: string }>(jwtToken);
             }
             return undefined;
         },
