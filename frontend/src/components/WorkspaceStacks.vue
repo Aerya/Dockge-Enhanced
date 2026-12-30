@@ -1,7 +1,7 @@
 <template>
     <section class="view-panel view-stacks">
         <div class="view-toolbar">
-            <h2 class="view-heading">{{ $t('home.overview.stacks') }} <small>{{ filtered.length }}</small></h2>
+            <h2 class="view-heading">{{ $t('home.overview.stacks') }} <small>{{ filtered.length }}</small><small v-if="localName" class="view-scope">{{ localName }}</small></h2>
             <label class="stack-query">
                 <font-awesome-icon icon="search" />
                 <input v-model.trim="query" type="search" :placeholder="$t('views.filter')" :aria-label="$t('views.filter')" />
@@ -55,7 +55,9 @@ import { formatMem } from "../composables/useStackStats";
 export default {
     props: { rows: { type: Array,
         required: true },
-    orbit: Boolean },
+    orbit: Boolean,
+    localName: { type: String,
+        default: "" } },
     data() {
         return {
             query: "",

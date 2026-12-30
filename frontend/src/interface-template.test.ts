@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
-import { INTERFACE_TEMPLATES, normalizeTemplate, paletteKey, readPalettes, readSidebarWidths, readStackPanels, resolveSidebarWidth, sidebarWidthKey, stackPanelKey } from "./interface-template";
+import { INTERFACE_TEMPLATES, loadPalettePair, normalizeTemplate, paletteKey, readSidebarWidths, readStackPanels, resolveSidebarWidth, sidebarWidthKey, stackPanelKey } from "./interface-template";
 import { DARK_PALETTES, LIGHT_PALETTES } from "./theme-palettes";
+
+function paletteStorage(settings: Map<string, string>) {
+    return {
+        getItem: (key: string) => settings.get(key) ?? null,
+        setItem: (key: string, value: string) => settings.set(key, value),
+    };
+}
 
 test("the classic layout and its existing palette keys remain the default", () => {
     assert.equal(normalizeTemplate(null), "classic");
@@ -10,11 +17,34 @@ test("the classic layout and its existing palette keys remain the default", () =
     assert.equal(paletteKey("classic", "day"), "dayPalette");
     assert.equal(paletteKey("classic", "night"), "nightPalette");
     const settings = new Map([[ "dayPalette", "cat-latte" ], [ "nightPalette", "nord" ]]);
-    const pairs = readPalettes({ getItem: key => settings.get(key) ?? null });
-    assert.deepEqual(pairs.orbit, pairs.classic);
-    pairs.orbit.day = "autolog";
-    assert.equal(pairs.classic.day, "cat-latte");
-    assert.equal(pairs.console.day, "cat-latte");
+    const storage = paletteStorage(settings);
+    const classic = loadPalettePair(storage, "classic");
+    assert.equal(settings.size, 2);
+    const orbit = loadPalettePair(storage, "orbit");
+    assert.deepEqual(orbit, classic);
+    orbit.day = "autolog";
+    assert.equal(classic.day, "cat-latte");
+    assert.equal(loadPalettePair(storage, "console").day, "cat-latte");
+});
+
+test("first use snapshots the latest classic colors without replacing saved choices", () => {
+    const settings = new Map<string, string>();
+    const storage = paletteStorage(settings);
+    loadPalettePair(storage, "classic");
+    settings.set("dayPalette", "nord-snow");
+    settings.set("nightPalette", "nord");
+    const orbit = loadPalettePair(storage, "orbit");
+    assert.deepEqual(orbit, { day: "nord-snow",
+        night: "nord" });
+    settings.set("dayPalette", "autolog");
+    settings.set("nightPalette", "dracula");
+    settings.set(paletteKey("console", "day"), "solarized-light");
+    const terminal = loadPalettePair(storage, "console");
+    assert.deepEqual(terminal, { day: "solarized-light",
+        night: "dracula" });
+    settings.set("nightPalette", "gruvbox");
+    assert.deepEqual(loadPalettePair(storage, "orbit"), orbit);
+    assert.deepEqual(loadPalettePair(storage, "console"), terminal);
 });
 
 test("saved day and night colors are isolated by layout and validated by mode", () => {
@@ -25,15 +55,15 @@ test("saved day and night colors are isolated by layout and validated by mode", 
         settings.set(paletteKey(view, "night"), DARK_PALETTES[i + 2]);
     });
     assert.equal(settings.size, 6);
-    const storage = { getItem: (key: string) => settings.get(key) ?? null };
-    const pairs = readPalettes(storage);
+    const storage = paletteStorage(settings);
     INTERFACE_TEMPLATES.forEach((view, i) => {
-        assert.equal(pairs[view].day, LIGHT_PALETTES[i + 1]);
-        assert.equal(pairs[view].night, DARK_PALETTES[i + 2]);
+        const pair = loadPalettePair(storage, view);
+        assert.equal(pair.day, LIGHT_PALETTES[i + 1]);
+        assert.equal(pair.night, DARK_PALETTES[i + 2]);
     });
     settings.set(paletteKey("console", "day"), "dracula");
     settings.set(paletteKey("console", "night"), "solarized-light");
-    assert.deepEqual(readPalettes(storage).console, { day: "default",
+    assert.deepEqual(loadPalettePair(storage, "console"), { day: "default",
         night: "default" });
 });
 

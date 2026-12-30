@@ -20,7 +20,7 @@
         <div v-else-if="$route.name === 'DashboardHome'">
             <h1 class="mb-3">
                 <router-link v-if="$root.customLayout && !$root.info.hubOnly" to="/" class="btn btn-normal me-2" :aria-label="$t('home')"><font-awesome-icon icon="chevron-left" /></router-link>
-                {{ $t($root.customLayout ? "linkedInstances.title" : "home") }}
+                {{ $t($root.customLayout && !$root.info.hubOnly ? "linkedInstances.title" : "home") }}
             </h1>
 
             <div class="row first-row">

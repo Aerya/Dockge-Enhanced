@@ -53,13 +53,21 @@ export function paletteKey(view: InterfaceTemplate, period: keyof PalettePair): 
     return period + "Palette" + (view === "classic" ? "" : ":" + view);
 }
 
-export function readPalettes(storage: Pick<Storage, "getItem">): Record<InterfaceTemplate, PalettePair> {
-    const read = (view: InterfaceTemplate, fallback?: PalettePair) => ({
-        day: normalizePalette(storage.getItem(paletteKey(view, "day")) ?? fallback?.day ?? null, "light"),
-        night: normalizePalette(storage.getItem(paletteKey(view, "night")) ?? fallback?.night ?? null, "dark"),
-    });
-    const classic = read("classic");
-    return { classic,
-        orbit: read("orbit", classic),
-        console: read("console", classic) };
+// Snapshot Classic only when the layout is first opened, separately for each period.
+export function loadPalettePair(storage: Pick<Storage, "getItem" | "setItem">, view: InterfaceTemplate): PalettePair {
+    const load = (period: keyof PalettePair) => {
+        const key = paletteKey(view, period);
+        const saved = storage.getItem(key);
+        const inherit = view !== "classic" && saved === null;
+        const value = inherit ? storage.getItem(paletteKey("classic", period)) : saved;
+        const palette = normalizePalette(value, period === "day" ? "light" : "dark");
+        if (inherit) {
+            storage.setItem(key, palette);
+        }
+        return palette;
+    };
+    return {
+        day: load("day"),
+        night: load("night"),
+    };
 }

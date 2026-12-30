@@ -1,7 +1,7 @@
 <template>
     <div class="workspace-home">
         <div class="view-head">
-            <h1>{{ $t("views.dashboard") }}</h1>
+            <h1>{{ $t("views.dashboard") }}<small v-if="localName" class="view-scope">{{ localName }}</small></h1>
             <div v-if="!$root.stackPanelOpen" class="view-actions">
                 <router-link to="/compose" class="view-button primary-button">
                     <font-awesome-icon icon="plus" />{{ $t("views.new") }}
@@ -88,7 +88,12 @@
                         <option v-for="value in ['24h','7d','1m']" :key="value" :value="value">{{ $t('watcher.monitoring.history' + value) }}</option>
                     </select>
                 </div>
-                <WorkspaceChart v-if="history?.points.length" :series="visibleSeries" :history="history" :period="period" :label="$t('watcher.monitoring.historyChart')" />
+                <WorkspaceChart v-if="history?.points.length && visibleSeries.length" :series="visibleSeries" :history="history" :period="period" :label="$t('watcher.monitoring.historyChart')" />
+                <div v-else-if="history?.points.length" class="view-empty" role="status">{{ $t('views.chooseMetric') }}</div>
+                <div v-else-if="historyDisabled" class="view-empty" role="status">
+                    {{ $t('views.historyOff') }}
+                    <router-link to="/watcher/monitoring">{{ $t("watcher.tab.monitoring") }}</router-link>
+                </div>
                 <div v-else class="view-empty" role="status">
                     {{ $t(pending ? 'containerInstance.loading' : failed ? 'home.scope.unavailable' : 'watcher.monitoring.historyEmpty') }}
                     <button v-if="failed" type="button" class="view-button" @click="fetchHistory">{{ $t("retry") }}</button>
@@ -96,6 +101,7 @@
             </section>
             <section v-if="!orbit" class="view-panel memory-ranking">
                 <div class="view-heading">{{ $t("views.top") }}<font-awesome-icon icon="memory" class="ms-auto" /></div>
+                <small v-if="localName" class="view-scope">{{ localName }}</small>
                 <p v-if="!ranking.length" class="view-empty">{{ $t('home.scope.unavailable') }}</p>
                 <router-link v-for="row in ranking" :key="row.name" :to="row.path">
                     <span>{{ row.title }}</span><b>{{ formatMem(row.ram) }}</b>
@@ -104,7 +110,7 @@
             </section>
         </div>
 
-        <WorkspaceStacks v-show="!$root.stackPanelOpen" :rows="rows" :orbit="orbit" />
+        <WorkspaceStacks v-show="!$root.stackPanelOpen" :rows="rows" :orbit="orbit" :local-name="localName" />
         <slot />
     </div>
 </template>
@@ -136,6 +142,7 @@ export default {
         return {
             period: "24h",
             history: null,
+            historyDisabled: false,
             request: null,
             refresh: null,
             hidden: [],
@@ -146,6 +153,9 @@ export default {
     computed: {
         orbit() {
             return this.$root.interfaceTemplate === "orbit";
+        },
+        localName() {
+            return this.instances.length > 1 ? this.instances.find(instance => !instance.endpoint)?.name || this.$t("currentEndpoint") : "";
         },
         rows() {
             return Object.values(this.$root.stackList)
@@ -272,7 +282,17 @@ export default {
             }
         },
         toggleMetric(key) {
-            this.hidden = this.hidden.includes(key) ? [] : [ key ];
+            this.hidden = this.hidden.includes(key) ? this.hidden.filter(item => item !== key) : [ ...this.hidden, key ];
+        },
+        async recordingDisabled(options) {
+            try {
+                const res = await fetch("/api/monitoring/settings", options);
+                const settings = await res.json();
+                return res.ok && settings.ok && settings.data?.historyEnabled === false;
+            } catch {
+                // The history query itself succeeded. Keep the normal empty state.
+                return false;
+            }
         },
         async fetchHistory() {
             this.request?.abort();
@@ -280,17 +300,21 @@ export default {
             this.request = request;
             this.pending = true;
             this.failed = false;
+            this.historyDisabled = false;
             try {
                 const token = localStorage.getItem("token") ?? sessionStorage.getItem("token") ?? "";
-                const res = await fetch("/api/monitoring/history?preset=" + this.period, {
+                const options = {
                     signal: request.signal,
                     headers: token ? { Authorization: "Bearer " + token } : {},
-                });
+                };
+                const res = await fetch("/api/monitoring/history?preset=" + this.period, options);
                 const body = await res.json();
                 if (!res.ok || !body.ok || !Array.isArray(body.data?.points)) {
                     throw new Error("Missing history");
                 }
+                const disabled = !body.data.points.length && await this.recordingDisabled(options);
                 if (!request.signal.aborted) {
+                    this.historyDisabled = disabled;
                     this.history = body.data;
                 }
             } catch {

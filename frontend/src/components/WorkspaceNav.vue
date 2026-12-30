@@ -16,7 +16,7 @@
             </router-link>
 
             <hr v-if="links.length" class="dropdown-divider">
-            <router-link v-for="item in links" :key="item.id" class="dropdown-item" :to="item.to" :class="{ current: $route.path === item.to }">
+            <router-link v-for="item in links" :key="item.id" class="dropdown-item" :to="item.to" :class="{ current: $route.path === item.to || $route.path.startsWith(item.to + '/') }">
                 <font-awesome-icon :icon="item.icon" />{{ $t(item.label) }}
             </router-link>
 

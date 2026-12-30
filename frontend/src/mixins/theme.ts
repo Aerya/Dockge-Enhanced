@@ -1,16 +1,17 @@
 import { defineComponent } from "vue";
-import { normalizeTemplate, paletteKey, readPalettes, readStackPanels, stackPanelKey } from "../interface-template";
+import { loadPalettePair, normalizeTemplate, paletteKey, readStackPanels, stackPanelKey } from "../interface-template";
 import { normalizePalette } from "../theme-palettes";
 import { loadCompactInterface, saveCompactInterface } from "../interface-density";
 import { loadHiddenConsole, saveHiddenConsole } from "../console-navigation";
 
 export default defineComponent({
     data() {
+        const interfaceTemplate = normalizeTemplate(localStorage.getItem("interfaceTemplate"));
         return {
             system: (window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light",
             userTheme: localStorage.theme,
-            interfaceTemplate: normalizeTemplate(localStorage.getItem("interfaceTemplate")),
-            palettes: readPalettes(localStorage),
+            interfaceTemplate,
+            palettes: loadPalettePair(localStorage, interfaceTemplate),
             stackPanels: readStackPanels(localStorage),
             compactInterface: false,
             hideConsoleNavigation: false,
@@ -49,20 +50,20 @@ export default defineComponent({
 
         dayPalette: {
             get(): string {
-                return this.palettes[this.interfaceTemplate].day;
+                return this.palettes.day;
             },
             set(value: string) {
-                this.palettes[this.interfaceTemplate].day = normalizePalette(value, "light");
+                this.palettes.day = normalizePalette(value, "light");
                 localStorage.setItem(paletteKey(this.interfaceTemplate, "day"), this.dayPalette);
             },
         },
 
         nightPalette: {
             get(): string {
-                return this.palettes[this.interfaceTemplate].night;
+                return this.palettes.night;
             },
             set(value: string) {
-                this.palettes[this.interfaceTemplate].night = normalizePalette(value, "dark");
+                this.palettes.night = normalizePalette(value, "dark");
                 localStorage.setItem(paletteKey(this.interfaceTemplate, "night"), this.nightPalette);
             },
         },
@@ -91,6 +92,7 @@ export default defineComponent({
 
         interfaceTemplate(view) {
             localStorage.setItem("interfaceTemplate", view);
+            this.palettes = loadPalettePair(localStorage, view);
             this.applyPalette();
         },
 
@@ -136,11 +138,6 @@ export default defineComponent({
 
         applyPalette() {
             document.body.dataset.layout = this.interfaceTemplate;
-            // Keep each pair stable even after changing the classic palette later.
-            if (this.customLayout) {
-                localStorage.setItem(paletteKey(this.interfaceTemplate, "day"), this.dayPalette);
-                localStorage.setItem(paletteKey(this.interfaceTemplate, "night"), this.nightPalette);
-            }
             document.body.dataset.palette = this.activePalette;
             document.documentElement.style.colorScheme = this.theme;
             this.updateThemeColorMeta();
