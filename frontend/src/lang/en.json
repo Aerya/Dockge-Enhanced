@@ -23,7 +23,7 @@
     "views.state": "Status",
     "views.empty": "No stacks to display.",
     "views.more": "Show more",
-    "releaseNews.item.interfaceLayouts": "Switch between Classic, Orbit and Console in the header or in Appearance. Classic stays the default. Each layout remembers its day and night palettes and the visibility and width of the stack list in this browser. Orbit and Console start with the list open on the left on desktop. Double-click the divider to use the Classic width again.",
+    "releaseNews.item.interfaceLayouts": "Choose Classic, Orbit or Console in the header or in Appearance. Classic remains the default. The browser remembers day and night palettes and the stack list width per layout. Orbit and Console start with the list visible on the left on desktop and remember whether you hide it. Double-click the divider to use the Classic width again. Classic saves visibility on desktop. On phones, Classic always starts with the list collapsed.",
     "releaseNews.item.catalogLinks": "When the \"Application website\" button uses the first HTTPS URL in the description, Dockge excludes the closing parenthesis of the Markdown link, as in the Bambu Studio entry. Parentheses within the URL are preserved.",
     "releaseNews.item.flowYaml": "Adding or removing an entry inside brackets or braces in the visual editor preserves comments, blank lines, quotes and anchors on retained entries. Use the text editor if a change would break an alias.",
     "releaseNews.item.composePlain": "The progress terminal uses --progress plain to print events without redrawing large status tables. The interactive terminal is unchanged.",

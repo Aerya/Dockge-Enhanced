@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2026-12-30 - Trois modèles d’interface** - Choisissez Classique, Orbite ou Console dans l’en-tête ou dans Apparence. Classique reste le modèle par défaut. Le navigateur mémorise les palettes jour et nuit, la visibilité et la largeur de la liste des stacks pour chaque modèle. Sur ordinateur, Orbite et Console affichent la liste à gauche dès la première visite. Double-cliquez sur le séparateur pour retrouver la largeur de Classique.
+**2026-12-30 - Trois modèles d’interface** - Choisissez Classique, Orbite ou Console dans l’en-tête ou dans Apparence. Classique reste le modèle par défaut. Le navigateur mémorise les palettes jour et nuit et la largeur des stacks par modèle. Orbite et Console affichent la liste à gauche sur ordinateur et retiennent si vous la masquez. Double-cliquez sur le séparateur pour retrouver la largeur de Classique. Classique mémorise la visibilité sur ordinateur. Sur téléphone, il démarre avec la liste repliée.
 
 **2026-12-30 - Liens du catalogue d’applications** - Quand le bouton "Site de l’application" utilise la première URL HTTPS de la description, Dockge exclut la parenthèse qui ferme le lien Markdown, comme pour Bambu Studio. Les parenthèses de l’adresse sont conservées.
 

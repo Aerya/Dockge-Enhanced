@@ -69,7 +69,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 Select **Classic**, **Orbit** or **Console** in the header or under **Settings → Appearance → Interface layout**. Classic remains the default. Orbit uses circular gauges and stack cards. Console shows a table and ranks stacks by memory use. **Home** takes you back to instances and statistics. The other links are in the top-right menu.
 
-On desktop, Orbit and Console open the stack list on the left. Toggle it with **Stacks**. Each layout remembers visibility, width and day and night palettes in this browser. Until you drag the divider or use the arrow keys, the width follows Classic. Double-click the divider or focus it and press Home to reset the current layout. **Display density** is a separate setting.
+On desktop, Orbit and Console open the stack list on the left. Toggle it with **Stacks**. Each layout remembers visibility, width and day and night palettes in this browser. Until you drag the divider or use the arrow keys, the width follows Classic. Double-click the divider or focus it and press Home to reset the current layout. **Display density** is a separate setting. On phones, Classic always starts with the list collapsed and does not save visibility changes.
 
 **Application catalog links** - When the "Application website" button uses the first HTTPS URL in the description, Dockge excludes the closing parenthesis of the Markdown link, as in the Bambu Studio entry. Parentheses within the URL are preserved.
 
