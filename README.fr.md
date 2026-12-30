@@ -54,7 +54,7 @@ Dockge Enhanced est un fork de [Dockge](https://github.com/louislam/dockge) pour
 | **Stacks externes** | Détection et intégration des projets Compose existants, autorisation de leurs chemins et inspection des conteneurs réels sans déplacer les données |
 | **Automatisation & audit** | API REST limitée par permissions, webhooks par stack, intégration Home Assistant, opérations planifiées et historique centralisé avec origine, statut et durée |
 | **Intégrations** | Zerobyte, PowerWatch et PowerWatch Hub, PlugNPiN et assistant de labels par service pour Nginx Proxy Manager, Pi-hole et AdGuard Home, Dozzle, Kula et Home Assistant |
-| **Apparence** | Palettes jour/nuit, thèmes intégrés, préférences par navigateur et actions de stack en icônes seules ou avec texte |
+| **Apparence** | Modèles Classique, Orbite et Console, palettes jour et nuit par modèle, préférences par navigateur et actions de stack en icônes seules ou avec texte |
 | **Notifications & accès** | Notifications Discord et Apprise localisées en EN/FR/ES/zh-CN, prise en compte du multi-instance, annonces distantes et clients mobiles tiers |
 
 ## Dernières nouveautés
@@ -65,6 +65,12 @@ Dockge Enhanced est un fork de [Dockge](https://github.com/louislam/dockge) pour
 Les évolutions majeures récentes sont regroupées ici afin de comprendre rapidement ce qui vient d'arriver dans Dockge-Enhanced.
 
 ### 🆕 Décembre 2026
+
+**Trois modèles d’interface**
+
+Choisissez **Classique**, **Orbite** ou **Console** dans l’en-tête ou dans **Paramètres → Apparence → Modèle d’interface**. Classique reste le modèle par défaut. Orbite propose des jauges circulaires et des cartes par stack. Console affiche un tableau et classe les stacks par consommation de mémoire. **Accueil** ramène aux instances et aux statistiques. Les autres liens sont dans le menu en haut à droite.
+
+Sur ordinateur, Orbite et Console affichent les stacks à gauche par défaut. Le bouton **Stacks** masque ou réaffiche la liste. Le navigateur mémorise sa visibilité, sa largeur et les palettes de jour et de nuit pour chaque modèle. La largeur suit celle de Classique jusqu’à ce que vous déplaciez le séparateur à la souris ou avec les flèches. Pour réinitialiser la largeur du modèle affiché, double-cliquez sur le séparateur ou sélectionnez-le et appuyez sur la touche Début. La **Densité d’affichage** se règle séparément. Sur téléphone, Classique démarre avec la liste repliée et ne mémorise pas son ouverture.
 
 **Liens du catalogue d’applications** - Quand le bouton "Site de l’application" utilise la première URL HTTPS de la description, Dockge exclut la parenthèse qui ferme le lien Markdown, comme pour Bambu Studio. Les parenthèses de l’adresse sont conservées.
 
@@ -891,9 +897,9 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Apparence & langues
 - Nom, logo et favicon par instance (PNG, JPEG, WebP)
-- Liens de navigation au choix, enregistrés par compte ; Accueil et Enhanced toujours visibles. Navigation ordinateur sur plusieurs lignes sans chevaucher la marque.
+- Liens de navigation au choix, enregistrés par compte. Accueil et Enhanced restent accessibles. Orbite et Console regroupent les liens secondaires dans le menu en haut à droite.
 - **Liens des services** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
-- Palettes jour et nuit distinctes, y compris les thèmes d’origine de Dockge-Enhanced
+- Modèles Classique, Orbite et Console avec palettes de jour et de nuit propres à chaque modèle, y compris les thèmes d’origine de Dockge-Enhanced
 - Options AutoLog (clair et sombre), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night et Rosé Pine
 - Préférences enregistrées dans le navigateur et mode Auto qui suit le système
 - Fonctionnalités d’Enhanced traduites en anglais, français, allemand, espagnol, russe et chinois simplifié ; les autres langues de l’interface utilisent l’anglais pour ces ajouts ; les conflits de stack indiquent l’opération active et sa durée écoulée
@@ -936,6 +942,41 @@ Avant de démarrer une auto-mise à jour, Enhanced vérifie aussi qu’aucune op
 </details>
 
 ## Captures d'écran
+
+Comparez les trois modèles avec les mêmes données de démonstration. Cliquez sur une image pour l’agrandir.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-light.png"><img src="screens/Layout-classic-light.png" width="100%" alt="Tableau de bord · Classique · Jour"/></a>
+      <br/><sub><strong>Classique</strong> · Jour</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-dark.png"><img src="screens/Layout-classic-dark.png" width="100%" alt="Tableau de bord · Classique · Nuit"/></a>
+      <br/><sub><strong>Classique</strong> · Nuit</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-light.png"><img src="screens/Layout-orbit-light.png" width="100%" alt="Tableau de bord · Orbite · Jour"/></a>
+      <br/><sub><strong>Orbite</strong> · Jour</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-dark.png"><img src="screens/Layout-orbit-dark.png" width="100%" alt="Tableau de bord · Orbite · Nuit"/></a>
+      <br/><sub><strong>Orbite</strong> · Nuit</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-light.png"><img src="screens/Layout-console-light.png" width="100%" alt="Tableau de bord · Console · Jour"/></a>
+      <br/><sub><strong>Console</strong> · Jour</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-dark.png"><img src="screens/Layout-console-dark.png" width="100%" alt="Tableau de bord · Console · Nuit"/></a>
+      <br/><sub><strong>Console</strong> · Nuit</sub>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary>Afficher les captures d’écran</summary>

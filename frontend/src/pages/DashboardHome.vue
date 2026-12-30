@@ -1,8 +1,26 @@
 <template>
     <transition ref="tableContainer" name="slide-fade" appear>
-        <div v-if="$route.name === 'DashboardHome'">
+        <WorkspaceHome
+            v-if="$route.name === 'DashboardHome' && $root.customLayout && $route.query.view !== 'instances' && !$root.info.hubOnly"
+            :counts="instanceOverview('')" :containers="instanceContainerCounts['']"
+            :stats="instanceSystemStats['']?.data" :instances="workspaceInstances"
+            @select-instance="selectInstanceStacks"
+        >
+            <div class="workspace-alerts">
+                <router-link
+                    v-for="card in visibleHomeCards" :key="card.kind" :to="'/watcher/' + card.tab"
+                    class="view-panel" :class="localHomeValue(card.kind).state"
+                >
+                    <span><font-awesome-icon :icon="card.icon" />{{ $t(card.title) }}</span>
+                    <b>{{ homeValueLabel(localHomeValue(card.kind), card.kind) }}</b>
+                    <small v-if="agentOverviewList.length > 1">{{ globalHomeLabel(card.kind) }} · {{ $t('home.scope.global') }}</small>
+                </router-link>
+            </div>
+        </WorkspaceHome>
+        <div v-else-if="$route.name === 'DashboardHome'">
             <h1 class="mb-3">
-                {{ $t("home") }}
+                <router-link v-if="$root.customLayout && !$root.info.hubOnly" to="/" class="btn btn-normal me-2" :aria-label="$t('home')"><font-awesome-icon icon="chevron-left" /></router-link>
+                {{ $t($root.customLayout && !$root.info.hubOnly ? "linkedInstances.title" : "home") }}
             </h1>
 
             <div class="row first-row">
@@ -68,7 +86,7 @@
 
                     <!-- Local values first; federation totals never depend on sidebar filters. -->
                     <div class="row g-3 mb-4">
-                        <div v-for="card in homeCards.filter(c => c.kind !== 'hosts' || Object.values(instanceHomeSummaries).some(s => s?.hosts?.enabled && s.hosts.hosts > 0))" :key="card.kind" class="col-12 col-sm-6">
+                        <div v-for="card in visibleHomeCards" :key="card.kind" class="col-12 col-sm-6">
                             <div class="shadow-box summary-card" :class="localHomeValue(card.kind).state">
                                 <font-awesome-icon :icon="card.icon" class="summary-icon" />
                                 <h3 class="summary-label">{{ $t(card.title) }}</h3>
@@ -385,6 +403,7 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from "vue";
 import { agentPalette } from "../../../common/agent-colors";
 import AgentColorPicker from "../components/AgentColorPicker.vue";
 import ReverseAgentSetup from "../components/ReverseAgentSetup.vue";
@@ -396,6 +415,7 @@ import { formatPowerWatts, resolvePowerWatchWebUrl } from "../powerwatch";
 
 export default {
     components: {
+        WorkspaceHome: defineAsyncComponent(() => import("./WorkspaceHome.vue")),
         AgentColorPicker,
         AgentTagsEditor,
         ReverseAgentSetup,
@@ -536,6 +556,24 @@ export default {
         },
         agentOverviewList() {
             return Object.entries(this.$root.agentList || {});
+        },
+        visibleHomeCards() {
+            return this.homeCards.filter(card => card.kind !== "hosts" || Object.values(this.instanceHomeSummaries).some(s => s?.hosts?.enabled && s.hosts.hosts > 0));
+        },
+        workspaceInstances() {
+            return this.agentOverviewList.map(([ endpoint, agent ]) => {
+                const online = this.$root.agentStatusList?.[endpoint] === "online";
+                const data = this.instanceSystemStats[endpoint]?.data;
+                return {
+                    endpoint,
+                    name: agent.displayName || endpoint || this.$t("currentEndpoint"),
+                    online,
+                    counts: online ? this.instanceOverview(endpoint) : null,
+                    cpu: online ? data?.cpu : null,
+                    ram: online && data?.ram ? this.formatInstanceRam(data.ram) : null,
+                    uptime: online && data?.host ? this.formatInstanceUptime(data.host.uptimeSeconds) : null,
+                };
+            });
         },
         onlineAgentCount() {
             return this.agentOverviewList.filter(([ endpoint ]) => this.$root.agentStatusList?.[endpoint] === "online").length;

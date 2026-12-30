@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-30 - Drei Oberflächenlayouts** - Wählen Sie Klassisch, Orbit oder Konsole in der Kopfzeile oder unter Erscheinungsbild. Klassisch bleibt Standard. Der Browser speichert Tag- und Nachtpalette und die Breite der Stack-Liste je Layout. Orbit und Konsole zeigen die Liste am Desktop links und merken sich, wenn Sie sie ausblenden. Ein Doppelklick auf die Trennlinie übernimmt wieder die Breite von Klassisch. Klassisch speichert die Sichtbarkeit am Desktop. Auf dem Smartphone startet nur Klassisch immer mit eingeklappter Liste.
+
 **2026-12-30 - Links im Anwendungskatalog** - Wenn die Schaltfläche "Website der Anwendung" die erste HTTPS-URL aus der Beschreibung verwendet, lässt Dockge die schließende Klammer des Markdown-Links wie bei Bambu Studio weg. Klammern innerhalb der URL bleiben erhalten.
 
 **2026-12-29 - YAML-Listen und Zuordnungen in Flussschreibweise** - Beim Hinzufügen oder Entfernen eines Eintrags in eckigen oder geschweiften Klammern bewahrt der visuelle Editor Kommentare, Leerzeilen, Anführungszeichen und Anker der übrigen Einträge. Nutze den Texteditor, wenn eine Änderung einen Alias ungültig machen würde.

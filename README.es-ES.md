@@ -53,7 +53,7 @@ Dockge Enhanced es un fork de [Dockge](https://github.com/louislam/dockge) para 
 | **Stacks externos** | Detección e integración de proyectos Compose existentes, autorización de rutas e inspección de contenedores reales sin mover datos |
 | **Automatización y auditoría** | API REST limitada por permisos, webhooks por stack, integración con Home Assistant, operaciones programadas e historial centralizado con origen, estado y duración |
 | **Integraciones** | Zerobyte, PowerWatch y PowerWatch Hub, PlugNPiN y asistente de etiquetas por servicio para Nginx Proxy Manager, Pi-hole y AdGuard Home, Dozzle, Kula y Home Assistant |
-| **Apariencia** | Paletas diurnas/nocturnas, temas integrados, preferencias por navegador y acciones con iconos solos o con texto |
+| **Apariencia** | Diseños Clásico, Órbita y Consola, paletas de día y de noche por diseño, preferencias por navegador y acciones con iconos solos o con texto |
 | **Notificaciones y acceso** | Notificaciones Discord y Apprise localizadas en EN/FR/ES/zh-CN, soporte multiinstancia, anuncios remotos y clientes móviles de terceros |
 
 ## Últimas novedades
@@ -64,6 +64,12 @@ Dockge Enhanced es un fork de [Dockge](https://github.com/louislam/dockge) para 
 Los cambios recientes más importantes se agrupan aquí para entender rápidamente qué ha cambiado en Dockge-Enhanced.
 
 ### 🆕 Diciembre 2026
+
+**Tres diseños de interfaz**
+
+Elige **Clásico**, **Órbita** o **Consola** en la cabecera o en **Configuración → Apariencia → Diseño de interfaz**. Clásico sigue siendo el diseño predeterminado. Órbita ofrece indicadores circulares y tarjetas por stack. Consola muestra una tabla y clasifica los stacks por consumo de memoria. **Inicio** vuelve a las instancias y estadísticas. Los demás enlaces están en el menú superior derecho.
+
+En escritorio, Órbita y Consola muestran la lista de stacks a la izquierda de forma predeterminada. Pulsa **Stacks** para ocultarla o mostrarla. El navegador recuerda la visibilidad, el ancho y las paletas de día y de noche de cada diseño. El ancho sigue al de Clásico hasta que muevas el separador con el ratón o las flechas. Haz doble clic en el separador o selecciónalo y pulsa Inicio para restablecer el ancho del diseño actual. La **Densidad de visualización** se ajusta por separado. En el móvil, Clásico siempre se inicia con la lista plegada y no guarda su visibilidad.
 
 **Enlaces del catálogo de aplicaciones** - Cuando el botón "Sitio de la aplicación" usa la primera URL HTTPS de la descripción, Dockge excluye el paréntesis que cierra el enlace Markdown, como en la ficha de Bambu Studio. Se conservan los paréntesis de la URL.
 
@@ -892,9 +898,9 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Apariencia e idiomas
 - Nombre, logotipo y favicon por instancia (PNG, JPEG, WebP)
-- Enlaces de navegación opcionales por cuenta; Inicio y Enhanced siempre visibles. Navegación de escritorio en varias filas sin solapar la marca.
+- Enlaces de navegación opcionales por cuenta. Inicio y Enhanced siguen accesibles. Órbita y Consola agrupan los enlaces secundarios en el menú superior derecho.
 - **Enlaces de servicios** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
-- Paletas de día y de noche separadas, incluidos los temas originales de Dockge-Enhanced
+- Diseños Clásico, Órbita y Consola con paletas de día y de noche por diseño, incluidos los temas originales de Dockge-Enhanced
 - Opciones AutoLog (claro y oscuro), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night y Rosé Pine
 - Preferencias guardadas en el navegador y modo Auto que sigue al sistema
 - Funciones de Enhanced traducidas al inglés, francés, alemán, español, ruso y chino simplificado; los demás idiomas de la interfaz usan el inglés para estas funciones, igual que las traducciones españolas aún pendientes; los conflictos de stack indican la operación activa y su duración
@@ -937,6 +943,41 @@ Antes de iniciar una autoactualización, Enhanced comprueba también que no haya
 </details>
 
 ## Capturas de pantalla
+
+Compara los tres diseños con los mismos datos de ejemplo. Haz clic en una imagen para verla a tamaño completo.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-light.png"><img src="screens/Layout-classic-light.png" width="100%" alt="Panel · Clásico · Claro"/></a>
+      <br/><sub><strong>Clásico</strong> · Claro</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-dark.png"><img src="screens/Layout-classic-dark.png" width="100%" alt="Panel · Clásico · Oscuro"/></a>
+      <br/><sub><strong>Clásico</strong> · Oscuro</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-light.png"><img src="screens/Layout-orbit-light.png" width="100%" alt="Panel · Órbita · Claro"/></a>
+      <br/><sub><strong>Órbita</strong> · Claro</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-dark.png"><img src="screens/Layout-orbit-dark.png" width="100%" alt="Panel · Órbita · Oscuro"/></a>
+      <br/><sub><strong>Órbita</strong> · Oscuro</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-light.png"><img src="screens/Layout-console-light.png" width="100%" alt="Panel · Consola · Claro"/></a>
+      <br/><sub><strong>Consola</strong> · Claro</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-dark.png"><img src="screens/Layout-console-dark.png" width="100%" alt="Panel · Consola · Oscuro"/></a>
+      <br/><sub><strong>Consola</strong> · Oscuro</sub>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary>Mostrar las capturas de pantalla</summary>

@@ -7,6 +7,11 @@
             <h1 v-if="isAdd" class="mb-3 compose-tight">{{ $t("compose") }}</h1>
             <h1 v-else class="mb-3 compose-tight">
                 <Uptime :stack="globalStack" :pill="true" /> {{ stackDisplayName }}
+                <StackStatsBadge
+                    v-if="$root.customLayout && stack.name && !isEditMode"
+                    :key="endpoint + '/' + stack.name" class="view-stack-meters"
+                    :stack-name="stack.name" :stats-name="stack.externalProject || stack.name" :endpoint="endpoint"
+                />
                 <small v-if="stack.displayName" class="stack-technical-name">({{ stack.name }})</small>
                 <button
                     v-if="stack.isManagedByDockge"
@@ -1040,6 +1045,7 @@ import StackSecrets from "../components/StackSecrets.vue";
 import StackGitPanel from "../components/StackGitPanel.vue";
 import ConfigurationTools from "../components/ConfigurationTools.vue";
 import EnvForm from "../components/EnvForm.vue";
+import StackStatsBadge from "../components/StackStatsBadge.vue";
 import StackResourceHistory from "../components/StackResourceHistory.vue";
 import ComposeDiagnostics from "../components/ComposeDiagnostics.vue";
 import PostUpdateOptions from "../components/PostUpdateOptions.vue";
@@ -1084,6 +1090,7 @@ export default {
         StackSecrets,
         ConfigurationTools,
         EnvForm,
+        StackStatsBadge,
         StackResourceHistory,
     },
     beforeRouteUpdate(to, from, next) {

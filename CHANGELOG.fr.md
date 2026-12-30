@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-30 - Trois modèles d’interface** - Choisissez Classique, Orbite ou Console dans l’en-tête ou dans Apparence. Classique reste le modèle par défaut. Le navigateur mémorise les palettes jour et nuit et la largeur de la liste des stacks par modèle. Orbite et Console affichent la liste à gauche sur ordinateur et retiennent si vous la masquez. Double-cliquez sur le séparateur pour retrouver la largeur de Classique. Classique mémorise la visibilité sur ordinateur. Sur téléphone, il démarre avec la liste repliée.
+
 **2026-12-30 - Liens du catalogue d’applications** - Quand le bouton "Site de l’application" utilise la première URL HTTPS de la description, Dockge exclut la parenthèse qui ferme le lien Markdown, comme pour Bambu Studio. Les parenthèses de l’adresse sont conservées.
 
 **2026-12-29 - Listes et objets YAML en ligne** - Dans l'éditeur visuel, ajouter ou retirer une entrée entre crochets ou accolades préserve les commentaires, les lignes vides, les guillemets et les ancres des entrées conservées. Si une modification risque de rompre un alias, utilisez l'éditeur de texte.

@@ -52,7 +52,7 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 | **外部 Stack** | 检测并集成现有 Compose 项目、授权访问路径、查看实际容器，无需移动数据 |
 | **自动化与审计** | 限权 REST API、按 Stack 的 Webhook、Home Assistant 集成、计划操作，以及记录来源、状态和耗时的集中历史 |
 | **集成** | Zerobyte、PowerWatch 和 PowerWatch Hub、PlugNPiN 及用于 Nginx Proxy Manager、Pi-hole 和 AdGuard Home 的逐服务标签助手、Dozzle、Kula 和 Home Assistant |
-| **外观** | 日夜配色、内置主题、浏览器偏好及仅图标或图标加文字的 Stack 操作 |
+| **外观** | 经典、轨道和控制台三种布局，各自独立的日间和夜间配色、浏览器偏好及仅图标或图标加文字的应用栈操作 |
 | **通知与访问** | 支持 EN/FR/ES/zh-CN 的 Discord 和 Apprise 通知、多实例识别、远程公告和第三方移动客户端 |
 
 ## 最新动态
@@ -63,6 +63,12 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 本节汇总近期最重要的变化，方便快速了解 Dockge-Enhanced 最近新增了什么。
 
 ### 🆕 十二月 2026
+
+**三种界面布局**
+
+在页面顶部或 **设置 → 外观 → 界面布局** 中选择 **经典**、**轨道** 或 **控制台**。默认布局仍为经典。轨道提供环形仪表和应用栈卡片。控制台以表格展示应用栈，并按内存用量排名。点击 **主页** 可返回实例和统计信息，其他链接位于右上角的菜单中。
+
+在桌面端，轨道和控制台默认在左侧显示应用栈列表。点击 **应用栈** 即可隐藏或重新显示列表。浏览器按布局分别保存列表的显示状态、宽度以及日间和夜间配色。列表宽度跟随经典布局，直到您用鼠标或方向键移动分隔条。双击分隔条或选中后按 Home 键可重置当前布局的列表宽度。**显示密度** 可单独设置。经典布局在手机上启动时始终折叠列表，不保存列表显示状态。
 
 **应用目录中的链接** - 当"应用网站"按钮使用说明中的第一个 HTTPS 网址时，Dockge 会去掉 Markdown 链接末尾的右括号，并保留网址本身的括号。Bambu Studio 就是一个例子。
 
@@ -890,9 +896,9 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### 外观与语言
 - 按实例设置名称、标志和网站图标 (PNG, JPEG, WebP)
-- 按账户保存可选导航链接；首页和 Enhanced 始终可见。桌面导航自动换行，不再与品牌标识重叠。
+- 按账户保存可选导航链接。主页和 Enhanced 始终可用。轨道和控制台将其他链接收纳在右上角菜单中。
 - **服务链接** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
-- 独立的日间和夜间配色，包括 Dockge-Enhanced 原有主题
+- 经典、轨道和控制台布局分别保存日间和夜间配色，包括 Dockge-Enhanced 原有主题
 - AutoLog（浅色和深色）、Catppuccin、Nord、Solarized、Dracula、Gruvbox、Tokyo Night 和 Rosé Pine 选项
 - 偏好保存在浏览器中，“自动”模式跟随系统
 - Enhanced 功能提供英语、法语、德语、西班牙语、俄语和简体中文版本；其他界面语言对这些功能回退为英语；堆栈冲突显示当前操作及已运行时间
@@ -937,6 +943,41 @@ Dockge-Enhanced 会自动处理完整流程：默认 Restic 备份、完整性�
 </details>
 
 ## 截图
+
+三种布局均使用相同的示例数据。点击图片可查看原图。
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-light.png"><img src="screens/Layout-classic-light.png" width="100%" alt="仪表板 · 经典 · 日间"/></a>
+      <br/><sub><strong>经典</strong> · 日间</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-dark.png"><img src="screens/Layout-classic-dark.png" width="100%" alt="仪表板 · 经典 · 夜间"/></a>
+      <br/><sub><strong>经典</strong> · 夜间</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-light.png"><img src="screens/Layout-orbit-light.png" width="100%" alt="仪表板 · 轨道 · 日间"/></a>
+      <br/><sub><strong>轨道</strong> · 日间</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-dark.png"><img src="screens/Layout-orbit-dark.png" width="100%" alt="仪表板 · 轨道 · 夜间"/></a>
+      <br/><sub><strong>轨道</strong> · 夜间</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-light.png"><img src="screens/Layout-console-light.png" width="100%" alt="仪表板 · 控制台 · 日间"/></a>
+      <br/><sub><strong>控制台</strong> · 日间</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-dark.png"><img src="screens/Layout-console-dark.png" width="100%" alt="仪表板 · 控制台 · 夜间"/></a>
+      <br/><sub><strong>控制台</strong> · 夜间</sub>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary>查看截图</summary>

@@ -1,15 +1,18 @@
 import { defineComponent } from "vue";
+import { layoutStorage, loadPalettePair, normalizeTemplate, paletteKey, readStackPanels, stackPanelKey } from "../interface-template";
 import { normalizePalette } from "../theme-palettes";
 import { loadCompactInterface, saveCompactInterface } from "../interface-density";
 import { loadHiddenConsole, saveHiddenConsole } from "../console-navigation";
 
 export default defineComponent({
     data() {
+        const interfaceTemplate = normalizeTemplate(layoutStorage.getItem("interfaceTemplate"));
         return {
             system: (window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light",
-            userTheme: localStorage.theme,
-            dayPalette: normalizePalette(localStorage.dayPalette, "light"),
-            nightPalette: normalizePalette(localStorage.nightPalette, "dark"),
+            userTheme: layoutStorage.getItem("theme") ?? undefined,
+            interfaceTemplate,
+            palettes: loadPalettePair(layoutStorage, interfaceTemplate),
+            stackPanels: readStackPanels(layoutStorage),
             compactInterface: false,
             hideConsoleNavigation: false,
         };
@@ -27,6 +30,44 @@ export default defineComponent({
             return this.theme === "dark";
         },
 
+        customLayout() {
+            return this.interfaceTemplate !== "classic";
+        },
+
+        stackPanelOpen: {
+            get(): boolean {
+                const view = this.interfaceTemplate;
+                return view !== "classic" && this.stackPanels[view];
+            },
+            set(open: boolean) {
+                const view = this.interfaceTemplate;
+                if (view !== "classic") {
+                    this.stackPanels[view] = open;
+                    layoutStorage.setItem(stackPanelKey(view), String(open));
+                }
+            },
+        },
+
+        dayPalette: {
+            get(): string {
+                return this.palettes.day;
+            },
+            set(value: string) {
+                this.palettes.day = normalizePalette(value, "light");
+                layoutStorage.setItem(paletteKey(this.interfaceTemplate, "day"), this.dayPalette);
+            },
+        },
+
+        nightPalette: {
+            get(): string {
+                return this.palettes.night;
+            },
+            set(value: string) {
+                this.palettes.night = normalizePalette(value, "dark");
+                layoutStorage.setItem(paletteKey(this.interfaceTemplate, "night"), this.nightPalette);
+            },
+        },
+
         activePalette() {
             return this.isDark ? this.nightPalette : this.dayPalette;
         }
@@ -34,29 +75,25 @@ export default defineComponent({
 
     watch: {
         username(value) {
-            this.compactInterface = loadCompactInterface(localStorage, value);
-            this.hideConsoleNavigation = loadHiddenConsole(localStorage, value);
+            this.compactInterface = loadCompactInterface(layoutStorage, value);
+            this.hideConsoleNavigation = loadHiddenConsole(layoutStorage, value);
         },
 
         hideConsoleNavigation(value) {
-            saveHiddenConsole(localStorage, this.username, value);
+            saveHiddenConsole(layoutStorage, this.username, value);
         },
 
         compactInterface(value) {
-            saveCompactInterface(localStorage, this.username, value);
+            saveCompactInterface(layoutStorage, this.username, value);
         },
         userTheme(to, from) {
-            localStorage.theme = to;
+            layoutStorage.setItem("theme", to);
         },
 
-        dayPalette(to) {
-            this.dayPalette = normalizePalette(to, "light");
-            localStorage.dayPalette = this.dayPalette;
-        },
-
-        nightPalette(to) {
-            this.nightPalette = normalizePalette(to, "dark");
-            localStorage.nightPalette = this.nightPalette;
+        interfaceTemplate(view) {
+            layoutStorage.setItem("interfaceTemplate", view);
+            this.palettes = loadPalettePair(layoutStorage, view);
+            this.applyPalette();
         },
 
         activePalette() {
@@ -71,7 +108,6 @@ export default defineComponent({
             document.body.classList.remove(from);
             document.body.classList.add(this.theme);
             this.applyPalette();
-            this.updateThemeColorMeta();
         },
     },
 
@@ -88,7 +124,6 @@ export default defineComponent({
 
         document.body.classList.add(this.theme);
         this.applyPalette();
-        this.updateThemeColorMeta();
     },
 
     methods: {
@@ -102,6 +137,7 @@ export default defineComponent({
         },
 
         applyPalette() {
+            document.body.dataset.layout = this.interfaceTemplate;
             document.body.dataset.palette = this.activePalette;
             document.documentElement.style.colorScheme = this.theme;
             this.updateThemeColorMeta();

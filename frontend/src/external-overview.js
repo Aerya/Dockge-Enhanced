@@ -34,7 +34,11 @@ export const externalOverviewMixin = {
                 visible: false,
                 refresh: () => this.refreshExternals(),
                 open: () => {
-                    this.sidebarCollapsed = false;
+                    if (this.$root.customLayout) {
+                        this.$root.stackPanelOpen = true;
+                    } else {
+                        this.sidebarCollapsed = false;
+                    }
                     this.$nextTick(() => this.$refs.stackSidebar?.showExternals());
                 },
             },

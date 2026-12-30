@@ -89,6 +89,7 @@ declare module 'vue' {
     StackUpdateBadge: typeof import('./src/components/StackUpdateBadge.vue')['default']
     StackURLsInput: typeof import('./src/components/StackURLsInput.vue')['default']
     SystemStatsBar: typeof import('./src/components/SystemStatsBar.vue')['default']
+    TemplateSwitch: typeof import('./src/components/TemplateSwitch.vue')['default']
     Terminal: typeof import('./src/components/Terminal.vue')['default']
     TopologyInstance: typeof import('./src/components/TopologyInstance.vue')['default']
     TopologyObservation: typeof import('./src/components/TopologyObservation.vue')['default']
@@ -103,5 +104,9 @@ declare module 'vue' {
     WatcherSettings: typeof import('./src/components/WatcherSettings.vue')['default']
     WatcherTrivyTab: typeof import('./src/components/watcher/WatcherTrivyTab.vue')['default']
     WatcherUpdatesTab: typeof import('./src/components/watcher/WatcherUpdatesTab.vue')['default']
+    WorkspaceChart: typeof import('./src/components/WorkspaceChart.vue')['default']
+    WorkspaceNav: typeof import('./src/components/WorkspaceNav.vue')['default']
+    WorkspaceShortcuts: typeof import('./src/components/WorkspaceShortcuts.vue')['default']
+    WorkspaceStacks: typeof import('./src/components/WorkspaceStacks.vue')['default']
   }
 }
