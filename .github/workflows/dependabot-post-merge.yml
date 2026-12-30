@@ -1,0 +1,84 @@
+name: Contrôles de main après fusion Dependabot
+
+on:
+  workflow_run:
+    workflows: ["CI \u2014 Vérification build"]
+    types: [completed]
+    branches: ["dependabot/**"]
+
+  # Une approbation ou un autre contrôle peut retarder la fusion au-delà du job.
+  schedule:
+    - cron: "23 */2 * * *"
+
+permissions: {}
+
+concurrency:
+  group: dependabot-post-merge-main
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: >-
+      github.event_name == 'schedule' || (
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.path == '.github/workflows/ci.yml' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      actions: write
+      contents: read
+      pull-requests: read
+    steps:
+      # Le jeton de fusion ne déclenche pas les workflows push. Aucun code de la PR
+      # ni artefact de la CI ne doit être chargé avec le droit de lancer des actions.
+      - name: Lancer uniquement les contrôles absents du commit fusionné
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          SCHEDULED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          # Après la fusion, workflow_run.pull_requests peut déjà être vide.
+          candidate=${HEAD_SHA:-$SCHEDULED_SHA}
+          pulls=$(gh api "$api/commits/$candidate/pulls")
+          match=$(jq -r --arg candidate "$candidate" --arg sha "$HEAD_SHA" --arg repo "$GITHUB_REPOSITORY" '
+            map(select(.head.repo.full_name == $repo and .user.login == "dependabot[bot]" and
+              .base.ref == "main" and (if $sha == "" then .merge_commit_sha == $candidate
+              else .head.sha == $sha end))) |
+            if length == 1 then .[0] | [.number, .head.sha] | @tsv else empty end' <<<"$pulls")
+          read -r number expected <<<"$match"
+          [[ "$number" =~ ^[0-9]+$ && "$expected" =~ ^[0-9a-f]{40}$ ]] || exit 0
+
+          # La CI peut terminer avant les autres vérifications obligatoires.
+          for attempt in {1..12}; do
+            pr=$(gh api "$api/pulls/$number")
+            jq -e --arg sha "$expected" --arg repo "$GITHUB_REPOSITORY" '
+              .head.sha == $sha and .head.repo.full_name == $repo and
+              .user.login == "dependabot[bot]" and .base.ref == "main"' <<<"$pr" >/dev/null || exit 0
+            if jq -e '.merged == true' <<<"$pr" >/dev/null; then
+              break
+            fi
+            jq -e '.state == "open" and .mergeable_state != "behind" and
+              (.auto_merge == null or .auto_merge.enabled_by.login == "github-actions[bot]")' <<<"$pr" >/dev/null || exit 0
+            if [[ "$attempt" == 12 ]]; then
+              echo "PR #$number en attente, nouvelle vérification lors du passage planifié."
+              exit 0
+            fi
+            sleep 15
+          done
+
+          merge=$(jq -r 'select(.merged_by.login == "github-actions[bot]") | .merge_commit_sha' <<<"$pr")
+          [[ "$merge" =~ ^[0-9a-f]{40}$ ]] || exit 0
+          for workflow in codeql.yml security-trivy.yml build-publish.yml agent-image.yml; do
+            runs=$(gh api "$api/actions/workflows/$workflow/runs?head_sha=$merge&branch=main")
+            exists=$(jq -r 'any(.workflow_runs[]; .event == "push" or .event == "workflow_dispatch")' <<<"$runs")
+            if [[ "$exists" == true ]]; then
+              continue
+            fi
+            main=$(gh api "$api/commits/main" --jq .sha)
+            [[ "$main" == "$merge" ]] || exit 0
+            gh workflow run "$workflow" --repo "$GITHUB_REPOSITORY" --ref main
+          done

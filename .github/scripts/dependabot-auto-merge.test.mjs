@@ -100,3 +100,94 @@ test("preserve a valid request, a different head and a manual decision", () => {
     assert.deepEqual(decide({ changes: { ...armed, head: { ...pr.head, sha: "b".repeat(40) } }, run: "failure" }), []);
     assert.deepEqual(decide({ changes: { auto_merge: { enabled_by: { login: "human" } }, commits: 2 } }), []);
 });
+
+const post = workflow("dependabot-post-merge.yml");
+const mergedSha = "c".repeat(40);
+const merged = { ...pr, state: "closed", merged: true, merged_by: { login: "github-actions[bot]" }, merge_commit_sha: mergedSha };
+const targets = ["codeql.yml", "security-trivy.yml", "build-publish.yml", "agent-image.yml"];
+
+test("post-merge dispatch uses trusted CI metadata and never checks out the PR", () => {
+    assert.deepEqual(post.on.workflow_run, {
+        workflows: [workflow("ci.yml").name], types: ["completed"], branches: ["dependabot/**"],
+    });
+    const job = post.jobs.verify;
+    assert.equal(job.steps.length, 1);
+    assert.ok(!job.steps[0].uses);
+    assert.match(job.if, /workflow_run\.conclusion == 'success'/);
+    assert.match(job.if, /workflow_run\.head_repository\.full_name == github\.repository/);
+    assert.deepEqual(job.permissions, { actions: "write", contents: "read", "pull-requests": "read" });
+    for (const target of targets) {
+        assert.ok(Object.hasOwn(workflow(target).on, "workflow_dispatch"));
+    }
+});
+
+function dispatch({ changes = {}, main = mergedSha, pulls = [{ ...pr, number: 42 }], waiting = false, existing = {}, scheduled = false, armedAtStart = true } = {}) {
+    const response = spawnSync("bash", ["-c", `
+        sleep() { export WAITING=false; }
+        gh() {
+            case "$*" in
+                "api repos/owner/repo/commits/$candidate/pulls") echo "$PULLS" ;;
+                "api repos/owner/repo/pulls/42")
+                    if [[ "$WAITING" == true ]]; then echo "$OPEN"; else echo "$PULL"; fi ;;
+                "api repos/owner/repo/commits/main --jq .sha") echo "$MAIN" ;;
+                "api repos/owner/repo/actions/workflows/"*"/runs?head_sha=$MERGE&branch=main")
+                    jq -c --arg file "$(cut -d/ -f6 <<<"$2")" '{workflow_runs:(.[$file] // [])}' <<<"$EXISTING" ;;
+                "workflow run "*) echo "$*" ;;
+                *) return 99 ;;
+            esac
+        }
+        ${post.jobs.verify.steps[0].run}
+    `], {
+        encoding: "utf8", timeout: 5000,
+        env: {
+            PATH: process.env.PATH, GITHUB_REPOSITORY: repo, HEAD_SHA: scheduled ? "" : sha, SCHEDULED_SHA: mergedSha,
+            MAIN: main, MERGE: mergedSha,
+            PULLS: JSON.stringify(pulls), PULL: JSON.stringify({ ...merged, ...changes }),
+            WAITING: String(waiting), OPEN: JSON.stringify(armedAtStart ? { ...pr, ...armed } : pr), EXISTING: JSON.stringify(existing),
+        },
+    });
+    assert.equal(response.status, 0, response.stderr);
+    return response.stdout.split("\n").filter(Boolean);
+}
+
+const launch = name => `workflow run ${name} --repo owner/repo --ref main`;
+
+test("dispatch the four main workflows after a bot merge, including a delayed one", () => {
+    assert.deepEqual(dispatch(), targets.map(launch));
+    assert.deepEqual(dispatch({ waiting: true }), targets.map(launch));
+    assert.deepEqual(dispatch({ waiting: true, armedAtStart: false }), targets.map(launch));
+});
+
+test("do not duplicate a push or dispatch, even if an existing run failed", () => {
+    assert.deepEqual(dispatch({ existing: {
+        "codeql.yml": [{ event: "push", conclusion: "failure" }],
+        "agent-image.yml": [{ event: "workflow_dispatch" }],
+    } }), [launch("security-trivy.yml"), launch("build-publish.yml")]);
+});
+
+test("never dispatch for an ambiguous, obsolete, foreign, manual or unmerged PR", () => {
+    const pull = { ...pr, number: 42 };
+    for (const pulls of [[], [pull, pull], [{ ...pull, user: { login: "human" } }]]) {
+        assert.deepEqual(dispatch({ pulls }), []);
+    }
+    assert.deepEqual(dispatch({ main: sha }), []);
+    for (const changes of [
+        { merged_by: { login: "human" } }, { merged: false }, { merge_commit_sha: null },
+        { user: { login: "human" } }, { head: { ...pr.head, sha: mergedSha } },
+        { head: { sha, repo: { full_name: "fork/repo" } } }, { base: { ref: "other" } },
+        { ...pr, ...armed, merged: false, mergeable_state: "behind" },
+    ]) {
+        assert.deepEqual(dispatch({ changes }), []);
+    }
+});
+
+test("reconcile a delayed bot merge on the scheduled main commit only", () => {
+    assert.ok(post.on.schedule.length);
+    const scheduled = { scheduled: true, pulls: [{ ...merged, number: 42 }] };
+    assert.deepEqual(dispatch(scheduled), targets.map(launch));
+    assert.deepEqual(dispatch({ ...scheduled, main: sha }), []);
+    assert.deepEqual(dispatch({ ...scheduled, pulls: [{ ...merged, number: 42, merge_commit_sha: sha }] }), []);
+    assert.deepEqual(dispatch({ ...scheduled, changes: { merged_by: { login: "human" } } }), []);
+    const existing = Object.fromEntries(targets.map(name => [name, [{ event: "workflow_dispatch" }]]));
+    assert.deepEqual(dispatch({ ...scheduled, existing }), []);
+});
