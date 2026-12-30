@@ -70,7 +70,7 @@ function descriptionWebsite(description: string): string {
     }
     // Parse only the destination, preserving nested and escaped parentheses without rendering Markdown.
     const destination = parseLinkDestination(url, 0, url.length);
-    return destination.ok ? safeCatalogLink(destination.str) : "";
+    return safeCatalogLink(destination.ok ? destination.str : url);
 }
 
 export function parseCatalog(raw: string) {
