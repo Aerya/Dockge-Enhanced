@@ -2,7 +2,7 @@
 
 Les installateurs natifs de SQLite utilisent `@mapbox/node-pre-gyp` 2.0.3 et `node-gyp` 12.4.0, sans `glob` 7. Node-gyp 12 conserve la compatibilité avec le minimum Node 22.14.0 du projet.
 
-`tar` 8.1.3 remplace entièrement `tar` 7. Les installateurs attendent encore son ancienne interface de flux : la dépendance locale `extra/tar-stream-compat` adapte uniquement leurs appels `extract` et `create`. Le moteur amont est installé sous l’alias npm explicite `tar-v8` ; le verrou conserve son vrai nom `tar`, sa version et son intégrité. Le code de lecture des archives et les protections restent ceux du paquet amont, sans copie ni modification.
+`tar` 8.2.3 remplace entièrement `tar` 7. Les installateurs attendent encore son ancienne interface de flux : la dépendance locale `extra/tar-stream-compat` adapte uniquement leurs appels `extract` et `create`. Le moteur amont est installé sous l’alias npm explicite `tar-v8` ; le verrou conserve son vrai nom `tar`, sa version et son intégrité. Le code de lecture des archives et les protections restent ceux du paquet amont, sans copie ni modification.
 
 L’adaptateur conserve les extractions synchrones de SQLite, les promesses des extractions depuis un fichier, les flux Node avec contre-pression et les callbacks de création utilisés par node-pre-gyp. La fin du flux attend les écritures sur disque. Les octets suivant la fin logique d’une archive sont consommés sans accumulation pour éviter de bloquer le producteur. Cette couche ne prétend pas implémenter toute l’API de `tar` 7.
 
