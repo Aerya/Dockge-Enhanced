@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-30 - Tres diseños de interfaz** - Elige Clásico, Órbita o Consola en la cabecera o en Apariencia. Clásico sigue siendo el diseño predeterminado. El navegador guarda las paletas de día y de noche y el ancho de la lista de stacks para cada diseño. En escritorio, Órbita y Consola muestran la lista a la izquierda de forma predeterminada. Haz doble clic en el separador para recuperar el ancho de Clásico.
+
 **2026-12-30 - Enlaces del catálogo de aplicaciones** - Cuando el botón "Sitio de la aplicación" usa la primera URL HTTPS de la descripción, Dockge excluye el paréntesis que cierra el enlace Markdown, como en la ficha de Bambu Studio. Se conservan los paréntesis de la URL.
 
 **2026-12-29 - Listas y mapas YAML en línea** - Al añadir o quitar una entrada entre corchetes o llaves, el editor visual conserva los comentarios, las líneas en blanco, las comillas y las anclas de las demás entradas. Usa el editor de texto si el cambio rompe un alias.

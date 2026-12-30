@@ -1,12 +1,18 @@
 <template>
     <div>
-        <h1 v-show="show" class="mb-3">
+        <h1 v-show="show" class="mb-3" :class="{ 'view-settings-title': $root.customLayout }">
             {{ $t("Settings") }}
+            <select
+                v-if="$root.customLayout" class="form-select" :value="currentPage"
+                :aria-label="$t('Settings')" @change="$router.push('/settings/' + $event.target.value)"
+            >
+                <option v-for="(item, key) in subMenus" :key="key" :value="key">{{ item.title }}</option>
+            </select>
         </h1>
 
         <div class="shadow-box shadow-box-settings">
             <div class="row">
-                <div v-if="showSubMenu" class="settings-menu col-lg-3 col-md-5">
+                <div v-if="showSubMenu && !$root.customLayout" class="settings-menu col-lg-3 col-md-5">
                     <router-link
                         v-for="(item, key) in subMenus"
                         :key="key"
@@ -18,7 +24,7 @@
                     </router-link>
                 </div>
                 <div class="settings-content col-lg-9 col-md-7">
-                    <div v-if="currentPage" class="settings-content-header">
+                    <div v-if="currentPage && !$root.customLayout" class="settings-content-header">
                         {{ subMenus[currentPage].title }}
                     </div>
                     <div class="mx-3">

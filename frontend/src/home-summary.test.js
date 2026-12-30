@@ -44,7 +44,7 @@ import { runInNewContext } from 'node:vm';
 import { parse } from '@vue/compiler-sfc';
 const { descriptor } = parse(readFileSync(new URL('./pages/DashboardHome.vue', import.meta.url), 'utf8'));
 const component = runInNewContext(descriptor.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), {
-    aggregateHomeValues, homeSummaryValue, homeInstanceLink, agentPalette,
+    aggregateHomeValues, homeSummaryValue, homeInstanceLink, agentPalette, defineAsyncComponent: Vue.defineAsyncComponent,
     // These editors are outside the summary fragment rendered by this test.
     AgentTagsEditor: {}, ReverseAgentSetup: {}, AgentColorPicker: {},
     statusNameShort: value => value,

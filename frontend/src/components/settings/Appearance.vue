@@ -1,17 +1,74 @@
 <template>
     <div>
-        <fieldset v-if="$root.userAccess?.role === 'admin'" class="my-4" :disabled="savingBrand || readingIcon || $root.info.branding === undefined">
-            <label for="app-name" class="form-label">{{ $t("branding.name") }}</label>
-            <input id="app-name" v-model="brandName" class="form-control" maxlength="64" placeholder="Dockge-Enhanced">
-            <label for="app-icon" class="form-label mt-3">{{ $t("branding.icon") }}</label>
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-                <img :src="brandIcon || '/icon.svg'" width="44" height="44" class="object-fit-contain" alt="">
-                <input id="app-icon" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="app-icon-hint" class="form-control w-auto mw-100" @change="readIcon">
-                <button v-if="brandIcon" type="button" class="btn btn-normal" @click="brandIcon = ''">{{ $t("branding.remove") }}</button>
+        <TemplateSwitch expanded />
+        <div class="palette-grid">
+            <div class="palette-tone">
+                <div id="view-tone" class="form-label">{{ $t("Theme") }}</div>
+                <div>
+                    <div
+                        class="btn-group"
+                        role="group"
+                        aria-labelledby="view-tone"
+                    >
+                        <input
+                            id="btncheck1"
+                            v-model="$root.userTheme"
+                            type="radio"
+                            class="btn-check"
+                            name="theme"
+                            autocomplete="off"
+                            value="light"
+                        />
+                        <label class="btn btn-outline-primary" for="btncheck1">
+                            {{ $t("Light") }}
+                        </label>
+
+                        <input
+                            id="btncheck2"
+                            v-model="$root.userTheme"
+                            type="radio"
+                            class="btn-check"
+                            name="theme"
+                            autocomplete="off"
+                            value="dark"
+                        />
+                        <label class="btn btn-outline-primary" for="btncheck2">
+                            {{ $t("Dark") }}
+                        </label>
+
+                        <input
+                            id="btncheck3"
+                            v-model="$root.userTheme"
+                            type="radio"
+                            class="btn-check"
+                            name="theme"
+                            autocomplete="off"
+                            value="auto"
+                        />
+                        <label class="btn btn-outline-primary" for="btncheck3">
+                            {{ $t("Auto") }}
+                        </label>
+                    </div>
+                </div>
             </div>
-            <div id="app-icon-hint" class="form-text">{{ $t("branding.iconHint") }}</div>
-            <button type="button" class="btn btn-primary mt-3" @click="saveBrand">{{ $t("Save") }}</button>
-        </fieldset>
+            <div class="palette-pair">
+                <label for="day-palette" class="form-label">{{ $t("themePalette.day") }}</label>
+                <select id="day-palette" v-model="$root.dayPalette" class="form-select">
+                    <option v-for="palette in lightPalettes" :key="palette" :value="palette">
+                        {{ $t(`themePalette.${palette}`) }}
+                    </option>
+                </select>
+            </div>
+            <div class="palette-pair">
+                <label for="night-palette" class="form-label">{{ $t("themePalette.night") }}</label>
+                <select id="night-palette" v-model="$root.nightPalette" class="form-select">
+                    <option v-for="palette in darkPalettes" :key="palette" :value="palette">
+                        {{ $t(`themePalette.${palette}`) }}
+                    </option>
+                </select>
+            </div>
+        </div>
+        <div class="form-text">{{ $t("themePalette.help") }}</div>
         <div class="my-4">
             <label for="interface-density" class="form-label">{{ $t('interfaceDensity.title') }}</label>
             <select id="interface-density" v-model="$root.compactInterface" class="form-select">
@@ -34,72 +91,18 @@
                 </option>
             </select>
         </div>
-        <div v-show="true" class="my-4">
-            <label for="timezone" class="form-label">{{ $t("Theme") }}</label>
-            <div>
-                <div
-                    class="btn-group"
-                    role="group"
-                    aria-label="Basic checkbox toggle button group"
-                >
-                    <input
-                        id="btncheck1"
-                        v-model="$root.userTheme"
-                        type="radio"
-                        class="btn-check"
-                        name="theme"
-                        autocomplete="off"
-                        value="light"
-                    />
-                    <label class="btn btn-outline-primary" for="btncheck1">
-                        {{ $t("Light") }}
-                    </label>
-
-                    <input
-                        id="btncheck2"
-                        v-model="$root.userTheme"
-                        type="radio"
-                        class="btn-check"
-                        name="theme"
-                        autocomplete="off"
-                        value="dark"
-                    />
-                    <label class="btn btn-outline-primary" for="btncheck2">
-                        {{ $t("Dark") }}
-                    </label>
-
-                    <input
-                        id="btncheck3"
-                        v-model="$root.userTheme"
-                        type="radio"
-                        class="btn-check"
-                        name="theme"
-                        autocomplete="off"
-                        value="auto"
-                    />
-                    <label class="btn btn-outline-primary" for="btncheck3">
-                        {{ $t("Auto") }}
-                    </label>
-                </div>
+        <fieldset v-if="$root.userAccess?.role === 'admin'" class="my-4" :disabled="savingBrand || readingIcon || $root.info.branding === undefined">
+            <label for="app-name" class="form-label">{{ $t("branding.name") }}</label>
+            <input id="app-name" v-model="brandName" class="form-control" maxlength="64" placeholder="Dockge-Enhanced">
+            <label for="app-icon" class="form-label mt-3">{{ $t("branding.icon") }}</label>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+                <img :src="brandIcon || '/icon.svg'" width="44" height="44" class="object-fit-contain" alt="">
+                <input id="app-icon" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="app-icon-hint" class="form-control w-auto mw-100" @change="readIcon">
+                <button v-if="brandIcon" type="button" class="btn btn-normal" @click="brandIcon = ''">{{ $t("branding.remove") }}</button>
             </div>
-        </div>
-        <div class="my-4">
-            <label for="day-palette" class="form-label">{{ $t("themePalette.day") }}</label>
-            <select id="day-palette" v-model="$root.dayPalette" class="form-select">
-                <option v-for="palette in lightPalettes" :key="palette" :value="palette">
-                    {{ $t(`themePalette.${palette}`) }}
-                </option>
-            </select>
-        </div>
-        <div class="my-4">
-            <label for="night-palette" class="form-label">{{ $t("themePalette.night") }}</label>
-            <select id="night-palette" v-model="$root.nightPalette" class="form-select">
-                <option v-for="palette in darkPalettes" :key="palette" :value="palette">
-                    {{ $t(`themePalette.${palette}`) }}
-                </option>
-            </select>
-            <div class="form-text">{{ $t("themePalette.help") }}</div>
-        </div>
+            <div id="app-icon-hint" class="form-text">{{ $t("branding.iconHint") }}</div>
+            <button type="button" class="btn btn-primary mt-3" @click="saveBrand">{{ $t("Save") }}</button>
+        </fieldset>
         <fieldset class="my-4" :disabled="!$root.uiPreferencesLoaded || $root.uiPreferencesSaving">
             <legend class="h5">{{ $t("uiPreferences.navigation") }}</legend>
             <p class="form-text">{{ $t("uiPreferences.help") }}</p>
@@ -124,11 +127,13 @@
 </template>
 
 <script>
+import TemplateSwitch from "../TemplateSwitch.vue";
 import { readBrandIcon } from "../../branding-icon";
 import { LIGHT_PALETTES, DARK_PALETTES } from "../../theme-palettes";
 import { NAVIGATION_ITEMS } from "../../../../common/ui-preferences";
 
 export default {
+    components: { TemplateSwitch },
     data() {
         return {
             draftName: null,
@@ -212,4 +217,15 @@ export default {
     border-color: var(--primary-strong);
     color: var(--primary-text);
 }
+</style>
+
+<style scoped>
+.palette-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+@media (max-width: 960px) { .palette-grid { grid-template-columns: 1fr; } }
+.palette-tone { grid-column: 1 / -1; }
+.palette-tone .btn-group { flex-wrap: wrap; }
 </style>

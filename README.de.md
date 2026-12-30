@@ -53,7 +53,7 @@ Dockge Enhanced ist ein Fork von [Dockge](https://github.com/louislam/dockge) zu
 | **Externe Stacks** | Vorhandene Compose-Projekte erkennen und integrieren, Pfade freigeben und tatsächliche Container ohne Datenverschiebung prüfen |
 | **Automatisierung & Audit** | Berechtigungsgeschützte REST-API, Webhooks pro Stack, Home-Assistant-Integration, geplante Operationen sowie zentralisierter Verlauf einschließlich Operationsursprung, -status und -dauer |
 | **Integrationen** | Zerobyte, PowerWatch und PowerWatch Hub, PlugNPiN sowie dienstspezifische Label-Unterstützung für Nginx Proxy Manager, Pi-hole und AdGuard Home, Dozzle, Kula und Home Assistant |
-| **Darstellung** | Tag-/Nachtpaletten, integrierte Themes, Browsereinstellungen und Stack-Aktionen mit Symbolen oder Symbolen und Text |
+| **Darstellung** | Layouts Klassisch, Orbit und Konsole, Tag- und Nachtpaletten pro Layout, Browsereinstellungen und Stack-Aktionen mit Symbolen oder Symbolen und Text |
 | **Benachrichtigungen & Zugriff** | Discord- und Apprise-Benachrichtigungen lokalisiert in EN/FR/ES/zh-CN, Multi-Instanz-Erkennung, Remote-Ankündigungen und mobile Apps von Drittanbietern |
 
 ## Neueste Aktualisierungen
@@ -64,6 +64,12 @@ Dockge Enhanced ist ein Fork von [Dockge](https://github.com/louislam/dockge) zu
 Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell sehen können, was sich in Dockge-Enhanced geändert hat.
 
 ### 🆕 Dezember 2026
+
+**Drei Oberflächenlayouts**
+
+Wählen Sie in der Kopfzeile oder unter **Einstellungen → Erscheinungsbild → Oberflächenlayout** zwischen **Klassisch**, **Orbit** und **Konsole**. Klassisch bleibt die Voreinstellung. Orbit bietet Ringdiagramme und Stack-Karten. Konsole zeigt eine Tabelle und eine Rangliste nach Speicherverbrauch. **Startseite** führt zurück zu Instanzen und Statistiken. Weitere Links finden Sie im Menü oben rechts.
+
+Auf dem Desktop zeigen Orbit und Konsole die Stack-Liste standardmäßig links an. Über **Stacks** blenden Sie die Liste aus und ein. Der Browser speichert Sichtbarkeit, Breite sowie Tag- und Nachtpalette für jedes Layout. Die Breite folgt Klassisch, bis Sie die Trennlinie mit der Maus oder den Pfeiltasten verschieben. Ein Doppelklick auf die Trennlinie oder die Taste Pos1 bei fokussierter Trennlinie setzt die Breite im aktuellen Layout zurück. Die **Anzeigedichte** ist separat einstellbar.
 
 **Links im Anwendungskatalog** - Wenn die Schaltfläche "Website der Anwendung" die erste HTTPS-URL aus der Beschreibung verwendet, lässt Dockge die schließende Klammer des Markdown-Links wie bei Bambu Studio weg. Klammern innerhalb der URL bleiben erhalten.
 
@@ -890,9 +896,9 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Darstellung & Sprachen
 - Name, Logo und Favicon je Instanz (PNG, JPEG, WebP)
-- Optionale Navigationslinks pro Konto; Startseite und Enhanced bleiben sichtbar. Desktop-Navigation mit Zeilenumbruch ohne Überlappung des Logos.
+- Optionale Navigationslinks pro Konto. Startseite und Enhanced bleiben erreichbar. Orbit und Konsole bündeln weitere Links im Menü oben rechts.
 - **Dienstlinks** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
-- Getrennte Tag- und Nachtpaletten, einschließlich der ursprünglichen Dockge-Enhanced-Themes
+- Klassisch, Orbit und Konsole mit eigenen Tag- und Nachtpaletten einschließlich der ursprünglichen Dockge-Enhanced-Themes
 - Optionen AutoLog (hell und dunkel), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night und Rosé Pine
 - Im Browser gespeicherte Einstellungen mit systemabhängigem Auto-Modus
 - Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch, Russisch und vereinfachtem Chinesisch; andere Oberflächensprachen verwenden dafür Englisch; Stack-Konflikte zeigen den aktiven Vorgang und seine Laufzeit
@@ -935,6 +941,41 @@ Bevor ein automatisches Selbst-Update startet, überprüft Enhanced zudem, dass 
 </details>
 
 ## Screenshots
+
+Vergleichen Sie die drei Layouts mit denselben Beispieldaten. Ein Klick öffnet das Bild in voller Größe.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-light.png"><img src="screens/Layout-classic-light.png" width="100%" alt="Übersicht · Klassisch · Hell"/></a>
+      <br/><sub><strong>Klassisch</strong> · Hell</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-dark.png"><img src="screens/Layout-classic-dark.png" width="100%" alt="Übersicht · Klassisch · Dunkel"/></a>
+      <br/><sub><strong>Klassisch</strong> · Dunkel</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-light.png"><img src="screens/Layout-orbit-light.png" width="100%" alt="Übersicht · Orbit · Hell"/></a>
+      <br/><sub><strong>Orbit</strong> · Hell</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-dark.png"><img src="screens/Layout-orbit-dark.png" width="100%" alt="Übersicht · Orbit · Dunkel"/></a>
+      <br/><sub><strong>Orbit</strong> · Dunkel</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-light.png"><img src="screens/Layout-console-light.png" width="100%" alt="Übersicht · Konsole · Hell"/></a>
+      <br/><sub><strong>Konsole</strong> · Hell</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-dark.png"><img src="screens/Layout-console-dark.png" width="100%" alt="Übersicht · Konsole · Dunkel"/></a>
+      <br/><sub><strong>Konsole</strong> · Dunkel</sub>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary>Screenshots anzeigen</summary>

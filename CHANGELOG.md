@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-30 - Three interface layouts** - Switch between Classic, Orbit and Console in the header or in Appearance. Classic stays the default. Each layout remembers its day and night palettes and the width of the stack list in this browser. Orbit and Console start with the list open on the left on desktop. Double-click the divider to use the Classic width again.
+
 **2026-12-30 - Application catalog links** - When the "Application website" button uses the first HTTPS URL in the description, Dockge excludes the closing parenthesis of the Markdown link, as in the Bambu Studio entry. Parentheses within the URL are preserved.
 
 **2026-12-29 - Inline YAML lists and maps** - Adding or removing an entry inside brackets or braces in the visual editor preserves comments, blank lines, quotes and anchors on retained entries. Use the text editor if a change would break an alias.

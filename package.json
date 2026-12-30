@@ -107,6 +107,7 @@
         "@xterm/xterm": "beta",
         "bootstrap": "5.3.9",
         "bootstrap-vue-next": "~1.5.1",
+        "chart.js": "^4.6.4",
         "codemirror": "^6.0.1",
         "concurrently": "^10.1.0",
         "cross-env": "~10.1.0",

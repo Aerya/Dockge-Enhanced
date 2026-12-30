@@ -713,6 +713,7 @@ export const RELEASE_NEWS = [
     { id: "2026-12-29-autolog", items: [ "releaseNews.item.autolog" ] },
     { id: "2026-12-29-flow-yaml", items: [ "releaseNews.item.flowYaml" ] },
     { id: "2026-12-30-catalog-links", items: [ "releaseNews.item.catalogLinks" ] },
+    { id: "2026-12-30-interface-layouts", items: [ "releaseNews.item.interfaceLayouts" ] },
 ];
 
 function currentReleaseNewsIds() {

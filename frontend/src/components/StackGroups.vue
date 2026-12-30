@@ -2,7 +2,7 @@
     <div class="stack-groups">
         <button v-if="error && !busy" type="button" class="btn btn-sm" @click="error = ''; load()">{{ $t('stackGroups.retry') }}</button>
         <fieldset :disabled="!ready || busy" class="border-0 p-0 m-0">
-            <div class="d-flex align-items-center gap-2 px-2 py-1">
+            <div class="d-flex flex-wrap align-items-center gap-2 px-2 py-1">
                 <label class="small d-flex align-items-center gap-2">
                     <input type="checkbox" class="form-check-input mt-0" :checked="preferences.enabled" :disabled="!username" @change="setEnabled($event.target.checked)" />
                     {{ $t('stackGroups.title') }}

@@ -95,11 +95,15 @@
         <!-- Desktop header -->
         <header v-if="! $root.isMobile" class="desktop-header py-3 mb-3 border-bottom" :class="{ 'has-stats': showHeaderStats, 'has-update': selfUpdateBannerVisible || hasNewVersion }">
             <div class="desktop-brand d-flex align-items-center">
-                <router-link to="/" class="desktop-brand-link d-flex align-items-center text-dark text-decoration-none">
+                <router-link v-if="workspace" to="/" class="workspace-logo" :title="$t('home')" :aria-label="$t('home')">
+                    <img :src="appIcon" alt="" width="34" height="34">
+                    <span>{{ appName }}</span>
+                </router-link>
+                <router-link v-else to="/" class="desktop-brand-link d-flex align-items-center text-dark text-decoration-none">
                     <img class="bi me-2 ms-4" width="40" height="40" :src="appIcon" alt="" />
                     <span class="fs-4 title" :title="appName">{{ appName }}</span>
                 </router-link>
-                <span class="ms-2 d-flex gap-1 align-items-center brand-badges">
+                <span v-if="!workspace" class="ms-2 d-flex gap-1 align-items-center brand-badges">
                     <a href="https://github.com/louislam/dockge" target="_blank" rel="noopener"
                         class="github-badge" title="Dockge upstream">Dockge</a>
                     <span style="opacity:.35">+</span>
@@ -115,8 +119,10 @@
                     <span class="instance-identity-dot" aria-hidden="true"></span>
                     <span class="instance-identity-name">{{ localInstanceName }}</span>
                 </span>
+                <TemplateSwitch v-if="$root.loggedIn && !workspace" class="ms-3" />
             </div>
 
+            <WorkspaceShortcuts v-if="workspace" />
             <div class="desktop-update-area">
                 <a v-if="hasNewVersion" target="_blank" href="https://github.com/louislam/dockge/releases" class="btn btn-warning">
                     <font-awesome-icon icon="arrow-alt-circle-up" /> {{ $t("newUpdate") }}
@@ -153,40 +159,40 @@
             </div>
 
             <ul class="desktop-nav nav nav-pills">
-                <li v-if="$root.loggedIn" class="nav-item me-2">
+                <li v-if="!workspace && $root.loggedIn" class="nav-item me-2">
                     <router-link to="/" class="nav-link">
                         <font-awesome-icon icon="home" /> {{ $t("home") }}
                     </router-link>
                 </li>
-                <li v-if="$root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('services')" class="nav-item me-2">
+                <li v-if="!workspace && $root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('services')" class="nav-item me-2">
                     <router-link to="/service-links" class="nav-link">{{ $t("serviceLinks.title") }}</router-link>
                 </li>
-                <li v-if="$root.loggedIn && $root.userAccess?.role === 'admin' && $root.navigationVisible('apps')" class="nav-item me-2">
+                <li v-if="!workspace && $root.loggedIn && $root.userAccess?.role === 'admin' && $root.navigationVisible('apps')" class="nav-item me-2">
                     <router-link to="/apps" class="nav-link">{{ $t('appCatalog.title') }} <small>BETA</small></router-link>
                 </li>
-                <li v-if="$root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('topology')" class="nav-item me-2">
+                <li v-if="!workspace && $root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('topology')" class="nav-item me-2">
                     <router-link v-if="$root.navigationVisible('topology')" to="/topology" class="nav-link">{{ $t('topology.title') }}</router-link>
                 </li>
 
-                <li v-if="$root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('console')" class="nav-item me-2">
+                <li v-if="!workspace && $root.loggedIn && $root.userAccess?.role !== 'restricted' && $root.navigationVisible('console')" class="nav-item me-2">
                     <router-link to="/console" class="nav-link">
                         <font-awesome-icon icon="terminal" /> {{ $t("console") }}
                     </router-link>
                 </li>
 
-                <li v-if="$root.loggedIn" class="nav-item me-2">
+                <li v-if="!workspace && $root.loggedIn" class="nav-item me-2">
                     <router-link to="/watcher" class="nav-link">
                         <font-awesome-icon icon="bolt" /> {{ $t("watcher.title") }}
                     </router-link>
                 </li>
 
-                <li v-if="$root.loggedIn && $root.navigationVisible('external')" class="nav-item me-2">
+                <li v-if="!workspace && $root.loggedIn && $root.navigationVisible('external')" class="nav-item me-2">
                     <router-link to="/external-stacks" class="nav-link">
                         <font-awesome-icon icon="folder-open" /> {{ $t("externalStacks.nav") }}
                     </router-link>
                 </li>
 
-                <li v-if="$root.loggedIn && $root.navigationVisible('files')" class="nav-item me-2">
+                <li v-if="!workspace && $root.loggedIn && $root.navigationVisible('files')" class="nav-item me-2">
                     <router-link to="/files" class="nav-link">
                         <font-awesome-icon icon="folder" /> {{ $t("files") }}
                     </router-link>
@@ -196,13 +202,19 @@
                     <GlobalSearch :show-trigger="$root.navigationVisible('search')" />
                 </li>
 
+                <li v-if="workspace" class="nav-item me-2 d-flex align-items-center">
+                    <TemplateSwitch />
+                </li>
                 <li class="nav-item me-2 d-flex align-items-center">
                     <button type="button" class="nav-link theme-toggle" :aria-label="$t('Theme')" @click="$root.toggleTheme">
                         <font-awesome-icon :icon="$root.theme === 'dark' ? 'sun' : 'moon'" />
                     </button>
                 </li>
 
-                <li v-if="$root.loggedIn" class="nav-item">
+                <li v-if="workspace" class="nav-item">
+                    <WorkspaceNav @scan="scanFolder" />
+                </li>
+                <li v-else-if="$root.loggedIn" class="nav-item">
                     <div class="dropdown dropdown-profile-pic">
                         <div class="nav-link" data-bs-toggle="dropdown">
                             <div class="profile-pic">{{ $root.usernameFirstChar }}</div>
@@ -260,10 +272,10 @@
 
         <!-- Mobile header -->
         <header v-if="$root.isMobile" class="mobile-header">
-            <button type="button" class="mobile-nav-toggle" aria-label="Menu" @click="showMobileNav = true">
+            <button v-if="!workspace" type="button" class="mobile-nav-toggle" aria-label="Menu" @click="showMobileNav = true">
                 <font-awesome-icon icon="bars" />
             </button>
-            <router-link to="/" class="mobile-brand text-decoration-none">
+            <router-link to="/" class="mobile-brand text-decoration-none" :aria-label="$t('home')">
                 <img class="bi me-2" width="28" height="28" :src="appIcon" alt="" />
                 <span class="title" :title="appName">{{ appName }}</span>
             </router-link>
@@ -299,13 +311,16 @@
             >
                 <font-awesome-icon icon="bolt" />
             </a>
+            <TemplateSwitch v-if="$root.loggedIn" />
             <button type="button" class="mobile-nav-toggle" :aria-label="$t('Theme')" @click="$root.toggleTheme">
                 <font-awesome-icon :icon="$root.theme === 'dark' ? 'sun' : 'moon'" />
             </button>
+            <WorkspaceNav v-if="workspace" @scan="scanFolder" />
+            <WorkspaceShortcuts v-if="workspace" />
         </header>
 
         <!-- Mobile navigation drawer -->
-        <BOffcanvas v-model="showMobileNav" placement="start" :title="appName" body-class="mobile-drawer">
+        <BOffcanvas v-if="!workspace" v-model="showMobileNav" placement="start" :title="appName" body-class="mobile-drawer">
             <div v-if="$root.loggedIn && $root.username != null" class="mobile-drawer-user">
                 <span class="profile-pic">{{ $root.usernameFirstChar }}</span>
                 <strong>{{ $root.username }}</strong>
@@ -392,6 +407,9 @@
 </template>
 
 <script>
+import TemplateSwitch from "../components/TemplateSwitch.vue";
+import WorkspaceShortcuts from "../components/WorkspaceShortcuts.vue";
+import WorkspaceNav from "../components/WorkspaceNav.vue";
 import Login from "../components/Login.vue";
 import SystemStatsBar from "../components/SystemStatsBar.vue";
 import GlobalSearch from "../components/GlobalSearch.vue";
@@ -408,6 +426,9 @@ import {
 export default {
 
     components: {
+        TemplateSwitch,
+        WorkspaceNav,
+        WorkspaceShortcuts,
         Login,
         SystemStatsBar,
         GlobalSearch,
@@ -443,12 +464,17 @@ export default {
 
     computed: {
 
+        workspace() {
+            return this.$root.loggedIn && this.$root.customLayout;
+        },
+
         // Theme or Mobile
         classes() {
             const classes = {};
             classes[this.$root.theme] = true;
             classes["mobile"] = this.$root.isMobile;
             classes["compact-interface"] = this.$root.compactInterface;
+            classes["workspace"] = this.workspace;
             return classes;
         },
 
@@ -529,7 +555,7 @@ export default {
     watch: {
 
         // Close the mobile drawer on every navigation
-        "$route.path"() {
+        "$route.fullPath"() {
             this.showMobileNav = false;
         },
 

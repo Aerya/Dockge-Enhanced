@@ -20,6 +20,7 @@ import "vue-toastification/dist/index.css";
 import "@xterm/xterm/css/xterm.css";
 import "./styles/main.scss";
 import "./styles/compact.scss";
+import "./styles/workspace.scss";
 
 // Minxins
 import socket from "./mixins/socket";

@@ -1,4 +1,5 @@
 import { defineComponent } from "vue";
+import { normalizeTemplate, paletteKey, readPalettes, readStackPanels, stackPanelKey } from "../interface-template";
 import { normalizePalette } from "../theme-palettes";
 import { loadCompactInterface, saveCompactInterface } from "../interface-density";
 import { loadHiddenConsole, saveHiddenConsole } from "../console-navigation";
@@ -8,8 +9,9 @@ export default defineComponent({
         return {
             system: (window.matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light",
             userTheme: localStorage.theme,
-            dayPalette: normalizePalette(localStorage.dayPalette, "light"),
-            nightPalette: normalizePalette(localStorage.nightPalette, "dark"),
+            interfaceTemplate: normalizeTemplate(localStorage.getItem("interfaceTemplate")),
+            palettes: readPalettes(localStorage),
+            stackPanels: readStackPanels(localStorage),
             compactInterface: false,
             hideConsoleNavigation: false,
         };
@@ -25,6 +27,44 @@ export default defineComponent({
 
         isDark() {
             return this.theme === "dark";
+        },
+
+        customLayout() {
+            return this.interfaceTemplate !== "classic";
+        },
+
+        stackPanelOpen: {
+            get(): boolean {
+                const view = this.interfaceTemplate;
+                return view !== "classic" && this.stackPanels[view];
+            },
+            set(open: boolean) {
+                const view = this.interfaceTemplate;
+                if (view !== "classic") {
+                    this.stackPanels[view] = open;
+                    localStorage.setItem(stackPanelKey(view), String(open));
+                }
+            },
+        },
+
+        dayPalette: {
+            get(): string {
+                return this.palettes[this.interfaceTemplate].day;
+            },
+            set(value: string) {
+                this.palettes[this.interfaceTemplate].day = normalizePalette(value, "light");
+                localStorage.setItem(paletteKey(this.interfaceTemplate, "day"), this.dayPalette);
+            },
+        },
+
+        nightPalette: {
+            get(): string {
+                return this.palettes[this.interfaceTemplate].night;
+            },
+            set(value: string) {
+                this.palettes[this.interfaceTemplate].night = normalizePalette(value, "dark");
+                localStorage.setItem(paletteKey(this.interfaceTemplate, "night"), this.nightPalette);
+            },
         },
 
         activePalette() {
@@ -49,14 +89,9 @@ export default defineComponent({
             localStorage.theme = to;
         },
 
-        dayPalette(to) {
-            this.dayPalette = normalizePalette(to, "light");
-            localStorage.dayPalette = this.dayPalette;
-        },
-
-        nightPalette(to) {
-            this.nightPalette = normalizePalette(to, "dark");
-            localStorage.nightPalette = this.nightPalette;
+        interfaceTemplate(view) {
+            localStorage.setItem("interfaceTemplate", view);
+            this.applyPalette();
         },
 
         activePalette() {
@@ -71,7 +106,6 @@ export default defineComponent({
             document.body.classList.remove(from);
             document.body.classList.add(this.theme);
             this.applyPalette();
-            this.updateThemeColorMeta();
         },
     },
 
@@ -88,7 +122,6 @@ export default defineComponent({
 
         document.body.classList.add(this.theme);
         this.applyPalette();
-        this.updateThemeColorMeta();
     },
 
     methods: {
@@ -102,6 +135,12 @@ export default defineComponent({
         },
 
         applyPalette() {
+            document.body.dataset.layout = this.interfaceTemplate;
+            // Keep each pair stable even after changing the classic palette later.
+            if (this.customLayout) {
+                localStorage.setItem(paletteKey(this.interfaceTemplate, "day"), this.dayPalette);
+                localStorage.setItem(paletteKey(this.interfaceTemplate, "night"), this.nightPalette);
+            }
             document.body.dataset.palette = this.activePalette;
             document.documentElement.style.colorScheme = this.theme;
             this.updateThemeColorMeta();

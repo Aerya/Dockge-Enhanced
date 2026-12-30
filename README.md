@@ -53,7 +53,7 @@ Dockge Enhanced is a fork of [Dockge](https://github.com/louislam/dockge) for ma
 | **External stacks** | Discover and integrate existing Compose projects, authorize their paths and inspect actual containers without moving their data |
 | **Automation & audit** | Permission-scoped REST API, per-stack webhooks, Home Assistant integration, scheduled operations, and centralized history including operation origin, status and duration |
 | **Integrations** | Zerobyte, PowerWatch and PowerWatch Hub, PlugNPiN plus per-service label assistance for Nginx Proxy Manager, Pi-hole and AdGuard Home, Dozzle, Kula and Home Assistant |
-| **Appearance** | Day/night palettes, built-in themes, browser preferences and stack actions with icons or icons and text |
+| **Appearance** | Classic, Orbit and Console layouts, day and night palettes per layout, browser preferences and stack actions with icons or icons and text |
 | **Notifications & access** | Discord and Apprise notifications localized in EN/FR/ES/zh-CN, multi-instance awareness, remote announcements and third-party mobile clients |
 
 ## Latest updates
@@ -64,6 +64,12 @@ Dockge Enhanced is a fork of [Dockge](https://github.com/louislam/dockge) for ma
 The most important recent changes are grouped here so you can quickly see what has changed in Dockge-Enhanced.
 
 ### 🆕 December 2026
+
+**Three interface layouts**
+
+Select **Classic**, **Orbit** or **Console** in the header or under **Settings → Appearance → Interface layout**. Classic remains the default. Orbit uses circular gauges and stack cards. Console shows a table and ranks stacks by memory use. **Home** takes you back to instances and statistics. The other links are in the top-right menu.
+
+On desktop, Orbit and Console open the stack list on the left. Toggle it with **Stacks**. Each layout remembers visibility, width and day and night palettes in this browser. Until you drag the divider or use the arrow keys, the width follows Classic. Double-click the divider or focus it and press Home to reset the current layout. **Display density** is a separate setting.
 
 **Application catalog links** - When the "Application website" button uses the first HTTPS URL in the description, Dockge excludes the closing parenthesis of the Markdown link, as in the Bambu Studio entry. Parentheses within the URL are preserved.
 
@@ -890,9 +896,9 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Appearance & languages
 - Custom name, logo and favicon per instance (PNG, JPEG, WebP)
-- Optional navigation links saved per account; Home and Enhanced remain visible. Desktop navigation wraps without overlapping the brand.
+- Optional navigation links saved per account. Home and Enhanced remain accessible. Orbit and Console group secondary links in the top-right menu.
 - **Service links** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
-- Separate day and night palettes, including the original Dockge-Enhanced themes
+- Classic, Orbit and Console layouts with day and night palettes per layout, including the original Dockge-Enhanced themes
 - AutoLog (light and dark), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night and Rosé Pine options
 - Browser-persisted preferences with a system-aware Auto mode
 - Enhanced features translated in English, French, German, Spanish, Russian and Simplified Chinese; other interface languages fall back to English for them; stack conflicts identify the active operation and elapsed time
@@ -935,6 +941,41 @@ Before an automatic self-update starts, Enhanced also checks that no sensitive o
 </details>
 
 ## Screenshots
+
+Compare all three layouts using the same sample data. Select an image to see it at full size.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-light.png"><img src="screens/Layout-classic-light.png" width="100%" alt="Dashboard · Classic · Light"/></a>
+      <br/><sub><strong>Classic</strong> · Light</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-classic-dark.png"><img src="screens/Layout-classic-dark.png" width="100%" alt="Dashboard · Classic · Dark"/></a>
+      <br/><sub><strong>Classic</strong> · Dark</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-light.png"><img src="screens/Layout-orbit-light.png" width="100%" alt="Dashboard · Orbit · Light"/></a>
+      <br/><sub><strong>Orbit</strong> · Light</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-orbit-dark.png"><img src="screens/Layout-orbit-dark.png" width="100%" alt="Dashboard · Orbit · Dark"/></a>
+      <br/><sub><strong>Orbit</strong> · Dark</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-light.png"><img src="screens/Layout-console-light.png" width="100%" alt="Dashboard · Console · Light"/></a>
+      <br/><sub><strong>Console</strong> · Light</sub>
+    </td>
+    <td align="center" width="50%">
+      <a href="screens/Layout-console-dark.png"><img src="screens/Layout-console-dark.png" width="100%" alt="Dashboard · Console · Dark"/></a>
+      <br/><sub><strong>Console</strong> · Dark</sub>
+    </td>
+  </tr>
+</table>
 
 <details>
 <summary>Show screenshots</summary>
