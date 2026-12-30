@@ -1,4 +1,5 @@
 {
+    "releaseNews.item.catalogLinks": "當應用程式說明中含有 Markdown 連結時（例如 Bambu Studio），點選應用程式網站連結即可開啟正確的網址。Dockge 會移除 Markdown 連結結尾的右括號，並保留網址本身的括號。",
     "releaseNews.item.flowYaml": "在視覺化編輯器中於方括號或大括號內新增或移除項目時，保留其餘項目的註解、空行、引號與錨點。如果變更會破壞別名參照，請使用文字編輯器。",
     "releaseNews.item.composePlain": "進度終端機透過 --progress plain 逐行顯示事件，避免重複繪製大型狀態表。互動式終端機維持不變。",
     "releaseNews.item.rasterLogos": "瀏覽器會將 JPEG 與靜態 WebP 檔案轉換為 PNG。轉換前後皆不得超過 512 × 512 像素和 128 KiB。PNG 檔案維持原樣。",

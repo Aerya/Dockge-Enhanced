@@ -65,6 +65,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Application catalog links** - The "Application website" button opens the correct address when the description contains a Markdown link, as in the Bambu Studio entry. Dockge removes the closing Markdown delimiter and keeps parentheses that belong to the URL.
+
 **Inline YAML lists and maps** - Adding or removing an entry inside brackets or braces in the visual editor preserves comments, blank lines, quotes and anchors on retained entries. Use the text editor if a change would break an alias.
 
 **AutoLog in light and dark modes** - In **Settings → Appearance**, choose **AutoLog** for **Day palette**, **Night palette** or both. Each browser remembers your choices. **Auto** switches between the two palettes with your system theme.

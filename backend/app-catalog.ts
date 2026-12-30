@@ -57,6 +57,30 @@ export function fetchCatalogResource(hostname: "raw.githubusercontent.com" | "ap
     });
 }
 
+function descriptionWebsite(description: string): string {
+    const match = /https:\/\/[^\s<>]+/.exec(description);
+    if (!match) {
+        return "";
+    }
+    const url = match[0];
+    if (!description.slice(0, match.index).trimEnd().endsWith("(")) {
+        return safeCatalogLink(url);
+    }
+    // Stop at the closing delimiter of [label](url), keeping paired parentheses in the URL.
+    let depth = 0;
+    for (let i = 0; i < url.length; i++) {
+        if (url[i] === "(") {
+            depth++;
+        } else if (url[i] === ")") {
+            if (depth === 0) {
+                return safeCatalogLink(url.slice(0, i));
+            }
+            depth--;
+        }
+    }
+    return safeCatalogLink(url);
+}
+
 export function parseCatalog(raw: string) {
     if (Buffer.byteLength(raw) > MAX_BYTES) {
         throw new Error("appCatalog.tooLarge");
@@ -67,12 +91,13 @@ export function parseCatalog(raw: string) {
     }
     return data.templates.map((value, index) => {
         const item = object(value);
+        const description = text(item.description);
         return { index,
             title: text(item.title, 160),
-            description: text(item.description),
+            description,
             logo: safeCatalogLink(item.logo),
             origin: safeCatalogLink(object(item.repository).url) || safeCatalogLink(item.maintainer),
-            website: safeCatalogLink(item.website || item.webpage || item.officialDoc) || safeCatalogLink(text(item.description).match(/https:\/\/[^\s<>]+/)?.[0]),
+            website: safeCatalogLink(item.website || item.webpage || item.officialDoc) || descriptionWebsite(description),
             note: text(item.note, 8000),
             categories: Array.isArray(item.categories) ? item.categories.filter(v => typeof v === "string").slice(0, 10) : [],
             supported: [ 1, 3 ].includes(Number(item.type)) && (!item.platform || item.platform === "linux"),
