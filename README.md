@@ -65,6 +65,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 December 2026
 
+**Bulk container actions** - In a stack, administrators can select multiple visible containers, including replicas. Confirm starting, stopping or restarting eligible containers. Commands run one at a time with a result for each container. Stay on the page until completion.
+
 **Three interface layouts**
 
 Select **Classic**, **Orbit** or **Console** in the header or under **Settings → Appearance → Interface layout**. Classic remains the default. Orbit uses circular gauges and stack cards. Console shows a table and ranks stacks by memory use. **Home** takes you back to instances and statistics. The other links are in the top-right menu.
@@ -717,6 +719,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Stack management
 
+- Bulk container actions
 - Deletion summary and stack files kept by default
 - Hide stopped containers
 - Deployment progress with real stages, bounded console and explicit retry.

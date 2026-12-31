@@ -66,6 +66,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Décembre 2026
 
+**Actions groupées sur les conteneurs** - Dans une stack, les administrateurs peuvent sélectionner plusieurs conteneurs visibles, y compris des répliques. Confirmez le démarrage, l'arrêt ou le redémarrage des conteneurs compatibles. Les commandes sont exécutées une par une avec un résultat par conteneur. Restez sur la page jusqu'à la fin.
+
 **Trois modèles d’interface**
 
 Choisissez **Classique**, **Orbite** ou **Console** dans l’en-tête ou dans **Paramètres → Apparence → Modèle d’interface**. Classique reste le modèle par défaut. Orbite propose des jauges circulaires et des cartes par stack. Console affiche un tableau et classe les stacks par consommation de mémoire. **Accueil** ramène aux instances et aux statistiques. Les autres liens sont dans le menu en haut à droite.
@@ -718,6 +720,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Gestion des stacks
 
+- Actions groupées sur les conteneurs
 - Bilan avant suppression et conservation par défaut des fichiers de la stack
 - Masquer les conteneurs arrêtés
 - Suivi des déploiements : étapes réelles, console bornée et relance explicite.

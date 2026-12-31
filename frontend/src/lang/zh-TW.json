@@ -1,4 +1,10 @@
 {
+    "selection.title": "批次操作容器",
+    "selection.visible": "選取所有可見容器",
+    "selection.confirm": "{action} · {instance} 上的 {stack}？目標：{names}",
+    "selection.skipped": "未執行",
+    "selection.unknown": "結果未知，請檢查狀態",
+    "releaseNews.item.containerSelection": "管理員可在 Stack 中選取多個可見容器，包括副本。確認啟動、停止或重新啟動符合條件的容器。指令逐一執行並分別顯示結果。請留在此頁直到完成。",
     "uiPreferences.navigation": "導覽列",
     "interfaceDensity.compact": "精簡",
     "interfaceDensity.classic": "標準",

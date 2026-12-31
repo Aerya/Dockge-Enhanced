@@ -1,4 +1,10 @@
 {
+    "selection.title": "Sammelaktionen für Container",
+    "selection.visible": "Alle sichtbaren Container auswählen",
+    "selection.confirm": "{action} · {stack} auf {instance}? Ziele: {names}",
+    "selection.skipped": "Nicht ausgeführt",
+    "selection.unknown": "Ergebnis unbekannt, Status prüfen",
+    "releaseNews.item.containerSelection": "Administratoren können mehrere sichtbare Container eines Stacks einschließlich Replikaten auswählen. Bestätige das Starten, Stoppen oder Neustarten der geeigneten Container. Die Befehle laufen nacheinander mit einem Ergebnis pro Container. Bleibe bis zum Abschluss auf der Seite.",
     "views.resetWidth": "Doppelklicken oder Pos1 drücken, um die Standardbreite wiederherzustellen",
     "views.menu": "Menü",
     "views.title": "Oberflächenlayout",

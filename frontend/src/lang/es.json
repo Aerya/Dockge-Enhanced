@@ -1,4 +1,10 @@
 {
+    "selection.title": "Acciones en grupo para contenedores",
+    "selection.visible": "Seleccionar todos los contenedores visibles",
+    "selection.confirm": "{action} · ¿{stack} en {instance}? Contenedores: {names}",
+    "selection.skipped": "Sin ejecutar",
+    "selection.unknown": "Resultado desconocido, comprueba el estado",
+    "releaseNews.item.containerSelection": "Los administradores pueden seleccionar varios contenedores visibles de un stack, incluidas las réplicas. Confirma el inicio, la parada o el reinicio de los contenedores compatibles. Las órdenes se ejecutan una a una y se muestra cada resultado. Permanece en la página hasta el final.",
     "views.resetWidth": "Haz doble clic o pulsa Inicio para restaurar el ancho predeterminado",
     "views.menu": "Menú",
     "views.title": "Diseño de interfaz",
