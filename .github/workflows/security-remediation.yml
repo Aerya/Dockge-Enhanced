@@ -75,7 +75,7 @@ jobs:
           name: npm-audit-remediation-${{ github.sha }}
           path: ${{ runner.temp }}/npm-audit-*.json
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
 
       - name: Créer ou actualiser la PR de correction
         id: pull-request

@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-31 - Aufbewahrung von GitHub Actions-Artefakten** - Docker-Buildprotokolle, Sicherheitsberichte und Nutzungsberichte werden 7 Tage aufbewahrt. Veröffentlichte Images bleiben verfügbar.
+
 **2026-12-31 - Sammelaktionen für Container** - Administratoren können mehrere sichtbare Container eines Stacks einschließlich Replikaten auswählen. Bestätige das Starten, Stoppen oder Neustarten der geeigneten Container. Die Befehle laufen nacheinander mit einem Ergebnis pro Container. Bleibe bis zum Abschluss auf der Seite.
 
 **2026-12-30 - Drei Oberflächenlayouts** - Wählen Sie Klassisch, Orbit oder Konsole in der Kopfzeile oder unter Erscheinungsbild. Klassisch bleibt Standard. Der Browser speichert Tag- und Nachtpalette und die Breite der Stack-Liste je Layout. Orbit und Konsole zeigen die Liste am Desktop links und merken sich, wenn Sie sie ausblenden. Ein Doppelklick auf die Trennlinie übernimmt wieder die Breite von Klassisch. Klassisch speichert die Sichtbarkeit am Desktop. Auf dem Smartphone startet nur Klassisch immer mit eingeklappter Liste.

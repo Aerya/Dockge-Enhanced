@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-31 - GitHub Actions artifact retention** - Docker build records, security reports and usage reports are kept for 7 days. Published images remain available.
+
 **2026-12-31 - Bulk container actions** - In a stack, administrators can select multiple visible containers, including replicas. Confirm starting, stopping or restarting eligible containers. Commands run one at a time with a result for each container. Stay on the page until completion.
 
 **2026-12-30 - Three interface layouts** - Choose Classic, Orbit or Console in the header or in Appearance. Classic remains the default. The browser remembers day and night palettes and the stack list width per layout. Orbit and Console start with the list visible on the left on desktop and remember whether you hide it. Double-click the divider to use the Classic width again. Classic saves visibility on desktop. On phones, Classic always starts with the list collapsed.

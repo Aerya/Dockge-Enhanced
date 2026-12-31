@@ -589,7 +589,7 @@ Bereits gezählte Zeiträume werden lokal gespeichert. Mit `DOCKGE_USAGE_COUNT=f
 
 Der Mechanismus ist öffentlich: [Enhanced-Code](./backend/anonymous-install-count.ts), [Workflow zur Vorbereitung der Zeiträume](./.github/workflows/usage-count-asset.yml) und [aggregierte Zähler](https://github.com/Aerya/Dockge-Enhanced/releases/tag/usage-count). Kommende Zeiträume werden vorab vorbereitet; Fehler werden ohne Kennungen oder Geheimnisse protokolliert. Pro Zeitraum erfolgt höchstens alle 12 Stunden ein neuer Versuch.
 
-Das Actions-Geheimnis `USAGE_COUNT_DISCORD_WEBHOOK` aktiviert Berichte montags, mittwochs und samstags um 20:00 Uhr Europe/Paris (automatische Sommer-/Winterzeit): vergangene Kalenderwoche, laufender Monat, alle früheren Monate und Jahressumme der Monate. Nachrichten enthalten nur Statistiken; fehlende Messungen erscheinen als N/D. Messungen können insbesondere während der Migration unvollständig sein. GitHub kann geplante Aufgaben verzögern. Manuelle Ausführung bleibt möglich; Artefakte bleiben 90 Tage erhalten. Der Webhook bleibt geheim.
+Das Actions-Geheimnis `USAGE_COUNT_DISCORD_WEBHOOK` aktiviert Berichte montags, mittwochs und samstags um 20:00 Uhr Europe/Paris (automatische Sommer-/Winterzeit): vergangene Kalenderwoche, laufender Monat, alle früheren Monate und Jahressumme der Monate. Nachrichten enthalten nur Statistiken; fehlende Messungen erscheinen als N/D. Messungen können insbesondere während der Migration unvollständig sein. GitHub kann geplante Aufgaben verzögern. Manuelle Ausführung bleibt möglich; Artefakte bleiben 7 Tage erhalten. Der Webhook bleibt geheim.
 
 **Globale instanzenübergreifende Suche V2 (`Ctrl+K`)**
 

@@ -430,7 +430,7 @@ jobs:
           name: npm-audit-${{ github.sha }}
           path: ${{ runner.temp }}/npm-audit-*.json
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 7
 
   hosts:
     if: ${{ inputs.hosts_only == true }}

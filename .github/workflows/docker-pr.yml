@@ -9,6 +9,7 @@ permissions:
   contents: read
 
 env:
+  DOCKER_BUILD_RECORD_RETENTION_DAYS: "7"
   TRIVY_IMAGE: aquasec/trivy:0.72.0
 
 concurrency:

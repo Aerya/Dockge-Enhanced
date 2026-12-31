@@ -589,7 +589,7 @@ Counted periods are remembered in local data. Set `DOCKGE_USAGE_COUNT=false` to 
 
 The mechanism is public: [Enhanced code](./backend/anonymous-install-count.ts), [period preparation workflow](./.github/workflows/usage-count-asset.yml) and [aggregate counters](https://github.com/Aerya/Dockge-Enhanced/releases/tag/usage-count). Upcoming periods are prepared in advance; failures are logged without identifiers or secrets, with at most one retry every 12 hours per period.
 
-The Actions secret `USAGE_COUNT_DISCORD_WEBHOOK` enables reports on Monday, Wednesday and Saturday at 20:00 Europe/Paris (automatic summer/winter time): previous calendar week, current month, all past months and yearly cumulative sum of months. Reports contain statistics only; missing measurements display N/D. Measurements may be partial, especially during migration. GitHub may delay scheduled runs. Manual runs are supported; artifacts are retained for 90 days. The webhook remains secret.
+The Actions secret `USAGE_COUNT_DISCORD_WEBHOOK` enables reports on Monday, Wednesday and Saturday at 20:00 Europe/Paris (automatic summer/winter time): previous calendar week, current month, all past months and yearly cumulative sum of months. Reports contain statistics only; missing measurements display N/D. Measurements may be partial, especially during migration. GitHub may delay scheduled runs. Manual runs are supported; artifacts are retained for 7 days. The webhook remains secret.
 
 **Global multi-instance search V2 (`Ctrl+K`)**
 

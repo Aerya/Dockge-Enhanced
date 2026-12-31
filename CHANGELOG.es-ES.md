@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2026-12-31 - Conservación de artefactos de GitHub Actions** - Los informes de compilación de Docker, seguridad y uso se conservan 7 días. Las imágenes publicadas siguen disponibles.
+
 **2026-12-31 - Acciones en grupo para contenedores** - Los administradores pueden seleccionar varios contenedores visibles de un stack, incluidas las réplicas. Confirma el inicio, la parada o el reinicio de los contenedores compatibles. Las órdenes se ejecutan una a una y se muestra cada resultado. Permanece en la página hasta el final.
 
 **2026-12-30 - Tres diseños de interfaz** - Elige Clásico, Órbita o Consola en la cabecera o en Apariencia. Clásico sigue siendo el diseño predeterminado. El navegador guarda las paletas de día y noche y el ancho de la lista por diseño. Órbita y Consola muestran los stacks a la izquierda en escritorio y recuerdan si ocultas la lista. Haz doble clic en el separador para recuperar el ancho de Clásico. Clásico guarda la visibilidad en escritorio. En el móvil siempre empieza con la lista plegada.

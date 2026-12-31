@@ -592,7 +592,7 @@ Los períodos contabilizados se guardan localmente. El conteo puede desactivarse
 
 El mecanismo es público: [código Enhanced](./backend/anonymous-install-count.ts), [workflow de preparación de períodos](./.github/workflows/usage-count-asset.yml) y [contadores agregados](https://github.com/Aerya/Dockge-Enhanced/releases/tag/usage-count). Los períodos siguientes se preparan por adelantado; se registran errores sin identificadores ni secretos, con un reintento como máximo cada 12 horas por período.
 
-El secreto Actions `USAGE_COUNT_DISCORD_WEBHOOK` permite recibir informes los lunes, miércoles y sábados a las 20:00 Europe/Paris (horario de verano/invierno automático): semana natural anterior, mes actual, todos los meses anteriores y acumulado anual de los meses. El mensaje solo contiene estadísticas; las mediciones ausentes muestran N/D. Las mediciones pueden ser parciales, especialmente durante la migración. GitHub puede retrasar las tareas programadas. Se mantiene la ejecución manual; los artefactos se conservan 90 días. El webhook permanece secreto.
+El secreto Actions `USAGE_COUNT_DISCORD_WEBHOOK` permite recibir informes los lunes, miércoles y sábados a las 20:00 Europe/Paris (horario de verano/invierno automático): semana natural anterior, mes actual, todos los meses anteriores y acumulado anual de los meses. El mensaje solo contiene estadísticas; las mediciones ausentes muestran N/D. Las mediciones pueden ser parciales, especialmente durante la migración. GitHub puede retrasar las tareas programadas. Se mantiene la ejecución manual; los artefactos se conservan 7 días. El webhook permanece secreto.
 
 **Búsqueda global multi-instancia V2 (`Ctrl+K`)**
 

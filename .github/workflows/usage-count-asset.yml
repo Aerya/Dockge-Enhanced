@@ -48,4 +48,4 @@ jobs:
         with:
           name: usage-count-report
           path: ${{ runner.temp }}/usage-count-report.json
-          retention-days: 90
+          retention-days: 7
