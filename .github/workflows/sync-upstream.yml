@@ -50,7 +50,7 @@ jobs:
         with:
           name: trivy-dockge-upstream-${{ github.sha }}
           path: trivy-upstream.json
-          retention-days: 30
+          retention-days: 7
 
       - name: Déterminer si upstream est déjà intégré
         id: changes

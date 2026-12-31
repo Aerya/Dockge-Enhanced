@@ -99,4 +99,4 @@ jobs:
         with:
           name: trivy-${{ github.sha }}
           path: trivy-head.json
-          retention-days: 14
+          retention-days: 7

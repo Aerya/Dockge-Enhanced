@@ -22,6 +22,8 @@ on:
 permissions:
   contents: read
   packages: write
+env:
+  DOCKER_BUILD_RECORD_RETENTION_DAYS: "7"
 jobs:
   agent:
     strategy:

@@ -587,7 +587,7 @@ Enhanced 现在可以检测现有 Docker Compose 项目，并在**不移动 Comp
 
 机制公开可查：[Enhanced 代码](./backend/anonymous-install-count.ts)、[周期准备 workflow](./.github/workflows/usage-count-asset.yml) 和[汇总计数](https://github.com/Aerya/Dockge-Enhanced/releases/tag/usage-count)。提前准备后续周期；错误日志不包含标识符或机密，每个周期最多每 12 小时重试一次。
 
-Actions Secret `USAGE_COUNT_DISCORD_WEBHOOK` 在每周一、周三和周六巴黎时间 20:00（自动切换夏令时和冬令时）发送上一完整自然周、当月、所有历史月份以及各月相加的年度累计。消息仅包含统计数字；缺失的测量显示 N/D。测量可能不完整，尤其是在迁移期间。GitHub 可能延迟计划任务。支持手动运行；构件保留 90 天。Webhook 保持保密。
+Actions Secret `USAGE_COUNT_DISCORD_WEBHOOK` 在每周一、周三和周六巴黎时间 20:00（自动切换夏令时和冬令时）发送上一完整自然周、当月、所有历史月份以及各月相加的年度累计。消息仅包含统计数字；缺失的测量显示 N/D。测量可能不完整，尤其是在迁移期间。GitHub 可能延迟计划任务。支持手动运行；构件保留 7 天。Webhook 保持保密。
 
 **多实例全局搜索 V2（`Ctrl+K`）**
 
