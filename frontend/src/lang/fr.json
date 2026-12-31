@@ -1,4 +1,11 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "Ce conteneur partage son espace réseau avec d'autres services. Utilisez le bouton correspondant sur la fiche du service.",
+    "selection.title": "Actions groupées sur les conteneurs",
+    "selection.visible": "Sélectionner tous les conteneurs visibles",
+    "selection.confirm": "{action} · {stack} sur {instance} ? Cibles : {names}",
+    "selection.skipped": "Non exécuté",
+    "selection.unknown": "Résultat inconnu, vérifiez l'état",
+    "releaseNews.item.containerSelection": "Dans une stack, les administrateurs peuvent sélectionner plusieurs conteneurs visibles, y compris des répliques. Confirmez le démarrage, l'arrêt ou le redémarrage des conteneurs compatibles. Les commandes sont exécutées une par une avec un résultat par conteneur. Restez sur la page jusqu'à la fin.",
     "views.resetWidth": "Double-clic ou touche Début pour rétablir la largeur par défaut",
     "views.menu": "Menu",
     "views.title": "Modèle d’interface",

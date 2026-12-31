@@ -1,4 +1,11 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "This container shares a network namespace with other services. Use the service action instead.",
+    "selection.title": "Bulk container actions",
+    "selection.visible": "Select all visible containers",
+    "selection.confirm": "{action} · {stack} on {instance}? Targets: {names}",
+    "selection.skipped": "Not run",
+    "selection.unknown": "Unknown result, check the state",
+    "releaseNews.item.containerSelection": "In a stack, administrators can select multiple visible containers, including replicas. Confirm starting, stopping or restarting eligible containers. Commands run one at a time with a result for each container. Stay on the page until completion.",
     "views.resetWidth": "Double-click or press Home to restore the default width",
     "views.menu": "Menu",
     "views.title": "Interface layout",

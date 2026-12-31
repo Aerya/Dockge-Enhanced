@@ -447,6 +447,14 @@
                             <span class="form-check-label">{{ $t("hideStoppedContainers") }}</span>
                             <span v-if="hideStoppedContainers" class="ms-1" aria-live="polite">({{ containerView.instances.length }}/{{ containerInstances.length }})</span>
                         </label>
+                        <ContainerSelection
+                            v-if="!isEditMode && stack.name && $root.userAccess?.role === 'admin'"
+                            :key="JSON.stringify([endpoint, stack.name])"
+                            :stack-name="stack.name"
+                            :endpoint="endpoint"
+                            :instances="containerView.instances"
+                            @refresh="loadContainerInstances"
+                        />
                         <div v-if="$root.compactInterface && !isEditMode" class="compact-service-head" aria-hidden="true">
                             <span>{{ $t('interfaceDensity.service') }}</span>
                             <span>{{ $t('interfaceDensity.image') }}</span>
@@ -2007,13 +2015,14 @@ export default {
             this.containerInstancesLoading = true;
             this.lastContainerInstancesFetchAt = Date.now();
             const stackName = this.stack.name;
+            const endpoint = this.endpoint;
             this.containerInstancesRequestTimeout = setTimeout(() => {
                 this.containerInstancesLoading = false;
             }, 10000);
             this.$root.emitAgent(this.endpoint, "containerInstances", stackName, (res) => {
                 clearTimeout(this.containerInstancesRequestTimeout);
                 this.containerInstancesLoading = false;
-                if (res.ok && this.stack.name === stackName) {
+                if (res.ok && this.stack.name === stackName && this.endpoint === endpoint) {
                     this.containerInstances = res.instances;
                 }
             });

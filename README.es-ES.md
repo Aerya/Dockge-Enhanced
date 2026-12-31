@@ -65,6 +65,8 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Diciembre 2026
 
+**Acciones en grupo para contenedores** - Los administradores pueden seleccionar varios contenedores visibles de un stack, incluidas las réplicas. Confirma el inicio, la parada o el reinicio de los contenedores compatibles. Las órdenes se ejecutan una a una y se muestra cada resultado. Permanece en la página hasta el final.
+
 **Tres diseños de interfaz**
 
 Elige **Clásico**, **Órbita** o **Consola** en la cabecera o en **Configuración → Apariencia → Diseño de interfaz**. Clásico sigue siendo el diseño predeterminado. Órbita ofrece indicadores circulares y tarjetas por stack. Consola muestra una tabla y clasifica los stacks por consumo de memoria. **Inicio** vuelve a las instancias y estadísticas. Los demás enlaces están en el menú superior derecho.
@@ -720,6 +722,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Gestión de stacks
 
+- Acciones en grupo para contenedores
 - Resumen de eliminación y conservación de archivos por defecto
 - Ocultar contenedores detenidos
 - Progreso de despliegues con etapas reales, consola limitada y reintento explícito.

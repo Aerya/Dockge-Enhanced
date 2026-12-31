@@ -1,4 +1,11 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "此容器与其他服务共享网络命名空间。请使用服务操作。",
+    "selection.title": "批量操作容器",
+    "selection.visible": "选择所有可见容器",
+    "selection.confirm": "{action} · {instance} 上的 {stack}？目标：{names}",
+    "selection.skipped": "未执行",
+    "selection.unknown": "结果未知，请检查状态",
+    "releaseNews.item.containerSelection": "管理员可在 Stack 中选择多个可见容器，包括副本。确认启动、停止或重启符合条件的容器。命令逐个执行并分别显示结果。请留在此页直至完成。",
     "views.resetWidth": "双击或按 Home 键恢复默认宽度",
     "views.menu": "菜单",
     "views.title": "界面布局",

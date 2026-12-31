@@ -65,6 +65,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Dezember 2026
 
+**Sammelaktionen für Container** - Administratoren können mehrere sichtbare Container eines Stacks einschließlich Replikaten auswählen. Bestätige das Starten, Stoppen oder Neustarten der geeigneten Container. Die Befehle laufen nacheinander mit einem Ergebnis pro Container. Bleibe bis zum Abschluss auf der Seite.
+
 **Drei Oberflächenlayouts**
 
 Wählen Sie in der Kopfzeile oder unter **Einstellungen → Erscheinungsbild → Oberflächenlayout** zwischen **Klassisch**, **Orbit** und **Konsole**. Klassisch bleibt die Voreinstellung. Orbit bietet Ringdiagramme und Stack-Karten. Konsole zeigt eine Tabelle und eine Rangliste nach Speicherverbrauch. **Startseite** führt zurück zu Instanzen und Statistiken. Weitere Links finden Sie im Menü oben rechts.
@@ -717,6 +719,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Stack-Verwaltung
 
+- Sammelaktionen für Container
 - Löschübersicht und standardmäßiger Erhalt der Stack-Dateien
 - Gestoppte Container ausblenden
 - Bereitstellungsfortschritt mit realen Schritten, begrenzter Konsole und ausdrücklicher Wiederholung.
