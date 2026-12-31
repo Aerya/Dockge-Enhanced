@@ -1,3 +1,4 @@
+import { localizeServerMessage } from "./server-message.ts";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,7 +13,7 @@ const rows = [ "running", "running", "exited", "created", "paused" ].map((state,
 }));
 
 function panel(handle, confirm = () => true) {
-    const component = runInNewContext(script.replace("export default", "component ="), { window: { confirm } });
+    const component = runInNewContext(script.replace(/^import[^\n]+/gm, "").replace("export default", "component ="), { localizeServerMessage, window: { confirm } });
     const calls = [];
     const socket = {
         connected: true,
@@ -33,7 +34,7 @@ function panel(handle, confirm = () => true) {
         $root: { getSocket: () => socket },
         $t: key => key,
         $emit() {} };
-    return { vm, calls, component };
+    return { vm, calls, component, socket };
 }
 
 test("selection follows filters and excludes incompatible states and duplicate IDs", async () => {
@@ -115,4 +116,46 @@ test("do not restart a replica that stopped while the previous action ran", asyn
     await vm.run("restart");
     assert.equal(calls.length, 3);
     assert.equal(vm.results[1].status, "selection.skipped");
+});
+
+test("the latest inventory takes precedence over a stale state in the page", async () => {
+    const { vm, calls } = panel(event => {
+        vm.instances = [ rows[0], { ...rows[1], state: "restarting" } ];
+        return event === "containerInstances" ? { ok: true, instances: rows } : { ok: true };
+    });
+    await vm.run("stop");
+    assert.equal(calls.length, 4);
+    assert.equal(vm.results[1].status, "watcher.audit.success");
+});
+
+test("disconnection before dispatch does not mark unissued commands as unknown", async () => {
+    const { vm, socket, calls } = panel(() => {
+        socket.connected = false;
+        return { ok: true, instances: rows };
+    });
+    await vm.run("stop");
+    assert.equal(calls.length, 1);
+    assert.ok(vm.results.every(row => row.status === "selection.skipped"));
+    assert.ok(vm.batchError);
+});
+
+test("display inventory errors and individual action reasons", async () => {
+    const failed = panel(() => ({ ok: false, msg: "Unavailable" }));
+    await failed.vm.run("restart");
+    assert.equal(failed.vm.batchError, "Unavailable");
+    assert.equal(failed.calls.length, 1);
+    const denied = panel(event => event === "containerInstances"
+        ? { ok: true, instances: rows }
+        : { ok: false, msgi18n: true, msg: { key: "blocked" } });
+    await denied.vm.run("restart");
+    assert.equal(denied.vm.results[0].reason, "blocked");
+});
+
+test("all selection messages are translated", () => {
+    for (const locale of [ "en", "fr", "es", "de", "ru", "zh-CN", "zh-TW" ]) {
+        const messages = JSON.parse(readFileSync(new URL(`./lang/${locale}.json`, import.meta.url), "utf8"));
+        for (const key of [ "selection.title", "selection.visible", "selection.confirm", "selection.skipped", "selection.unknown", "deployment.failed", "watcher.audit.success", "containerInstance.unavailable", "This container shares a network namespace with other services; use the service action instead" ]) {
+            assert.ok(messages[key]?.trim(), locale + " " + key);
+        }
+    }
 });

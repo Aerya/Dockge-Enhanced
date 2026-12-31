@@ -1,4 +1,5 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "此容器与其他服务共享网络命名空间。请使用服务操作。",
     "selection.title": "批量操作容器",
     "selection.visible": "选择所有可见容器",
     "selection.confirm": "{action} · {instance} 上的 {stack}？目标：{names}",

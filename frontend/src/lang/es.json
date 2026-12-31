@@ -1,4 +1,6 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "El contenedor comparte el espacio de nombres de red con otros servicios. Usa la acción del servicio.",
+    "watcher.audit.success": "Éxito",
     "selection.title": "Acciones en grupo para contenedores",
     "selection.visible": "Seleccionar todos los contenedores visibles",
     "selection.confirm": "{action} · ¿{stack} en {instance}? Contenedores: {names}",

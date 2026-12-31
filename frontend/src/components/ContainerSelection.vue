@@ -21,14 +21,17 @@
         <div v-if="lastAction" role="status" class="mt-2">
             <strong>{{ $t(lastAction + "Stack") }} · {{ results.length }}/{{ total }}</strong>
             <span v-if="busy" class="spinner-border spinner-border-sm ms-2"></span>
+            <div v-if="batchError" class="text-break text-warning">{{ batchError }}</div>
             <div v-for="row in results" :key="row.id" class="text-break" :class="{ 'text-warning': row.status !== 'watcher.audit.success' }">
-                {{ row.name }} · {{ $t(row.status) }}
+                {{ row.name }} · {{ $t(row.status) }}<span v-if="row.reason"> · {{ row.reason }}</span>
             </div>
         </div>
     </details>
 </template>
 
 <script>
+import { localizeServerMessage } from "../server-message";
+
 export default {
     props: {
         instances: { type: Array,
@@ -47,6 +50,7 @@ export default {
         results: [],
         total: 0,
         lastAction: "",
+        batchError: "",
     }),
     watch: {
         instances(items) {
@@ -58,6 +62,13 @@ export default {
         this.disposed = true;
     },
     methods: {
+        reason(response) {
+            const message = response?.msg;
+            if (response?.msgi18n && typeof message?.key === "string") {
+                return this.$t(message.key, message.values);
+            }
+            return typeof message === "string" ? localizeServerMessage(message, (key, values) => this.$t(key, values || {})) : "";
+        },
         eligible(item, action) {
             return action === "start" ? [ "exited", "created" ].includes(item.state) : item.state === "running";
         },
@@ -84,14 +95,18 @@ export default {
             this.lastAction = action;
             this.total = batch.length;
             this.results = [];
+            this.batchError = "";
             const socket = this.$root.getSocket();
+            let pending = "";
             const request = async (event, ...args) => {
                 if (!socket.connected) {
                     throw new Error("Disconnected");
                 }
+                if (event === "containerInstanceAction") {
+                    pending = args[0];
+                }
                 return socket.timeout(90000).emitWithAck("agent", endpoint, event, stack, ...args);
             };
-            let pending = "";
             try {
                 for (const { id, name } of batch) {
                     if (this.disposed) {
@@ -103,23 +118,25 @@ export default {
                         return;
                     }
                     if (!inventory?.ok || !Array.isArray(inventory.instances)) {
+                        this.batchError = this.reason(inventory) || this.$t("containerInstance.unavailable");
                         break;
                     }
                     const current = inventory.instances.find(item => item.id === id);
-                    if (!current || current.name !== name || !this.eligible(current, action) || !this.targets(action).some(item => item.id === id)) {
+                    if (!current || current.name !== name || !this.eligible(current, action) || !this.selected.includes(id) || !this.instances.some(item => item.id === id)) {
                         this.results.push({ id,
                             name,
                             status: "selection.skipped" });
                         continue;
                     }
-                    pending = id;
                     const result = await request("containerInstanceAction", id, action);
                     pending = "";
                     this.results.push({ id,
                         name,
+                        reason: result?.ok ? "" : this.reason(result),
                         status: result?.ok ? "watcher.audit.success" : "deployment.failed" });
                 }
             } catch {
+                this.batchError = this.$t("containerInstance.unavailable");
                 // No retries: a lost acknowledgement may follow a completed action.
             } finally {
                 for (const { id, name } of batch.slice(this.results.length)) {

@@ -1,4 +1,5 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "Dieser Container teilt seinen Netzwerk-Namensraum mit anderen Diensten. Verwende die Dienstaktion.",
     "selection.title": "Sammelaktionen für Container",
     "selection.visible": "Alle sichtbaren Container auswählen",
     "selection.confirm": "{action} · {stack} auf {instance}? Ziele: {names}",

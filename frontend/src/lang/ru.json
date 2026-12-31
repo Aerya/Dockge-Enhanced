@@ -1,4 +1,5 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "Контейнер использует общее сетевое пространство имён с другими сервисами. Выполните действие для сервиса.",
     "selection.title": "Групповые действия с контейнерами",
     "selection.visible": "Выбрать все видимые контейнеры",
     "selection.confirm": "{action} · {stack} на {instance}? Контейнеры: {names}",

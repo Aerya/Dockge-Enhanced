@@ -1,4 +1,5 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "Ce conteneur partage son espace réseau avec d'autres services. Utilisez la commande du service.",
     "selection.title": "Actions groupées sur les conteneurs",
     "selection.visible": "Sélectionner tous les conteneurs visibles",
     "selection.confirm": "{action} · {stack} sur {instance} ? Cibles : {names}",

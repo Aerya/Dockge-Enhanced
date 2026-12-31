@@ -1,4 +1,5 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "This container shares a network namespace with other services. Use the service action instead.",
     "selection.title": "Bulk container actions",
     "selection.visible": "Select all visible containers",
     "selection.confirm": "{action} · {stack} on {instance}? Targets: {names}",

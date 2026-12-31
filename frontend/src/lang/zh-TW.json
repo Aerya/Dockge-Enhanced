@@ -1,4 +1,6 @@
 {
+    "This container shares a network namespace with other services; use the service action instead": "此容器與其他服務共用網路命名空間。請使用服務操作。",
+    "deployment.failed": "失敗",
     "selection.title": "批次操作容器",
     "selection.visible": "選取所有可見容器",
     "selection.confirm": "{action} · {instance} 上的 {stack}？目標：{names}",
