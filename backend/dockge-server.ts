@@ -25,6 +25,8 @@ import { activeDockerUpdateOperation } from "./self-update/operation-coordinator
 import { hasActiveStackMutations } from "./stack-mutation";
 import { isDockerBuildActive, isDockerCleanupActive } from "./docker-operation-state";
 import { HostManager } from "./hosts/manager";
+import { security } from "./security/manager";
+import { falco } from "./security/falco";
 import { TrivyScanner } from "./watchers/trivy-scanner";
 import { BackupManager } from "./watchers/backup-manager";
 import { MonitoringWatcher } from "./watchers/monitoring-watcher";
@@ -731,6 +733,9 @@ export class DockgeServer {
                 .finally(() => ImageWatcher.getInstance().startIfEnabled()
                     .catch(e => log.error("server", "ImageWatcher start error: " + e)));
             TrivyScanner.getInstance().startIfEnabled().catch(e => log.error("server", "TrivyScanner start error: " + e));
+            security.start((title, detail) => TrivyScanner.getInstance().sendSecurityEvent(title, detail));
+            void falco.start(event => security.alert("falco", [ event.priority, event.rule, event.container, event.process ].join(" / ")))
+                .catch(() => log.error("server", "Falco startup check failed"));
             BackupManager.getInstance().startIfEnabled().catch(e => log.error("server", "BackupManager start error: " + e));
             MonitoringWatcher.getInstance().setServer(this);
             MonitoringWatcher.getInstance().startIfEnabled().catch(e => log.error("server", "MonitoringWatcher start error: " + e));

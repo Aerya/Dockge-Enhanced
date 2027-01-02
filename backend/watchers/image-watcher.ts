@@ -66,6 +66,7 @@ import {
     targetedComposeRecreateArgs,
 } from "../compose-network-namespace";
 import { composeLabelIsFalse, LABEL_IMAGEUPDATES_CHECK } from "../../common/compose-labels";
+import { approveWorkflow, protectedCompose } from "../security/gate";
 import { prepareRollout, type ComposeRun } from "../service-rollout";
 import { withStackMutation } from "../stack-mutation";
 import { finishDockerCleanup, isDockerCleanupActive, tryStartDockerCleanup } from "../docker-operation-state";
@@ -2615,7 +2616,9 @@ export class ImageWatcher {
             await portabaseFor(this.dataDir).beforeUpdate(status.stack);
             const runningCommand = composeExecInvocation(composePath, [ "ps", "--status", "running", "--services" ], project, configFiles, workingDir, envFiles);
             const rolloutInvocation = composeExecInvocation(composePath, [], project, configFiles, workingDir, envFiles);
-            const rolloutCompose: ComposeRun = rolloutTransport(rolloutInvocation.args, rolloutInvocation.cwd).compose;
+            const baseCompose = rolloutTransport(rolloutInvocation.args, rolloutInvocation.cwd).compose;
+            let checkedCompose = baseCompose;
+            const rolloutCompose: ComposeRun = (...args) => checkedCompose(...args);
             const rolloutTargets = recreateArgs.slice(1).filter(arg => !arg.startsWith("-"));
             const rollout = await prepareRollout(rolloutCompose, (args, timeout) => docker(args, { timeout }), rolloutTargets, { stateDir: path.join(this.dataDir, "rolling-updates"),
                 projectPath: path.resolve(workingDir ?? path.dirname(composePath)) });
@@ -2673,6 +2676,7 @@ export class ImageWatcher {
             protectPendingPull(key, withExplicitTag(status.image), pulled.imageId, this.dataDir);
             await resolveServiceImageTargets(verificationTargets, runDocker);
             await resolvePostUpdateTargets(postUpdate, runDocker);
+            checkedCompose = await protectedCompose(status.stack, baseCompose, runDocker, rolloutTargets, postUpdate);
             // Recheck immediately before up: a service may have stopped during pull.
             const stillRunning = await docker(runningCommand.args, { cwd: runningCommand.cwd,
                 timeout: 15_000 });
@@ -2918,6 +2922,7 @@ export class ImageWatcher {
                 validate,
                 beforePull: () => portabaseFor(this.dataDir).beforeUpdate(status.stack),
                 onPulled: async images => {
+                    await approveWorkflow(status.stack, model, images, snapshots);
                     for (const candidate of selected) {
                         const service = pullServices.find(name => model.services[name].image === candidate.image)!;
                         const imageId = images.get(service)!;

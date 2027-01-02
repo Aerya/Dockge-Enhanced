@@ -135,7 +135,7 @@ export async function watcherApi(method: string, path: string, body?: unknown): 
     const token = localStorage.getItem("token") ?? sessionStorage.getItem("token") ?? "";
     const base = API + path;
     const sep = base.includes("?") ? "&" : "?";
-    const url = token ? `${base}${sep}token=${encodeURIComponent(token)}` : base;
+    const url = token && !path.startsWith("/security") ? `${base}${sep}token=${encodeURIComponent(token)}` : base;
     const res = await fetch(url, {
         method,
         headers: {

@@ -94,6 +94,10 @@ jobs:
         if: steps.docs.outputs.docs_only != 'true'
         run: DOCKGE_WORKFLOW_DOCKER_TEST=1 npx tsx --test backend/git-build-update.test.ts frontend/src/git-build-ui.test.ts backend/update-workflow.test.ts backend/update-workflow-integration.test.ts backend/update-workflow-docker.test.ts backend/manual-update-queue.test.ts backend/manual-update-queue-integration.test.ts backend/automatic-update-workflow.integration.test.ts backend/application-data-operation.test.ts
 
+      - name: Tests des contrôles de sécurité des images et de Falco
+        if: steps.docs.outputs.docs_only != 'true'
+        run: npx tsx --test backend/security/*.test.ts
+
       - name: Tests de l’aperçu des versions d’images
         if: steps.docs.outputs.docs_only != 'true'
         run: npx tsx --test backend/watchers/image-version-preview.test.ts backend/watchers/image-version-registry.test.ts backend/watchers/trivy-comparison.test.ts backend/watchers/trivy-comparison-runner.test.ts

@@ -47,7 +47,7 @@ Dockge Enhanced est un fork de [Dockge](https://github.com/louislam/dockge) pour
 | **Sauvegarde & reprise** | Sauvegardez les montages et volumes avec Restic, vérifiez la couverture des sauvegardes, comparez les snapshots et testez les restaurations sélectives. Vous pouvez aussi utiliser Zerobyte et sauvegarder les bases de données avec Portabase |
 | **Mises à jour** | Consultez les versions et les CVE des images, choisissez des mises à jour manuelles ou automatiques, combinez les mises à jour Git et Docker et configurez la reprise. L’auto-mise à jour d’Enhanced inclut une sauvegarde par défaut |
 | **Migration & réplication** | Transferts transactionnels entre instances, migration du Compose et des données persistantes, jobs reprenables, finalisation explicite des déplacements, répliques froides planifiées, snapshots de récupération et workflows de reprise |
-| **Sécurité & authentification** | Permissions par stack et service, TOTP, OIDC, proxy de confiance, Turnstile, gestionnaires de secrets par stack et analyses Trivy avec exceptions de CVE |
+| **Sécurité & authentification** | Permissions par stack et service, TOTP, OIDC, proxy de confiance, Turnstile, gestionnaires de secrets par stack et analyses Trivy avec exceptions de CVE, Malcontent, Regctl et Falco en option |
 | **Supervision** | Historique CPU/RAM, alertes de santé, récupération automatique, recherche dans les logs par conteneur, carte des connexions multi-instance et supervision et mises à jour facultatives des hôtes (bêta) |
 | **Ressources Docker** | Inspectez les conteneurs de toutes les instances, consultez la topologie Docker, configurez les réseaux et prévisualisez le nettoyage des images, volumes, réseaux et caches de build avec exclusions |
 | **Recherche & fichiers** | Recherche multi-instance, exploration des fichiers des conteneurs en lecture seule, édition des fichiers montés et transferts via le gestionnaire de fichiers de l’hôte à accès restreint |
@@ -66,6 +66,8 @@ Cliquez sur un mois pour consulter ses nouveautés.
 
 <details open>
 <summary><strong>🆕 Janvier 2027</strong></summary>
+
+**Sécurité Docker** - Malcontent recherche du code suspect dans les couches des images. Regctl compare le démarrage, les scripts et les exécutables. Trivy conserve ses exceptions de CVE. Falco s’active séparément sur les hôtes Linux compatibles hors Synology DSM.
 
 **Terminal sur écran tactile** - Touchez la console ou le terminal d’un conteneur pour saisir du texte au clavier virtuel. Faites glisser le doigt pour parcourir l’historique. La largeur du terminal s’adapte à l’écran et les journaux restent en lecture seule.
 
@@ -875,7 +877,9 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Connexion OIDC native (Pocket ID, Authentik, Keycloak…) avec PKCE, comptes limités par défaut et correspondance admin facultative par utilisateur ou par groupe ([guide](docs/oidc.fr.md))
 - Création non interactive du premier administrateur depuis un fichier secret
 - Protection de la connexion par Cloudflare Turnstile
-- Analyse de vulnérabilités Trivy avec exceptions CVE — intervalles de 3/7 jours conservés après redémarrage
+- Trivy analyse les vulnérabilités avec exceptions de CVE. Les intervalles de 3 et 7 jours sont conservés après redémarrage.
+- Analyse manuelle ou planifiée des images locales avec Malcontent et Regctl. Le contrôle facultatif avant démarrage ou mise à jour Compose suspend l’opération en cas de nouvelle alerte élevée ou critique, de changement sensible ou d’analyse incomplète. Vérifiez les deux rapports, validez l’empreinte pour cette stack et relancez. Construisez explicitement les images locales manquantes. Prévoyez de l’espace disque temporaire.
+- Falco surveille les conteneurs via eBPF sous Linux compatible (5.8+, amd64/arm64, BTF, moteur Docker exécuté en root, authentification obligatoire, hors Synology DSM). Le capteur persistant alerte sans bloquer. Le capteur, la planification, le contrôle avant mise à jour et les alertes Discord/Apprise sont désactivés par défaut.
 - Validation centralisée des noms de stacks contre les traversées de chemin
 - Sidecar d’auto-mise à jour restreint avec plan de mise à jour signé
 - Transfert chiffré des identifiants de registres privés
@@ -1420,6 +1424,7 @@ Les clients tiers commerciaux sont autorisés par la licence, mais ne doivent pa
 - [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — Nom du fichier Compose par défaut.
 - [**TapMap**](https://github.com/olalie/tapmap) — inspiration pour la visualisation géographique locale des connexions réseau.
 - [**Trivy**](https://github.com/aquasecurity/trivy) — scanner de vulnérabilités
+- [**Malcontent**](https://github.com/chainguard-dev/malcontent) · [**Regctl**](https://github.com/regclient/regclient) · [**Falco**](https://github.com/falcosecurity/falco)
 - [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — Mises à jour sans interruption de service.
 - Merci à **yodadl**.
 - [**Zerobyte**](https://github.com/nicotsx/zerobyte) — application de sauvegarde fondée sur Restic, connectée ou déployée en option par Enhanced

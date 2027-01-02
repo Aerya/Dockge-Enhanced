@@ -1,0 +1,35 @@
+# This profile deliberately omits command lines, environment and file paths.
+- macro: dockge_spawn
+  condition: (container.id != host and evt.type in (execve,execveat) and evt.failed=false)
+- macro: dockge_open
+  condition: (container.id != host and evt.type in (open,openat,openat2) and evt.failed=false and fd.typechar='f')
+- rule: Dockge New Executable
+  desc: Execution in a writable overlay layer or temporary directory
+  condition: dockge_spawn and (proc.is_exe_upper_layer=true or proc.exepath startswith /tmp/ or proc.exepath startswith /dev/shm/ or proc.exepath startswith /var/tmp/)
+  output: "New executable (container=%container.id process=%proc.name parent=%proc.pname)"
+  priority: CRITICAL
+- rule: Dockge Download
+  desc: Download utility started inside a container
+  condition: dockge_spawn and proc.name in (curl,wget,aria2c)
+  output: "Download tool (container=%container.id process=%proc.name parent=%proc.pname)"
+  priority: WARNING
+- rule: Dockge Shell
+  desc: Interactive shell or interpreter launched by a web server
+  condition: dockge_spawn and proc.name in (sh,bash,dash,ash,zsh,ksh) and (proc.tty != 0 or proc.pname in (httpd,apache2,nginx,php-fpm))
+  output: "Unexpected shell (container=%container.id process=%proc.name parent=%proc.pname)"
+  priority: WARNING
+- rule: Dockge Credentials
+  desc: Access to credential stores in containers
+  condition: dockge_open and evt.is_open_read=true and (fd.name endswith /.env or fd.name contains /.ssh/ or fd.name endswith /.aws/credentials or fd.name endswith /.docker/config.json or fd.name=/etc/shadow or fd.name endswith /proc/1/environ)
+  output: "Sensitive file read (container=%container.id process=%proc.name parent=%proc.pname)"
+  priority: CRITICAL
+- rule: Dockge Cron
+  desc: Writes to cron directories
+  condition: dockge_open and evt.is_open_write=true and (fd.name startswith /etc/cron or fd.name startswith /var/spool/cron)
+  output: "Cron write (container=%container.id process=%proc.name parent=%proc.pname)"
+  priority: WARNING
+- rule: Dockge Outbound
+  desc: Shell opens a network connection or application contacts the cloud metadata address
+  condition: container.id != host and evt.type=connect and fd.typechar in (4,6) and (proc.name in (bash,sh,dash,ash,zsh,ksh) or fd.rip=169.254.169.254)
+  output: "Unexpected connection (container=%container.id process=%proc.name parent=%proc.pname remote=%fd.rip)"
+  priority: CRITICAL

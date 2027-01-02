@@ -411,17 +411,6 @@
       "count": 13
     }
   },
-  "backend/watchers/trivy-scanner.ts": {
-    "@stylistic/brace-style": {
-      "count": 2
-    },
-    "@stylistic/object-property-newline": {
-      "count": 26
-    },
-    "curly": {
-      "count": 9
-    }
-  },
   "backend/watchers/update-policy.test.ts": {
     "@stylistic/object-property-newline": {
       "count": 3

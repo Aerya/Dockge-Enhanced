@@ -33,8 +33,8 @@
                 </button>
                 <button
                     class="watcher-tab"
-                    :class="{ active: currentTab === 'trivy' }"
-                    @click="$router.push('/watcher/trivy')"
+                    :class="{ active: currentTab === 'security' }"
+                    @click="$router.push('/watcher/security')"
                 >
                     <font-awesome-icon icon="bug" class="watcher-tab-icon" />
                     <span>{{ $t("watcher.tab.security") }}</span>
@@ -214,7 +214,7 @@ const tabBindings = computed(() => {
                 "onUpdate:credentials": (v: Cred[]) => (credentials.value = v),
                 "onToast": showToast,
             };
-        case "watcher-trivy":
+        case "watcher-security":
             return {
                 "trivySettings": trivySettings.value,
                 "onUpdate:trivySettings": (v: TrivySettings) => (trivySettings.value = v),

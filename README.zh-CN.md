@@ -45,7 +45,7 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 | **备份与恢复** | 使用 Restic 备份绑定挂载和卷，查看备份覆盖范围、比较快照并测试选择性恢复。可选接入 Zerobyte，使用 Portabase 备份数据库 |
 | **更新** | 查看镜像版本和 CVE，选择手动或自动更新，组合 Git 和镜像更新并配置恢复流程。Enhanced 自身更新前默认执行备份 |
 | **迁移与复制** | 实例间事务性 Stack 传输、Compose 和持久数据迁移、可续传任务、显式完成迁移、计划冷副本、恢复快照和故障切换流程 |
-| **安全与认证** | 按应用栈和服务分配权限，支持 TOTP、OIDC、可信代理、Turnstile、按栈配置的密钥管理器以及带 CVE 例外规则的 Trivy 扫描 |
+| **安全与认证** | 按应用栈和服务分配权限，支持 TOTP、OIDC、可信代理、Turnstile、按栈配置的密钥管理器以及带 CVE 例外规则的 Trivy 扫描、Malcontent、Regctl 和可选的 Falco |
 | **监控** | CPU 和内存历史记录、健康告警、自动恢复、按容器搜索日志、多实例连接地图，以及可选的主机监控与更新（测试版） |
 | **Docker 资源** | 检查各实例的容器、查看 Docker 拓扑、配置网络，预览镜像、卷、网络和构建缓存清理结果并设置排除项 |
 | **搜索与文件** | 跨实例搜索、只读浏览容器文件、编辑挂载的文件，并通过受限的主机文件管理器传输文件 |
@@ -64,6 +64,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 <details open>
 <summary><strong>🆕 2027 年 1 月</strong></summary>
+
+**Docker 安全** - Malcontent 在镜像层中查找可疑代码。Regctl 比较启动配置、脚本和可执行文件。Trivy 保留 CVE 例外规则。可在兼容的 Linux 主机上单独启用 Falco，Synology DSM 除外。
 
 **触摸屏终端** - 轻触控制台或容器终端即可使用虚拟键盘输入文字。滑动手指可浏览历史记录。终端宽度随屏幕自动调整，日志保持只读。
 
@@ -874,7 +876,9 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - 原生 OIDC 登录（Pocket ID、Authentik、Keycloak…），使用 PKCE，默认创建受限账户，可按用户或组映射管理员（[指南](docs/oidc.zh-CN.md)）
 - 从 Secret 文件非交互式创建首个管理员
 - Cloudflare Turnstile 登录保护
-- Trivy 漏洞扫描和 CVE 例外 — 重启后保留 3/7 天间隔
+- Trivy 扫描漏洞，支持 CVE 例外规则。重启后保留 3 天或 7 天的扫描间隔。
+- 可用 Malcontent 和 Regctl 手动或定时检查本地镜像。启用 Compose 启动和更新前检查后，遇到新增高危或严重告警、敏感变更或扫描不完整时会暂停操作。请查看两份报告，为当前应用栈确认准确的镜像指纹后重试。缺失的本地镜像需手动构建。扫描需要临时磁盘空间。
+- Falco 通过 eBPF 监控兼容 Linux 主机上的容器（5.8+、amd64/arm64、BTF、Docker 以 root 运行、需要身份验证，不支持 Synology DSM）。常驻传感器仅告警，不拦截。传感器、定时扫描、更新前检查及 Discord/Apprise 告警默认关闭。
 - 集中校验 Stack 名称，防止路径遍历
 - 受限的自更新 sidecar 和签名更新计划
 - 加密传输私有 Registry 凭据
@@ -1422,6 +1426,7 @@ MIT 许可证允许商业第三方客户端，但未经许可不得暗示其与 
 - [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — 默认 Compose 文件名.
 - [**TapMap**](https://github.com/olalie/tapmap) — 本地网络连接地理可视化的灵感来源。
 - [**Trivy**](https://github.com/aquasecurity/trivy) — 漏洞扫描
+- [**Malcontent**](https://github.com/chainguard-dev/malcontent) · [**Regctl**](https://github.com/regclient/regclient) · [**Falco**](https://github.com/falcosecurity/falco)
 - [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — 服务不中断更新.
 - 感谢 **yodadl**。
 - [**Zerobyte**](https://github.com/nicotsx/zerobyte) — 基于 Restic 的备份应用，可选择连接到 Enhanced 或由 Enhanced 部署

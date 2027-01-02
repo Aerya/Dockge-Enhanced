@@ -7,6 +7,9 @@ import { spawnSync } from "node:child_process";
 import yaml from "yaml";
 import { assertNoUpdateWorkflow, parseUpdateWorkflow, runUpdateWorkflow, workflowJournalPath, UpdateWorkflowDeferredError, type WorkflowModel } from "./update-workflow";
 import type { ComposeRun, DockerRun } from "./service-rollout";
+import { SecurityManager } from "./security/manager";
+import { approveWorkflow } from "./security/gate";
+import { inventory } from "./security/static";
 
 const imageId = "sha256:" + "a".repeat(64);
 const oldImageId = "sha256:" + "b".repeat(64);
@@ -409,6 +412,30 @@ test("a policy change during pull restores the previous journal and permits a sa
     assert.ok(!f.events.includes("maintenance-on"));
     assert.ok(!f.events.includes("notify-failure"));
     await f.run();
+});
+
+test("a security hold leaves the workflow retryable after approval", async t => {
+    const f = await fixture(t);
+    const manager = new SecurityManager(path.join(path.dirname(f.journal), "security"), async id => ({
+        ...inventory({}, ""),
+        platform: "linux/amd64",
+        id,
+        findings: [{ path: "/test",
+            sha: "1".repeat(64),
+            rule: "review",
+            risk: "HIGH" }],
+    }));
+    manager.configure({ guard: true,
+        interval: 0,
+        notify: false });
+    const guarded = () => f.run({ onPulled: ids => approveWorkflow("example", f.value, ids, [], manager) });
+    await assert.rejects(guarded(), UpdateWorkflowDeferredError);
+    assert.ok(!f.events.includes("maintenance-on"));
+    assert.equal(f.replaced.size, 0);
+    await assert.rejects(readFile(f.journal), { code: "ENOENT" });
+    manager.decide("trust", manager.status().history[0].key);
+    await guarded();
+    assert.equal((await f.state()).state, "completed");
 });
 
 test("late preflight contention leaves no failed journal and permits a later update", async t => {

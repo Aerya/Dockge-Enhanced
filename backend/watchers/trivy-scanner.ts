@@ -1,11 +1,11 @@
+import { docker, temporaryTool, TRIVY, withArchive } from "../security/tools";
 /**
  * TrivyScanner — Scanne les images Docker avec Trivy et notifie Discord selon la sévérité.
  * Fichier : backend/watchers/trivy-scanner.ts
  */
 
 import { scheduleInTimezone } from "../scheduling-cron";
-import { execFile } from "../buffered-process";
-import { promisify } from "util";
+import { runningImages } from "../security/manager";
 import * as path from "path";
 import { DiscordNotifier } from "../notification/discord";
 import { AppriseNotifier } from "../notification/apprise";
@@ -14,8 +14,6 @@ import { Settings } from "../settings";
 import { log } from "../log";
 import { resolveDataDir } from "../data-dir";
 import { comparisonRunning } from "./trivy-comparison-runner";
-
-const execFileAsync = promisify(execFile);
 
 const DATA_DIR = resolveDataDir();
 const SETTINGS_PATH = path.join(DATA_DIR, "trivy-settings.json");
@@ -50,13 +48,17 @@ const SEVERITY_EMOJI: Record<Severity, string> = {
 
 function sanitizeIntervalHours(value: unknown, fallback = 24): number {
     const interval = Number(value);
-    if (!Number.isFinite(interval)) return fallback;
+    if (!Number.isFinite(interval)) {
+        return fallback;
+    }
     return Math.min(168, Math.max(1, Math.floor(interval)));
 }
 
 function sanitizeTimeoutMinutes(value: unknown, fallback = 10): number {
     const timeout = Number(value);
-    if (!Number.isFinite(timeout)) return fallback;
+    if (!Number.isFinite(timeout)) {
+        return fallback;
+    }
     return Math.min(120, Math.max(1, Math.floor(timeout)));
 }
 
@@ -149,7 +151,9 @@ export class TrivyScanner {
         lastFullResults: [],
     };
 
-    setBaseUrl(url: string): void { this.baseUrl = url; }
+    setBaseUrl(url: string): void {
+        this.baseUrl = url;
+    }
 
     getStatus(): ScanStatus {
         return { ...this.scanStatus,
@@ -182,10 +186,11 @@ export class TrivyScanner {
             const data = JSON.parse(raw) as Record<string, unknown>;
             // Migration : ancien champ discordWebhook (string) → discordWebhooks (string[])
             if (typeof data.discordWebhook === "string" && !data.discordWebhooks) {
-                data.discordWebhooks = data.discordWebhook ? [data.discordWebhook] : [];
+                data.discordWebhooks = data.discordWebhook ? [ data.discordWebhook ] : [];
                 delete data.discordWebhook;
             }
-            this.settings = { ...this.settings, ...data as Partial<ScannerSettings> };
+            this.settings = { ...this.settings,
+                ...data as Partial<ScannerSettings> };
             this.settings.intervalHours = sanitizeIntervalHours(this.settings.intervalHours);
         } catch { /* config absente ou première utilisation */ }
         await this.loadStatus();
@@ -215,7 +220,8 @@ export class TrivyScanner {
     }
 
     async saveSettings(partial: Partial<ScannerSettings>): Promise<void> {
-        this.settings = { ...this.settings, ...partial };
+        this.settings = { ...this.settings,
+            ...partial };
         this.settings.intervalHours = sanitizeIntervalHours(this.settings.intervalHours);
         const fs = await import("fs/promises");
         await fs.mkdir(DATA_DIR, { recursive: true });
@@ -278,29 +284,38 @@ export class TrivyScanner {
         const scanResults: ScanResult[] = [];
 
         try {
-            // Pull de la dernière image Trivy avant chaque scan
-            console.log("[TrivyScanner] Pull de ghcr.io/aquasecurity/trivy:latest...");
-            await execFileAsync("docker", [ "pull", "ghcr.io/aquasecurity/trivy:latest" ]);
-
-            let images: Array<{ image: string; stack: string; scanTarget?: string }>;
+            let images: Array<{ image: string;
+                stack: string;
+                scanTarget?: string }>;
 
             if (targetImage) {
-                images = [{ image: targetImage, stack: "manuel" }];
+                images = [{ image: targetImage,
+                    stack: "manuel" }];
             } else {
                 images = await this.getAllRunningImages();
             }
 
-            for (const { image, stack, scanTarget } of images) {
-                const result = await this.scanImage(image, stack, scanTarget);
-                scanResults.push(result);
+            if (images.length) {
+                await temporaryTool([ "--entrypoint", "sh", TRIVY, "-c", "sleep 86400" ], async tool => {
+                    await docker([ "start", tool ]);
+                    for (const { image, stack, scanTarget } of images) {
+                        scanResults.push(await this.scanImage(tool, image, stack, scanTarget));
+                    }
+                });
             }
-
             await this.sendDiscordNotifications(scanResults);
-        } catch (e) {
-            console.error("[TrivyScanner] Scan failed:", e);
-        } finally {
-            // Suppression de l'image Trivy après le scan pour libérer l'espace disque
-            execFileAsync("docker", [ "rmi", "ghcr.io/aquasecurity/trivy:latest" ]).catch(() => { /* silencieux */ });
+        } catch {
+            console.error("[TrivyScanner] Scan failed");
+            scanResults.push({ image: targetImage ?? "Trivy",
+                stack: "-",
+                results: [],
+                counts: { UNKNOWN: 0,
+                    LOW: 0,
+                    MEDIUM: 0,
+                    HIGH: 0,
+                    CRITICAL: 0 },
+                maxSeverity: "UNKNOWN",
+                error: "Trivy unavailable" });
         }
 
         const minLevel = SEVERITY_LEVELS[this.settings.minSeverityAlert];
@@ -342,40 +357,33 @@ export class TrivyScanner {
         return scanResults;
     }
 
-    private buildTrivyArgs(image: string): string[] {
-        const args = [
-            "run", "--rm",
-            "-v", "/var/run/docker.sock:/var/run/docker.sock",
-            "ghcr.io/aquasecurity/trivy:latest", "image",
-            "--format", "json",
-            "--quiet",
-        ];
-
-        if (this.settings.ignoreUnfixed) {
-            args.push("--ignore-unfixed");
-        }
-
-        args.push(image);
-        return args;
-    }
-
-    private async scanImage(image: string, stack: string, scanTarget = image): Promise<ScanResult> {
+    private async scanImage(tool: string, image: string, stack: string, scanTarget = image): Promise<ScanResult> {
         const result: ScanResult = {
             image,
             stack,
             results: [],
-            counts: { UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 },
+            counts: { UNKNOWN: 0,
+                LOW: 0,
+                MEDIUM: 0,
+                HIGH: 0,
+                CRITICAL: 0 },
             maxSeverity: "UNKNOWN",
         };
 
         try {
-            console.log(`[TrivyScanner] Scan de ${image}...`);
-            const { stdout } = await execFileAsync("docker", this.buildTrivyArgs(scanTarget), {
-                maxBuffer: 50 * 1024 * 1024,
-                timeout: sanitizeTimeoutMinutes(this.settings.scanTimeoutMinutes) * 60 * 1000,
+            if (!/^[a-zA-Z0-9][a-zA-Z0-9_./:@-]*$/.test(scanTarget)) {
+                throw new Error("Invalid image");
+            }
+            const info = JSON.parse(await docker([ "image", "inspect", "--format", "{{json .}}", scanTarget ]));
+            const stdout = await withArchive(info.Id, info.Size, async file => {
+                await docker([ "cp", file, tool + ":/tmp/image.tar" ], 600_000);
+                return docker([ "exec", tool, "trivy", "image", "--scanners", "vuln", "--format", "json", "--quiet",
+                    "--disable-telemetry", ...(this.settings.ignoreUnfixed ? [ "--ignore-unfixed" ] : []), "--input", "/tmp/image.tar" ],
+                sanitizeTimeoutMinutes(this.settings.scanTimeoutMinutes) * 60_000);
             });
-
-            if (!stdout.trim()) return result;
+            if (!stdout.trim()) {
+                throw new Error("Empty vulnerability report");
+            }
 
             const parsed = JSON.parse(stdout);
             result.results = parsed.Results || [];
@@ -391,64 +399,21 @@ export class TrivyScanner {
                     }
                 }
             }
-        } catch (e: unknown) {
-            result.error = e instanceof Error ? e.message : String(e);
-            console.error("[TrivyScanner] Scan error:", image, result.error);
+        } catch {
+            result.error = "Trivy scan incomplete";
+            console.error("[TrivyScanner] Scan incomplete");
         }
 
         return result;
     }
 
-    private async getAllRunningImages(): Promise<Array<{ image: string; stack: string; scanTarget?: string }>> {
-        try {
-            // Inclut l'ID du conteneur pour résoudre les images sans tag
-            const { stdout } = await execFileAsync("docker", [
-                "ps", "--format", "{{.ID}}|{{.Image}}|{{.Label \"com.docker.compose.project\"}}",
-            ]);
-            const entries = stdout
-                .trim()
-                .split("\n")
-                .filter(Boolean)
-                .map(line => {
-                    const [id, image, stack] = line.split("|");
-                    return { id: id.trim(), image: image.trim(), stack: (stack || "unknown").trim() };
-                });
-
-            // Garde le hash comme cible de scan locale et résout uniquement le nom d'affichage.
-            // Cas typique : docker compose pull a mis à jour 'latest', l'ancien conteneur
-            // tourne encore sur l'image dé-taguée → le tag d'origine peut être privé et
-            // déclencherait sinon un pull distant sans credentials dans Trivy.
-            const resolved = await Promise.all(entries.map(async e => {
-                if (/^[a-f0-9]{6,64}$/.test(e.image)) {
-                    try {
-                        const { stdout: name } = await execFileAsync("docker", [
-                            "inspect", e.id, "--format", "{{.Config.Image}}",
-                        ]);
-                        const resolved = name.trim();
-                        if (resolved) {
-                            return {
-                                image: resolved,
-                                stack: e.stack,
-                                scanTarget: selectTrivyScanTarget(e.image, resolved),
-                            };
-                        }
-                    } catch { /* garde le hash */ }
-                }
-                return { image: e.image, stack: e.stack };
-            }));
-
-            // Déduplique (même image + même stack) et exclut dockge-enhanced lui-même
-            const seen = new Set<string>();
-            return resolved.filter(e => {
-                if (e.image.includes("dockge-enhanced")) return false;
-                const key = `${e.image}|${e.stack}`;
-                if (seen.has(key)) return false;
-                seen.add(key);
-                return true;
-            });
-        } catch {
-            return [];
-        }
+    private async getAllRunningImages() {
+        // Scan the container's actual ID even when a local tag has moved since launch.
+        return (await runningImages()).filter(c => !c.image.includes("dockge-enhanced")).map(c => ({
+            image: c.image,
+            stack: c.stack,
+            scanTarget: c.id,
+        }));
     }
 
     /** Charge l'AppriseNotifier : serverUrl partagé (watcher-settings) + URLs propres à Trivy */
@@ -458,7 +423,9 @@ export class TrivyScanner {
             const raw = await fsp.readFile(WATCHER_SETTINGS_PATH, "utf8");
             const data = JSON.parse(raw) as Record<string, unknown>;
             const serverUrl = typeof data.appriseServerUrl === "string" ? data.appriseServerUrl : "";
-            if (!serverUrl) return null;
+            if (!serverUrl) {
+                return null;
+            }
             // URLs spécifiques à Trivy (pas les URLs globales images)
             const urls = this.settings.appriseUrls.filter(Boolean);
             const notifier = new AppriseNotifier(serverUrl, urls);
@@ -468,9 +435,28 @@ export class TrivyScanner {
         }
     }
 
+    async sendSecurityEvent(kind: string, detail: string) {
+        const lang = this.settings.notificationLang;
+        const title = kind === "falco" ? "Dockge / Falco" : "Dockge / " + (kind === "review"
+            ? notificationText(lang, "Image à vérifier", "Review image", "Revisar imagen", "需要检查镜像")
+            : notificationText(lang, "Analyse incomplète", "Incomplete scan", "Análisis incompleto", "扫描未完成"));
+        const apprise = await this.loadAppriseNotifier();
+        const body = detail.replace(/[^a-zA-Z0-9_./: ()-]/g, "_").slice(0, 512);
+        await Promise.all([
+            new DiscordNotifier(this.settings.discordWebhooks).sendEmbed({ title,
+                description: body,
+                color: 0xf59e0b }),
+            apprise?.send({ title,
+                body,
+                type: "warning" }),
+        ]);
+    }
+
     private async sendDiscordNotifications(scanResults: ScanResult[]): Promise<void> {
         const appriseNotifier = await this.loadAppriseNotifier();
-        if (this.settings.discordWebhooks.length === 0 && !appriseNotifier) return;
+        if (this.settings.discordWebhooks.length === 0 && !appriseNotifier) {
+            return;
+        }
 
         const minLevel = SEVERITY_LEVELS[this.settings.minSeverityAlert];
 
@@ -512,7 +498,11 @@ export class TrivyScanner {
         const ignoredSet = new Set(this.settings.ignoredCVEs ?? []);
 
         // Recompute counts excluding ignored CVEs
-        const filteredCounts: Record<Severity, number> = { UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0 };
+        const filteredCounts: Record<Severity, number> = { UNKNOWN: 0,
+            LOW: 0,
+            MEDIUM: 0,
+            HIGH: 0,
+            CRITICAL: 0 };
         for (const scanTarget of result.results) {
             for (const v of scanTarget.Vulnerabilities ?? []) {
                 if (!ignoredSet.has(v.VulnerabilityID) && SEVERITY_LEVELS[v.Severity] >= minLevel) {
@@ -522,12 +512,14 @@ export class TrivyScanner {
         }
 
         const countLines = (Object.entries(filteredCounts) as [Severity, number][])
-            .filter(([sev, count]) => count > 0 && SEVERITY_LEVELS[sev as Severity] >= minLevel)
-            .map(([sev, count]) => `${SEVERITY_EMOJI[sev as Severity]} ${sev}: **${count}**`)
+            .filter(([ sev, count ]) => count > 0 && SEVERITY_LEVELS[sev as Severity] >= minLevel)
+            .map(([ sev, count ]) => `${SEVERITY_EMOJI[sev as Severity]} ${sev}: **${count}**`)
             .join("\n");
 
         if (countLines) {
-            fields.push({ name: t("Résumé", "Summary", "Resumen", "摘要"), value: countLines, inline: true });
+            fields.push({ name: t("Résumé", "Summary", "Resumen", "摘要"),
+                value: countLines,
+                inline: true });
         }
 
         const allVulns: Vulnerability[] = result.results.flatMap(r => r.Vulnerabilities || []);
@@ -546,7 +538,9 @@ export class TrivyScanner {
                 const url = v.PrimaryURL ?? `https://nvd.nist.gov/vuln/detail/${v.VulnerabilityID}`;
                 return `${SEVERITY_EMOJI[v.Severity]} [${v.VulnerabilityID}](${url}) **${v.PkgName}** ${v.InstalledVersion} ${fix}`;
             }).join("\n");
-            fields.push({ name: t("Top vulnérabilités", "Top vulnerabilities", "Principales vulnerabilidades", "主要漏洞"), value: vulnLines, inline: false });
+            fields.push({ name: t("Top vulnérabilités", "Top vulnerabilities", "Principales vulnerabilidades", "主要漏洞"),
+                value: vulnLines,
+                inline: false });
         }
 
         const uiUrl = this.baseUrl || null;
@@ -588,7 +582,11 @@ export class TrivyScanner {
         const ignoredSet = new Set(this.settings.ignoredCVEs ?? []);
 
         const totalCounts: Record<Severity, number> = {
-            UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 0, CRITICAL: 0
+            UNKNOWN: 0,
+            LOW: 0,
+            MEDIUM: 0,
+            HIGH: 0,
+            CRITICAL: 0
         };
 
         // Recompute counts excluding ignored CVEs
@@ -603,15 +601,17 @@ export class TrivyScanner {
         }
 
         const summaryLines = (Object.entries(totalCounts) as [Severity, number][])
-            .filter(([, count]) => count > 0)
-            .map(([sev, count]) => `${SEVERITY_EMOJI[sev as Severity]} ${sev}: **${count}**`)
+            .filter(([ , count ]) => count > 0)
+            .map(([ sev, count ]) => `${SEVERITY_EMOJI[sev as Severity]} ${sev}: **${count}**`)
             .join(" | ");
 
         const hasCritical = totalCounts.CRITICAL > 0 || totalCounts.HIGH > 0;
         const uiUrl = this.baseUrl || null;
         const imageLines = results.map(r => {
             const header = `${SEVERITY_EMOJI[r.maxSeverity]} \`${r.image}\` (${r.stack})`;
-            if (r.error) return `${header}\n  ${t("⚠️ Erreur de scan", "⚠️ Scan error", "⚠️ Error de análisis", "⚠️ 扫描错误")}`;
+            if (r.error) {
+                return `${header}\n  ${t("⚠️ Erreur de scan", "⚠️ Scan error", "⚠️ Error de análisis", "⚠️ 扫描错误")}`;
+            }
 
             const topVulns = r.results
                 .flatMap(res => res.Vulnerabilities || [])
@@ -620,7 +620,9 @@ export class TrivyScanner {
                 .sort((a, b) => SEVERITY_LEVELS[b.Severity] - SEVERITY_LEVELS[a.Severity])
                 .slice(0, 2);
 
-            if (topVulns.length === 0) return header;
+            if (topVulns.length === 0) {
+                return header;
+            }
 
             const vulnLine = topVulns
                 .map(v => `${SEVERITY_EMOJI[v.Severity]} \`${v.VulnerabilityID}\` ${v.PkgName}`)
@@ -685,7 +687,7 @@ export class TrivyScanner {
     async ignoreCVE(cveId: string): Promise<void> {
         const list = this.settings.ignoredCVEs ?? [];
         if (!list.includes(cveId)) {
-            this.settings.ignoredCVEs = [...list, cveId];
+            this.settings.ignoredCVEs = [ ...list, cveId ];
             const fs = await import("fs/promises");
             await fs.mkdir(DATA_DIR, { recursive: true });
             await fs.writeFile(SETTINGS_PATH, JSON.stringify(this.settings, null, 2));

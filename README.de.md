@@ -46,7 +46,7 @@ Dockge Enhanced ist ein Fork von [Dockge](https://github.com/louislam/dockge) zu
 | **Backup & Wiederherstellung** | Bind-Mounts und Volumes mit Restic sichern, Sicherungsabdeckung prüfen, Snapshots vergleichen und selektive Wiederherstellungen testen. Optional Zerobyte und Datenbanksicherungen mit Portabase |
 | **Updates** | Image-Versionen und CVEs prüfen, Updates manuell oder automatisch ausführen, Git- und Image-Updates kombinieren und Wiederherstellung konfigurieren. Selbstupdates enthalten standardmäßig eine Sicherung |
 | **Migration & Replikation** | Transaktionsbasierte Stack-Übertragungen zwischen Instanzen, Migration von Compose und persistenten Daten, fortsetzbare Jobs, explizite Verschiebe-Finalisierung, geplante Kaltrepliken, Wiederherstellungs-Snapshots und Failover-Workflows |
-| **Sicherheit & Authentifizierung** | Berechtigungen je Stack und Dienst, TOTP, OIDC, vertrauenswürdige Proxys, Turnstile, Secret-Manager je Stack und Trivy-Scans mit CVE-Ausnahmen |
+| **Sicherheit & Authentifizierung** | Berechtigungen je Stack und Dienst, TOTP, OIDC, vertrauenswürdige Proxys, Turnstile, Secret-Manager je Stack und Trivy-Scans mit CVE-Ausnahmen, Malcontent, Regctl und optionales Falco |
 | **Monitoring** | CPU/RAM-Verlauf, Zustandswarnungen, automatische Wiederherstellung, durchsuchbare Container-Logs, instanzübergreifende Verbindungskarte und optionale Hostüberwachung und -updates (Beta) |
 | **Docker-Ressourcen** | Container aller Instanzen prüfen, Docker-Topologie anzeigen, Netzwerke konfigurieren und die Bereinigung von Images, Volumes, Netzwerken und Build-Cache mit Ausschlüssen vorab prüfen |
 | **Suche & Dateien** | Instanzübergreifende Suche, schreibgeschützter Zugriff auf Containerdateien, Bearbeitung eingebundener Dateien und Übertragungen über den zugriffsbeschränkten Host-Dateimanager |
@@ -65,6 +65,8 @@ Wählen Sie einen Monat, um die Änderungen anzuzeigen.
 
 <details open>
 <summary><strong>🆕 Januar 2027</strong></summary>
+
+**Docker-Sicherheit** - Malcontent sucht in Image-Schichten nach verdächtigem Code. Regctl vergleicht Startparameter, Skripte und ausführbare Dateien. Trivy behält seine CVE-Ausnahmen. Falco lässt sich auf kompatiblen Linux-Hosts außer Synology DSM separat aktivieren.
 
 **Terminals auf dem Touchscreen** - Tippen Sie auf die Konsole oder das Terminal eines Containers, um die Bildschirmtastatur zu verwenden. Wischen Sie, um durch den Verlauf zu blättern. Die Terminalbreite passt sich dem Bildschirm an. Protokolle bleiben schreibgeschützt.
 
@@ -874,7 +876,9 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Native OIDC-Anmeldung (Pocket ID, Authentik, Keycloak…) mit PKCE, standardmäßig eingeschränkten Konten und optionaler Admin-Zuordnung nach Benutzer oder Gruppe ([Anleitung](docs/oidc.de.md))
 - Nicht interaktive Erstellung des ersten Administrators aus einer Secret-Datei
 - Anmeldeschutz mit Cloudflare Turnstile
-- Trivy-Schwachstellenscans mit CVE-Ausnahmen — 3/7-Tage-Intervalle bleiben nach Neustart erhalten
+- Trivy prüft auf Schwachstellen mit CVE-Ausnahmen. Intervalle von 3 oder 7 Tagen bleiben nach dem Neustart erhalten.
+- Lokale Images mit Malcontent und Regctl manuell oder nach Zeitplan prüfen. Die optionale Prüfung vor Compose-Starts und Updates hält den Vorgang bei neuen hohen oder kritischen Warnungen, sensiblen Änderungen oder unvollständigen Scans an. Beide Berichte prüfen, die genaue Image-ID für den Stack freigeben und erneut versuchen. Fehlende lokale Images explizit bauen. Temporärer Speicherplatz ist erforderlich.
+- Falco überwacht Container per eBPF auf kompatiblen Linux-Hosts (5.8+, amd64/arm64, BTF, Docker als root, Anmeldung erforderlich, kein Synology DSM). Der dauerhafte Sensor meldet Vorfälle, ohne sie zu blockieren. Sensor, Zeitplan, Update-Prüfungen und Discord/Apprise-Benachrichtigungen sind standardmäßig deaktiviert.
 - Zentrale Prüfung von Stack-Namen gegen Pfad-Traversal
 - Eingeschränkter Self-Update-Sidecar mit signiertem Update-Plan
 - Verschlüsselte Übertragung von Zugangsdaten privater Registries
@@ -1419,6 +1423,7 @@ Kommerzielle Drittanbieter-Clients sind durch die Lizenz gestattet, dürfen jedo
 - [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — Standardname der Compose-Datei.
 - [**TapMap**](https://github.com/olalie/tapmap) — Inspiration für die lokale geografische Darstellung von Netzwerkverbindungen.
 - [**Trivy**](https://github.com/aquasecurity/trivy) – Schwachstellenscanner
+- [**Malcontent**](https://github.com/chainguard-dev/malcontent) · [**Regctl**](https://github.com/regclient/regclient) · [**Falco**](https://github.com/falcosecurity/falco)
 - [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — Updates ohne Dienstunterbrechung.
 - Danke an **yodadl**.
 - [**Zerobyte**](https://github.com/nicotsx/zerobyte) — Backup-Anwendung auf Basis von Restic, optional mit Enhanced verbunden oder von Enhanced bereitgestellt

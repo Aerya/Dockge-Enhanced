@@ -6,6 +6,7 @@ import { RUNNING } from "../../common/util-common";
 import { AuditLogger } from "../audit-log";
 import { DockgeServer } from "../dockge-server";
 import { Stack } from "../stack";
+import { security } from "../security/manager";
 import { ValidationError } from "../util-server";
 import { BackupManager } from "../watchers/backup-manager";
 import { trackDockerBuild } from "../docker-operation-state";
@@ -532,6 +533,10 @@ export class AutomationManager {
         }
         const outputs: string[] = [];
         const run = async (command: string, ...args: string[]) => {
+            if (command === "up" && security.enabled) {
+                await stack.guardedUp([ command, ...args ], undefined, action === "start" || action === "recreate");
+                return;
+            }
             const result = await childProcessAsync.spawn(
                 "docker",
                 stack.getComposeOptions(command, ...args),

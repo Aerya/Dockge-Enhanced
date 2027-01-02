@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2027-01-02 - Docker-Sicherheit** - Malcontent sucht in Image-Schichten nach verdächtigem Code. Regctl vergleicht Startparameter, Skripte und ausführbare Dateien. Trivy behält seine CVE-Ausnahmen. Falco lässt sich auf kompatiblen Linux-Hosts außer Synology DSM separat aktivieren. Freigaben und Regelausnahmen gelten je Stack und Image. Dockge verwendet die geprüfte ID und lässt Compose-Tags unverändert.
+
 **2027-01-02 - Terminals auf dem Touchscreen** - Tippen Sie auf die Konsole oder das Terminal eines Containers, um die Bildschirmtastatur zu verwenden. Wischen Sie, um durch den Verlauf zu blättern. Die Terminalbreite passt sich dem Bildschirm an. Protokolle bleiben schreibgeschützt.
 
 **2027-01-02 - Stack-Status bei Punkten oder Großbuchstaben im Namen** - Wenn Compose keinen Dateipfad liefert, kann Enhanced in der Stack-Liste und der Netzwerkkarte das Projekt `monsite` dem Ordner `Mon.Site` zuordnen. Exakte Namen haben Vorrang. Bei mehrdeutigen normalisierten Namen bleiben die Stacks getrennt.

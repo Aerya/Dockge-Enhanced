@@ -31,7 +31,7 @@ import About from "./components/settings/About.vue";
 // Watcher - Tabs
 import WatcherHostsTab from "./components/watcher/WatcherHostsTab.vue";
 import WatcherImagesTab from "./components/watcher/WatcherImagesTab.vue";
-import WatcherTrivyTab from "./components/watcher/WatcherTrivyTab.vue";
+import WatcherSecurity from "./components/watcher/WatcherSecurity.vue";
 import WatcherNotificationsTab from "./components/watcher/WatcherNotificationsTab.vue";
 import WatcherUpdatesTab from "./components/watcher/WatcherUpdatesTab.vue";
 import BackupTab from "./components/BackupTab.vue";
@@ -41,7 +41,7 @@ import StackSchedulerTab from "./components/StackSchedulerTab.vue";
 const DockerResources = () => import("./pages/DockerResources.vue");
 
 // Valid watcher tab slugs, used to map legacy /watcher?tab=X deep links
-const WATCHER_TABS = new Set([ "hosts", "images", "updates", "scheduler", "trivy", "backup", "resources", "notifications", "monitoring", "audit" ]);
+const WATCHER_TABS = new Set([ "hosts", "images", "updates", "scheduler", "trivy", "security", "backup", "resources", "notifications", "monitoring", "audit" ]);
 
 const routes = [
     {
@@ -158,8 +158,12 @@ const routes = [
                             },
                             {
                                 path: "trivy",
-                                name: "watcher-trivy",
-                                component: WatcherTrivyTab,
+                                redirect: "/watcher/security/trivy",
+                            },
+                            {
+                                path: "security/:panel(trivy|malcontent|integrity|falco)?",
+                                name: "watcher-security",
+                                component: WatcherSecurity,
                                 meta: { title: "watcher.tab.security" },
                             },
                             {

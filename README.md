@@ -46,7 +46,7 @@ Dockge Enhanced is a fork of [Dockge](https://github.com/louislam/dockge) for ma
 | **Backup & recovery** | Back up bind mounts and volumes with Restic, inspect backup coverage, compare snapshots and test selective restores. Optional Zerobyte integration and Portabase database backups |
 | **Updates** | Preview image versions and CVEs, choose manual or automatic updates, combine Git and image updates and configure recovery workflows. Protected self-updates include a backup by default |
 | **Migration & replication** | Transactional stack transfers between instances, Compose and persistent-data migration, resumable jobs, explicit move finalization, scheduled cold replicas, recovery snapshots and failover workflows |
-| **Security & authentication** | Per-stack and per-service permissions, TOTP, OIDC, trusted proxies, Turnstile, per-stack secret managers and Trivy scans with CVE exceptions |
+| **Security & authentication** | Per-stack and per-service permissions, TOTP, OIDC, trusted proxies, Turnstile, per-stack secret managers and Trivy scans with CVE exceptions, Malcontent, Regctl and optional Falco |
 | **Monitoring** | CPU/RAM history, health alerts, automatic recovery, searchable logs by container, a connection map across instances and optional host monitoring and updates (beta) |
 | **Docker resources** | Inspect containers across instances, view Docker topology, configure networks and preview cleanup of images, volumes, networks and build cache with exclusions |
 | **Search & files** | Search across instances, browse container files in read-only mode, edit mounted files and transfer files through the restricted host file manager |
@@ -65,6 +65,8 @@ Select a month to see its updates.
 
 <details open>
 <summary><strong>🆕 January 2027</strong></summary>
+
+**Docker Security** - Review image layers with Malcontent and compare startup settings, scripts and executables with Regctl. Trivy retains its CVE exceptions. Enable Falco separately for runtime alerts on compatible Linux hosts outside Synology DSM.
 
 **Touchscreen terminals** - Tap the console or a container terminal to type with the on-screen keyboard. Swipe to scroll through the history. The terminal fits the available width and logs remain read-only.
 
@@ -874,7 +876,9 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Native OIDC sign-in (Pocket ID, Authentik, Keycloak…) with PKCE, restricted accounts by default and optional admin mapping by user or group ([guide](docs/oidc.md))
 - Non-interactive administrator bootstrap from a secret file
 - Cloudflare Turnstile login protection
-- Trivy vulnerability scanning with CVE exceptions — 3/7-day intervals preserved after restart
+- Trivy scans for vulnerabilities with CVE exceptions. The 3 and 7 day intervals survive restarts.
+- Run Malcontent and Regctl on local images manually or on a schedule. The optional check before Compose starts and updates pauses on new high or critical findings, sensitive changes or incomplete scans. Review both reports, approve the exact image for this stack and retry. Build missing local images explicitly. Scans require temporary disk space.
+- Falco monitors container activity with eBPF on supported Linux hosts (5.8+, amd64/arm64, BTF, rootful Docker, authentication required, no Synology DSM). The persistent sensor alerts without blocking. The sensor, scheduled image checks, update checks and Discord/Apprise alerts are off by default.
 - Centralized stack-name validation against path traversal
 - Restricted self-update sidecar with a signed update plan
 - Encrypted private-registry credential transfer
@@ -1419,6 +1423,7 @@ Commercial third-party clients are allowed by the license, but must not imply of
 - [**RichyHBM**](https://github.com/RichyHBM) / [**Dockge #84**](https://github.com/louislam/dockge/pull/84) — Default Compose filename.
 - [**TapMap**](https://github.com/olalie/tapmap) — inspiration for local geographical network connection visualization.
 - [**Trivy**](https://github.com/aquasecurity/trivy) — vulnerability scanner
+- [**Malcontent**](https://github.com/chainguard-dev/malcontent) · [**Regctl**](https://github.com/regclient/regclient) · [**Falco**](https://github.com/falcosecurity/falco)
 - [**Wowu/docker-rollout**](https://github.com/Wowu/docker-rollout) — Updates without service interruption.
 - Thanks to **yodadl**.
 - [**Zerobyte**](https://github.com/nicotsx/zerobyte) — backup application based on Restic, optionally connected to or deployed by Enhanced

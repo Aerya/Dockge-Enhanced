@@ -7,8 +7,9 @@ import { execFile } from "../buffered-process";
 import { compareImageScans, type ComparisonFinding, type ComparisonScan } from "./trivy-comparison";
 import { getRemoteDigest, ImageWatcher, imageStatusStore, normalizeImage } from "./image-watcher";
 
+import { DIGEST, TRIVY as TRIVY_IMAGE } from "../security/tools";
+
 const execute = promisify(execFile);
-const TRIVY_IMAGE = "ghcr.io/aquasecurity/trivy:latest";
 type Phase = "preparing" | "database" | "current" | "target" | "complete" | "error";
 export interface ComparisonJob {
     id: string;
@@ -119,7 +120,10 @@ export async function runComparison(job: ComparisonJob, docker: (args: string[],
         const ids = (await command([ "ps", "-q", "--filter", `label=com.docker.compose.project=${job.stack}` ])).trim().split(/\s+/).filter(Boolean);
         const currentIds = new Set<string>();
         for (const id of ids) {
-            const row = JSON.parse(await command([ "inspect", id, "--format", "{{json .Config.Image}}" ]));
+            const configured = JSON.parse(await command([ "inspect", id, "--format", "{{json .Config.Image}}" ]));
+            const row = DIGEST.test(configured)
+                ? JSON.parse(await command([ "inspect", id, "--format", "{{json (index .Config.Labels \"io.dockge.security.source\")}}" ])) || configured
+                : configured;
             if (JSON.stringify(normalizeImage(row)) === JSON.stringify(normalizeImage(job.image))) {
                 currentIds.add((await command([ "inspect", id, "--format", "{{.Image}}" ])).trim());
             }
@@ -183,7 +187,8 @@ export async function runComparison(job: ComparisonJob, docker: (args: string[],
         }
         for (const id of ids) {
             const running = JSON.parse(await command([ "inspect", id, "--format", "{{json .}}" ]));
-            if (JSON.stringify(normalizeImage(running.Config.Image)) === JSON.stringify(normalizeImage(job.image)) && running.Image !== currentID) {
+            const image = DIGEST.test(running.Config.Image) ? running.Config.Labels?.["io.dockge.security.source"] || running.Config.Image : running.Config.Image;
+            if (JSON.stringify(normalizeImage(image)) === JSON.stringify(normalizeImage(job.image)) && running.Image !== currentID) {
                 throw new Error("Running image changed");
             }
         }
