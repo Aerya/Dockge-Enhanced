@@ -117,6 +117,9 @@ export class WatcherRouter extends Router {
                 } else if (action === "settings") {
                     security.configure(policy);
                 } else if (action === "probe") {
+                    if (await getAuthMode() === "disabled") {
+                        throw new Error("Authentication required");
+                    }
                     await falco.probe();
                 } else if (action === "falco") {
                     if (typeof enabled !== "boolean" || enabled && await getAuthMode() === "disabled") {

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { inventory, changes, findings, inspectImage, type ImageScan } from "./static";
 import { parsePolicy, evaluate } from "./policy";
 import { FalcoSensor, parseEvent, unsupported } from "./falco";
-import { SecurityManager, runningImages } from "./manager";
+import { SecurityHold, SecurityManager, runningImages } from "./manager";
 import { RELAY_IMAGE } from "../../common/rollout-relay";
 import { UpdateWorkflowDeferredError } from "../update-workflow";
 import { approveWorkflow, protectedCompose } from "./gate";
@@ -75,6 +75,11 @@ test("Regctl detects a changed launcher symlink, PATH search order and zero-padd
     assert(changes(link("a"), link("b")).review);
     assert.deepEqual(link("a").files, inventory({}, "DOCKGE_LAYER\n+ -rwxrwxrwx 0/0 0 bin/start\nDOCKGE_LINK lrwxrwxrwx 0/0 0 2027-01-02 14:00:17 bin/start -> a").files);
     assert(!changes(link("a"), link("a")).review);
+    const arrow = "DOCKGE_LAYER\n+ -rwxrwxrwx 0/0 0 bin/start -> alias\nDOCKGE_LINK lrwxrwxrwx 0/0 0 2027-01-02 14:00 bin/start -> alias -> a -> b";
+    assert(inventory({}, arrow).files["/bin/start -> alias"]);
+    const emptyFile = "DOCKGE_LAYER\n+ -rw-r--r-- 0/0 0 note -> file\nDOCKGE_LINK -rw-r--r-- 0/0 0 2027-01-02 14:00 note -> file";
+    assert.deepEqual(inventory({}, emptyFile).files, {});
+    assert.throws(() => inventory({}, arrow + "\n+ -rwxrwxrwx 0/0 0 bin/start"), /Ambiguous/);
     const path = (value:string) => inventory({ Cmd: [ "app" ],
         Env: [ "PATH=" + value ] }, "");
     assert(changes(path("/a:/b"), path("/b:/a")).review);
@@ -153,14 +158,47 @@ test("Incomplete checks, overlapping requests and invalid files never grant perm
     const pending = manager.authorize([ item ]);
     assert.throws(() => manager.configure({ ...settings,
         guard: false }));
-    await assert.rejects(manager.authorize([ item ]));
-    await assert.rejects(pending, /Security check/);
+    await Promise.all([ assert.rejects(pending, /Security check/), assert.rejects(manager.authorize([ item ]), SecurityHold) ]);
     assert.throws(() => manager.decide("trust", manager.status().history[0].key));
     assert(!JSON.stringify(manager.status()).includes("hidden_secret"));
     await writeFile(join(root, "policy.json"), "{}");
     const damaged = new SecurityManager(root);
     assert.throws(() => damaged.enabled);
     await assert.rejects(approveWorkflow("demo", { services: {} }, new Map(), [], damaged), UpdateWorkflowDeferredError);
+});
+
+test("overlapping scheduled updates check their own image in order", async t => {
+    const ids: string[] = [];
+    const m = new SecurityManager(await dir(t), async id => {
+        ids.push(id);
+        return scan(id);
+    });
+    m.configure(settings);
+    const blocked = m.authorize([ item ]);
+    const allowed = m.authorize([{ ...item,
+        stack: "other",
+        id: a }]);
+    assert.deepEqual(ids, [ b ]);
+    await Promise.all([ assert.rejects(blocked, SecurityHold), allowed ]);
+    assert.deepEqual(ids, [ b, a ]);
+    assert.equal(m.busy, false);
+});
+
+test("discovery retries with a new list when a short-lived container disappears", async () => {
+    let count = 0;
+    const result = await runningImages(async args => {
+        if (args[0] === "ps") {
+            return count++ ? "live" : "live gone";
+        }
+        if (args.includes("gone")) {
+            throw new Error("gone");
+        }
+        return JSON.stringify({ ...item,
+            name: "/demo",
+            labels: {} });
+    });
+    assert.deepEqual(result, [ item ]);
+    assert.equal(count, 2);
 });
 
 test("Workflow and regular Compose updates stop before up, pin reviewed IDs and clean overrides", async t => {
@@ -187,7 +225,8 @@ test("Workflow and regular Compose updates stop before up, pin reviewed IDs and 
     const prepare = () => protectedCompose(item.stack, compose, async () => b, [ "app" ], [], manager);
     assert.equal(await prepare(), compose);
     manager.configure(settings);
-    await assert.rejects(prepare());
+    await assert.rejects(prepare(), SecurityHold);
+    await assert.rejects(protectedCompose(item.stack, compose, async () => "invalid", [ "app" ], [], manager), /Image changed/);
     await assert.rejects(approveWorkflow(item.stack, model, new Map([[ "app", b ]]), [], manager), UpdateWorkflowDeferredError);
     assert.equal(up, 0);
     manager.decide("trust", manager.status().history[0].key);
@@ -240,7 +279,8 @@ test("a single service start checks only its resolved dependencies", async t => 
         if (args[0] === "config") {
             return JSON.stringify({ services: {
                 app: { image: "app",
-                    depends_on: { db: { condition: "service_started" } } },
+                    depends_on: { db: { condition: "service_started" },
+                        optional: { required: false } } },
                 db: { image: "db" },
                 other: { image: "other" },
             } });
@@ -273,7 +313,10 @@ test("Compose keeps an already immutable managed relay reference intact", async 
 
 test("Falco can recover from Docker being unavailable during startup", async t => {
     let ready = false;
-    const sensor = new FalcoSensor(await dir(t), async () => {
+    const sensor = new FalcoSensor(await dir(t), async args => {
+        if (args[0] === "run") {
+            return "ok";
+        }
         if (!ready) {
             throw new Error("offline");
         }
@@ -310,6 +353,9 @@ test("Falco rejects Synology, old kernels, rootless and missing BTF before privi
         assert.equal(sensor.status().reason, reason);
         assert.deepEqual(calls, reason === "synology" ? [ "info" ] : [ "info", "run" ]);
         assert(!sensor.status().managed);
+        assert.equal(await sensor.probe(), reason);
+        assert.equal(calls.filter(s => s === "run").length, reason === "synology" ? 0 : 2);
+        assert.equal(sensor.status().state, "off");
     }
 });
 

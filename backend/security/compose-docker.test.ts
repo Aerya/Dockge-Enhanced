@@ -10,6 +10,7 @@ import { capturePostUpdateSnapshot } from "../post-update-snapshot";
 import { docker } from "./tools";
 import { SecurityManager, security } from "./manager";
 import { Stack } from "../stack";
+import { recreateTimeoutMs } from "../recreate-timeout";
 import { Terminal } from "../terminal";
 import type { DockgeSocket } from "../util-server";
 import { protectedCompose } from "./gate";
@@ -74,6 +75,7 @@ test("real scanners hold a local change and Compose runs only the reviewed ID af
         });
         t.mock.method(Terminal, "exec", async (...parameters: Parameters<typeof Terminal.exec>) => {
             const args = parameters[4] as string[];
+            assert.equal(parameters[7], recreateTimeoutMs());
             assert(args.includes("--no-build") && args.includes("never") && args.includes("-f"));
             await docker(args, 30_000);
             parameters[6]?.("progress");

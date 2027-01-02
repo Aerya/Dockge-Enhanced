@@ -69,6 +69,19 @@ export function selectTrivyScanTarget(reportedImage: string, originalImage?: str
     return originalImage || reportedImage;
 }
 
+// Older single-image results stored only the display label "manuel".
+// Mark new ones explicitly because a real Compose project can have that name.
+export function manualTrivyTarget(previous: Array<{ image: string;
+    stack: string;
+    manual?: boolean;
+    imageId?: string }>, image: string, stack?: string, imageId?: string) {
+    if (!stack) {
+        return true;
+    }
+    return stack === "manuel" && Array.isArray(previous) && previous.some(row => row.stack === stack && row.image === image && row.imageId === imageId
+        && (row.manual === true || (row.manual === undefined && !imageId)));
+}
+
 export function runningTrivyTargets(images: Array<{ image: string;
     stack: string;
     scanTarget: string }>, image: string, stack: string, imageId?: string) {
@@ -120,6 +133,7 @@ interface ScanResult {
 
 interface ScanSummary {
     image: string;
+    manual?: boolean;
     imageId?: string;
     stack: string;
     maxSeverity: Severity;
@@ -295,16 +309,18 @@ export class TrivyScanner {
         console.log("[TrivyScanner] Starting security scan...");
         this.scanStatus.running = true;
         const scanResults: ScanResult[] = [];
+        const manual = !!targetImage && manualTrivyTarget(this.scanStatus.lastResults ?? [], targetImage, targetStack, imageId);
 
         try {
             let images: Array<{ image: string;
                 stack: string;
                 scanTarget?: string }>;
 
-            if (targetImage && targetStack) {
+            if (targetImage && targetStack && !manual) {
                 images = runningTrivyTargets(await this.getAllRunningImages(), targetImage, targetStack, imageId);
             } else if (targetImage) {
                 images = [{ image: targetImage,
+                    scanTarget: imageId || targetImage,
                     stack: "manuel" }];
             } else {
                 images = await this.getAllRunningImages();
@@ -330,7 +346,7 @@ export class TrivyScanner {
         } catch {
             console.error("[TrivyScanner] Scan failed");
             scanResults.push({ image: targetImage ?? "Trivy",
-                stack: targetStack ?? "-",
+                stack: manual ? "manuel" : targetStack ?? "-",
                 imageId,
                 results: [],
                 counts: { UNKNOWN: 0,
@@ -351,6 +367,7 @@ export class TrivyScanner {
             scannedCount: scanResults.length,
             lastResults: scanResults.map(r => ({
                 image: r.image,
+                manual,
                 imageId: r.imageId,
                 stack: r.stack,
                 maxSeverity: r.maxSeverity,
@@ -386,6 +403,7 @@ export class TrivyScanner {
     private async scanImage(tool: string, image: string, stack: string, scanTarget = image): Promise<ScanResult> {
         const result: ScanResult = {
             image,
+            imageId: DIGEST.test(scanTarget) ? scanTarget : undefined,
             stack,
             results: [],
             counts: { UNKNOWN: 0,

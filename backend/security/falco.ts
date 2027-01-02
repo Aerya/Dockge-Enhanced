@@ -66,9 +66,30 @@ export class FalcoSensor {
     constructor(private dir = join(resolveDataDir(), "security"), private command: Docker = docker) {}
 
     async probe() {
+        if (this.busy) {
+            throw new Error("Sensor busy");
+        }
+        this.busy = true;
+        try {
+            return await this.checkHost(true);
+        } finally {
+            this.busy = false;
+        }
+    }
+
+    private async checkHost(features = false) {
         try {
             const info = JSON.parse(await this.command([ "info", "--format", "{{json .}}" ]));
-            this.reason = unsupported(info);
+            const reason = unsupported(info);
+            if (!reason && features) {
+                // Check the daemon host, even if Dockge itself sees a different /sys.
+                const check = await this.command([ "run", "--rm", "--network", "none", "--read-only", "--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+                    "--mount", "type=bind,src=/etc,dst=/host/etc,readonly", FALCO, "sh", "-c",
+                    "if test -e /host/etc/synoinfo.conf || test -L /host/etc/synoinfo.conf; then echo synology; elif ! test -r /sys/kernel/btf/vmlinux; then echo btf; else echo ok; fi" ], 300_000);
+                this.reason = check.trim() === "ok" ? "" : check.trim() === "synology" ? "synology" : "btf";
+            } else {
+                this.reason = reason;
+            }
         } catch {
             this.reason = "unavailable";
         }
@@ -82,7 +103,7 @@ export class FalcoSensor {
     }
 
     private async init() {
-        await this.probe();
+        await this.checkHost();
         try {
             const saved = JSON.parse(await readFile(join(this.dir, "falco.json"), "utf8"));
             if (saved.id && /^[a-f0-9]{64}$/.test(saved.id) && /^[a-f0-9-]{36}$/.test(saved.token)) {
@@ -177,22 +198,14 @@ export class FalcoSensor {
                 this.ref = undefined;
                 await this.persist();
                 this.state = "off";
-                await this.probe();
+                await this.checkHost();
                 return;
             }
-            if (await this.probe()) {
+            if (await this.checkHost(true)) {
+                this.state = "off";
                 throw new Error("Unsupported host");
             }
             this.state = "starting";
-            // Check the daemon host, even if Dockge itself sees a different /sys.
-            const check = await this.command([ "run", "--rm", "--network", "none", "--read-only", "--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-                "--mount", "type=bind,src=/etc,dst=/host/etc,readonly", FALCO, "sh", "-c",
-                "if test -e /host/etc/synoinfo.conf || test -L /host/etc/synoinfo.conf; then echo synology; elif ! test -r /sys/kernel/btf/vmlinux; then echo btf; else echo ok; fi" ], 300_000);
-            if (check.trim() !== "ok") {
-                this.reason = check.trim() === "synology" ? "synology" : "btf";
-                this.state = "off";
-                throw new Error("Unavailable probe");
-            }
             const token = randomUUID();
             const profile = (await readFile(file)).toString("base64");
             const id = (await this.command([ "create", "--name", "dockge-falco-" + token, "--label", owner + "=" + token, "--label", "io.dockge.security=helper",

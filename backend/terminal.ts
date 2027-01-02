@@ -33,6 +33,7 @@ export class Terminal {
 
     protected starting = false;
     protected closed = false;
+    private expired = false;
     protected _ptyProcess? : pty.IPty;
     protected server : DockgeServer;
     protected buffer : LimitQueue<string> = new LimitQueue(100);
@@ -197,6 +198,9 @@ export class Terminal {
      * @param res
      */
     protected exit = (res : {exitCode: number, signal?: number | undefined}) => {
+        if (this.expired) {
+            res = { exitCode: 124 };
+        }
         for (const socketID in this.socketList) {
             const socket = this.socketList[socketID];
             socket.emitAgent("terminalExit", this.name, res.exitCode);
@@ -274,7 +278,7 @@ export class Terminal {
         return terminal;
     }
 
-    public static exec(server : DockgeServer, socket : DockgeSocket | undefined, terminalName : string, file : string, args : string | string[], cwd : string, onOutput? : (data : string) => void) : Promise<number> {
+    public static exec(server : DockgeServer, socket : DockgeSocket | undefined, terminalName : string, file : string, args : string | string[], cwd : string, onOutput? : (data : string) => void, timeoutMs? : number) : Promise<number> {
         return new Promise((resolve, reject) => {
             // check if terminal exists
             if (Terminal.terminalMap.has(terminalName)) {
@@ -296,10 +300,22 @@ export class Terminal {
                 terminal.join(socket);
             }
 
+            let deadline: NodeJS.Timeout | undefined;
+            let force: NodeJS.Timeout | undefined;
             terminal.onExit((exitCode : number) => {
+                clearTimeout(deadline);
+                clearTimeout(force);
                 resolve(exitCode);
             });
             terminal.start();
+            if (timeoutMs && timeoutMs > 0 && Terminal.getTerminal(terminalName) === terminal) {
+                deadline = setTimeout(() => {
+                    terminal.expired = true;
+                    // Keep the stack locked until the PTY actually exits.
+                    force = setTimeout(() => terminal.ptyProcess?.kill("SIGKILL"), 2000);
+                    terminal.close();
+                }, timeoutMs);
+            }
         });
     }
 

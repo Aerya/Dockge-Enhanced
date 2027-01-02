@@ -16,6 +16,13 @@ test("captures progress output without changing the terminal exit contract", asy
     assert.match(output, /port is already allocated/);
 });
 
+test("a guarded command deadline closes the PTY and reports a timeout", async () => {
+    const name = "progress-deadline-" + Date.now();
+    const code = await Terminal.exec({} as DockgeServer, undefined, name, process.execPath, [ "-e", "setTimeout(() => {}, 15000)" ], process.cwd(), undefined, 250);
+    assert.equal(code, 124);
+    assert.equal(Terminal.getTerminal(name), undefined);
+});
+
 test("the progress PTY passes plain mode before Compose options for build, pull and up", async t => {
     const dir = await mkdtemp(path.join(tmpdir(), "dockge-progress-"));
     const previousPath = process.env.PATH;

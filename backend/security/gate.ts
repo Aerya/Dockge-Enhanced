@@ -13,7 +13,7 @@ interface Model {
     services: Record<string, { image?: unknown;
         pull_policy?: unknown;
         platform?: unknown;
-        depends_on?: Record<string, unknown> | string[];
+        depends_on?: Record<string, { required?: boolean } | undefined> | string[];
         build?: unknown }>;
 }
 
@@ -84,6 +84,9 @@ function startServices(model: Model, service: string) {
         }
         const deps = model.services[name].depends_on;
         for (const dep of Array.isArray(deps) ? deps : Object.keys(deps ?? {})) {
+            if (deps && !Array.isArray(deps) && deps[dep]?.required === false && !Object.hasOwn(model.services, dep)) {
+                continue;
+            }
             selected.add(dep);
         }
     }

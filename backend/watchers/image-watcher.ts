@@ -67,6 +67,7 @@ import {
 } from "../compose-network-namespace";
 import { composeLabelIsFalse, LABEL_IMAGEUPDATES_CHECK } from "../../common/compose-labels";
 import { approveWorkflow, protectedCompose } from "../security/gate";
+import { SecurityHold } from "../security/manager";
 import { prepareRollout, type ComposeRun } from "../service-rollout";
 import { withStackMutation } from "../stack-mutation";
 import { finishDockerCleanup, isDockerCleanupActive, tryStartDockerCleanup } from "../docker-operation-state";
@@ -2676,7 +2677,10 @@ export class ImageWatcher {
             protectPendingPull(key, withExplicitTag(status.image), pulled.imageId, this.dataDir);
             await resolveServiceImageTargets(verificationTargets, runDocker);
             await resolvePostUpdateTargets(postUpdate, runDocker);
-            const guarded = await protectedCompose(status.stack, baseCompose, runDocker, rolloutTargets, postUpdate).catch(() => {
+            const guarded = await protectedCompose(status.stack, baseCompose, runDocker, rolloutTargets, postUpdate).catch((err) => {
+                if (!(err instanceof SecurityHold)) {
+                    throw err;
+                }
                 console.info("[ImageWatcher] Update deferred by image security check");
                 throw new UpdateWorkflowDeferredError();
             });

@@ -32,9 +32,22 @@ export interface UpdateCandidate extends Candidate { previous?: string;
     platform?: unknown }
 const scopeKey = ({ stack, image }: Candidate) => hash(JSON.stringify([ stack, image ]));
 const targetKey = (c: Candidate) => scopeKey(c) + c.id;
-const error = () => new Error("Security check incomplete or requires review. See Security in Dockge before retrying.");
+const message = "Security check incomplete or requires review. See Security in Dockge before retrying.";
+const error = () => new Error(message);
+
+export class SecurityHold extends Error {
+    constructor() {
+        super(message);
+    }
+}
 
 export async function runningImages(command = docker): Promise<Candidate[]> {
+    // A short-lived container can disappear between ps and inspect. Retry from
+    // a fresh snapshot once, without silently discarding an uninspected batch.
+    return discover(command).catch(() => discover(command));
+}
+
+async function discover(command: typeof docker) {
     const ids = (await command([ "ps", "--quiet", "--no-trunc" ])).trim().split(/\s+/).filter(Boolean);
     const unique = new Map<string, Candidate>();
     for (let offset = 0;offset < ids.length;offset += 32) {
@@ -79,6 +92,7 @@ export class SecurityManager {
         index: number;
         count: number };
 
+    private waiting: Array<() => void> = [];
     private timer?: ReturnType<typeof setInterval>;
     private notify?: (title: string, detail: string) => Promise<void>;
     constructor(private dir = join(resolveDataDir(), "security"), private scan = inspectImage, private inventory = runningImages) {}
@@ -222,23 +236,35 @@ export class SecurityManager {
         }
     }
 
+    private reserve() {
+        this.active = { image: "",
+            index: 0,
+            count: 0 };
+    }
+
+    private release() {
+        const next = this.waiting.shift();
+        if (next) {
+            this.reserve();
+            next();
+        } else {
+            this.active = undefined;
+        }
+    }
+
     async run(selection?: string, origin: "manual" | "schedule" = "manual") {
         if (this.busy) {
             throw error();
         }
-        this.active = { image: "",
-            index: 0,
-            count: 0 };
+        this.reserve();
         try {
             const items = (await this.inventory()).filter(c => !selection || targetKey(c) === selection);
             if (selection && !items.length) {
                 throw error();
             }
-            void this.process(items, origin).catch(() => console.warn("[Security] Image scan failed")).finally(() => {
-                this.active = undefined;
-            });
+            void this.process(items, origin).catch(() => console.warn("[Security] Image scan failed")).finally(() => this.release());
         } catch {
-            this.active = undefined;
+            this.release();
             if (!selection) {
                 this.store({ ...this.load(),
                     last: new Date().toISOString(),
@@ -252,20 +278,26 @@ export class SecurityManager {
         if (!this.enabled) {
             return;
         }
-        if (this.busy || !images.length) {
-            throw error();
+        if (!images.length || this.waiting.length >= 128) {
+            throw new SecurityHold();
         }
-        this.active = { image: "",
-            index: 0,
-            count: 0 };
+        // Independent schedules may coincide with a background scan. Each
+        // request checks its own immutable IDs before Compose can proceed.
+        if (this.busy) {
+            await new Promise<void>(resolve => this.waiting.push(resolve));
+        } else {
+            this.reserve();
+        }
+        let allowed: boolean;
         try {
-            if (!await this.process(images, "update")) {
-                throw error();
-            }
+            allowed = await this.process(images, "update");
         } catch {
             throw error();
         } finally {
-            this.active = undefined;
+            this.release();
+        }
+        if (!allowed) {
+            throw new SecurityHold();
         }
     }
 

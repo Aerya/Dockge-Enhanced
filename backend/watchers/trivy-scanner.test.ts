@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { runningTrivyTargets, selectTrivyScanTarget } from "./trivy-scanner";
+import { manualTrivyTarget, runningTrivyTargets, selectTrivyScanTarget } from "./trivy-scanner";
 
 test("scans an untagged image through its local Docker hash", () => {
     assert.equal(
@@ -21,6 +21,23 @@ test("a rescan stays on the selected running ID and stack when tags or replicas 
     assert.deepEqual(runningTrivyTargets(instances, image, "one", first.scanTarget), [ first ]);
     assert.deepEqual(runningTrivyTargets(instances, image, "one"), [ first, second ]);
     assert.throws(() => runningTrivyTargets([ second ], image, "one", first.scanTarget));
+});
+
+test("a manual retry retains its ID without treating a project named manuel as an image-only scan", () => {
+    const image = "app:latest";
+    const stack = "manuel";
+    const imageId = "sha256:" + "a".repeat(64);
+    assert(manualTrivyTarget([], image));
+    assert(manualTrivyTarget([{ image,
+        stack }], image, stack));
+    const result = { image,
+        stack,
+        imageId,
+        manual: true };
+    assert(manualTrivyTarget([ result ], image, stack, imageId));
+    assert(!manualTrivyTarget([ result ], image, stack, imageId.replaceAll("a", "b")));
+    assert(!manualTrivyTarget([{ ...result,
+        manual: false }], image, stack, imageId));
 });
 
 test("keeps a tagged image reference as the scan target", () => {

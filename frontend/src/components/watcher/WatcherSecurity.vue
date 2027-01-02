@@ -23,7 +23,7 @@
                     <p class="form-text">{{ msg('probeInfo') }}</p>
                     <p v-if="state.reason" class="alert alert-warning">
                         {{ msg(state.reason) }}
-                        <button v-if="['unavailable', 'btf'].includes(state.reason)" class="btn btn-sm btn-normal" :disabled="busy" @click="act('probe',{})">{{ msg('refresh') }}</button>
+                        <button v-if="data.authenticated && ['unavailable', 'btf'].includes(state.reason)" class="btn btn-sm btn-normal" :disabled="busy" @click="act('probe',{})">{{ msg('refresh') }}</button>
                     </p>
                     <p v-else-if="!data.authenticated" class="alert alert-warning">{{ msg('auth') }}</p>
                     <p v-else-if="state.state==='error'" class="alert alert-warning">{{ msg('probeFailed') }}</p>

@@ -1586,7 +1586,7 @@ export class Stack {
         allowPull?: boolean;
         output?: (chunk: string) => void;
     } = {}) {
-        const run = (command: string[]) => Terminal.exec(this.server, socket, terminal, "docker", command, this.path, options.output);
+        const run = (command: string[], timeout?: number) => Terminal.exec(this.server, socket, terminal, "docker", command, this.path, options.output, timeout);
         if (!security.enabled) {
             return run(this.getComposeOptions("up", ...args));
         }
@@ -1597,7 +1597,7 @@ export class Stack {
     // A previous pull may have moved the tag even if the update was denied.
     // Re-check local candidates for later starts, deploys and recreations too.
     async guardedUp(args: string[], targets?: string[], allowPull = true, terminal?: {
-        run: (command: string[]) => Promise<number>;
+        run: (command: string[], timeout: number) => Promise<number>;
         prior?: PostUpdateSnapshot[];
     }): Promise<number> {
         if (args[0] !== "up" || (targets && !args.includes("--no-deps"))) {
@@ -1615,7 +1615,7 @@ export class Stack {
                 throw new Error("Missing image security override");
             }
             const base = await composePrefixWithOverride(prefix, this.path, override, transport.docker);
-            exitCode = await terminal.run([ ...base, ...command ]);
+            exitCode = await terminal.run([ ...base, ...command ], timeout);
             return "";
         };
         const start = !targets && args.length === 3 && args[1] === "-d" && !args[2].startsWith("-") ? args[2] : undefined;

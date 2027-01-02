@@ -28,6 +28,8 @@ const script = /(?:\.(?:sh|bash|zsh|pl|py|rb|ps1|php|js|mjs|cjs)|\/(?:entrypoint
 const startup = /(?:entrypoint|^\/(?:etc\/(?:init\.d|cron|services\.d)|docker-entrypoint\.d|usr\/local\/bin)|^\/[^/]+\.sh$)/i;
 const cleaned = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066-\u2069]/g, "?").slice(-240);
 
+const layerItem = /^\+ (\S+ \d+\/\d+)\s+(\d+) (.+?)(?:\s+sha256:([a-f0-9]{64}))?\s*$/;
+
 // Compare each layer with an empty tar. regctl hashes file bytes without extracting
 // attacker-selected filenames onto the host. A whiteout hides only lower layers.
 export function inventory(config: Record<string, unknown>, report: string): Inventory {
@@ -63,21 +65,48 @@ export function inventory(config: Record<string, unknown>, report: string): Inve
             mode: string }>();
         const links = new Map<string, string>();
         const rows = layer.split("\n");
+        // tar displays both names and targets literally. Match separators against
+        // regctl's independent list of zero-length entries, including hard links.
+        const names = new Set<string>();
+        for (const row of rows) {
+            const item = layerItem.exec(row);
+            if (item?.[2] === "0") {
+                names.add(item[3]);
+            }
+        }
         for (const row of rows) {
             if (!row.startsWith("DOCKGE_LINK ")) {
                 continue;
             }
-            const link = /^DOCKGE_LINK \S+\s+\S+\s+\d+\s+\d{4}-\d+-\d+\s+\d+:\d+(?::\d+)?\s+(.+?) -> (.+)$/.exec(row);
-            if (!link || links.has(link[1])) {
-                throw new Error("Ambiguous layer link");
+            const link = /^DOCKGE_LINK (\S+)\s+\S+\s+\d+\s+\d{4}-\d+-\d+\s+\d+:\d+(?::\d+)?\s+(.+)$/.exec(row);
+            if (!link || link[2].length > 8192) {
+                throw new Error("Invalid layer link");
             }
-            links.set(link[1], hash(JSON.stringify([ row[12], link[2] ])));
+            const value = link[2];
+            const regular = link[1].startsWith("-") && names.has(value);
+            let name: string | undefined;
+            for (let at = value.indexOf(" -> "); at !== -1; at = value.indexOf(" -> ", at + 1)) {
+                const part = value.slice(0, at);
+                if (names.has(part)) {
+                    if (regular || name || links.has(part)) {
+                        throw new Error("Ambiguous layer link");
+                    }
+                    name = part;
+                }
+            }
+            if (regular) {
+                continue;
+            }
+            if (!name || value.length <= name.length + 4) {
+                throw new Error("Unknown layer link");
+            }
+            links.set(name, hash(JSON.stringify([ link[1][0], value.slice(name.length + 4) ])));
         }
         for (const line of rows) {
             if (!line || line.startsWith("@@") || line.startsWith("DOCKGE_LINK ")) {
                 continue;
             }
-            const match = /^\+ (\S+ \d+\/\d+)\s+(\d+) (.+?)(?:\s+sha256:([a-f0-9]{64}))?\s*$/.exec(line);
+            const match = layerItem.exec(line);
             if (!match || (Number(match[2]) > 0 && !match[4])) {
                 throw new Error("Unrecognized layer report");
             }
@@ -205,19 +234,32 @@ if tar -tf image.tar | grep -qx oci-layout; then
 else
     regctl image import "$ref" /tmp/image.tar
 fi
+# BusyBox tar cannot list zstd layers. Regctl can recompress the local
+# platform copy without changing the uncompressed layer identities.
+types=$(regctl manifest get "$ref" --platform "$1" --format '{{range .Layers}}{{.MediaType}} {{end}}')
+case "$types" in
+    *zstd*)
+        source=$(regctl image digest "$ref" --platform "$1")
+        regctl image mod "ocidir:///tmp/i@$source" --layer-compress gzip --create ocidir:///tmp/normalized:scan >/dev/null
+        ref=ocidir:///tmp/normalized:scan
+        ;;
+esac
 echo "$ref" > /tmp/reference
 regctl image inspect "$ref" --platform "$1"`;
 const layers = `set -eu
 set -o pipefail
 cd /tmp
-repo=ocidir:///tmp/i
+ref=$(cat /tmp/reference)
+root=/tmp/i
+if test "$ref" = "ocidir:///tmp/normalized:scan"; then root=/tmp/normalized; fi
+repo=ocidir://$root
 empty=$(dd if=/dev/zero bs=1024 count=1 2>/dev/null | regctl blob put "$repo")
-layers=$(regctl manifest get "$(cat /tmp/reference)" --platform "$1" --format '{{range .Layers}}{{.Digest}} {{end}}')
+layers=$(regctl manifest get "$ref" --platform "$1" --format '{{range .Layers}}{{.Digest}} {{end}}')
 for layer in $layers; do
     echo DOCKGE_LAYER
     regctl blob diff-layer "$repo" "$empty" "$repo" "$layer" --ignore-timestamp
     # diff-layer omits tar link targets. List metadata only, never extract the layer.
-    tar -tvf "/tmp/i/blobs/sha256/\${layer#sha256:}" | awk '/ -> / {print "DOCKGE_LINK " $0}'
+    tar -tvf "$root/blobs/sha256/\${layer#sha256:}" | awk '$3 == 0 && / -> / {print "DOCKGE_LINK " $0}'
 done`;
 
 export class ScanFailure extends Error {
