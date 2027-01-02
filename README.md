@@ -65,7 +65,7 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 January 2027
 
-**Linked instances in Orbit and Console** - Home aligns status, stacks, pins, CPU, RAM, used and total space on each disk, PowerWatch readings and uptime in columns. Select a name to filter stacks. The arrow opens the remote instance and the power reading opens PowerWatch when the links are available. The header or mobile menu links to Dockge and Dockge-Enhanced on GitHub. The layout picker stays on the right in all three layouts, including Classic.
+**Linked instances in Orbit and Console** - Home aligns status, stacks, pins, CPU, RAM, used and total space on each disk, PowerWatch readings and uptime in columns. Select an online instance by name to filter stacks. When links are available, the arrow opens the remote instance and the power reading opens PowerWatch. The header or mobile menu links to Dockge and Dockge-Enhanced on GitHub. The layout picker stays on the right in all three layouts, including Classic.
 
 **My Compose templates** - Administrators can save a customized copy of a stack's YAML in their own library. Simple variables populate a new draft's .env without deployment. The original .env and override are excluded. Remove secrets from YAML before storing it in plain text on the server. `$TAG` / `${TAG}`. Use the .env editor for defaults and names starting with COMPOSE_ or DOCKER_.
 

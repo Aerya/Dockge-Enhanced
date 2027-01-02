@@ -768,8 +768,14 @@ export default {
                 }));
                 for (const { endpoint, stats, pins, containers, home } of results) {
                     this.instanceHomeSummaries[endpoint] = home?.data ?? null;
-                    this.instanceSystemStats[endpoint] = stats;
-                    this.instancePins[endpoint] = Array.isArray(pins?.pinnedStacks) ? pins.pinnedStacks : null;
+                    if (stats) {
+                        this.instanceSystemStats = { ...this.instanceSystemStats,
+                            [endpoint]: stats };
+                    }
+                    if (pins && Array.isArray(pins.pinnedStacks)) {
+                        this.instancePins = { ...this.instancePins,
+                            [endpoint]: pins.pinnedStacks };
+                    }
                     if (containers?.data && Number.isFinite(containers.data.total)) {
                         this.instanceContainerCounts = { ...this.instanceContainerCounts,
                             [endpoint]: containers.data };

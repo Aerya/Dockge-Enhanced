@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2027-01-02 - 轨道和控制台布局中的关联实例** - 主页按列对齐显示状态、堆栈数、置顶堆栈数、CPU、RAM、每个磁盘的已用空间和总容量、PowerWatch 功率及运行时间。点击名称可筛选堆栈。有可用链接时，点击箭头可打开远程实例，点击功率值可打开 PowerWatch。页眉或移动端菜单提供 Dockge 和 Dockge-Enhanced 的 GitHub 链接。三种布局的切换器都位于右侧，包括经典布局。
+**2027-01-02 - 轨道和控制台布局中的关联实例** - 主页按列对齐显示状态、堆栈数、置顶堆栈数、CPU、RAM、每个磁盘的已用空间和总容量、PowerWatch 功率及运行时间。点击在线实例的名称可筛选堆栈。有可用链接时，点击箭头可打开远程实例，点击功率值可打开 PowerWatch。页眉或移动端菜单提供 Dockge 和 Dockge-Enhanced 的 GitHub 链接。三种布局的切换器都位于右侧，包括经典布局。
 
 **2027-01-02 - 我的 Compose 模板** - 管理员可将自定义的 Stack YAML 副本保存到个人库。简单变量可填入新草稿的 .env，不会部署。原始 .env 和覆盖文件不会复制。YAML 将以明文存储在服务器上，请先移除敏感信息。 `$TAG` / `${TAG}`. 默认值和以 COMPOSE_ 或 DOCKER_ 开头的名称请在 .env 编辑器中处理。
 

@@ -201,6 +201,36 @@ test('rendering instance colors cannot lock subsequent home requests in a mixed-
     assert.equal(context.refreshingHome, false);
 });
 
+test('a missed refresh preserves readings for online instances, including a real zero after recovery', async () => {
+    const context = {
+        ...component.data(), ...component.methods,
+        $root: {agentList:{remote:{}}, agentStatusList:{remote:'online'}},
+        $i18n: {locale:'fr'},
+        agentOverviewList: [['remote', {url:'https://remote.test'}]],
+        instanceSystemStats: {remote: {data:{cpu:42}, powerWatch:{enabled:true,reachable:true,totalWatts:18}}},
+        instancePins: {remote:['one']},
+        requestInstanceAgent: async () => null,
+    };
+    const row = () => component.computed.workspaceInstances.call(context)[0];
+    await context.refreshInstanceOverviews();
+    assert.equal(row().cpu, 42);
+    assert.equal(row().power.value, '18 W');
+    assert.equal(row().pins, 1);
+    context.$root.agentStatusList.remote = 'offline';
+    assert.equal(row().cpu, undefined);
+    assert.equal(row().power, null);
+    assert.equal(row().pins, null);
+    context.$root.agentStatusList.remote = 'online';
+    context.requestInstanceAgent = async (_endpoint, event) => ({
+        instanceSystemStatsGet: {data:{cpu:0}, powerWatch:{enabled:true,reachable:true,totalWatts:0}},
+        stackPinsGet: {pinnedStacks:[]},
+    })[event];
+    await context.refreshInstanceOverviews();
+    assert.equal(row().cpu, 0);
+    assert.equal(row().power.value, '0 W');
+    assert.equal(row().pins, 0);
+});
+
 test('a failed refresh releases the lock so the next interval can retry', async () => {
     const context = {...component.data(), $root:{agentList:{'':{}}}, requestInstanceAgent:async () => {throw new Error('disconnected');}};
     await assert.rejects(component.methods.refreshInstanceOverviews.call(context), /disconnected/);
