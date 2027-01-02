@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2027-01-02 - Mes modèles Compose** - Depuis une stack, chaque administrateur peut enregistrer une copie personnalisée du YAML dans sa bibliothèque. Les variables simples alimentent le .env d'un nouveau brouillon sans déploiement. Le .env et l'override source sont exclus. Retirez les secrets du YAML avant son stockage en clair sur le serveur. (`image: nginx:${TAG}`)
+**2027-01-02 - Mes modèles Compose** - Depuis une stack, chaque administrateur peut enregistrer une copie personnalisée du YAML dans sa bibliothèque. Les variables simples alimentent le .env d'un nouveau brouillon sans déploiement. Le .env et l'override source sont exclus. Retirez les secrets du YAML avant son stockage en clair sur le serveur. `$TAG` / `${TAG}`. Pour les valeurs par défaut et les préfixes COMPOSE_ ou DOCKER_, utilisez l'éditeur .env.
 
 **2026-12-31 - Conservation des artefacts GitHub Actions** - Les rapports de compilation Docker, de sécurité et de comptage sont conservés 7 jours. Les images publiées restent disponibles.
 

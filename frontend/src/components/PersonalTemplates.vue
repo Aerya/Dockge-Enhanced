@@ -1,8 +1,8 @@
 <template>
     <details class="personal-templates shadow-box p-3 mb-3" @toggle="onToggle">
         <summary class="fw-semibold">{{ $t("personal.title") }}</summary>
-        <p class="form-text">{{ $t("personal.hint") }} <code v-pre>image: nginx:${TAG}</code></p>
-        <fieldset :disabled="busy">
+        <p class="form-text">{{ $t("personal.hint") }} <code v-pre>$TAG / ${TAG}</code></p>
+        <fieldset :disabled="busy || processing">
             <div class="d-flex flex-wrap gap-2">
                 <button type="button" class="btn btn-sm btn-normal" @click="copy">{{ $t("personal.copy") }}</button>
                 <select v-if="items.length" class="form-select form-select-sm w-auto mw-100" :aria-label="$t('personal.title')" :value="selected" @change="read($event.target.value)">
@@ -51,6 +51,7 @@ export default {
         compose: { type: String,
             required: true },
         isAdd: Boolean,
+        processing: Boolean,
     },
     emits: [ "apply" ],
     data: () => ({
@@ -108,17 +109,25 @@ export default {
             }
         },
         async read(id) {
-            this.reset();
             if (!id) {
+                this.reset();
                 return;
             }
             const result = await this.request({ action: "read",
                 id });
             if (result) {
+                let variables;
+                try {
+                    variables = templateVariables(result.item.compose);
+                } catch {
+                    this.error = "personal.invalid";
+                    return;
+                }
+                this.reset();
                 this.selected = id;
                 this.name = result.item.name;
                 this.source = result.item.compose;
-                this.variables = templateVariables(this.source);
+                this.variables = variables;
             }
         },
         async save() {
@@ -142,7 +151,7 @@ export default {
             }
         },
         apply() {
-            if (!this.isAdd || !this.selected) {
+            if (this.processing || !this.isAdd || !this.selected) {
                 return;
             }
             let env;

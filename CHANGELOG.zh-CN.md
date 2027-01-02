@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2027-01-02 - 我的 Compose 模板** - 管理员可将自定义的 Stack YAML 副本保存到个人库。简单变量可填入新草稿的 .env，不会部署。原始 .env 和覆盖文件不会复制。YAML 将以明文存储在服务器上，请先移除敏感信息。 (`image: nginx:${TAG}`)
+**2027-01-02 - 我的 Compose 模板** - 管理员可将自定义的 Stack YAML 副本保存到个人库。简单变量可填入新草稿的 .env，不会部署。原始 .env 和覆盖文件不会复制。YAML 将以明文存储在服务器上，请先移除敏感信息。 `$TAG` / `${TAG}`. 默认值和以 COMPOSE_ 或 DOCKER_ 开头的名称请在 .env 编辑器中处理。
 
 **2026-12-31 - GitHub Actions 构件保留期** - Docker 构建记录、安全报告和使用报告保留 7 天。已发布的镜像仍可使用。
 

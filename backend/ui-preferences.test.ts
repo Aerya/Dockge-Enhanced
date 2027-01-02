@@ -205,3 +205,9 @@ test("template validation rejects invalid Compose structures and oversized input
         assert.throws(() => templateVariables(bad));
     }
 });
+
+test("template services may use aliases and either spelling of a simple variable", () => {
+    const source = "x-services: &s\n  app:\n    image: nginx:$TAG\n    command: echo $$IGNORED ${VALUE} $TAG ${DEFAULT:-fallback} $COMPOSE_FILE\nservices: *s\n";
+    assert.deepEqual(templateVariables(source), [ "TAG", "VALUE" ]);
+    assert.throws(() => templateVariables("x: &s [one, two]\nservices: *s\n"));
+});

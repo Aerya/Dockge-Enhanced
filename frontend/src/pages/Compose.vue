@@ -728,6 +728,7 @@
                         :key="JSON.stringify([$root.username, isAdd, isAdd ? '' : stack.name, endpoint])"
                         :compose="stack.composeYAML"
                         :is-add="isAdd"
+                        :processing="processing"
                         @apply="applyPersonalTemplate"
                     />
 
@@ -3038,15 +3039,22 @@ export default {
             };
         },
 
-        applyPersonalTemplate(compose, env) {
+        async applyPersonalTemplate(compose, env) {
             if (!this.isAdd || this.processing) {
                 return;
             }
             this.personalTemplateApplied = true;
-            this.stack.composeYAML = compose;
-            this.stack.composeENV = env;
-            this.stack.composeOverrideYAML = "";
-            this.yamlCodeChange();
+            const focused = this.editorFocus;
+            this.editorFocus = true;
+            try {
+                this.stack.composeYAML = compose;
+                this.stack.composeENV = env;
+                this.stack.composeOverrideYAML = "";
+                this.yamlCodeChange();
+                await this.$nextTick();
+            } finally {
+                this.editorFocus = focused;
+            }
         },
 
         formatComposeYaml() {
