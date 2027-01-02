@@ -27,17 +27,23 @@ test("a manual retry retains its ID without treating a project named manuel as a
     const image = "app:latest";
     const stack = "manuel";
     const imageId = "sha256:" + "a".repeat(64);
-    assert(manualTrivyTarget([], image));
-    assert(manualTrivyTarget([{ image,
-        stack }], image, stack));
+    assert(manualTrivyTarget([], [], image));
+    const legacy = [{ image,
+        stack }];
+    const running = [{ image,
+        stack,
+        scanTarget: imageId }];
+    assert(manualTrivyTarget(legacy, [], image, stack));
+    assert(!manualTrivyTarget(legacy, running, image, stack));
+    assert.deepEqual(runningTrivyTargets(running, image, stack), running);
     const result = { image,
         stack,
         imageId,
         manual: true };
-    assert(manualTrivyTarget([ result ], image, stack, imageId));
-    assert(!manualTrivyTarget([ result ], image, stack, imageId.replaceAll("a", "b")));
+    assert(manualTrivyTarget([ result ], running, image, stack, imageId));
+    assert(!manualTrivyTarget([ result ], running, image, stack, imageId.replaceAll("a", "b")));
     assert(!manualTrivyTarget([{ ...result,
-        manual: false }], image, stack, imageId));
+        manual: false }], running, image, stack, imageId));
 });
 
 test("keeps a tagged image reference as the scan target", () => {
