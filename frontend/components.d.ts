@@ -62,6 +62,7 @@ declare module 'vue' {
     NetworkInput: typeof import('./src/components/NetworkInput.vue')['default']
     NetworkRestartDialog: typeof import('./src/components/NetworkRestartDialog.vue')['default']
     PendingStackMoveStatus: typeof import('./src/components/PendingStackMoveStatus.vue')['default']
+    PersonalTemplates: typeof import('./src/components/PersonalTemplates.vue')['default']
     PlugNPiNLabelAssistant: typeof import('./src/components/PlugNPiNLabelAssistant.vue')['default']
     PostUpdateOptions: typeof import('./src/components/PostUpdateOptions.vue')['default']
     RemoteInstanceLinks: typeof import('./src/components/RemoteInstanceLinks.vue')['default']

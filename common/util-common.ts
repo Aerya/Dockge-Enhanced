@@ -598,21 +598,41 @@ export function envsubst(string : string, variables : LooseObject) : string {
     return replaceVariablesSync(string, variables)[0];
 }
 
+/** Normalize bare Compose parameters for display only, without modifying the source or watcher. */
+function previewValue(value: string, env: DotenvParseOutput): string {
+    if (!value.includes("$")) {
+        return value;
+    }
+    // NUL cannot occur in a process environment. Keep escaped dollars out of
+    // recursive interpolation until all parameters have been resolved.
+    if (value.includes("\0")) {
+        return envsubst(value, env);
+    }
+    const normalized = value.replace(/\$\$|\$([A-Za-z_][A-Za-z_0-9]*)/g, (token, name) => {
+        if (token === "$$") {
+            return "\0";
+        }
+        return Object.hasOwn(env, name) ? "${" + name + "}" : token;
+    });
+    return envsubst(normalized, env).replaceAll("\0", "$");
+}
+
 /**
  * Traverse all values in the yaml and for each value, if there are template variables, replace it environment variables
  * Emulates the behavior of how docker-compose handles environment variables in yaml files
  * @param content Yaml string
  * @param env Environment variables
+ * @param preview Resolve bare parameters for the editor preview
  * @returns string Yaml string with environment variables replaced
  */
-export function envsubstYAML(content : string, env : DotenvParseOutput) : string {
+export function envsubstYAML(content : string, env : DotenvParseOutput, preview = false) : string {
     const doc = yaml.parseDocument(content);
     visit(doc, (key, node) => {
         if (key === "key") {
             return visit.SKIP;
         }
         if (yaml.isScalar(node) && typeof node.value === "string") {
-            node.value = envsubst(node.value, env);
+            node.value = preview ? previewValue(node.value, env) : envsubst(node.value, env);
         }
     });
     return doc.toString();

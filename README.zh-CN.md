@@ -62,6 +62,10 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 本节汇总近期最重要的变化，方便快速了解 Dockge-Enhanced 最近新增了什么。
 
+### 🆕 一月 2027
+
+**我的 Compose 模板** - 管理员可将自定义的 Stack YAML 副本保存到个人库。简单变量可填入新草稿的 .env，不会部署。原始 .env 和覆盖文件不会复制。YAML 将以明文存储在服务器上，请先移除敏感信息。 `$TAG` / `${TAG}`. 默认值和以 COMPOSE_ 或 DOCKER_ 开头的名称请在 .env 编辑器中处理。
+
 ### 🆕 十二月 2026
 
 **批量操作容器** - 管理员可在 Stack 中选择多个可见容器，包括副本。确认启动、停止或重启符合条件的容器。命令逐个执行并分别显示结果。请留在此页直至完成。
@@ -750,6 +754,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 
 ### Compose 编辑
 
+- 我的 Compose 模板
 - 行内 YAML 列表和映射
 - Compose 配置档 (显示配置档和服务)
 - 常用路径 (主机绝对路径)

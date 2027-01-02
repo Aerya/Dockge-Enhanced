@@ -723,6 +723,15 @@
                         </div>
                     </div>
 
+                    <PersonalTemplates
+                        v-if="$root.userAccess?.role === 'admin' && stack.composeYAML != null"
+                        :key="JSON.stringify([$root.username, isAdd, isAdd ? '' : stack.name, endpoint])"
+                        :compose="stack.composeYAML"
+                        :is-add="isAdd"
+                        :processing="processing"
+                        @apply="applyPersonalTemplate"
+                    />
+
                     <!-- YAML editor -->
                     <div class="shadow-box mb-3 compose-tight compose-box editor-box" :class="{'edit-mode' : isEditMode, 'editor-fullscreen': fullscreenEditor === 'yaml'}">
                         <button v-if="fullscreenEditor === 'yaml'" type="button" class="btn btn-sm btn-normal editor-fullscreen-close" :title="$t('toggleFullscreen')" @click="toggleFullscreen('yaml')">
@@ -1198,6 +1207,7 @@ export default {
             logFollowOutput: true,
             isEditMode: false,
             submitted: false,
+            personalTemplateApplied: false,
             showDeleteDialog: false,
             deleteTarget: "",
             deleteTypedName: "",
@@ -1694,7 +1704,7 @@ export default {
                         composeENV: draft.composeENV };
                     this.captureComposeEditBaseline();
                     this.$root.getSocket().emit("getSettings", (res) => {
-                        if (!res?.ok || !this.isAdd || this.stack !== draft) {
+                        if (!res?.ok || !this.isAdd || this.personalTemplateApplied || this.stack !== draft) {
                             return;
                         }
                         const wasUntouched = !this.hasUnsavedComposeChanges;
@@ -3029,6 +3039,24 @@ export default {
             };
         },
 
+        async applyPersonalTemplate(compose, env) {
+            if (!this.isAdd || this.processing) {
+                return;
+            }
+            this.personalTemplateApplied = true;
+            const focused = this.editorFocus;
+            this.editorFocus = true;
+            try {
+                this.stack.composeYAML = compose;
+                this.stack.composeENV = env;
+                this.stack.composeOverrideYAML = "";
+                this.yamlCodeChange();
+                await this.$nextTick();
+            } finally {
+                this.editorFocus = focused;
+            }
+        },
+
         formatComposeYaml() {
             const original = this.stack.composeYAML;
 
@@ -3057,7 +3085,7 @@ export default {
                 this.normalizeLogServiceSelection();
 
                 let env = dotenv.parse(this.stack.composeENV);
-                let envYAML = envsubstYAML(this.stack.composeYAML, env);
+                let envYAML = envsubstYAML(this.stack.composeYAML, env, true);
                 this.envsubstJSONConfig = this.yamlToJSON(envYAML).config;
 
                 clearTimeout(yamlErrorTimeout);

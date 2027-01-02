@@ -63,6 +63,10 @@ Dockge Enhanced ist ein Fork von [Dockge](https://github.com/louislam/dockge) zu
 
 Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell sehen können, was sich in Dockge-Enhanced geändert hat.
 
+### 🆕 Januar 2027
+
+**Meine Compose-Vorlagen** - Administratoren können eine angepasste Kopie der Stack-YAML in ihrer eigenen Bibliothek speichern. Einfache Variablen füllen die .env eines neuen Entwurfs ohne Deployment. Die ursprüngliche .env und das Override bleiben außen vor. Entferne Geheimnisse vor der Speicherung im Klartext auf dem Server. `$TAG` / `${TAG}`. Für Standardwerte und Namen mit COMPOSE_ oder DOCKER_ verwende den .env-Editor.
+
 ### 🆕 Dezember 2026
 
 **Sammelaktionen für Container** - Administratoren können mehrere sichtbare Container eines Stacks einschließlich Replikaten auswählen. Bestätige das Starten, Stoppen oder Neustarten der geeigneten Container. Die Befehle laufen nacheinander mit einem Ergebnis pro Container. Bleibe bis zum Abschluss auf der Seite.
@@ -750,6 +754,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Compose-Bearbeitung
 
+- Meine Compose-Vorlagen
 - YAML-Listen und Zuordnungen in Flussschreibweise
 - Compose-Profile (Profile und Dienste anzeigen)
 - Favoriten für Pfade (Absoluter Host-Pfad)

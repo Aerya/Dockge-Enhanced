@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { parseDockerPort, resolveEndpointHostname } from "./util-common";
+import { envsubstYAML, parseDockerPort, resolveEndpointHostname } from "./util-common";
 
 test("configured primary hostname overrides the browser domain for local port links (#538)", () => {
     const hostname = resolveEndpointHostname("", undefined, "dockge.example.test", "https:", "192.168.8.222");
@@ -148,4 +148,14 @@ test("does not throw when long syntax has no published port", () => {
             display: "8080",
         }
     );
+});
+
+test("the Compose preview resolves bare and braced values once and respects escaped dollars", () => {
+    const source = "image: nginx:$TAG\nother: nginx:${TAG}\ncommand: $$TAG $${TAG} $$$TAG $UNKNOWN\n";
+    const env = { TAG: "stable" };
+    const preview = envsubstYAML(source, env, true);
+    assert.ok(preview.includes("image: nginx:stable"));
+    assert.ok(preview.includes("other: nginx:stable"));
+    assert.ok(preview.includes("command: $TAG ${TAG} $stable $UNKNOWN"));
+    assert.ok(envsubstYAML(source, env).includes("image: nginx:$TAG"));
 });

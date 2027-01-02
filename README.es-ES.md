@@ -63,6 +63,10 @@ Dockge Enhanced es un fork de [Dockge](https://github.com/louislam/dockge) para 
 
 Los cambios recientes más importantes se agrupan aquí para entender rápidamente qué ha cambiado en Dockge-Enhanced.
 
+### 🆕 Enero de 2027
+
+**Mis plantillas Compose** - Cada administrador puede guardar una copia personalizada del YAML de un stack en su biblioteca. Las variables simples rellenan el .env de un nuevo borrador sin desplegarlo. Se excluyen el .env y el override originales. Retira los secretos del YAML antes de guardarlo en texto plano en el servidor. `$TAG` / `${TAG}`. Para valores predeterminados y nombres que empiecen por COMPOSE_ o DOCKER_, usa el editor .env.
+
 ### 🆕 Diciembre 2026
 
 **Acciones en grupo para contenedores** - Los administradores pueden seleccionar varios contenedores visibles de un stack, incluidas las réplicas. Confirma el inicio, la parada o el reinicio de los contenedores compatibles. Las órdenes se ejecutan una a una y se muestra cada resultado. Permanece en la página hasta el final.
@@ -753,6 +757,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Edición de Compose
 
+- Mis plantillas Compose
 - Listas y mapas YAML en línea
 - Perfiles de Compose (Mostrar perfiles y servicios)
 - Rutas favoritas (Ruta absoluta del host)

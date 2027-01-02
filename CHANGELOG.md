@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2027-01-02 - My Compose templates** - Administrators can save a customized copy of a stack's YAML in their own library. Simple variables populate a new draft's .env without deployment. The original .env and override are excluded. Remove secrets from YAML before storing it in plain text on the server. `$TAG` / `${TAG}`. Use the .env editor for defaults and names starting with COMPOSE_ or DOCKER_.
+
 **2026-12-31 - GitHub Actions artifact retention** - Docker build records, security reports and usage reports are kept for 7 days. Published images remain available.
 
 **2026-12-31 - Bulk container actions** - In a stack, administrators can select multiple visible containers, including replicas. Confirm starting, stopping or restarting eligible containers. Commands run one at a time with a result for each container. Stay on the page until completion.

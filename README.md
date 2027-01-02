@@ -63,6 +63,10 @@ Dockge Enhanced is a fork of [Dockge](https://github.com/louislam/dockge) for ma
 
 The most important recent changes are grouped here so you can quickly see what has changed in Dockge-Enhanced.
 
+### 🆕 January 2027
+
+**My Compose templates** - Administrators can save a customized copy of a stack's YAML in their own library. Simple variables populate a new draft's .env without deployment. The original .env and override are excluded. Remove secrets from YAML before storing it in plain text on the server. `$TAG` / `${TAG}`. Use the .env editor for defaults and names starting with COMPOSE_ or DOCKER_.
+
 ### 🆕 December 2026
 
 **Bulk container actions** - In a stack, administrators can select multiple visible containers, including replicas. Confirm starting, stopping or restarting eligible containers. Commands run one at a time with a result for each container. Stay on the page until completion.
@@ -750,6 +754,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Compose editing
 
+- My Compose templates
 - Inline YAML lists and maps
 - Compose profiles (Show profiles and services)
 - Favorite paths (Absolute host path)
