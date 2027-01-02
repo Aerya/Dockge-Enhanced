@@ -98,6 +98,7 @@ import { ServiceLinksSocketHandler } from "./socket-handlers/service-links-socke
 import { TopologySocketHandler } from "./agent-socket-handlers/topology-socket-handler";
 import { StackGroupsSocketHandler } from "./socket-handlers/stack-groups-socket-handler";
 import { UiPreferencesSocketHandler } from "./socket-handlers/ui-preferences-socket-handler";
+import { PersonalTemplatesSocketHandler } from "./socket-handlers/personal-templates-socket-handler";
 import { StackReplicationSocketHandler } from "./socket-handlers/stack-replication-socket-handler";
 import { StackMoveSocketHandler } from "./socket-handlers/stack-move-socket-handler";
 import { Terminal } from "./terminal";
@@ -146,6 +147,7 @@ export class DockgeServer {
         new ServiceLinksSocketHandler(),
         new StackGroupsSocketHandler(),
         new UiPreferencesSocketHandler(),
+        new PersonalTemplatesSocketHandler(),
         new StackReplicationSocketHandler(),
         new StackMoveSocketHandler(),
     ];

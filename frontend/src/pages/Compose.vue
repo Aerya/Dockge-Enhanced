@@ -723,6 +723,14 @@
                         </div>
                     </div>
 
+                    <PersonalTemplates
+                        v-if="$root.userAccess?.role === 'admin' && stack.composeYAML != null"
+                        :key="JSON.stringify([$root.username, isAdd, isAdd ? '' : stack.name, endpoint])"
+                        :compose="stack.composeYAML"
+                        :is-add="isAdd"
+                        @apply="applyPersonalTemplate"
+                    />
+
                     <!-- YAML editor -->
                     <div class="shadow-box mb-3 compose-tight compose-box editor-box" :class="{'edit-mode' : isEditMode, 'editor-fullscreen': fullscreenEditor === 'yaml'}">
                         <button v-if="fullscreenEditor === 'yaml'" type="button" class="btn btn-sm btn-normal editor-fullscreen-close" :title="$t('toggleFullscreen')" @click="toggleFullscreen('yaml')">
@@ -1198,6 +1206,7 @@ export default {
             logFollowOutput: true,
             isEditMode: false,
             submitted: false,
+            personalTemplateApplied: false,
             showDeleteDialog: false,
             deleteTarget: "",
             deleteTypedName: "",
@@ -1694,7 +1703,7 @@ export default {
                         composeENV: draft.composeENV };
                     this.captureComposeEditBaseline();
                     this.$root.getSocket().emit("getSettings", (res) => {
-                        if (!res?.ok || !this.isAdd || this.stack !== draft) {
+                        if (!res?.ok || !this.isAdd || this.personalTemplateApplied || this.stack !== draft) {
                             return;
                         }
                         const wasUntouched = !this.hasUnsavedComposeChanges;
@@ -3027,6 +3036,17 @@ export default {
                 config,
                 doc,
             };
+        },
+
+        applyPersonalTemplate(compose, env) {
+            if (!this.isAdd || this.processing) {
+                return;
+            }
+            this.personalTemplateApplied = true;
+            this.stack.composeYAML = compose;
+            this.stack.composeENV = env;
+            this.stack.composeOverrideYAML = "";
+            this.yamlCodeChange();
         },
 
         formatComposeYaml() {

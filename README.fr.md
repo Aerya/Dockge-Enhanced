@@ -64,6 +64,10 @@ Dockge Enhanced est un fork de [Dockge](https://github.com/louislam/dockge) pour
 
 Les évolutions majeures récentes sont regroupées ici afin de comprendre rapidement ce qui vient d'arriver dans Dockge-Enhanced.
 
+### 🆕 Janvier 2027
+
+**Mes modèles Compose** - Depuis une stack, chaque administrateur peut enregistrer une copie personnalisée du YAML dans sa bibliothèque. Les variables simples alimentent le .env d'un nouveau brouillon sans déploiement. Le .env et l'override source sont exclus. Retirez les secrets du YAML avant son stockage en clair sur le serveur. (`image: nginx:${TAG}`)
+
 ### 🆕 Décembre 2026
 
 **Actions groupées sur les conteneurs** - Dans une stack, les administrateurs peuvent sélectionner plusieurs conteneurs visibles, y compris des répliques. Confirmez le démarrage, l'arrêt ou le redémarrage des conteneurs compatibles. Les commandes sont exécutées une par une avec un résultat par conteneur. Restez sur la page jusqu'à la fin.
@@ -751,6 +755,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Édition Compose
 
+- Mes modèles Compose
 - Listes et objets YAML en ligne
 - Profils Compose (Afficher les profils et les services)
 - Chemins favoris (Chemin absolu sur l'hôte)

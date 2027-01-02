@@ -715,6 +715,7 @@ export const RELEASE_NEWS = [
     { id: "2026-12-30-catalog-links", items: [ "releaseNews.item.catalogLinks" ] },
     { id: "2026-12-30-interface-layouts", items: [ "releaseNews.item.interfaceLayouts" ] },
     { id: "2026-12-31-container-selection", items: [ "releaseNews.item.containerSelection" ] },
+    { id: "2027-01-02-personal-templates", items: [ "releaseNews.item.personalTemplates" ] },
 ];
 
 function currentReleaseNewsIds() {

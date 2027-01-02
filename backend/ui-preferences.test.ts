@@ -13,6 +13,9 @@ import { R } from "redbean-node";
 import { Server } from "socket.io";
 import { io } from "socket.io-client";
 import { up, down } from "./migrations/2026-11-07-0001-ui-preferences";
+import { up as createTemplates, down as dropTemplates } from "./migrations/2027-01-02-0001-personal-templates";
+import { PersonalTemplatesSocketHandler } from "./socket-handlers/personal-templates-socket-handler";
+import { templateVariables, templateEnv } from "../common/personal-template";
 import { UiPreferencesStore } from "./ui-preferences";
 import { CATALOG_SOURCES } from "./catalog-sources";
 import { CATALOG_IDS } from "../common/ui-preferences";
@@ -93,6 +96,7 @@ test("real sockets enforce account ownership, active users and federation bounda
         role: "restricted",
         active: 1 }]);
     await up(db);
+    await createTemplates(db);
     const descriptor = Object.getOwnPropertyDescriptor(R, "knex");
     Object.defineProperty(R, "knex", { configurable: true,
         value: db });
@@ -114,6 +118,7 @@ test("real sockets enforce account ownership, active users and federation bounda
         dockge.userID = Number(socket.handshake.auth.userID);
         dockge.endpoint = socket.handshake.auth.endpoint || "";
         installUserAccessGuard(dockge);
+        new PersonalTemplatesSocketHandler().create(dockge);
         new UiPreferencesSocketHandler().create(dockge, { io: server } as DockgeServer);
     });
     http.listen(0, "127.0.0.1");
@@ -132,6 +137,38 @@ test("real sockets enforce account ownership, active users and federation bounda
     const restricted = await connect(3);
     const anonymous = await connect(0);
     const agent = await connect(1, "remote");
+    const template = (client: typeof first, action: string, input = {}) => client.timeout(2000).emitWithAck("personalTemplates", { action,
+        ...input });
+    const data = { name: "Web",
+        compose: "services: {web: {image: nginx}}",
+        userId: 2,
+        env: "IGNORED=1" };
+    const created = await template(first, "create", data);
+    assert.ok(created.ok);
+    assert.equal((await template(first, "create", data)).ok, false);
+    assert.equal((await template(first, "create", { ...data,
+        name: "Bad",
+        compose: "services: [" })).ok, false);
+    assert.deepEqual((await template(second, "list")).items, [{ name: "Web",
+        id: created.id }]);
+    assert.deepEqual((await template(second, "read", { id: created.id })).item, { name: "Web",
+        compose: data.compose });
+    assert.deepEqual((await template(other, "list")).items, []);
+    assert.ok((await template(other, "create", data)).ok);
+    for (const client of [ other, restricted, anonymous, agent ]) {
+        assert.equal((await template(client, "read", { id: created.id })).ok, false);
+        assert.equal((await template(client, "delete", { id: created.id })).ok, false);
+    }
+    for (const client of [ restricted, anonymous, agent ]) {
+        assert.equal((await template(client, "list")).ok, false);
+        assert.equal((await template(client, "create", { ...data,
+            name: "Other" })).ok, false);
+    }
+    assert.ok((await template(first, "delete", { id: created.id })).ok);
+    assert.deepEqual((await template(second, "list")).items, []);
+    assert.equal((await template(other, "list")).items.length, 1);
+    await dropTemplates(db);
+    assert.equal(await db.schema.hasTable("personal_templates"), false);
     let otherEvents = 0;
     other.on("uiPreferences:changed", () => otherEvents++);
     const changed = new Promise<void>(resolve => second.once("uiPreferences:changed", () => resolve()));
@@ -150,4 +187,21 @@ test("real sockets enforce account ownership, active users and federation bounda
     }
     await db("user").where({ id: 1 }).update({ active: 0 });
     assert.equal((await first.timeout(2000).emitWithAck("uiPreferences:get")).ok, false);
+});
+
+test("template parameters come from YAML values, never keys, comments or escaped dollars", () => {
+    const source = "services:\n  web:\n    image: nginx:${TAG}\n    environment:\n      ${KEY}: ${TAG}\n      EXTRA: ${VALUE} # ${IGNORED}\n      SHELL: $$${TAG} $\u0024{ESCAPED} ${DOCKER_HOST} ${COMPOSE_FILE}\n";
+    assert.deepEqual(templateVariables(source), [ "TAG", "VALUE" ]);
+    const values = new Map([[ "TAG", "stable" ], [ "EXTRA", "ignored" ], [ "VALUE", "a # b=$HOME" ]]);
+    assert.equal(templateEnv(source, values), "TAG='stable'\nVALUE='a # b=$HOME'\n");
+    assert.equal(templateEnv(source, new Map()), "");
+    for (const bad of [ "a\nINJECT=1", "a\rb", "a'b", "\\", "\0" ]) {
+        assert.throws(() => templateEnv(source, new Map([[ "TAG", bad ]])));
+    }
+});
+
+test("template validation rejects invalid Compose structures and oversized inputs", () => {
+    for (const bad of [ "services: [", "services: []", "services: *missing", "#".repeat(65536) + "\nservices: {}", "services: {}\nx: " + Array.from({ length: 101 }, (_, index) => "${KEY" + index + "}").join(" ") ]) {
+        assert.throws(() => templateVariables(bad));
+    }
 });
