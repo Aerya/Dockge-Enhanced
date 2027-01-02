@@ -1,5 +1,8 @@
 <template>
-    <div class="shadow-box" :class="{ 'terminal-no-wrap': !wrapLines }">
+    <div
+        class="shadow-box terminal-wrapper" :class="{ 'terminal-no-wrap': !wrapLines }"
+        @paste.capture="handleBrowserPaste"
+    >
         <div v-pre ref="terminal" class="main-terminal"></div>
     </div>
 </template>
@@ -9,6 +12,8 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
 import { TERMINAL_COLS, TERMINAL_ROWS } from "../../../common/util-common";
+import { bindTerminalTouch } from "../terminal-touch";
+import { bindTerminalInput } from "../terminal-input";
 import { configureTerminalFocus } from "../terminal-focus";
 
 export default {
@@ -84,8 +89,6 @@ export default {
         return {
             terminalDisposed: false,
             first: true,
-            terminalInputBuffer: "",
-            cursorPosition: 0,
             lastSearchTerm: "",
             lastSearchLine: -1,
             searchLines: [],
@@ -136,22 +139,20 @@ export default {
         this.terminalSearchAddOn = new SearchAddon();
         this.terminal.loadAddon(this.terminalSearchAddOn);
 
-        if (this.mode === "mainTerminal") {
-            this.mainTerminalConfig();
-        } else if (this.mode === "interactive") {
-            this.interactiveTerminalConfig();
-        }
+        this.terminalInput = bindTerminalInput(this.terminal, this.mode, data => {
+            this.$root.emitAgent(this.endpoint, "terminalInput", this.name, data, res => {
+                if (res && !res.ok) {
+                    this.$root.toastRes(res);
+                }
+            });
+        });
 
-        //this.terminal.loadAddon(new WebLinksAddon());
-
-        // Bind to a div
         this.terminal.open(this.$refs.terminal);
         configureTerminalFocus(this.terminal, this.mode, window.matchMedia("(any-pointer: coarse)").matches);
-
-        // Let xterm position its textarea and expose the native Copy/Paste menu.
-        // Capture browser paste before xterm handles it so both terminal modes
-        // work on HTTP origins where navigator.clipboard is unavailable.
-        this.$refs.terminal.addEventListener("paste", this.handleBrowserPaste, true);
+        this.disposeTouch = bindTerminalTouch(this.$refs.terminal, this.terminal);
+        // Fit before binding the initial buffer, then recheck once fonts load.
+        this.updateTerminalSize();
+        document.fonts?.ready.then(() => this.updateTerminalSize());
 
         // Add selection handler for copy to clipboard
         this.terminal.onSelectionChange(() => {
@@ -173,15 +174,20 @@ export default {
             }
         });
 
-        if (this.mode !== "interactive") {
+        if (this.mode === "displayOnly") {
             this.bind();
         }
 
         // Create a new Terminal
         if (this.mode === "mainTerminal") {
             this.$root.emitAgent(this.endpoint, "mainTerminal", this.name, (res) => {
+                if (this.terminalDisposed) {
+                    return;
+                }
                 if (!res.ok) {
                     this.$root.toastRes(res);
+                } else {
+                    this.bindSession();
                 }
             });
         } else if (this.mode === "interactive") {
@@ -205,7 +211,7 @@ export default {
                             this.$root.emitAgent(this.endpoint, "containerManager", "keepAlive", this.containerId, { name: this.name }, () => {});
                         }, 30000);
                     }
-                    this.bind();
+                    this.bindSession();
                     this.$emit("shell-ready", res);
                 }
             });
@@ -222,15 +228,15 @@ export default {
         if (this.containerId) {
             this.closeSession();
         }
-        window.removeEventListener("resize", this.onResizeEvent); // Remove the resize event listener from the window object.
+        window.removeEventListener("resize", this.updateTerminalSize);
         this.terminalResizeObserver?.disconnect();
         if (this.terminalResizeFrame) {
             window.cancelAnimationFrame(this.terminalResizeFrame);
         }
         this.$root.unbindTerminal(this.name);
         this.terminalScrollDisposable?.dispose();
+        this.disposeTouch?.();
         this.terminal.dispose();
-        this.$refs.terminal?.removeEventListener("paste", this.handleBrowserPaste, true);
     },
 
     methods: {
@@ -277,108 +283,11 @@ export default {
             }
         },
 
-        removeInput() {
-            const textAfterCursorLength = this.terminalInputBuffer.length - this.cursorPosition;
-            const spaces = " ".repeat(textAfterCursorLength);
-            const backspaceCount = this.terminalInputBuffer.length;
-            const backspaces = "\b \b".repeat(backspaceCount);
-            this.cursorPosition = 0;
-            this.terminal.write(spaces + backspaces);
-            this.terminalInputBuffer = "";
-        },
-
-        clearCurrentLine() {
-            // Move cursor to the beginning of the input and clear it
-            const backspaces = "\b".repeat(this.cursorPosition);
-            const spaces = " ".repeat(this.terminalInputBuffer.length);
-            const moreBackspaces = "\b".repeat(this.terminalInputBuffer.length);
-            this.terminal.write(backspaces + spaces + moreBackspaces);
-        },
-
-        mainTerminalConfig() {
-            this.terminal.onKey(e => {
-                // Optional: keep for debugging
-                // console.debug("Encode: " + JSON.stringify(e.key));
-
-                if (e.key === "\r") {
-                    // Return if no input
-                    if (this.terminalInputBuffer.length === 0) {
-                        return;
-                    }
-
-                    const buffer = this.terminalInputBuffer;
-
-                    // Remove the input from the terminal
-                    this.removeInput();
-
-                    this.$root.emitAgent(this.endpoint, "terminalInput", this.name, buffer + e.key, (err) => {
-                        this.$root.toastError(err.msg);
-                    });
-                } else if (e.key === "\u007F") {      // Backspace
-                    if (this.cursorPosition > 0) {
-                        // Remove character to the left of cursor
-                        const beforeCursor = this.terminalInputBuffer.slice(0, this.cursorPosition - 1);
-                        const afterCursor = this.terminalInputBuffer.slice(this.cursorPosition);
-                        this.terminalInputBuffer = beforeCursor + afterCursor;
-                        this.cursorPosition--;
-                        
-                        // Redraw the line
-                        this.terminal.write("\b" + afterCursor + " \b".repeat(afterCursor.length + 1));
-                    }
-                } else if (e.key === "\u001B\u005B\u0033\u007E") { // Delete key
-                    if (this.cursorPosition < this.terminalInputBuffer.length) {
-                        // Remove character to the right of cursor
-                        const beforeCursor = this.terminalInputBuffer.slice(0, this.cursorPosition);
-                        const afterCursor = this.terminalInputBuffer.slice(this.cursorPosition + 1);
-                        this.terminalInputBuffer = beforeCursor + afterCursor;
-                        
-                        // Redraw the line from cursor position
-                        this.terminal.write(afterCursor + " \b".repeat(afterCursor.length + 1));
-                    }
-                } else if (e.key === "\u001B\u005B\u0041" || e.key === "\u001B\u005B\u0042") {      // UP OR DOWN
-                    // Do nothing
-                } else if (e.key === "\u001B\u005B\u0043") {      // RIGHT
-                    if (this.cursorPosition < this.terminalInputBuffer.length) {
-                        this.terminal.write(this.terminalInputBuffer[this.cursorPosition]);
-                        this.cursorPosition++;
-                    }
-                } else if (e.key === "\u001B\u005B\u0044") {      // LEFT
-                    if (this.cursorPosition > 0) {
-                        this.terminal.write("\b");
-                        this.cursorPosition--;
-                    }
-                } else if (e.key === "\u0003") {      // Ctrl + C
-                    console.debug("Ctrl + C");
-                    this.$root.emitAgent(this.endpoint, "terminalInput", this.name, e.key);
-                    this.removeInput();
-                } else if (e.key === "\u0016" || ((e.domEvent?.ctrlKey || e.domEvent?.metaKey) && e.domEvent.key?.toLowerCase() === "v")) {      // Paste shortcut
-                    // The browser's paste event supplies the clipboard content.
-                } else if (e.key === "\u0009" || e.key.startsWith("\u001B")) {      // TAB or other special keys
-                    // Do nothing
-                } else {
-                    const textBeforeCursor = this.terminalInputBuffer.slice(0, this.cursorPosition);
-                    const textAfterCursor = this.terminalInputBuffer.slice(this.cursorPosition);
-                    this.terminalInputBuffer = textBeforeCursor + e.key + textAfterCursor;
-                    this.terminal.write(e.key + textAfterCursor + "\b".repeat(textAfterCursor.length));
-                    this.cursorPosition++;
-                }
-            });
-        },
-
-        interactiveTerminalConfig() {
-            this.terminal.onKey(e => {
-                // Handle Ctrl+V for paste
-                if (e.key === "\u0016" || ((e.domEvent?.ctrlKey || e.domEvent?.metaKey) && e.domEvent.key?.toLowerCase() === "v")) {
-                    // Avoid sending Ctrl+V as shell input before the paste event.
-                    return;
-                }
-
-                this.$root.emitAgent(this.endpoint, "terminalInput", this.name, e.key, (res) => {
-                    if (!res.ok) {
-                        this.$root.toastRes(res);
-                    }
-                });
-            });
+        bindSession() {
+            const resize = () => this.$root.emitAgent(this.endpoint, "terminalResize", this.name, this.terminal.rows, this.terminal.cols);
+            this.terminal.onResize(resize);
+            resize();
+            this.bind();
         },
 
         /**
@@ -389,14 +298,14 @@ export default {
          */
         updateTerminalSize() {
             const host = this.$refs.terminal;
-            if (!host || host.clientWidth <= 0 || host.clientHeight <= 0) {
+            if (this.terminalDisposed || !host || host.clientWidth <= 0 || host.clientHeight <= 0) {
                 return;
             }
 
             if (!Object.hasOwn(this, "terminalFitAddOn")) {
                 this.terminalFitAddOn = new FitAddon();
                 this.terminal.loadAddon(this.terminalFitAddOn);
-                window.addEventListener("resize", this.onResizeEvent);
+                window.addEventListener("resize", this.updateTerminalSize);
             }
             const xtermElement = this.$refs.terminal?.querySelector(".xterm");
             if (xtermElement) {
@@ -445,7 +354,7 @@ export default {
                 ? (this.pausedViewportY ?? this.terminal.buffer.active.viewportY)
                 : null;
 
-            this.terminal.write(data, () => {
+            this.terminal.write(this.terminalInput.output(data), () => {
                 if (this.mode !== "displayOnly") {
                     return;
                 }
@@ -616,7 +525,8 @@ export default {
                 const index = (start + offset * step + total) % total;
                 const text = lines[index] ?? "";
                 if (text.toLowerCase().includes(needle)) {
-                    return { text, column: text.toLowerCase().indexOf(needle) };
+                    return { text,
+                        column: text.toLowerCase().indexOf(needle) };
                 }
             }
             return null;
@@ -677,15 +587,6 @@ export default {
                 }, 100);
             });
         },
-        /**
-         * Handles the resize event of the terminal component.
-         */
-        onResizeEvent() {
-            this.updateTerminalSize();
-            let rows = this.terminal.rows;
-            let cols = this.terminal.cols;
-            this.$root.emitAgent(this.endpoint, "terminalResize", this.name, rows, cols);
-        },
 
         handleBrowserPaste(event) {
             if (this.mode === "displayOnly") {
@@ -697,38 +598,7 @@ export default {
             }
             event.preventDefault();
             event.stopPropagation();
-            this.pasteText(text);
-        },
-
-        /**
-         * Paste text into the terminal based on current mode
-         */
-        pasteText(text) {
-            if (this.mode === "mainTerminal") {
-                // For main terminal, insert text at current cursor position
-                const beforeCursor = this.terminalInputBuffer.slice(0, this.cursorPosition);
-                const afterCursor = this.terminalInputBuffer.slice(this.cursorPosition);
-                
-                // Update the buffer with inserted text
-                this.terminalInputBuffer = beforeCursor + text + afterCursor;
-                
-                // Clear the current line and rewrite it
-                this.clearCurrentLine();
-                this.terminal.write(this.terminalInputBuffer);
-                
-                // Move cursor to the correct position (after the pasted text)
-                this.cursorPosition += text.length;
-                const backspaces = "\b".repeat(afterCursor.length);
-                this.terminal.write(backspaces);
-                
-            } else if (this.mode === "interactive") {
-                // For interactive terminal, send directly to server
-                this.$root.emitAgent(this.endpoint, "terminalInput", this.name, text, (res) => {
-                    if (!res.ok) {
-                        this.$root.toastRes(res);
-                    }
-                });
-            }
+            this.terminalInput.paste(text);
         },
 
         /**
@@ -763,6 +633,12 @@ export default {
 </script>
 
 <style scoped lang="scss">
+.terminal-wrapper {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
 .main-terminal {
     height: 100%;
 }

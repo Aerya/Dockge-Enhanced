@@ -6,7 +6,7 @@ Disabled by default. Enhanced starts the new container before stopping the old o
 
 If you do not use the compatible Traefik mode, prepare a relay: a small intermediate container that keeps the same access address and sends connections to the right version. The assistant changes only the draft, moving the published port and Traefik/PlugNPiN labels to the relay. Review, then explicitly deploy. A proxy targeting the host IP and that port can keep its destination; if it targets the application service name, point it to the relay name instead. Enhanced does not reconfigure your proxy automatically. Connections arrive from the relay address; no administration API is exposed.
 
-Check compatibility before enabling this option. The application container count temporarily doubles: allow enough CPU/RAM. Fixed container names and shared writable volumes are refused. The relay adds a container and a configuration volume. Its initial installation moves the access port and may cause an outage. Afterwards, use Update; Recreate, restarts and rollback do not guarantee that connections stay open. TCP only, not UDP/QUIC; no universal zero-downtime guarantee.
+Check compatibility before enabling this option. The application container count temporarily doubles. Allow enough CPU/RAM. Fixed container names and writable mounts are refused. The relay adds a container and a configuration volume. Its initial installation moves the access port and may cause an outage. Afterwards, use Update. Recreate, restarts and rollback do not guarantee that connections stay open. TCP only, not UDP/QUIC. No universal zero-downtime guarantee.
 
 ## Deployment
 
@@ -14,9 +14,17 @@ Choose native Traefik when the existing Docker discovery and draining prerequisi
 
 The relay uses Nginx stream without TLS termination or an administration API. HTTP, TLS and WebSocket can pass over TCP; UDP/QUIC is unsupported. It does not require NPM, Caddy or HAProxy API credentials. This is protocol compatibility, not certification of every product/version. Native integration currently targets Traefik. The relay gets a persistent configuration volume and a dedicated network/alias; never manually remove these while it is used. Back up this configuration with the stack.
 
+## Isolated health preview
+
+One to four services, image or strict Compose. No network, published ports, shared mounts, external resources, builds or privileges. Read-only root filesystem, bounded CPU/RAM, temporary private data. Runs health checks for up to 60 s after startup then destroys the preview. Recovery cleans leftovers after restart. This is not a browsable environment or a database/migration test. Missing images may be downloaded. Image cache is retained.
+
+## Canary mode
+
+Canary requires the existing managed TCP relay, healthy replicas and explicit confirmation that no migration is needed. All writable mounts are rejected, even private ones. The relay targets 10%, 25% and 50% of new connections in three stages. The percentage of requests may differ. At each stage, Enhanced checks the Docker health status of both sets of replicas every 2 seconds for at least 30 seconds. Manual promotion times out after about 30 minutes per stage. After the last stage, a final check precedes the switch to 100%. Uninterrupted service is not guaranteed. On failure or restart before promotion, recovery uses the journal and can restore the old route only if all previous replicas are present, running, unpaused and healthy. Otherwise both versions may continue to receive connections pending manual recovery.
+
 ## Recovery and limits
 
-Healthchecks and additional CPU/RAM capacity are required. Fixed container names, shared writable volumes and namespace consumers remain incompatible. The draft assistant refuses ambiguous port variables/ranges, profiles and extends rather than guessing. Existing CPU/RAM limits remain unchanged. Connections see the relay IP; applications requiring the original client IP need a separately reviewed trusted-proxy configuration.
+Healthchecks and additional CPU/RAM capacity are required. Fixed container names, writable mounts and namespace consumers remain incompatible. The draft assistant refuses ambiguous port variables/ranges, profiles and extends rather than guessing. Existing CPU/RAM limits remain unchanged. Connections see the relay IP. Applications requiring the original client IP need a separately reviewed trusted-proxy configuration.
 
 During application updates the relay is not recreated. New traffic switches only to healthy replacements. Connections lasting beyond the foreground waiting period remain open, and old containers are retired automatically once the old worker generations finish. New traffic does not switch back merely because a connection is long-lived. Restarting the relay itself, Recreate and explicit rollback remain disruptive.
 

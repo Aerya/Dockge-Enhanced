@@ -143,7 +143,7 @@ export function selectManagedStackRoots(mounts: DockerInspect["Mounts"], stacksD
     return [ ...roots ].sort();
 }
 
-function normalizeComposeProjectName(value: string): string {
+export function normalizeComposeProjectName(value: string): string {
     return value
         .toLowerCase()
         .replace(/[^a-z0-9_-]+/g, "")

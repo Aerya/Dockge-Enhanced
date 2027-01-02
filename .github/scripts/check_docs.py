@@ -106,16 +106,52 @@ def check_readme(lang):
         err(path, "expected Features, Latest updates and Feature catalogue sections")
         return {}
     latest, catalogue = h2[1], h2[2]
-    # Latest updates: a collapsible block whose first sub-heading is a month.
+    feature_rows = [line for line in section(lines, h2[0]) if line.startswith("| **")]
+    row_pattern = re.compile(r"\| \*\*(?P<label>[^|]+)\*\* \| (?P<description>[^|]+) \|")
+    if not feature_rows:
+        err(path, "Expected a two-column feature summary with a label and description")
+    for row in feature_rows:
+        cells = row_pattern.fullmatch(row)
+        if not cells or not all(value.strip() for value in cells.groups()):
+            err(path, "Each feature needs a non-empty label and description")
+    # Keep the outer section closed. Move "open" to the newest month on rollover.
     lat = section(lines, latest)
     if "<details>" not in lat[:4]:
         err(path, "Latest updates must start with a <details> block")
-    months = [l for l in lat if l.startswith("### ")]
-    if not months:
-        err(path, "Latest updates has no month heading")
-    for line in lat:
+    months = []
+    depth = 0
+    has_changelog = False
+    for i, line in enumerate(lat):
+        if line.startswith("<details"):
+            depth += 1
+            expected = "<details open>" if depth == 2 and not months else "<details>"
+            if line != expected or depth > 2:
+                err(path, "Only the newest month should be open in Latest updates")
+            if depth == 2:
+                if has_changelog:
+                    err(path, "Keep all months before the changelog link")
+                summary = lat[i + 1] if i + 1 < len(lat) else ""
+                match = re.fullmatch(r"<summary><strong>([^<]+)</strong></summary>", summary)
+                label = match.group(1).strip().removeprefix("🆕").strip() if match else ""
+                if not label:
+                    err(path, "Each month needs a clickable summary")
+                months.append(label.casefold())
+        elif line == "</details>":
+            depth -= 1
+        elif f"]({CHANGELOG[lang]})" in line:
+            has_changelog = True
+            if depth != 1 or not months:
+                err(path, "Keep the changelog link after the monthly blocks")
+        elif line.startswith("### ") or (depth != 2 and line.startswith("**")):
+            err(path, "Group updates inside monthly details blocks")
+        elif months and depth != 2 and line.strip() not in ("", "---"):
+            err(path, "Group updates inside monthly details blocks")
         if re.match(r"^[-*+] \*\*", line) or line.startswith("📌"):
             err(path, "Latest updates entries must be bold paragraphs, not bullets or pins")
+    if not has_changelog:
+        err(path, "Missing changelog link after the monthly blocks")
+    if not months or len(set(months)) != len(months) or depth:
+        err(path, "Expected distinct monthly blocks within Latest updates")
     # Feature catalogue: only category headings with bullet lists, nothing before the first category.
     cat = section(lines, catalogue)
     first = next((i for i, l in enumerate(cat) if l.startswith("### ")), None)
@@ -126,18 +162,24 @@ def check_readme(lang):
     if stray:
         err(path, f"content before the first catalogue category: {stray[0][:60]}")
     seen = collections.Counter()
+    category_sizes = []
     for l in cat[first:]:
+        if l.startswith("### "):
+            category_sizes.append(0)
         if not l.strip() or l.startswith(("### ", "</details>", "---")):
             continue
         if not l.startswith("- "):
             err(path, f"catalogue line is not a bullet: {l[:60]}")
         else:
             seen[l.strip().lower()] += 1
+            category_sizes[-1] += 1
     for bullet, n in seen.items():
         if n > 1:
             err(path, f"duplicate catalogue bullet: {bullet[:60]}")
     return {
         "h2": len(h2),
+        "feature_rows": len(feature_rows),
+        "category_sizes": category_sizes,
         "categories": sum(1 for l in cat if l.startswith("### ")),
         "bullets": sum(seen.values()),
         "months": len(months),

@@ -12,6 +12,10 @@ Dockge-Enhanced intègre un moteur [Restic](https://restic.net/) natif dans **Sa
 
 Conservez l’intégralité du répertoire `/app/data` dans vos sauvegardes, y compris `two-factor.key` : une restauration de la seule base de données ne permet pas de déchiffrer les secrets TOTP sans cette clé.
 
+## Couverture des sauvegardes
+
+Inventaire en lecture seule, à la demande, par instance et stack des volumes nommés et bind mounts montés. Une configuration ne prouve pas une sauvegarde. Les nouveaux historiques Restic conservent le périmètre et l’identité du dépôt. Les anciens restent indéterminés. Les exclusions intégrées ou personnalisées rendent la couverture partielle. Lire un fichier ne constitue pas un test de restauration complet. Le succès d’un job Zerobyte est affiché séparément. Sans preuve du périmètre du snapshot, sa couverture reste indéterminée. Agents anciens/injoignables et stacks non déployées sont signalés. Aucune modification de rétention ou de destination.
+
 ## Destinations et planification
 
 - Destinations : locale, SFTP/NAS (clé SSH ou mot de passe), S3/Backblaze B2 et REST Server. Plusieurs destinations peuvent être actives ; chaque exécution sauvegarde vers toutes.

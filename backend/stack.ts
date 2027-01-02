@@ -1,6 +1,7 @@
 import { recreateTimeoutMs } from "./recreate-timeout";
 import { portabaseFor } from "./integrations/portabase-manager";
 import { composeInvocation, composeOverrideNames, managedComposeEnvFiles } from "./compose-invocation";
+import { normalizeComposeProjectName } from "./external-stacks";
 import { DockgeServer } from "./dockge-server";
 import { resolvedStackUrls } from "./stack-url-environment";
 import { resolveContainerShell, withShellCreation } from "./container-shell";
@@ -293,9 +294,10 @@ export function resolveHostMountPoint(mountInfo: string, target: string): string
 // avec le fichier principal lorsqu'il est présent dans le dossier de la stack
 // (découverte automatique, sans `-f` explicite).
 const defaultOverrideName = "compose.override.yaml";
+const managedStackNamePattern = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
 
 export function resolveStackPath(stacksDir: string, stackName: string): string {
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(stackName)) {
+    if (!managedStackNamePattern.test(stackName)) {
         throw new ValidationError("Invalid stack name");
     }
     const root = path.resolve(stacksDir);
@@ -332,6 +334,69 @@ export function getManagedStackNameFromConfigFiles(configFiles: unknown, stacksD
     }
 
     return null;
+}
+
+interface ComposeListEntry {
+    Name: string;
+    ConfigFiles?: string | null;
+    Status: string;
+}
+
+/** A null match blocks name lookup when another project owns that directory. */
+export async function managedComposeProjects(
+    projects: ComposeListEntry[], stacksDir: string, external: ReadonlyMap<string, unknown>, managedNames?: Iterable<string>,
+): Promise<Map<string, string | null>> {
+    const matches = new Map<string, string | null>();
+    const missing = new Set<string>();
+    const inventory = managedNames ? new Set(managedNames) : undefined;
+    for (const project of projects) {
+        const name = getManagedStackNameFromConfigFiles(project.ConfigFiles, stacksDir);
+        if (name) {
+            // Compose can retain a path after the local stack was removed.
+            // Only an existing alias can reserve a different project's name.
+            if (name === project.Name || (inventory ? inventory.has(name) : await Stack.composeFileExists(stacksDir, name))) {
+                matches.set(project.Name, name);
+            }
+        } else if (!external.has(project.Name) && (project.ConfigFiles == null || /^\s*$/.test(project.ConfigFiles))) {
+            missing.add(project.Name);
+        }
+    }
+    // Reserve path-based matches before considering any bare project name,
+    // regardless of the ordering of rows returned by Compose.
+    const assigned = new Set(matches.values());
+    for (const { Name } of projects) {
+        if (assigned.has(Name) && !matches.has(Name) && !external.has(Name)) {
+            matches.set(Name, null);
+            missing.delete(Name);
+        }
+    }
+    if (!missing.size) {
+        return matches;
+    }
+
+    // A status-only refresh has no inventory. Check files only for potential matches.
+    const candidates = new Map<string, string | null>();
+    for (const name of inventory ?? await fsAsync.readdir(stacksDir)) {
+        const project = normalizeComposeProjectName(name);
+        if (!missing.has(project) || !managedStackNamePattern.test(name)) {
+            continue;
+        }
+        if (!inventory && !await Stack.composeFileExists(stacksDir, name)) {
+            continue;
+        }
+        // Keep exact names, but never guess between e.g. A.B and a.b.
+        if (name === project || !candidates.has(project)) {
+            candidates.set(project, name);
+        } else if (candidates.get(project) !== project) {
+            candidates.set(project, null);
+        }
+    }
+    for (const [ project, name ] of candidates) {
+        if (name && !assigned.has(name)) {
+            matches.set(project, name);
+        }
+    }
+    return matches;
 }
 
 export class Stack {
@@ -1257,8 +1322,11 @@ export class Stack {
             this.managedStackList = new Map(stackList);
         }
 
-        const externalByProject = new Map<string, Stack>();
+        const managedNames = [ ...stackList.keys() ];
+        const externalByProject = new Map<string, Stack | undefined>();
         for (const registration of await server.externalStacks.list()) {
+            // An unavailable mount must not turn a registered project into a local match.
+            externalByProject.set(registration.project, undefined);
             if (stackList.has(registration.name)) {
                 log.warn("getStackList", `External stack ${registration.name} conflicts with a managed stack name and was ignored`);
                 continue;
@@ -1285,12 +1353,19 @@ export class Stack {
             return stackList;
         }
 
-        let composeList = JSON.parse(res.stdout.toString());
+        const composeList: ComposeListEntry[] = JSON.parse(res.stdout.toString());
+        const managed = await managedComposeProjects(composeList, stacksDir, externalByProject, managedNames);
 
-        for (let composeStack of composeList) {
-            const managedName = getManagedStackNameFromConfigFiles(composeStack.ConfigFiles, stacksDir);
+        for (const composeStack of composeList) {
+            const managedName = managed.get(composeStack.Name);
+            if (managedName === null) {
+                continue;
+            }
             let stack = managedName ? stackList.get(managedName) : undefined;
             if (!stack) stack = externalByProject.get(composeStack.Name);
+            if (!stack && externalByProject.has(composeStack.Name) && stackList.has(composeStack.Name)) {
+                continue;
+            }
             if (!stack) stack = stackList.get(composeStack.Name);
 
             // This stack probably is not managed by Dockge, but we still want to show it
@@ -1304,7 +1379,7 @@ export class Stack {
             }
 
             stack._status = await this.resolveComposeStatus(composeStack.Name, composeStack.Status);
-            if (!stack.isExternal) stack._configFilePath = composeStack.ConfigFiles;
+            if (!stack.isExternal) stack._configFilePath = composeStack.ConfigFiles ?? undefined;
         }
 
         return stackList;
@@ -1325,7 +1400,7 @@ export class Stack {
             return statusList;
         }
 
-        let composeList = JSON.parse(res.stdout.toString());
+        const composeList: ComposeListEntry[] = JSON.parse(res.stdout.toString());
 
         const externalProjectToName = new Map<string, string>();
         if (server) {
@@ -1353,18 +1428,22 @@ export class Stack {
             log.warn("getStatusList", `Could not discover ignored Compose services: ${error instanceof Error ? error.message : String(error)}`);
         }
 
-        for (let composeStack of composeList) {
+        const managed = server && await managedComposeProjects(composeList, server.stacksDir, externalProjectToName);
+        for (const composeStack of composeList) {
+            const managedName = managed?.get(composeStack.Name);
+            if (managedName === null) {
+                continue;
+            }
             const converted = await this.resolveComposeStatus(
                 composeStack.Name,
                 composeStack.Status,
                 ignoredStatusProjects.has(composeStack.Name),
             );
-            statusList.set(composeStack.Name, converted);
-            if (server) {
-                const managedName = getManagedStackNameFromConfigFiles(composeStack.ConfigFiles, server.stacksDir);
-                if (managedName) statusList.set(managedName, converted);
-                const externalName = externalProjectToName.get(composeStack.Name);
-                if (externalName) statusList.set(externalName, converted);
+            // A path may point at My.App even if a separate myapp directory exists.
+            statusList.set(managedName ?? composeStack.Name, converted);
+            const externalName = externalProjectToName.get(composeStack.Name);
+            if (externalName && !managedName) {
+                statusList.set(externalName, converted);
             }
         }
 

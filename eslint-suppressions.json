@@ -230,7 +230,7 @@
       "count": 53
     },
     "curly": {
-      "count": 27
+      "count": 25
     }
   },
   "backend/start-guard.test.ts": {
@@ -476,14 +476,6 @@
   "frontend/src/components/StackTransferModal.vue": {
     "curly": {
       "count": 6
-    }
-  },
-  "frontend/src/components/Terminal.vue": {
-    "@stylistic/no-trailing-spaces": {
-      "count": 6
-    },
-    "@stylistic/object-property-newline": {
-      "count": 1
     }
   },
   "frontend/src/components/backup/BackupDestinations.vue": {

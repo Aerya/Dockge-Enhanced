@@ -6,7 +6,7 @@ Standardmäßig deaktiviert. Enhanced startet den neuen Container, bevor der alt
 
 Wenn Sie nicht den kompatiblen Traefik-Modus verwenden, bereiten Sie ein Relay vor: einen kleinen Zwischencontainer, der die Zugangsadresse beibehält und Verbindungen zur richtigen Version leitet. Der Assistent ändert nur den Entwurf und verschiebt veröffentlichten Port sowie Traefik/PlugNPiN-Labels zum Relay. Prüfen und ausdrücklich bereitstellen. Ein Proxy mit Host-IP und diesem Port kann sein Ziel behalten; verwendet er den Anwendungsdienstnamen, muss das Ziel auf den Relay-Namen geändert werden. Enhanced konfiguriert Ihren Proxy nicht automatisch um. Verbindungen kommen von der Relay-Adresse; keine Verwaltungs-API wird bereitgestellt.
 
-Prüfen Sie diese Kompatibilität vor dem Aktivieren. Die Anzahl der Anwendungscontainer verdoppelt sich vorübergehend: ausreichend CPU/RAM einplanen. Feste Containernamen und gemeinsam beschreibbare Volumes werden abgelehnt. Das Relay ergänzt einen Container und ein Konfigurationsvolume. Bei der Erstinstallation wird der Zugangsport verschoben; dabei kann es zu einer Unterbrechung kommen. Danach Aktualisieren verwenden; Recreate, Neustarts und Rollback garantieren keine offenen Verbindungen. Nur TCP, kein UDP/QUIC; keine allgemeine Garantie für unterbrechungsfreien Betrieb.
+Prüfen Sie diese Kompatibilität vor dem Aktivieren. Die Anzahl der Anwendungscontainer verdoppelt sich vorübergehend. Ausreichend CPU/RAM einplanen. Feste Containernamen und beschreibbare Mounts werden abgelehnt. Das Relay ergänzt einen Container und ein Konfigurationsvolume. Bei der Erstinstallation wird der Zugangsport verschoben. Dabei kann es zu einer Unterbrechung kommen. Danach Aktualisieren verwenden. Recreate, Neustarts und Rollback garantieren keine offenen Verbindungen. Nur TCP, kein UDP/QUIC. Keine allgemeine Garantie für unterbrechungsfreien Betrieb.
 
 ## Einrichtung
 
@@ -14,9 +14,17 @@ Nutzen Sie natives Traefik, wenn Docker-Erkennung und Verbindungsabbau bereits p
 
 Das Relay verwendet Nginx stream ohne TLS-Terminierung oder Verwaltungs-API. HTTP, TLS und WebSocket können über TCP laufen; UDP/QUIC wird nicht unterstützt. Keine NPM-, Caddy- oder HAProxy-API-Zugangsdaten erforderlich. Protokollkompatibilität bedeutet keine Zertifizierung jeder Produktversion. Die native Integration unterstützt derzeit Traefik. Das Relay erhält ein persistentes Konfigurationsvolume und ein eigenes Netzwerk/Alias; während der Nutzung nicht löschen. Die Konfiguration zusammen mit der Stack sichern.
 
+## Isolierte Gesundheitsvorschau
+
+Ein bis vier Dienste, Image oder striktes Compose. Kein Netzwerk, veröffentlichte Ports, gemeinsame Mounts, externe Ressourcen, Builds oder Privilegien. Schreibgeschütztes Root-Dateisystem, begrenzte CPU/RAM, private temporäre Daten. Bis zu 60 s Gesundheitsprüfung nach Start, dann Entfernung. Wiederherstellung bereinigt Reste nach Neustart. Keine Browserumgebung und kein Datenbank- oder Migrationstest. Fehlende Images können heruntergeladen werden. Image-Cache bleibt erhalten.
+
+## Canary-Modus
+
+Canary setzt ein vorhandenes verwaltetes TCP-Relay, gesunde Replikate und die ausdrückliche Bestätigung voraus, dass keine Migration erforderlich ist. Alle beschreibbaren Mounts werden abgelehnt, auch private. Das Relay leitet in drei Stufen zunächst 10 %, dann 25 % und schließlich 50 % der neuen Verbindungen zur neuen Version. Der Anteil der Anfragen kann abweichen. Enhanced prüft den von Docker gemeldeten Gesundheitsstatus der alten und der neuen Replikate je Stufe mindestens 30 Sekunden lang alle 2 Sekunden. Für die manuelle Freigabe bleiben je Stufe etwa 30 Minuten. Nach der letzten Stufe erfolgt vor der Umschaltung auf 100 % eine abschließende Prüfung. Ein unterbrechungsfreier Betrieb ist nicht garantiert. Bei Fehler oder Neustart vor der Freigabe kann die Wiederherstellung über das Journal nur dann zur alten Route zurückkehren, wenn alle bisherigen Replikate vorhanden, aktiv, nicht pausiert und gesund sind. Andernfalls können beide Versionen weiterhin Verbindungen erhalten, bis die Wiederherstellung manuell erfolgt.
+
 ## Wiederherstellung und Grenzen
 
-Healthchecks und zusätzliche CPU/RAM-Kapazität sind erforderlich. Feste Containernamen, gemeinsam beschreibbare Volumes und Namespace-Verbraucher bleiben inkompatibel. Der Assistent lehnt mehrdeutige Portvariablen/-bereiche, profiles und extends ab. Vorhandene CPU/RAM-Limits bleiben erhalten. Verbindungen sehen die Relay-IP; Anwendungen mit Bedarf an der ursprünglichen Client-IP benötigen eine separat geprüfte Trusted-Proxy-Konfiguration.
+Healthchecks und zusätzliche CPU/RAM-Kapazität sind erforderlich. Feste Containernamen, beschreibbare Mounts und Namespace-Verbraucher bleiben inkompatibel. Der Assistent lehnt mehrdeutige Portvariablen/-bereiche, profiles und extends ab. Vorhandene CPU/RAM-Limits bleiben erhalten. Verbindungen sehen die Relay-IP. Anwendungen mit Bedarf an der ursprünglichen Client-IP benötigen eine separat geprüfte Trusted-Proxy-Konfiguration.
 
 Bei Anwendungsupdates wird das Relay nicht neu erstellt. Neue Verbindungen wechseln nur zu gesunden Ersatzcontainern. Verbindungen über die Wartezeit im Vordergrund hinaus bleiben offen; alte Container werden automatisch entfernt, sobald ihre Worker-Generationen beendet sind. Lange Verbindungen allein schalten neue Anfragen nicht auf die alte Version zurück. Relay-Neustart, Recreate und expliziter Rollback bleiben unterbrechend.
 

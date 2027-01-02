@@ -41,20 +41,20 @@ Dockge Enhanced est un fork de [Dockge](https://github.com/louislam/dockge) pour
 
 | Domaine | Dockge Enhanced ajoute |
 | --- | --- |
-| **Multi-serveurs** | Fédération en maillage complet entre instances Dockge-Enhanced, administration depuis n'importe quel serveur lié, connexions inversées facultatives avec jeton par nœud, tags d’agents persistants, sélection et regroupement des serveurs, état des mises à jour distantes, copie/migration transactionnelle des stacks, transferts reprenables et réplication froide planifiée |
-| **Gestion des stacks** | Stacks épinglées, indicateurs compacts d'état et de ressources, navigation repliable/redimensionnable, espace Logs/Compose flexible, barre d’actions directement accessible en mode icônes seules ou icônes avec texte, actions de stack/conteneur expliquées, pause/reprise des stacks, planification par conteneur, Build + Recreate, notes, outils Git, prérequis de démarrage hôte et recréation automatique des services partageant un namespace réseau VPN |
-| **Édition Compose** | Éditeurs Compose, override et `.env`, modèles Compose et `.env` par défaut, liens nommés, réparation du YAML, assistant de healthcheck par service, contrôles des conflits de ports et des écarts d’image, et `TZ` facultatif par stack; limites CPU/RAM facultatives par service |
-| **Sauvegarde & reprise** | Sauvegardes Restic multi-destination des bind mounts et volumes, cohérence par stack, restauration sélective, vérification des dépôts, contrôle et diff des snapshots, réinitialisation sécurisée des dépôts, ainsi que les mécanismes de récupération utilisés par les mises à jour protégées. Connexion Zerobyte facultative ou installation gérée, workflows applicatifs protégés et restaurations de test dédiées |
-| **Mises à jour** | Réglages groupés par stack avec conservation des exceptions, contrôle ciblé toutes les 5 minutes en mode Immédiat, respect des images ignorées avant toute modification, mises à jour manuelles, groupées séquentielles ou automatiques des conteneurs avec rollback, créneau de maintenance commun, badges distants, pauses globales/par image et auto-mise à jour protégée de Dockge-Enhanced avec backup par défaut, contrôles d'intégrité et récupération automatique |
+| **Multi-serveurs** | Gérez les instances liées depuis chaque interface. Choisissez un maillage complet, des liens à sens unique, un hub sans Docker local, des agents sans interface ou des connexions inversées avec un jeton par nœud. Filtrez les stacks par étiquette d’agent |
+| **Gestion des stacks** | Épinglez et regroupez les stacks, planifiez les opérations, gérez les dépendances VPN et démarrez, arrêtez ou redémarrez une sélection de conteneurs. Outils Git et terminal tactile |
+| **Édition Compose** | Modifiez le Compose, ses surcharges et le `.env`. Partez de modèles personnels ou par défaut, ou du catalogue d’applications (bêta). Prévisualisez les profils et services, réparez le YAML et vérifiez les ports, les images et les healthchecks |
+| **Sauvegarde & reprise** | Sauvegardez les montages et volumes avec Restic, vérifiez la couverture des sauvegardes, comparez les snapshots et testez les restaurations sélectives. Vous pouvez aussi utiliser Zerobyte et sauvegarder les bases de données avec Portabase |
+| **Mises à jour** | Consultez les versions et les CVE des images, choisissez des mises à jour manuelles ou automatiques, combinez les mises à jour Git et Docker et configurez la reprise. L’auto-mise à jour d’Enhanced inclut une sauvegarde par défaut |
 | **Migration & réplication** | Transferts transactionnels entre instances, migration du Compose et des données persistantes, jobs reprenables, finalisation explicite des déplacements, répliques froides planifiées, snapshots de récupération et workflows de reprise |
-| **Sécurité & authentification** | Comptes locaux limités avec permissions par stack et par service, 2FA TOTP facultative, connexion OIDC native, authentification par trusted proxy, Cloudflare Turnstile, scan de vulnérabilités Trivy, exceptions CVE et workflows de mise à jour protégés |
-| **Supervision** | Statistiques système, stacks et conteneurs, historique CPU/RAM facultatif toutes les 5 minutes, barre d'état configurable, cartes de santé, crash loops, auto-heal, logs responsives/plein écran, et intégrations facultatives Kula, Dozzle, PowerWatch et PowerWatch Hub |
-| **Ressources Docker** | Nettoyage unifié protégé des images, volumes, réseaux et caches de build, rattrapage exact, aperçu, exclusions, historique et protections destructives |
-| **Recherche & fichiers** | Recherche globale multi-instance, gestionnaire de fichiers hôte restreint, navigation dans les volumes, transferts par morceaux, édition de texte et lecture de fichiers journaux |
-| **Stacks externes** | Détection et intégration des projets Compose existants, autorisation de leurs chemins et inspection des conteneurs réels sans déplacer les données |
+| **Sécurité & authentification** | Permissions par stack et service, TOTP, OIDC, proxy de confiance, Turnstile, gestionnaires de secrets par stack et analyses Trivy avec exceptions de CVE |
+| **Supervision** | Historique CPU/RAM, alertes de santé, récupération automatique, recherche dans les logs par conteneur, carte des connexions multi-instance et supervision et mises à jour facultatives des hôtes (bêta) |
+| **Ressources Docker** | Inspectez les conteneurs de toutes les instances, consultez la topologie Docker, configurez les réseaux et prévisualisez le nettoyage des images, volumes, réseaux et caches de build avec exclusions |
+| **Recherche & fichiers** | Recherche multi-instance, exploration des fichiers des conteneurs en lecture seule, édition des fichiers montés et transferts via le gestionnaire de fichiers de l’hôte à accès restreint |
+| **Stacks externes** | Retrouvez les projets Compose externes et les conteneurs autonomes sur l’accueil ou dans la barre latérale. Intégrez les projets après autorisation des chemins, sans déplacer leurs données |
 | **Automatisation & audit** | API REST limitée par permissions, webhooks par stack, intégration Home Assistant, opérations planifiées et historique centralisé avec origine, statut et durée |
-| **Intégrations** | Zerobyte, PowerWatch et PowerWatch Hub, PlugNPiN et assistant de labels par service pour Nginx Proxy Manager, Pi-hole et AdGuard Home, Dozzle, Kula et Home Assistant |
-| **Apparence** | Modèles Classique, Orbite et Console, palettes jour et nuit par modèle, préférences par navigateur et actions de stack en icônes seules ou avec texte |
+| **Intégrations** | Zerobyte, Portabase, PowerWatch, PowerWatch Hub, Dozzle, Kula, Home Assistant et labels PlugNPiN pour Nginx Proxy Manager, Pi-hole et AdGuard Home |
+| **Apparence** | Modèles Classique, Orbite et Console avec palettes jour et nuit et réglages de barre latérale distincts. Nom et logo par instance, liens de navigation par compte |
 | **Notifications & accès** | Notifications Discord et Apprise localisées en EN/FR/ES/zh-CN, prise en compte du multi-instance, annonces distantes et clients mobiles tiers |
 
 ## Dernières nouveautés
@@ -62,15 +62,23 @@ Dockge Enhanced est un fork de [Dockge](https://github.com/louislam/dockge) pour
 <details>
 <summary>Afficher les dernières nouveautés</summary>
 
-Les évolutions majeures récentes sont regroupées ici afin de comprendre rapidement ce qui vient d'arriver dans Dockge-Enhanced.
+Cliquez sur un mois pour consulter ses nouveautés.
 
-### 🆕 Janvier 2027
+<details open>
+<summary><strong>🆕 Janvier 2027</strong></summary>
+
+**Terminal sur écran tactile** - Touchez la console ou le terminal d’un conteneur pour saisir du texte au clavier virtuel. Faites glisser le doigt pour parcourir l’historique. La largeur du terminal s’adapte à l’écran et les journaux restent en lecture seule.
+
+**État des stacks avec points ou majuscules** - Si Compose omet le chemin du fichier, Enhanced peut associer le projet `monsite` au dossier `Mon.Site` dans la liste et la carte réseau. Un nom exact reste prioritaire. En cas d’ambiguïté entre plusieurs noms normalisés, les stacks restent distinctes.
 
 **Instances liées dans Orbite et Console** - Sur l’accueil, les colonnes alignent l’état, les stacks, les épingles, le CPU, la RAM, l’espace utilisé et la capacité de chaque point de montage, la puissance PowerWatch et la durée de fonctionnement. Cliquez sur le nom d’une instance en ligne pour filtrer les stacks. Quand les liens sont disponibles, la flèche ouvre l’instance distante et la valeur en watts ouvre PowerWatch. Les liens GitHub de Dockge et Dockge-Enhanced figurent dans l’en-tête ou le menu mobile. Le sélecteur reste à droite dans les trois modèles, y compris Classique.
 
 **Mes modèles Compose** - Depuis une stack, chaque administrateur peut enregistrer une copie personnalisée du YAML dans sa bibliothèque. Les variables simples alimentent le .env d'un nouveau brouillon sans déploiement. Le .env et l'override source sont exclus. Retirez les secrets du YAML avant son stockage en clair sur le serveur. `$TAG` / `${TAG}`. Pour les valeurs par défaut et les préfixes COMPOSE_ ou DOCKER_, utilisez l'éditeur .env.
 
-### 🆕 Décembre 2026
+</details>
+
+<details>
+<summary><strong>Décembre 2026</strong></summary>
 
 **Actions groupées sur les conteneurs** - Dans une stack, les administrateurs peuvent sélectionner plusieurs conteneurs visibles, y compris des répliques. Confirmez le démarrage, l'arrêt ou le redémarrage des conteneurs compatibles. Les commandes sont exécutées une par une avec un résultat par conteneur. Restez sur la page jusqu'à la fin.
 
@@ -188,7 +196,10 @@ Sur ordinateur, Orbite et Console affichent les stacks à gauche par défaut. Le
 
 **En-tête ordinateur sans chevauchement :** Les liens vers les services et les applications ont chacun leur entrée. Le titre reste sur une ligne, les badges conservent leur place et la navigation revient à la ligne en restant centrée verticalement lorsque l’espace manque.
 
-### 🆕 Novembre 2026
+</details>
+
+<details>
+<summary><strong>Novembre 2026</strong></summary>
 
 **Badge Dockge après auto-mise à jour :** Le badge de mise à jour de la stack vérifie l’image réellement exécutée après une auto-mise à jour par digest, même si le tag local latest est ancien ou absent. Une réplique exécutant encore une ancienne image conserve le badge ; une image non vérifiable reste dans un état inconnu. Les formats d’identifiant Docker et Podman sont pris en charge. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
 
@@ -217,7 +228,7 @@ Sur ordinateur, Orbite et Console affichent les stacks à gauche par défaut. Le
 
 **Choix de mise à jour automatique :** Le sélecteur de méthode conserve le mode choisi pendant l’édition et l’enregistrement. Le rafraîchissement du statut ne peut pas le remplacer par une ancienne réponse ; les erreurs d’enregistrement restent visibles.
 
-**Déploiements avancés:** Le Canary exige le relais TCP géré existant, des réplicas sains, aucun montage inscriptible partagé et une déclaration explicite d’absence de migration. Les nouvelles connexions passent par 10 %, 25 %, 50 %, puis 100 % ; ce ne sont pas des pourcentages de requêtes ni une garantie universelle de zéro interruption. Santé contrôlée toutes les 2 s, au moins 30 s par palier. Promotion manuelle limitée à 30 minutes par palier. Échec ou redémarrage avant promotion : retour à l’ancienne route via le journal de récupération existant. Un à quatre services, image ou Compose strict. Aucun réseau, port publié, montage partagé, ressource externe, build ou privilège. Racine en lecture seule, CPU/RAM bornés, données temporaires privées. Contrôle de santé jusqu’à 60 s après démarrage puis suppression ; la récupération nettoie les restes après redémarrage. Ce n’est ni un environnement navigable ni un test de base de données ou de migration. Les images absentes peuvent être téléchargées ; leur cache est conservé.
+**Déploiements avancés** - Le mode Canary nécessite un relais TCP déjà géré, des répliques saines et la confirmation explicite qu’aucune migration n’est nécessaire. Tout montage en écriture est refusé, même privé. Le relais vise 10 %, 25 % puis 50 % des nouvelles connexions en trois paliers. La proportion de requêtes peut varier. À chaque palier, Enhanced vérifie l’état de santé Docker des anciennes et des nouvelles répliques toutes les 2 secondes pendant au moins 30 secondes. En mode manuel, vous disposez d’environ 30 minutes par palier pour valider la progression. Après le dernier palier, une vérification finale précède le passage à 100 %. La continuité de service n’est pas garantie. En cas d’échec ou de redémarrage avant la promotion, la récupération s’appuie sur le journal et ne peut rétablir l’ancienne route que si toutes les anciennes répliques sont présentes, actives, sans pause et saines. Sinon, les deux versions peuvent continuer à recevoir des connexions en attendant une intervention manuelle. Un à quatre services, image ou Compose strict. Aucun réseau, port publié, montage partagé, ressource externe, build ou privilège. Racine en lecture seule, CPU/RAM bornés, données temporaires privées. Contrôle de santé jusqu’à 60 s après démarrage puis suppression. La récupération nettoie les restes après redémarrage. Ce n’est ni un environnement navigable ni un test de base de données ou de migration. Les images absentes peuvent être téléchargées. Leur cache est conservé.
 
 **Couverture des sauvegardes:** Inventaire en lecture seule, à la demande, par instance et stack des volumes nommés et bind mounts montés. Une configuration ne prouve pas une sauvegarde. Les nouveaux historiques Restic conservent le périmètre et l’identité du dépôt ; les anciens restent indéterminés. Les exclusions intégrées ou personnalisées rendent la couverture partielle. Lire un fichier ne constitue pas un test de restauration complet. Le succès d’un job Zerobyte est affiché séparément ; sans preuve du périmètre du snapshot, sa couverture reste indéterminée. Agents anciens/injoignables et stacks non déployées sont signalés. Aucune modification de rétention ou de destination.
 
@@ -320,7 +331,10 @@ Sur ordinateur, Orbite et Console affichent les stacks à gauche par défaut. Le
 
 **Reprise des mises à jour planifiées reportées :** Si une autre mise à jour occupe le verrou Docker à l’heure prévue, l’image reste en attente et une nouvelle tentative a lieu aux passages suivants du planificateur, chaque minute, y compris après un redémarrage d’Enhanced. Les pauses, exclusions, changements d’horaire et le créneau global de maintenance restent respectés. Un véritable échec de mise à jour n’est pas réessayé chaque minute.
 
-### 🆕 Octobre 2026
+</details>
+
+<details>
+<summary><strong>Octobre 2026</strong></summary>
 
 **Monitoring avec les versions récentes de Docker :** Lecture de `Action` et `Actor.ID` dans les événements Docker, avec repli sur les anciens champs, pour rétablir les alertes de crash loop, les notifications unhealthy et les actions auto-heal configurées. Les délais anti-spam et les protections des mises à jour sans interruption sont conservés.
 
@@ -556,7 +570,10 @@ Le clic droit ouvre désormais le menu natif Copier/Coller du terminal. Le colla
 
 La page d’une stack permet d’afficher et de modifier un `README.md` en Markdown, enregistré à côté du fichier Compose. Ce fichier est distinct de la note courte et suit la stack lors d’une copie ou d’un déplacement vers une autre instance Dockge-Enhanced. Cette fonction ne modifie pas les stacks externes.
 
-### 🆕 Septembre 2026
+</details>
+
+<details>
+<summary><strong>Septembre 2026</strong></summary>
 
 **Purge automatique des images fiabilisée**
 
@@ -676,7 +693,10 @@ Le **nom de l’instance locale** défini dans Dockge Agents est affiché en per
 
 La popup de nouveautés conserve désormais chaque entrée de release individuellement. Si plusieurs mises à jour automatiques sont installées sans que la WebUI soit ouverte, **toutes les nouveautés accumulées** sont présentées à la prochaine ouverture. Ouvrir ou recharger la page ne marque rien comme lu : les entrées affichées ne sont acquittées que lorsque l’utilisateur ferme explicitement la popup. Le stockage repose sur les IDs des releases et ne dépend plus de leur position dans la liste. L’ancien marqueur `releaseNewsSeen` est migré automatiquement sans réafficher tout l’historique aux utilisateurs existants.
 
-### Août 2026
+</details>
+
+<details>
+<summary><strong>Août 2026</strong></summary>
 
 **Migration transactionnelle et réplication des stacks**
 
@@ -693,6 +713,8 @@ Une stack peut exiger qu'un montage hôte ou un service `systemd` soit disponibl
 **Interface responsive et supervision enrichie**
 
 La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, les cartes de santé, les thèmes et l'affichage mobile ont été largement remaniés.
+
+</details>
 
 ➡️ **[Consulter le changelog complet](CHANGELOG.fr.md)**
 
@@ -716,7 +738,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Connexions inversées facultatives pour les hôtes derrière NAT/CGNAT, avec un jeton par nœud, rattachement automatique et révocation ; les agents inversés appartiennent à leur serveur central ([guide](docs/compose-and-reverse-agents.fr.md))
 - Tags d’agents persistants et filtrage par tag, combinés au filtre par instance
 - Sélection et regroupement des serveurs ; couleurs cohérentes entre cartes et stacks, palette sans rouge personnalisable à l’ajout ou à l’édition.
-- Vue des instances liées sur l’accueil, avec statistiques Instance / Global, joignabilité et liens directs vers chaque WebUI
+- Vue des instances liées sur l’accueil, avec statistiques Instance / Global, joignabilité et liens directs vers chaque WebUI. Orbite et Console alignent les ressources de chaque instance et l’espace utilisé par point de montage. Sélectionnez une instance en ligne pour filtrer les stacks
 - État des stacks, badges de mise à jour d’images et statistiques CPU/RAM par stack fournis par chaque instance
 - Jetons de fédération dédiés, réparation des liens rompus et connexions préservées lors des rafraîchissements du navigateur
 - Transport de fédération partagé par le processus, reconnexions bornées, circuit breaker et une seule alerte de disponibilité par panne
@@ -726,10 +748,12 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Gestion des stacks
 
-- Actions groupées sur les conteneurs
+- Saisie au clavier virtuel et défilement tactile dans les terminaux
+- **Actions groupées sur les conteneurs** - Les administrateurs peuvent démarrer, arrêter ou redémarrer les conteneurs et répliques sélectionnés dans une stack, avec confirmation et résultat individuel
 - Bilan avant suppression et conservation par défaut des fichiers de la stack
 - Masquer les conteneurs arrêtés
 - Suivi des déploiements : étapes réelles, console bornée et relance explicite.
+- En cas de conflit sur une stack, l’interface indique l’opération active et le temps écoulé
 
 - Catalogue d’applications (BÊTA) : modèles communautaires importés dans des brouillons éditables, avec provenance et avertissements. [Catalogue d’applications (BÊTA)](docs/application-catalog.fr.md).
 - Sélecteur de shell du conteneur, choix par défaut par instance et repli sur sh. Noms de services Compose valides conservés.
@@ -746,18 +770,19 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Démarrage/arrêt planifié des stacks et des conteneurs
 - Prérequis de démarrage hôte (montages et services `systemd`), avec surveillance et reprise facultatives
 - Stacks épinglées persistées sur le serveur et partagées entre WebUI liées
-- Nom d’affichage facultatif dans la WebUI, sans modifier le projet Compose ni l’identité Restic Inventaire en lecture seule, à la demande, par instance et stack des volumes nommés et bind mounts montés. Une configuration ne prouve pas une sauvegarde. Les nouveaux historiques Restic conservent le périmètre et l’identité du dépôt ; les anciens restent indéterminés. Les exclusions intégrées ou personnalisées rendent la couverture partielle. Lire un fichier ne constitue pas un test de restauration complet. Le succès d’un job Zerobyte est affiché séparément ; sans preuve du périmètre du snapshot, sa couverture reste indéterminée. Agents anciens/injoignables et stacks non déployées sont signalés. Aucune modification de rétention ou de destination.
+- Nom d’affichage facultatif dans la WebUI, sans modifier le projet Compose ni l’identité Restic
 - Notes par stack, `README.md` Markdown et outils Git
 - Tri par nom, état, instance, date de création, dernière mise à jour, CPU ou RAM
 - Barre latérale repliable et redimensionnable avec indicateurs compacts d’état, CPU et RAM, et espace Logs/Compose flexible
-- Rapprochement des noms de projets Compose : les dossiers contenant des points ou des majuscules ne créent pas de stacks en double
+- Rapprochement des projets Compose avec les dossiers contenant des points ou des majuscules, par chemin de fichier ou, à défaut, par nom si la correspondance est unique
+- L’accueil et la barre latérale présentent aux administrateurs les projets Compose externes et les conteneurs autonomes par instance
 - Détection et adoption des stacks Compose externes sans déplacer fichiers ni données, avec autorisation protégée des chemins
 - Suppression complète facultative des stacks externes adoptées et nettoyage par labels des stacks externes cassées, avec confirmations renforcées
 - Option par service pour ignorer un service facultatif dans l’état global de la stack
 
 ### Édition Compose
 
-- Mes modèles Compose
+- **Mes modèles Compose** - Enregistrez le YAML d’une stack comme brouillon personnel, sans le `.env` ni les surcharges. Les administrateurs doivent retirer les secrets avant l’enregistrement en clair
 - Listes et objets YAML en ligne
 - Profils Compose (Afficher les profils et les services)
 - Chemins favoris (Chemin absolu sur l'hôte)
@@ -799,6 +824,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Réinitialisation sécurisée des dépôts Local, SFTP, S3 et REST, en conservant l’ancien dépôt pour la récupération
 - Navigateur de snapshots avec aperçus et diffs, restauration sélective et restauration par stack (10 / 20 / 50)
 - Simulation du nettoyage par hôte et filtre des sauvegardes avant mise à jour
+- **Couverture des sauvegardes** - Vérifiez les montages et volumes couverts par stack. La configuration ou le succès d’une tâche ne suffisent pas à prouver la couverture. [Guide](docs/restic.fr.md#couverture-des-sauvegardes)
 - Tests de restauration après les sauvegardes planifiées, `restic check`, historique et alertes de sauvegarde en retard
 - Zerobyte facultatif : connexion à une instance existante ou installation Compose gérée dédiée, en complément de Restic ou pour les sauvegardes planifiées, avec des dépôts séparés
 - Création guidée des sources, dépôts et jobs Zerobyte ; les nouveaux jobs restent désactivés jusqu’à vérification, et les jobs existants peuvent être migrés après confirmation
@@ -820,7 +846,9 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Aperçu des digests et versions avant mise à jour, y compris sur les instances liées.
 - Nettoyage ciblé après mise à jour et rollback indépendant de 24 h, réglables par service
 
-- **Mises à jour sans interruption de service** — `dockge.rollout.enabled: "true"`. Vérifiez cette compatibilité avant d’activer l’option. Le nombre de conteneurs de l’application double temporairement : prévoyez assez de CPU/RAM. Les noms de conteneurs fixes et les volumes partagés en écriture sont refusés. Le relais ajoute un conteneur et un volume de configuration. Sa première installation déplace le port d’accès et peut provoquer une coupure. Utilisez ensuite Mettre à jour ; Recreate, les redémarrages et le rollback ne garantissent pas le maintien des connexions. TCP uniquement, pas UDP/QUIC ; aucune garantie universelle de zéro coupure. [Mise en place](docs/service-rollout.fr.md). Le Canary exige le relais TCP géré existant, des réplicas sains, aucun montage inscriptible partagé et une déclaration explicite d’absence de migration. Les nouvelles connexions passent par 10 %, 25 %, 50 %, puis 100 % ; ce ne sont pas des pourcentages de requêtes ni une garantie universelle de zéro interruption. Santé contrôlée toutes les 2 s, au moins 30 s par palier. Promotion manuelle limitée à 30 minutes par palier. Échec ou redémarrage avant promotion : retour à l’ancienne route via le journal de récupération existant. Un à quatre services, image ou Compose strict. Aucun réseau, port publié, montage partagé, ressource externe, build ou privilège. Racine en lecture seule, CPU/RAM bornés, données temporaires privées. Contrôle de santé jusqu’à 60 s après démarrage puis suppression ; la récupération nettoie les restes après redémarrage. Ce n’est ni un environnement navigable ni un test de base de données ou de migration. Les images absentes peuvent être téléchargées ; leur cache est conservé.
+- **Mises à jour sans interruption de service** - Vérifiez la compatibilité TCP et les ressources disponibles avant d’activer `dockge.rollout.enabled`. La première installation du relais peut interrompre l’accès. [Guide](docs/service-rollout.fr.md)
+- **Mode Canary** - Transférez les nouvelles connexions TCP par paliers via le relais existant. Les répliques doivent être saines et vous devez confirmer qu’aucune migration n’est nécessaire. [Guide](docs/service-rollout.fr.md#mode-canary)
+- **Prévisualisation de santé isolée** - Testez temporairement la santé de quatre services au maximum, sans accès réseau ni montage partagé. [Guide](docs/service-rollout.fr.md#prévisualisation-de-santé-isolée)
 - Détection des mises à jour d’images par digest, sans pull, y compris sur les instances distantes [Vérification des mises à jour d’images](docs/image-update-verification.fr.md). Les overrides Compose et l’ordre explicite des fichiers sont conservés.
 - Politiques Désactivé, Immédiat et Planifié par image, et réglages groupés par stack qui conservent par défaut les exceptions individuelles
 - Défaut global pour les images actuelles et futures, exceptions explicites et retour à l’héritage ; les services arrêtés restent arrêtés; Heure planifiée par défaut configurable (02:00), sans modifier les horaires existants ; chaque instance hôte conserve son réglage
@@ -870,7 +898,8 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Ressources Docker
 - **Cartographie Docker** — `/topology` · TCP/UDP Collecte facultative par instance, réservée aux administrateurs. Débits approximatifs calculés depuis les compteurs Docker ; espaces réseau partagés/host indisponibles. Historique limité à 30 échantillons en mémoire. Les détails hôte nécessitent un espace réseau Linux natif identifié et un socket Docker local ; outils ou permissions manquants restent signalés. Aucun test actif, changement de privilèges ou configuration VPN. Les interfaces WireGuard ne prouvent pas la santé des tunnels.
-- Recherche d’images, volumes et réseaux, âge des images depuis leur build et gestion individuelle des conteneurs dans Ressources Docker.
+- Recherche d’images, volumes et réseaux et affichage de la date de construction des images
+- Les administrateurs peuvent inspecter et gérer les conteneurs éligibles de toutes les instances, y compris les conteneurs autonomes. Le conteneur Dockge lui-même reste en lecture seule. La suppression exige un conteneur arrêté et deux confirmations. Les fichiers Compose restent intacts
 - Gestion des réseaux `bridge`, `macvlan` et `ipvlan` avec IPv4 et IPv6 par conteneur
 - Nettoyage manuel et automatique unifié des images, réseaux, volumes et caches de build, avec aperçus, exclusions et historique
 - Bilans de nettoyage Discord/Apprise compacts et traduits, avec nom d’instance et détails complets conservés dans l’historique
@@ -912,7 +941,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Modèles Classique, Orbite et Console avec palettes de jour et de nuit propres à chaque modèle, y compris les thèmes d’origine de Dockge-Enhanced. Sélecteur à droite et liens GitHub sur les trois modèles.
 - Options AutoLog (clair et sombre), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night et Rosé Pine
 - Préférences enregistrées dans le navigateur et mode Auto qui suit le système
-- Fonctionnalités d’Enhanced traduites en anglais, français, allemand, espagnol, russe et chinois simplifié ; les autres langues de l’interface utilisent l’anglais pour ces ajouts ; les conflits de stack indiquent l’opération active et sa durée écoulée
+- Fonctionnalités d’Enhanced traduites en anglais, français, allemand, espagnol, russe et chinois simplifié. Les autres langues de l’interface utilisent l’anglais pour ces ajouts
 
 ### Notifications & accès
 - Notifications Discord et Apprise, localisées en EN / FR / ES / zh-CN [→](docs/apprise-notifications.fr.md).

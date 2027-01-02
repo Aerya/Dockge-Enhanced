@@ -9,6 +9,12 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2027-01-02 - Terminales en pantallas táctiles** - Toca la consola o el terminal de un contenedor para escribir con el teclado virtual. Desliza el dedo para recorrer el historial. El terminal se ajusta al ancho disponible y los registros siguen siendo de solo lectura.
+
+**2027-01-02 - Estado de stacks con puntos o mayúsculas en el nombre** - Si Compose omite la ruta del archivo, Enhanced puede asociar el proyecto `monsite` a la carpeta `Mon.Site` en la lista de stacks y el mapa de red. El nombre exacto tiene prioridad. Si coinciden varios nombres normalizados, los stacks se mantienen separados.
+
+**2027-01-02 - Validación de imágenes Docker** - Antes de publicarse, las imágenes de la aplicación y del agente ejecutan una prueba de TypeScript con `tsx` en AMD64 y ARM64.
+
 **2027-01-02 - Instancias vinculadas en Órbita y Consola** - Inicio muestra en columnas el estado, los stacks, los stacks fijados, la CPU, la RAM, el espacio usado y total de cada punto de montaje, la potencia de PowerWatch y el tiempo de actividad. Pulsa el nombre de una instancia en línea para filtrar los stacks. Cuando hay enlaces disponibles, la flecha abre la instancia remota y la lectura de potencia abre PowerWatch. La cabecera o el menú móvil incluye enlaces a Dockge y Dockge-Enhanced en GitHub. El selector queda a la derecha en los tres diseños, incluido Clásico.
 
 **2027-01-02 - Mis plantillas Compose** - Cada administrador puede guardar una copia personalizada del YAML de un stack en su biblioteca. Las variables simples rellenan el .env de un nuevo borrador sin desplegarlo. Se excluyen el .env y el override originales. Retira los secretos del YAML antes de guardarlo en texto plano en el servidor. `$TAG` / `${TAG}`. Para valores predeterminados y nombres que empiecen por COMPOSE_ o DOCKER_, usa el editor .env.

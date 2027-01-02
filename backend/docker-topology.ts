@@ -3,7 +3,7 @@ import { topologyRoutes, topologyRouteLabelsFormat } from "./topology-routes";
 import { hostContainerPorts } from "./topology-host-ports";
 import { readdir } from "node:fs/promises";
 import { execFile } from "./buffered-process";
-import { Stack, getManagedStackNameFromConfigFiles } from "./stack";
+import { Stack, managedComposeProjects } from "./stack";
 import type { DockgeServer } from "./dockge-server";
 import type { TopologyContainer, TopologySnapshot } from "../common/docker-topology";
 const exec = promisify(execFile);
@@ -29,7 +29,7 @@ interface InspectedTopologyRow {
     internal?: boolean;
     subnets?: Array<{ Subnet?: string }>;
 }
-export async function topologyStackNames(server: DockgeServer): Promise<Map<string, {
+export async function topologyStackNames(server: DockgeServer, run: TopologyRunner = docker): Promise<Map<string, {
     name: string;
     external: boolean;
 }>> {
@@ -43,18 +43,21 @@ export async function topologyStackNames(server: DockgeServer): Promise<Map<stri
                 external: false });
         }
     }
-    for (const registration of await server.externalStacks.list()) {
+    const managedNames = [ ...result.keys() ];
+    const external = new Map((await server.externalStacks.list()).map(registration => [ registration.project, registration ]));
+    for (const registration of external.values()) {
         if (!result.has(registration.project)) {
             result.set(registration.project, { name: registration.name,
                 external: true });
         }
     }
     // Compose's project name can differ from the directory/name shown by Enhanced.
-    const projects = JSON.parse(await docker([ "compose", "ls", "--all", "--format", "json" ]));
-    for (const project of projects) {
-        const name = getManagedStackNameFromConfigFiles(project.ConfigFiles, server.stacksDir);
-        if (name && result.get(name)?.external === false) {
-            result.set(project.Name, { name,
+    const projects = JSON.parse(await run([ "compose", "ls", "--all", "--format", "json" ]));
+    for (const [ project, name ] of await managedComposeProjects(projects, server.stacksDir, external, managedNames)) {
+        if (name === null) {
+            result.delete(project);
+        } else if (result.get(name)?.external === false) {
+            result.set(project, { name,
                 external: false });
         }
     }

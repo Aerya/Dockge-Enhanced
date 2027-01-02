@@ -12,6 +12,10 @@ Dockge-Enhanced includes a native [Restic](https://restic.net/) engine in **Back
 
 Keep the entire `/app/data` directory in your backups, including `two-factor.key`: a database-only restore cannot decrypt TOTP secrets without this key.
 
+## Backup coverage
+
+On-demand read-only inventory by instance and stack of mounted named volumes and bind mounts. Configuration is not proof of backup. New Restic histories retain source scope and repository identity. Older histories remain unknown. Built-in and custom exclusions make coverage partial. A sample-file read is not a full restore test. Zerobyte job success is shown separately. Without snapshot-level scope proof its coverage remains unknown. Unreachable/older agents and undeployed stacks are explicit. No retention or destination changes.
+
 ## Destinations and schedules
 
 - Destinations: local, SFTP/NAS (SSH key or password), S3/Backblaze B2 and REST Server. Several destinations can be enabled; each run backs up to all of them.
