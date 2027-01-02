@@ -12,6 +12,10 @@ Dockge-Enhanced incluye un motor [Restic](https://restic.net/) nativo en **Backu
 
 Incluye todo el directorio `/app/data` en tus copias, también `two-factor.key`: restaurar solo la base de datos no permite descifrar los secretos TOTP sin esta clave.
 
+## Cobertura de copias
+
+Inventario de solo lectura bajo demanda por instancia y stack de volúmenes con nombre y bind mounts montados. La configuración no prueba una copia. Los nuevos historiales Restic guardan alcance e identidad del repositorio. Los antiguos son indeterminados. Las exclusiones integradas o personalizadas implican cobertura parcial. Leer un archivo no es una restauración completa. El éxito Zerobyte se muestra por separado. Sin alcance del snapshot su cobertura es indeterminada. Se indican agentes antiguos/inaccesibles y stacks no desplegados. Sin cambios en retención ni destinos.
+
 ## Destinos y programación
 
 - Destinos: local, SFTP/NAS (clave SSH o contraseña), S3/Backblaze B2 y REST Server. Pueden activarse varios destinos; cada ejecución copia a todos.

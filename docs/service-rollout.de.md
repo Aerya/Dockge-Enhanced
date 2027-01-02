@@ -14,6 +14,14 @@ Nutzen Sie natives Traefik, wenn Docker-Erkennung und Verbindungsabbau bereits p
 
 Das Relay verwendet Nginx stream ohne TLS-Terminierung oder Verwaltungs-API. HTTP, TLS und WebSocket können über TCP laufen; UDP/QUIC wird nicht unterstützt. Keine NPM-, Caddy- oder HAProxy-API-Zugangsdaten erforderlich. Protokollkompatibilität bedeutet keine Zertifizierung jeder Produktversion. Die native Integration unterstützt derzeit Traefik. Das Relay erhält ein persistentes Konfigurationsvolume und ein eigenes Netzwerk/Alias; während der Nutzung nicht löschen. Die Konfiguration zusammen mit der Stack sichern.
 
+## Isolierte Gesundheitsvorschau
+
+Ein bis vier Dienste, Image oder striktes Compose. Kein Netzwerk, veröffentlichte Ports, gemeinsame Mounts, externe Ressourcen, Builds oder Privilegien. Schreibgeschütztes Root-Dateisystem, begrenzte CPU/RAM, private temporäre Daten. Bis zu 60 s Gesundheitsprüfung nach Start, dann Entfernung. Wiederherstellung bereinigt Reste nach Neustart. Keine Browserumgebung und kein Datenbank- oder Migrationstest. Fehlende Images können heruntergeladen werden. Image-Cache bleibt erhalten.
+
+## Canary-Modus
+
+Canary benötigt das bestehende verwaltete TCP-Relay, gesunde Replikate, keine gemeinsam beschreibbaren Mounts und eine ausdrückliche Erklärung ohne Migrationen. Neue Verbindungen durchlaufen 10 %, 25 %, 50 %, dann 100 %. Keine Anfrageanteile oder universelle Ausfallfreiheitsgarantie. Gesundheitsprüfung alle 2 s, mindestens 30 s je Stufe. Manuelle Freigabe läuft nach 30 Minuten je Stufe ab. Fehler oder Neustart vor Freigabe stellen die alte Route über das bestehende Wiederherstellungsjournal wieder her.
+
 ## Wiederherstellung und Grenzen
 
 Healthchecks und zusätzliche CPU/RAM-Kapazität sind erforderlich. Feste Containernamen, gemeinsam beschreibbare Volumes und Namespace-Verbraucher bleiben inkompatibel. Der Assistent lehnt mehrdeutige Portvariablen/-bereiche, profiles und extends ab. Vorhandene CPU/RAM-Limits bleiben erhalten. Verbindungen sehen die Relay-IP; Anwendungen mit Bedarf an der ursprünglichen Client-IP benötigen eine separat geprüfte Trusted-Proxy-Konfiguration.

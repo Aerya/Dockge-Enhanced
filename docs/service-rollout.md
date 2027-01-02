@@ -14,6 +14,14 @@ Choose native Traefik when the existing Docker discovery and draining prerequisi
 
 The relay uses Nginx stream without TLS termination or an administration API. HTTP, TLS and WebSocket can pass over TCP; UDP/QUIC is unsupported. It does not require NPM, Caddy or HAProxy API credentials. This is protocol compatibility, not certification of every product/version. Native integration currently targets Traefik. The relay gets a persistent configuration volume and a dedicated network/alias; never manually remove these while it is used. Back up this configuration with the stack.
 
+## Isolated health preview
+
+One to four services, image or strict Compose. No network, published ports, shared mounts, external resources, builds or privileges. Read-only root filesystem, bounded CPU/RAM, temporary private data. Runs health checks for up to 60 s after startup then destroys the preview. Recovery cleans leftovers after restart. This is not a browsable environment or a database/migration test. Missing images may be downloaded. Image cache is retained.
+
+## Canary mode
+
+Canary requires the existing managed TCP relay, healthy replicas, no shared writable mounts and an explicit migration-free declaration. New connections progress through 10%, 25%, 50%, then 100%. This is not a request percentage or a universal zero-downtime guarantee. Health is checked every 2 s, at least 30 s per stage. Manual promotion expires after 30 minutes per stage. Failure or restart before promotion restores the old route through the existing recovery journal.
+
 ## Recovery and limits
 
 Healthchecks and additional CPU/RAM capacity are required. Fixed container names, shared writable volumes and namespace consumers remain incompatible. The draft assistant refuses ambiguous port variables/ranges, profiles and extends rather than guessing. Existing CPU/RAM limits remain unchanged. Connections see the relay IP; applications requiring the original client IP need a separately reviewed trusted-proxy configuration.

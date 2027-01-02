@@ -107,8 +107,13 @@ def check_readme(lang):
         return {}
     latest, catalogue = h2[1], h2[2]
     feature_rows = [line for line in section(lines, h2[0]) if line.startswith("| **")]
-    if not feature_rows or any(not re.fullmatch(r"\| \*\*[^|]+\*\* \| [^|]+ \|", row) for row in feature_rows):
+    row_pattern = re.compile(r"\| \*\*(?P<label>[^|]+)\*\* \| (?P<description>[^|]+) \|")
+    if not feature_rows:
         err(path, "Expected a two-column feature summary with a label and description")
+    for row in feature_rows:
+        cells = row_pattern.fullmatch(row)
+        if not cells or not all(value.strip() for value in cells.groups()):
+            err(path, "Each feature needs a non-empty label and description")
     # Keep the outer section closed. Move "open" to the newest month on rollover.
     lat = section(lines, latest)
     if "<details>" not in lat[:4]:

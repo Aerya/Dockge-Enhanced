@@ -40,7 +40,7 @@ Dockge Enhanced is a fork of [Dockge](https://github.com/louislam/dockge) for ma
 
 | Area | Dockge Enhanced adds |
 | --- | --- |
-| **Multi-server** | Manage linked instances from any WebUI. Choose full-mesh or one-way links, a hub without local Docker, agents without a WebUI or reverse connections with per-node tokens. Group and filter servers by tags |
+| **Multi-server** | Manage linked instances from any WebUI. Choose full-mesh or one-way links, a hub without local Docker, agents without a WebUI or reverse connections with per-node tokens. Filter stacks by agent tag |
 | **Stack management** | Pin and group stacks, schedule operations, manage VPN dependencies and start, stop or restart selected containers. Use Git tools and a touch-friendly terminal |
 | **Compose editing** | Edit Compose, overrides and `.env`. Start from personal or default templates or the application catalog (beta). Preview active profiles and services, repair YAML and check ports, images and healthchecks |
 | **Backup & recovery** | Back up bind mounts and volumes with Restic, inspect backup coverage, compare snapshots and test selective restores. Optional Zerobyte integration and Portabase database backups |
@@ -823,7 +823,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Safe repository reset for Local, SFTP, S3 and REST destinations, keeping the previous repository for recovery
 - Snapshot browser with previews and diffs, selective restore and per-stack restore (10 / 20 / 50)
 - Preview cleanup by host and distinguish update backups
-- **Backup coverage** - On-demand read-only inventory by instance and stack of mounted named volumes and bind mounts. Configuration is not proof of backup. New Restic histories retain source scope and repository identity. Older histories remain unknown. Built-in and custom exclusions make coverage partial. A sample-file read is not a full restore test. Zerobyte job success is shown separately. Without snapshot-level scope proof its coverage remains unknown. Unreachable/older agents and undeployed stacks are explicit. No retention or destination changes.
+- **Backup coverage** - Check bind mount and volume coverage per stack. Configuration or a successful job alone cannot prove coverage. [Guide](docs/restic.md#backup-coverage)
 - Restore tests after scheduled backups, `restic check`, backup history and overdue alerts
 - Optional Zerobyte connection or dedicated managed Compose installation, alongside native Restic or for scheduled backups with separate repositories
 - Guided Zerobyte source, repository and job creation; new jobs stay disabled until reviewed, and existing jobs can be migrated after confirmation
@@ -845,9 +845,9 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Digest and version preview before image updates, including linked instances.
 - Targeted post-update image cleanup and independent 24-hour rollback, configurable per service
 
-- **Updates without service interruption** - `dockge.rollout.enabled: "true"`. Check compatibility before enabling this option. The application container count temporarily doubles. Allow enough CPU/RAM. Fixed container names and shared writable volumes are refused. The relay adds a container and a configuration volume. Its initial installation moves the access port and may cause an outage. Afterwards, use Update. Recreate, restarts and rollback do not guarantee that connections stay open. TCP only, not UDP/QUIC. No universal zero-downtime guarantee. [Deployment](docs/service-rollout.md).
-- **Canary mode** - Canary requires the existing managed TCP relay, healthy replicas, no shared writable mounts and an explicit migration-free declaration. New connections progress through 10%, 25%, 50%, then 100%. This is not a request percentage or a universal zero-downtime guarantee. Health is checked every 2 s, at least 30 s per stage. Manual promotion expires after 30 minutes per stage. Failure or restart before promotion restores the old route through the existing recovery journal.
-- **Isolated health preview** - One to four services, image or strict Compose. No network, published ports, shared mounts, external resources, builds or privileges. Read-only root filesystem, bounded CPU/RAM, temporary private data. Runs health checks for up to 60 s after startup then destroys the preview. Recovery cleans leftovers after restart. This is not a browsable environment or a database/migration test. Missing images may be downloaded. Image cache is retained.
+- **Updates without service interruption** - Check TCP compatibility and spare capacity before enabling `dockge.rollout.enabled`. Initial relay setup may interrupt access. [Guide](docs/service-rollout.md)
+- **Canary mode** - Shift new TCP connections in stages through the existing relay. Requires healthy replicas and confirmation that no migration is needed. [Guide](docs/service-rollout.md#canary-mode)
+- **Isolated health preview** - Run temporary health checks for up to four services, without network access or shared mounts. [Guide](docs/service-rollout.md#isolated-health-preview)
 - Image update detection by digest, without pulling, including remote instances [Verified image updates](docs/image-update-verification.md). Compose overrides and explicit file order are preserved.
 - Off, Immediate and Scheduled policies per image, plus stack-wide bulk policies that preserve individual exceptions by default
 - Global default for current and future images, explicit exceptions and return to inheritance; stopped services stay stopped; Configurable default scheduled time (02:00), without changing existing schedules; each hosting instance keeps its own setting
@@ -898,7 +898,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 ### Docker resources
 - **Docker topology** — `/topology` · TCP/UDP Opt-in, administrator-only collection per instance. Rates are approximate Docker counter differences; shared/host namespaces are unavailable. History holds up to 30 samples in memory. Host details require a proven native Linux namespace and local Docker socket; missing tools or permissions remain unavailable. No active probes, privilege changes or VPN configuration. WireGuard interfaces do not establish tunnel health.
 - Search images, volumes and networks and view image build dates
-- Administrator inventory across instances, including standalone containers. Inspect details, view logs, open a shell and manage individual containers. Dockge stays read-only. Removal requires a stopped container and two confirmations
+- Administrators can inspect and manage eligible containers across instances, including standalone ones. The Dockge container itself is read-only. Removal requires a stopped container and two confirmations. Compose files stay unchanged
 - `bridge`, `macvlan` and `ipvlan` network management with IPv4 and IPv6 per container
 - Unified manual and automatic cleanup for images, networks, volumes and build cache, with previews, exclusions and history
 - Compact, translated Discord/Apprise cleanup reports with instance name and full details retained in history

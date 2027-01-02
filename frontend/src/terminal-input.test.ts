@@ -87,7 +87,10 @@ test("editing a console draft keeps concurrent PTY output, including wrapped lin
     terminal.write(output("log 1\r\n"));
     terminal.input("echo streaming!");
     terminal.input("\x1b[D");
-    terminal.write(output("log 2\r\n"));
+    terminal.write(output("\x1b["));
+    terminal.write(output("32mlog 2\x1b[0"));
+    terminal.write(output("m\r\n\x1b]0;title"));
+    terminal.write(output("\x07"));
     terminal.write(output("log 3\r\n"));
     terminal.input("\x1b[3~");
     terminal.input("\r");
@@ -104,8 +107,13 @@ test("editing a command longer than the viewport keeps the prompt and full input
     const sent: string[] = [];
     bindTerminalInput(terminal, "mainTerminal", text => sent.push(text));
     terminal.write("one\r\ntwo\r\n$ ");
-    terminal.input("a".repeat(29));
+    terminal.input("0123456789éabc");
     const flush = () => new Promise<void>(resolve => terminal.write("", resolve));
+    await flush();
+    assert.ok(terminal.buffer.active.getLine(2)?.translateToString(true).includes("$ 012345"));
+    terminal.input("\x03");
+    assert.equal(sent.shift(), "\x03");
+    terminal.input("a".repeat(29));
     await flush();
     const buffer = terminal.buffer.active;
     const rows = () => [ 0, 1, 2 ].map(i => buffer.getLine(buffer.baseY + i)?.translateToString(true));

@@ -40,7 +40,7 @@ Dockge Enhanced es un fork de [Dockge](https://github.com/louislam/dockge) para 
 
 | Área | Lo que agrega Dockge Enhanced |
 | --- | --- |
-| **Multiservidor** | Administra las instancias enlazadas desde cualquier interfaz. Elige una malla completa, enlaces unidireccionales, un hub sin Docker local, agentes sin interfaz o conexiones inversas con un token por nodo. Agrupa y filtra servidores por etiquetas |
+| **Multiservidor** | Administra las instancias enlazadas desde cualquier interfaz. Elige una malla completa, enlaces unidireccionales, un hub sin Docker local, agentes sin interfaz o conexiones inversas con un token por nodo. Filtra los stacks por etiqueta de agente |
 | **Gestión de stacks** | Fija y agrupa stacks, programa operaciones, gestiona dependencias VPN e inicia, detén o reinicia una selección de contenedores. Herramientas Git y terminal táctil |
 | **Edición de Compose** | Edita Compose, sus archivos de sobrescritura y `.env`. Usa plantillas personales, predeterminadas o el catálogo de aplicaciones (beta). Previsualiza perfiles y servicios, repara YAML y revisa puertos, imágenes y comprobaciones de estado |
 | **Copias de seguridad y recuperación** | Guarda copias de montajes y volúmenes con Restic, revisa su cobertura, compara instantáneas y prueba restauraciones selectivas. Integración opcional con Zerobyte y copias de bases de datos con Portabase |
@@ -826,7 +826,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Reinicio seguro de repositorios Local, SFTP, S3 y REST, conservando el repositorio anterior para la recuperación
 - Explorador de snapshots con vistas previas y diferencias, restauración selectiva y restauración por stack (10 / 20 / 50)
 - Vista previa por host y filtro de copias de actualización
-- **Cobertura de copias** - Inventario de solo lectura bajo demanda por instancia y stack de volúmenes con nombre y bind mounts montados. La configuración no prueba una copia. Los nuevos historiales Restic guardan alcance e identidad del repositorio. Los antiguos son indeterminados. Las exclusiones integradas o personalizadas implican cobertura parcial. Leer un archivo no es una restauración completa. El éxito Zerobyte se muestra por separado. Sin alcance del snapshot su cobertura es indeterminada. Se indican agentes antiguos/inaccesibles y stacks no desplegados. Sin cambios en retención ni destinos.
+- **Cobertura de copias** - Comprueba la cobertura de montajes y volúmenes por stack. La configuración o el éxito de una tarea por sí solos no demuestran la cobertura. [Guía](docs/restic.es.md#cobertura-de-copias)
 - Pruebas de restauración tras las copias programadas, `restic check`, historial y alertas de copias atrasadas
 - Zerobyte opcional: conexión a una instancia existente o instalación Compose gestionada dedicada, junto a Restic o para las copias programadas, con repositorios separados
 - Creación guiada de orígenes, repositorios y trabajos de Zerobyte; los trabajos nuevos permanecen desactivados hasta su revisión, y los existentes pueden migrarse tras confirmación
@@ -848,9 +848,9 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Vista previa de digests y versiones antes de actualizar, también en instancias vinculadas.
 - Limpieza de imágenes tras actualizar y rollback independiente de 24 horas por servicio
 
-- **Actualizaciones sin interrupción del servicio** - `dockge.rollout.enabled: "true"`. Compruebe esta compatibilidad antes de activar la opción. El número de contenedores de la aplicación se duplica temporalmente. Reserve suficiente CPU/RAM. Se rechazan nombres de contenedor fijos y volúmenes compartidos con escritura. El relé añade un contenedor y un volumen de configuración. Su instalación inicial mueve el puerto de acceso y puede causar un corte. Después, utilice Actualizar. Recreate, los reinicios y el rollback no garantizan mantener las conexiones. Solo TCP, no UDP/QUIC. Sin garantía universal de cero interrupciones. [Configuración](docs/service-rollout.es.md).
-- **Modo Canary** - Canary exige el relé TCP gestionado existente, réplicas sanas, ningún montaje compartido escribible y declaración explícita sin migraciones. Las nuevas conexiones pasan por 10 %, 25 %, 50 % y 100 %. No son porcentajes de solicitudes ni garantía universal sin interrupciones. Salud cada 2 s, al menos 30 s por etapa. Promoción manual caduca a los 30 minutos por etapa. Fallo o reinicio antes de promover restaura la ruta anterior mediante el registro de recuperación existente.
-- **Vista previa de salud aislada** - De uno a cuatro servicios, imagen o Compose estricto. Sin red, puertos publicados, montajes compartidos, recursos externos, builds ni privilegios. Raíz de solo lectura, CPU/RAM limitadas y datos temporales privados. Salud hasta 60 s tras iniciar y después eliminación. Recuperación limpia restos tras reiniciar. No es entorno navegable ni prueba de bases de datos o migraciones. Se pueden descargar imágenes ausentes. Se conserva su caché.
+- **Actualizaciones sin interrupción del servicio** - Comprueba la compatibilidad TCP y los recursos disponibles antes de activar `dockge.rollout.enabled`. La instalación inicial del relé puede interrumpir el acceso. [Guía](docs/service-rollout.es.md)
+- **Modo Canary** - Desvía las nuevas conexiones TCP por etapas mediante el relé existente. Se requieren réplicas sanas y confirmación de que no hace falta una migración. [Guía](docs/service-rollout.es.md#modo-canary)
+- **Vista previa de salud aislada** - Comprueba temporalmente el estado de hasta cuatro servicios, sin acceso a la red ni montajes compartidos. [Guía](docs/service-rollout.es.md#vista-previa-de-salud-aislada)
 - Detección de actualizaciones de imágenes por digest, sin pull, también en instancias remotas [Verificación de actualizaciones de imágenes](docs/image-update-verification.es.md). Se conservan los overrides Compose y el orden explícito de archivos.
 - Políticas Desactivado, Inmediato y Programado por imagen, y políticas agrupadas por stack que conservan por defecto las excepciones individuales
 - Valor global para imágenes actuales y futuras, excepciones explícitas y retorno a la herencia; los servicios detenidos permanecen detenidos; Hora programada predeterminada configurable (02:00), sin cambiar los horarios existentes; cada instancia anfitriona conserva su ajuste
@@ -901,7 +901,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 ### Recursos Docker
 - **Topología Docker** — `/topology` · TCP/UDP Recopilación opcional por instancia, solo para administradores. Tasas aproximadas desde contadores Docker; espacios compartidos/host no disponibles. Hasta 30 muestras en memoria. Los detalles del host requieren un espacio Linux nativo comprobado y un socket Docker local; se indican las herramientas o permisos ausentes. Sin sondeos activos, privilegios adicionales ni cambios VPN. Las interfaces WireGuard no demuestran la salud del túnel.
 - Búsqueda de imágenes, volúmenes y redes y consulta de la fecha de compilación de las imágenes
-- Inventario de todas las instancias para administradores, incluidos los contenedores independientes. Inspección, registros, terminal y acciones individuales. Dockge permanece en modo de solo lectura. Eliminar requiere un contenedor detenido y dos confirmaciones
+- Los administradores pueden inspeccionar y gestionar los contenedores aptos de todas las instancias, incluidos los independientes. El propio contenedor de Dockge permanece en modo de solo lectura. Eliminar requiere un contenedor detenido y dos confirmaciones. Los archivos Compose no cambian
 - Gestión de redes `bridge`, `macvlan` e `ipvlan` con IPv4 e IPv6 por contenedor
 - Limpieza manual y automática unificada de imágenes, redes, volúmenes y caché de compilación, con vistas previas, exclusiones e historial
 - Informes de limpieza Discord/Apprise breves y traducidos, con nombre de instancia y detalles completos en el historial
@@ -942,7 +942,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Diseños Clásico, Órbita y Consola con paletas de día y de noche por diseño, incluidos los temas originales de Dockge-Enhanced. Los tres diseños incluyen el selector a la derecha y enlaces a GitHub.
 - Opciones AutoLog (claro y oscuro), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night y Rosé Pine
 - Preferencias guardadas en el navegador y modo Auto que sigue al sistema
-- Funciones de Enhanced traducidas al inglés, francés, alemán, español, ruso y chino simplificado. Los demás idiomas de la interfaz usan el inglés para estas funciones, igual que las traducciones españolas aún pendientes
+- Funciones de Enhanced traducidas al inglés, francés, alemán, español, ruso y chino simplificado. Los demás idiomas de la interfaz usan el inglés para estas funciones
 
 ### Notificaciones y acceso
 - Notificaciones de Discord y Apprise, localizadas en EN / FR / ES / zh-CN [→](docs/apprise-notifications.es.md).

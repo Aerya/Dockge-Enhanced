@@ -12,6 +12,10 @@ Dockge-Enhanced enthält unter **Backup** eine native [Restic](https://restic.ne
 
 Sichern Sie das gesamte Verzeichnis `/app/data`, einschließlich `two-factor.key`: Eine Wiederherstellung nur der Datenbank kann TOTP-Geheimnisse ohne diesen Schlüssel nicht entschlüsseln.
 
+## Sicherungsabdeckung
+
+Schreibgeschütztes Inventar auf Anfrage je Instanz und Stack für eingebundene benannte Volumes und Bind-Mounts. Konfiguration beweist keine Sicherung. Neue Restic-Verläufe speichern Umfang und Repository-Identität. Alte bleiben unbestimmt. Integrierte und eigene Ausschlüsse bedeuten Teilabdeckung. Eine gelesene Datei ist kein vollständiger Wiederherstellungstest. Zerobyte-Auftragserfolg wird getrennt angezeigt. Ohne Snapshot-Umfang bleibt die Abdeckung unbestimmt. Alte/nicht erreichbare Agenten und nicht bereitgestellte Stacks werden angegeben. Keine Änderungen an Aufbewahrung oder Zielen.
+
 ## Ziele und Zeitpläne
 
 - Ziele: lokal, SFTP/NAS (SSH-Schlüssel oder Passwort), S3/Backblaze B2 und REST Server. Mehrere Ziele können aktiv sein; jeder Lauf sichert auf alle.

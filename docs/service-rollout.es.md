@@ -14,6 +14,14 @@ Utilice Traefik nativo si ya cumple los requisitos de descubrimiento Docker y re
 
 El relé usa Nginx stream sin terminar TLS ni exponer API administrativa. HTTP, TLS y WebSocket pueden pasar por TCP; UDP/QUIC no está soportado. No requiere credenciales API de NPM, Caddy o HAProxy. Compatibilidad de protocolo no equivale a certificar cada producto/versión. La integración nativa actual es Traefik. El relé tiene volumen de configuración persistente y red/alias propio; no los elimine durante el uso. Incluya la configuración en la copia de la stack.
 
+## Vista previa de salud aislada
+
+De uno a cuatro servicios, imagen o Compose estricto. Sin red, puertos publicados, montajes compartidos, recursos externos, builds ni privilegios. Raíz de solo lectura, CPU/RAM limitadas y datos temporales privados. Salud hasta 60 s tras iniciar y después eliminación. Recuperación limpia restos tras reiniciar. No es entorno navegable ni prueba de bases de datos o migraciones. Se pueden descargar imágenes ausentes. Se conserva su caché.
+
+## Modo Canary
+
+Canary exige el relé TCP gestionado existente, réplicas sanas, ningún montaje compartido escribible y declaración explícita sin migraciones. Las nuevas conexiones pasan por 10 %, 25 %, 50 % y 100 %. No son porcentajes de solicitudes ni garantía universal sin interrupciones. Salud cada 2 s, al menos 30 s por etapa. Promoción manual caduca a los 30 minutos por etapa. Fallo o reinicio antes de promover restaura la ruta anterior mediante el registro de recuperación existente.
+
 ## Recuperación y límites
 
 Se necesitan healthchecks y CPU/RAM adicionales. Nombres fijos, volúmenes compartidos de escritura y consumidores de espacios de nombres siguen siendo incompatibles. El asistente rechaza variables/rangos ambiguos de puertos, profiles y extends. Conserva los límites CPU/RAM existentes. Las conexiones ven la IP del relé; las aplicaciones que necesitan la IP cliente original requieren una configuración de proxy de confianza revisada por separado.

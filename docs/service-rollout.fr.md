@@ -14,6 +14,14 @@ Choisissez Traefik natif si la découverte Docker existante et les prérequis de
 
 Le relais utilise Nginx stream sans terminer TLS ni exposer d’API d’administration. HTTP, TLS et WebSocket peuvent transiter sur TCP ; UDP/QUIC n’est pas pris en charge. Aucun identifiant d’API NPM, Caddy ou HAProxy n’est nécessaire. Il s’agit d’une compatibilité de protocole, pas d’une certification de chaque produit/version. L’intégration native cible actuellement Traefik. Le relais possède un volume de configuration persistant et un réseau/alias dédié : ne les supprimez pas pendant son utilisation. Sauvegardez cette configuration avec la stack.
 
+## Prévisualisation de santé isolée
+
+Un à quatre services, image ou Compose strict. Aucun réseau, port publié, montage partagé, ressource externe, build ou privilège. Racine en lecture seule, CPU/RAM bornés, données temporaires privées. Contrôle de santé jusqu’à 60 s après démarrage puis suppression. La récupération nettoie les restes après redémarrage. Ce n’est ni un environnement navigable ni un test de base de données ou de migration. Les images absentes peuvent être téléchargées. Leur cache est conservé.
+
+## Mode Canary
+
+Le Canary exige le relais TCP géré existant, des réplicas sains, aucun montage inscriptible partagé et une déclaration explicite d’absence de migration. Les nouvelles connexions passent par 10 %, 25 %, 50 %, puis 100 %. Ce ne sont pas des pourcentages de requêtes ni une garantie universelle de zéro interruption. Santé contrôlée toutes les 2 s, au moins 30 s par palier. Promotion manuelle limitée à 30 minutes par palier. Échec ou redémarrage avant promotion. Retour à l’ancienne route via le journal de récupération existant.
+
 ## Récupération et limites
 
 Des healthchecks et des ressources CPU/RAM supplémentaires sont nécessaires. Les noms de conteneurs fixes, volumes partagés en écriture et consommateurs d’espaces de noms restent incompatibles. L’assistant refuse les variables/plages de ports ambiguës, profiles et extends plutôt que de deviner. Les limites CPU/RAM existantes sont conservées. Les connexions voient l’IP du relais ; les applications exigeant l’IP client originale nécessitent une configuration de proxy de confiance étudiée séparément.

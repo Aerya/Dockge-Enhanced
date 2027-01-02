@@ -6,6 +6,31 @@ function graphemes(text: string): string[] {
     return segmenter ? Array.from(segmenter.segment(text), item => item.segment) : Array.from(text);
 }
 
+// Bound the displayed draft conservatively. Only potentially wide characters
+// need extra space. The actual cursor placement is left to xterm.
+function draftWindow(line: string[], cursor: number, capacity: number): [number, number] {
+    let start = cursor;
+    let end = cursor;
+    while (start > 0 || end < line.length) {
+        const left = start > 0 && (end === line.length || cursor - start <= end - cursor);
+        const glyph = line[left ? start - 1 : end];
+        capacity -= /^[\x20-\xff]$/.test(glyph) ? 1 : 2 * Array.from(glyph).length;
+        if (capacity < 0 && start !== end) {
+            break;
+        }
+        if (left) {
+            start--;
+        } else {
+            end++;
+        }
+    }
+    return [ start, end ];
+}
+
+// A PTY write may end halfway through an escape, CSI or control string.
+// Never splice a local redraw between the two parts of such a sequence.
+const partialEscape = /\x1b(?:[ -/]*|\[[0-?]*[ -/]*|[\]PX^_][^\x07\x1b]*\x1b?)$/;
+
 /** Use xterm's data stream for hardware keys, virtual keyboards and IME commits. */
 export function bindTerminalInput(
     terminal: Pick<Terminal, "write" | "onData" | "attachCustomKeyEventHandler" | "cols" | "rows">,
@@ -43,18 +68,29 @@ export function bindTerminalInput(
         // Keep the saved prompt on screen. For an oversized paste, slide the
         // visible portion around the cursor without truncating the command.
         const capacity = (terminal.cols - 1) * (terminal.rows - 1) - 2;
-        const width = line.some(glyph => /[^\x20-\x7e]/.test(glyph)) ? 2 : 1;
-        const limit = Math.max(1, Math.floor(capacity / width));
-        const start = Math.max(0, Math.min(cursor - Math.floor(limit / 2), line.length - limit));
-        const end = start + limit;
+        const [ start, end ] = draftWindow(line, cursor, capacity);
         const prefix = (start ? "…" : "") + line.slice(start, cursor).join("");
         const suffix = line.slice(cursor, end).join("") + (end < line.length ? "…" : "");
         return suffix ? prefix + suffix + restore + prefix : prefix;
     };
     // Keep PTY output ahead of the editable draft, even while a foreground
     // command is streaming. Subsequent edits only erase the draft after it.
-    const output = (data: string) => {
-        return line.length && data ? clear + data + save + render() : data;
+    let pending = "";
+    const output = (chunk: string) => {
+        const data = pending + chunk;
+        pending = "";
+        if (!line.length || !data) {
+            return data;
+        }
+        const part = partialEscape.exec(data);
+        if (part && part[0].length <= 16384) {
+            pending = part[0];
+            if (!part.index) {
+                return "";
+            }
+        }
+        const complete = pending ? data.slice(0, -pending.length) : data;
+        return clear + complete + save + render();
     };
     const insert = (data: string) => {
         const text = data.replace(/\r\n?|\n|\t/g, " ").replace(/[\x00-\x1f\x7f]/g, "");
