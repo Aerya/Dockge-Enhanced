@@ -20,7 +20,7 @@ One to four services, image or strict Compose. No network, published ports, shar
 
 ## Canary mode
 
-Canary requires the existing managed TCP relay, healthy replicas and explicit confirmation that no migration is needed. All writable mounts are rejected, even private ones. The relay sends 10%, 25%, 50% and finally 100% of new connections to the new version. The percentage of requests may differ. Uninterrupted service is not guaranteed. Each stage checks health every 2 seconds for at least 30 seconds. Manual promotion expires after 30 minutes per stage. On failure or restart before promotion, recovery uses the journal and can restore the old route only if all previous replicas are present, running, unpaused and healthy. Otherwise both versions may continue to receive connections pending manual recovery.
+Canary requires the existing managed TCP relay, healthy replicas and explicit confirmation that no migration is needed. All writable mounts are rejected, even private ones. The relay targets 10%, 25% and 50% of new connections in three stages. The percentage of requests may differ. At each stage, Enhanced checks the Docker health status of both sets of replicas every 2 seconds for at least 30 seconds. Manual promotion times out after about 30 minutes per stage. After the last stage, a final check precedes the switch to 100%. Uninterrupted service is not guaranteed. On failure or restart before promotion, recovery uses the journal and can restore the old route only if all previous replicas are present, running, unpaused and healthy. Otherwise both versions may continue to receive connections pending manual recovery.
 
 ## Recovery and limits
 
