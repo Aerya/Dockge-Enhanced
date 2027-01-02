@@ -342,11 +342,11 @@ interface ComposeListEntry {
     Status: string;
 }
 
-/** Match default Compose project names only when the file path is missing. */
+/** A null match blocks name lookup when another project owns that directory. */
 export async function managedComposeProjects(
     projects: ComposeListEntry[], stacksDir: string, external: ReadonlyMap<string, unknown>, managedNames?: Iterable<string>,
-): Promise<Map<string, string>> {
-    const matches = new Map<string, string>();
+): Promise<Map<string, string | null>> {
+    const matches = new Map<string, string | null>();
     const missing = new Set<string>();
     for (const project of projects) {
         const name = getManagedStackNameFromConfigFiles(project.ConfigFiles, stacksDir);
@@ -356,13 +356,21 @@ export async function managedComposeProjects(
             missing.add(project.Name);
         }
     }
+    // Reserve path-based matches before considering any bare project name,
+    // regardless of the ordering of rows returned by Compose.
+    const assigned = new Set(matches.values());
+    for (const { Name } of projects) {
+        if (assigned.has(Name) && !matches.has(Name) && !external.has(Name)) {
+            matches.set(Name, null);
+            missing.delete(Name);
+        }
+    }
     if (!missing.size) {
         return matches;
     }
 
     // A status-only refresh has no inventory. Check files only for potential matches.
     const candidates = new Map<string, string | null>();
-    const assigned = new Set(matches.values());
     for (const name of managedNames ?? await fsAsync.readdir(stacksDir)) {
         const project = normalizeComposeProjectName(name);
         if (!missing.has(project) || !managedStackNamePattern.test(name)) {
@@ -1310,8 +1318,10 @@ export class Stack {
         }
 
         const managedNames = [ ...stackList.keys() ];
-        const externalByProject = new Map<string, Stack>();
+        const externalByProject = new Map<string, Stack | undefined>();
         for (const registration of await server.externalStacks.list()) {
+            // An unavailable mount must not turn a registered project into a local match.
+            externalByProject.set(registration.project, undefined);
             if (stackList.has(registration.name)) {
                 log.warn("getStackList", `External stack ${registration.name} conflicts with a managed stack name and was ignored`);
                 continue;
@@ -1343,8 +1353,14 @@ export class Stack {
 
         for (const composeStack of composeList) {
             const managedName = managed.get(composeStack.Name);
+            if (managedName === null) {
+                continue;
+            }
             let stack = managedName ? stackList.get(managedName) : undefined;
             if (!stack) stack = externalByProject.get(composeStack.Name);
+            if (!stack && externalByProject.has(composeStack.Name) && stackList.has(composeStack.Name)) {
+                continue;
+            }
             if (!stack) stack = stackList.get(composeStack.Name);
 
             // This stack probably is not managed by Dockge, but we still want to show it
@@ -1409,13 +1425,16 @@ export class Stack {
 
         const managed = server && await managedComposeProjects(composeList, server.stacksDir, externalProjectToName);
         for (const composeStack of composeList) {
+            const managedName = managed?.get(composeStack.Name);
+            if (managedName === null) {
+                continue;
+            }
             const converted = await this.resolveComposeStatus(
                 composeStack.Name,
                 composeStack.Status,
                 ignoredStatusProjects.has(composeStack.Name),
             );
             // A path may point at My.App even if a separate myapp directory exists.
-            const managedName = managed?.get(composeStack.Name);
             statusList.set(managedName ?? composeStack.Name, converted);
             const externalName = externalProjectToName.get(composeStack.Name);
             if (externalName && !managedName) {

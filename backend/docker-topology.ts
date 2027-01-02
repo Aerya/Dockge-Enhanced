@@ -54,7 +54,9 @@ export async function topologyStackNames(server: DockgeServer, run: TopologyRunn
     // Compose's project name can differ from the directory/name shown by Enhanced.
     const projects = JSON.parse(await run([ "compose", "ls", "--all", "--format", "json" ]));
     for (const [ project, name ] of await managedComposeProjects(projects, server.stacksDir, external, managedNames)) {
-        if (result.get(name)?.external === false) {
+        if (name === null) {
+            result.delete(project);
+        } else if (result.get(name)?.external === false) {
             result.set(project, { name,
                 external: false });
         }

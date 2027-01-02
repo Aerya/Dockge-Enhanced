@@ -1,5 +1,11 @@
 import type { Terminal } from "@xterm/xterm";
 
+const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter() : null;
+
+function graphemes(text: string): string[] {
+    return segmenter ? Array.from(segmenter.segment(text), item => item.segment) : Array.from(text);
+}
+
 /** Use xterm's data stream for hardware keys, virtual keyboards and IME commits. */
 export function bindTerminalInput(
     terminal: Pick<Terminal, "write" | "onData" | "attachCustomKeyEventHandler">,
@@ -20,26 +26,43 @@ export function bindTerminalInput(
         return send;
     }
 
-    // The main console edits one line locally until Enter. A single input event
-    // can contain several characters, including astral code points.
+    // The console edits one line locally. IME events can contain a whole word
+    // or just part of a grapheme, such as a combining accent.
     let line: string[] = [];
     let cursor = 0;
+    // Let xterm measure the cells (including wide and combining characters).
+    // Save the end of the prompt once, then replay the prefix to position the cursor.
+    const save = "\x1b7";
+    const restore = "\x1b8";
+    const clear = restore + "\x1b[J";
+    const redraw = () => {
+        const position = cursor < line.length ? restore + line.slice(0, cursor).join("") : "";
+        terminal.write(clear + line.join("") + position);
+    };
     const insert = (data: string) => {
-        const text = data.replace(/\r\n?|\n/g, " ").replace(/[\x00-\x1f\x7f]/g, "");
+        const text = data.replace(/\r\n?|\n|\t/g, " ").replace(/[\x00-\x1f\x7f]/g, "");
         if (!text) {
             return;
         }
-        const tail = line.slice(cursor);
-        line = line.slice(0, cursor).concat(Array.from(text), tail);
-        cursor = line.length - tail.length;
-        terminal.write(text + tail.join("") + "\b".repeat(tail.length));
+        const first = !line.length;
+        const prefix = line.slice(0, cursor).join("") + text;
+        const tail = line.slice(cursor).join("");
+        line = graphemes(prefix + tail);
+        cursor = tail ? graphemes(prefix).length : line.length;
+        if (tail) {
+            redraw();
+        } else {
+            terminal.write((first ? save : "") + text);
+        }
     };
     terminal.onData(data => {
         if (data === "\r" || data === "\x03") {
             if (data === "\r" && !line.length) {
                 return;
             }
-            terminal.write(" ".repeat(line.length - cursor) + "\b \b".repeat(line.length));
+            if (line.length) {
+                terminal.write(clear);
+            }
             send(data === "\r" ? line.join("") + data : data);
             line = [];
             cursor = 0;
@@ -52,13 +75,12 @@ export function bindTerminalInput(
                 cursor--;
             }
             line.splice(cursor, 1);
-            const tail = line.slice(cursor);
-            terminal.write((backspace ? "\b" : "") + tail.join("") + " " + "\b".repeat(tail.length + 1));
+            redraw();
         } else if (data === "\x1b[C" && cursor < line.length) {
             terminal.write(line[cursor++]);
         } else if (data === "\x1b[D" && cursor > 0) {
-            terminal.write("\b");
             cursor--;
+            terminal.write(restore + line.slice(0, cursor).join(""));
         } else if (!data.startsWith("\x1b")) {
             insert(data);
         }

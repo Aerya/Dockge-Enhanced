@@ -1,7 +1,6 @@
 <template>
     <div
         class="shadow-box terminal-wrapper" :class="{ 'terminal-no-wrap': !wrapLines }"
-        @touchstart="touchStart" @touchmove="touchMove" @touchend="touchEnd" @touchcancel="touch = null"
         @paste.capture="handleBrowserPaste"
     >
         <div v-pre ref="terminal" class="main-terminal"></div>
@@ -13,6 +12,7 @@ import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
 import { TERMINAL_COLS, TERMINAL_ROWS } from "../../../common/util-common";
+import { bindTerminalTouch } from "../terminal-touch";
 import { bindTerminalInput } from "../terminal-input";
 import { configureTerminalFocus } from "../terminal-focus";
 
@@ -89,7 +89,6 @@ export default {
         return {
             terminalDisposed: false,
             first: true,
-            touch: null,
             lastSearchTerm: "",
             lastSearchLine: -1,
             searchLines: [],
@@ -150,6 +149,7 @@ export default {
 
         this.terminal.open(this.$refs.terminal);
         configureTerminalFocus(this.terminal, this.mode, window.matchMedia("(any-pointer: coarse)").matches);
+        this.disposeTouch = bindTerminalTouch(this.$refs.terminal, this.terminal);
         // Fit before binding the initial buffer, then recheck once fonts load.
         this.updateTerminalSize();
         document.fonts?.ready.then(() => this.updateTerminalSize());
@@ -235,6 +235,7 @@ export default {
         }
         this.$root.unbindTerminal(this.name);
         this.terminalScrollDisposable?.dispose();
+        this.disposeTouch?.();
         this.terminal.dispose();
     },
 
@@ -585,65 +586,6 @@ export default {
                     this.suppressSelectionCopy = false;
                 }, 100);
             });
-        },
-        touchStart(event) {
-            this.touch = null;
-            // Keep xterm's native mouse reporting and full-screen controls.
-            if (this.terminal.buffer.active.type !== "normal" || this.terminal.modes.mouseTrackingMode !== "none") {
-                return;
-            }
-            // xterm otherwise cancels the gesture on document, even at the
-            // scrollback limits, preventing taps and native page scrolling.
-            event.stopPropagation();
-            if (event.touches.length === 1) {
-                const { clientX, clientY } = event.touches[0];
-                this.touch = {
-                    x: clientX,
-                    y: clientY,
-                    start: event.timeStamp,
-                    moved: false,
-                };
-            }
-        },
-
-        touchMove(event) {
-            if (!this.touch || event.touches.length !== 1) {
-                this.touch = null;
-                return;
-            }
-            event.stopPropagation();
-            const { clientX, clientY } = event.touches[0];
-            const delta = this.touch.y - clientY;
-            if (!this.touch.moved && Math.max(Math.abs(delta), Math.abs(clientX - this.touch.x)) < 6) {
-                return;
-            }
-            this.touch.moved = true;
-            const buffer = this.terminal.buffer.active;
-            if (Math.abs(clientX - this.touch.x) > Math.abs(delta) ||
-                (delta < 0 && buffer.viewportY === 0) || (delta > 0 && buffer.viewportY === buffer.baseY)) {
-                return;
-            }
-            if (event.cancelable) {
-                event.preventDefault();
-                const height = this.$refs.terminal.querySelector(".xterm-screen").clientHeight / this.terminal.rows;
-                const lines = Math.trunc(delta / (height || 1));
-                if (lines) {
-                    this.terminal.scrollLines(lines);
-                    this.touch.y -= lines * height;
-                    this.touch.x = clientX;
-                }
-            }
-        },
-
-        touchEnd(event) {
-            if (!this.touch) {
-                return;
-            }
-            event.stopPropagation();
-            if (!this.touch.moved && event.timeStamp - this.touch.start < 500 && this.mode !== "displayOnly") {
-                this.terminal.focus();
-            }
-            this.touch = null;
         },
 
         handleBrowserPaste(event) {

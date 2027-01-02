@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import xterm from "@xterm/xterm";
 import { bindTerminalInput } from "./terminal-input";
 
 function fixture(mode: string) {
@@ -41,6 +42,56 @@ test("a console edits whole IME commits and waits for Enter", () => {
     type("ok");
     type("\r");
     assert.equal(sent[1], "ok\r");
+});
+
+test("pasted tabs separate command arguments without triggering completion", () => {
+    const { sent, onData, paste } = fixture("mainTerminal");
+    paste("echo\tok");
+    onData!("\r");
+    assert.deepEqual(sent, [ "echo ok\r" ]);
+});
+
+test("editing wide characters preserves xterm cursor cells and the shell prompt", async t => {
+    const terminal = new xterm.Terminal();
+    t.after(() => terminal.dispose());
+    const sent: string[] = [];
+    bindTerminalInput(terminal, "mainTerminal", text => sent.push(text));
+    const flush = () => new Promise<void>(resolve => terminal.write("", resolve));
+    terminal.write("$ ");
+    terminal.input("a日本");
+    terminal.input("\x1b[D");
+    terminal.input("b");
+    await flush();
+    const row = () => terminal.buffer.active.getLine(0)?.translateToString(true);
+    assert.equal(row(), "$ a日b本");
+    assert.equal(terminal.buffer.active.cursorX, 6);
+    terminal.input("\x7f");
+    terminal.input("\x7f");
+    await flush();
+    assert.equal(row(), "$ a本");
+    assert.equal(terminal.buffer.active.cursorX, 3);
+    terminal.input("\r");
+    await flush();
+    assert.equal(row(), "$ ");
+    assert.equal(terminal.buffer.active.cursorX, 2);
+    assert.deepEqual(sent, [ "a本\r" ]);
+});
+
+test("backspace and delete remove a whole grapheme, even across input events", () => {
+    const { sent, onData } = fixture("mainTerminal");
+    const type = onData!;
+    for (const glyph of [ "e\u0301", "🇫🇷", "👩‍💻" ]) {
+        type("ok");
+        for (const point of glyph) {
+            type(point);
+        }
+        type("\x7f");
+        type(glyph);
+        type("\x1b[D");
+        type("\x1b[3~");
+        type("\r");
+    }
+    assert.deepEqual(sent, [ "ok\r", "ok\r", "ok\r" ]);
 });
 
 test("interrupt resets the command and paste shortcuts do not send a second input", () => {

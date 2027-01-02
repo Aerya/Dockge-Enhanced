@@ -81,7 +81,7 @@ test("the list and individual refresh agree when Compose omits paths", async t =
     const stacksDir = path.join(root, "stacks");
     const managed = [
         "dockge.bug.example.org", "My-Stack", "A.B", "a.b", "Web.Site", "Exact", "exact", "Other.App", "With.Name",
-        "Path.First", "pathfirst",
+        "Path.First", "pathfirst", "claimed", "Offline.App",
     ];
     for (const name of managed) {
         const directory = path.join(stacksDir, name);
@@ -97,9 +97,15 @@ test("the list and individual refresh agree when Compose omits paths", async t =
     const server = {
         stacksDir,
         externalStacks: {
-            list: async () => [ registration ],
+            list: async () => [ registration, { name: "unavailable",
+                project: "offlineapp" }],
             get: async () => undefined,
-            assertRegisteredPath: async () => registration,
+            assertRegisteredPath: async (entry: typeof registration) => {
+                if (entry.project === "offlineapp") {
+                    throw new Error("Mount unavailable");
+                }
+                return entry;
+            },
         },
     } as unknown as DockgeServer;
     const projects = [
@@ -117,6 +123,8 @@ test("the list and individual refresh agree when Compose omits paths", async t =
             Status: "running(1)" },
         { Name: "otherapp",
             Status: "running(1)" },
+        { Name: "offlineapp",
+            Status: "running(1)" },
         { Name: "custom",
             ConfigFiles: path.join(stacksDir, "With.Name", "compose.yaml"),
             Status: "exited(1)" },
@@ -124,6 +132,11 @@ test("the list and individual refresh agree when Compose omits paths", async t =
             Status: "running(1)" },
         { Name: "pathfirst",
             ConfigFiles: path.join(stacksDir, "Path.First", "compose.yaml"),
+            Status: "running(1)" },
+        { Name: "owner",
+            ConfigFiles: path.join(stacksDir, "claimed", "compose.yaml"),
+            Status: "exited(1)" },
+        { Name: "claimed",
             Status: "running(1)" },
     ];
     t.mock.method(childProcessAsync, "spawn", async (_command: string, args: string[]) => ({
@@ -136,20 +149,24 @@ test("the list and individual refresh agree when Compose omits paths", async t =
     assert.equal(topology.get("my-stack")?.name, "My-Stack");
     assert.equal(topology.get("otherapp")?.name, "adopted");
     assert.equal(topology.get("otherapp")?.external, true);
+    assert.equal(topology.get("offlineapp")?.external, true);
+    assert.equal(list.get("offlineapp")?.isManagedByDockge, false);
     assert.equal(topology.get("pathfirst")?.name, "Path.First");
+    assert.equal(topology.get("owner")?.name, "claimed");
+    assert.equal(topology.has("claimed"), false);
     for (const name of [ "dockgebugexampleorg", "my-stack", "otherapp", "custom" ]) {
         assert.equal(list.has(name), false, name);
     }
     for (const [ name, status ] of [
         [ "dockge.bug.example.org", RUNNING ], [ "My-Stack", EXITED ], [ "exact", RUNNING ],
-        [ "adopted", RUNNING ], [ "With.Name", EXITED ], [ "Path.First", RUNNING ],
+        [ "adopted", RUNNING ], [ "With.Name", EXITED ], [ "Path.First", RUNNING ], [ "claimed", EXITED ],
     ] as const) {
         const stack = list.get(name)!;
         assert.equal(stack.status, status, name);
         await stack.updateStatus();
         assert.equal(stack.status, status, name);
     }
-    for (const name of [ "A.B", "a.b", "Web.Site", "Other.App", "Exact", "pathfirst" ]) {
+    for (const name of [ "A.B", "a.b", "Web.Site", "Other.App", "Offline.App", "Exact", "pathfirst" ]) {
         const stack = list.get(name)!;
         assert.equal(stack.status, CREATED_FILE, name);
         await stack.updateStatus();
@@ -159,4 +176,9 @@ test("the list and individual refresh agree when Compose omits paths", async t =
         assert.equal(list.get(name)?.isManagedByDockge, false, name);
         assert.equal(topology.has(name), false, name);
     }
+
+    projects.reverse();
+    const reversed = await Stack.getStackList(server, true);
+    assert.equal(reversed.get("claimed")?.status, EXITED);
+    assert.equal((await Stack.getStatusList(server)).get("claimed"), EXITED);
 });
