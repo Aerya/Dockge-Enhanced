@@ -1,0 +1,120 @@
+name: Changement de mois des six README
+
+on:
+  schedule:
+    # UTC, avec rattrapage quotidien si le premier passage a échoué.
+    - cron: "17 0 * * *"
+  workflow_dispatch:
+    inputs:
+      preview_next:
+        description: Simuler le mois suivant sur une branche temporaire sans modifier main
+        type: boolean
+        default: false
+
+concurrency:
+  group: readme-month
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  rollover:
+    if: github.repository == 'Aerya/Dockge-Enhanced' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      actions: write
+    env:
+      BRANCH: automation/readme-month-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Préparer les six traductions sur la dernière version de main
+        id: prepare
+        env:
+          PREVIEW: ${{ inputs.preview_next }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$PREVIEW" == true ]]; then args+=(--preview-next); fi
+          month=$(python3 -B .github/scripts/readme_month.py "${args[@]}")
+          python3 .github/scripts/check_docs.py
+          git diff --check
+          if git diff --quiet; then
+            echo "Les six README sont déjà à jour pour $month." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Ouvrir le mois $month dans les six README" -- \
+            README.md README.fr.md README.de.md README.es-ES.md README.zh-CN.md README.ru.md
+          git diff --exit-code
+          echo "month=$month" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Créer la branche temporaire
+        if: steps.prepare.outputs.sha
+        id: stage
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git push origin "HEAD:refs/heads/$BRANCH"
+          echo "created=true" >> "$GITHUB_OUTPUT"
+
+      - name: Exécuter les quatre contrôles obligatoires sur ce commit
+        id: checks
+        if: steps.stage.outputs.created == 'true'
+        timeout-minutes: 38
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.prepare.outputs.sha }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          runs=()
+          for workflow in ci.yml docker-pr.yml security-trivy.yml codeql.yml; do
+            id=$(gh api -H 'X-GitHub-Api-Version: 2026-03-10' "$api/workflows/$workflow/dispatches" \
+              -f ref="$BRANCH" --jq '.workflow_run_id')
+            [[ "$id" =~ ^[0-9]+$ ]]
+            runs+=("$id")
+            echo "- [$workflow]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id)" >> "$GITHUB_STEP_SUMMARY"
+          done
+          for id in "${runs[@]}"; do
+            while true; do
+              run=$(gh api "$api/runs/$id")
+              jq -e --arg sha "$SHA" '.head_sha == $sha' <<< "$run" >/dev/null
+              if jq -e '.status == "completed"' <<< "$run" >/dev/null; then
+                jq -e '.conclusion == "success"' <<< "$run" >/dev/null || {
+                  echo "::error::Échec du contrôle $id"
+                  exit 1
+                }
+                break
+              fi
+              sleep 20
+            done
+          done
+
+      - name: Avancer main uniquement sur le commit validé du mois courant
+        id: publish
+        if: steps.checks.outcome == 'success' && inputs.preview_next != true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MONTH: ${{ steps.prepare.outputs.month }}
+          SHA: ${{ steps.prepare.outputs.sha }}
+        run: |
+          set -euo pipefail
+          [[ "$(date -u +%Y-%m)" == "$MONTH" ]]
+          [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$(git rev-parse "$SHA^")" ]]
+          git push origin "$SHA:refs/heads/main"
+
+      - name: Supprimer uniquement la branche temporaire créée par cette exécution
+        if: always() && steps.stage.outputs.created == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.prepare.outputs.sha }}
+        run: git push --force-with-lease="refs/heads/$BRANCH:$SHA" origin ":refs/heads/$BRANCH"

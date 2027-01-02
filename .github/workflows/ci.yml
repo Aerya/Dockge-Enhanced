@@ -48,6 +48,9 @@ jobs:
       - name: Contrôle documentaire (README, CHANGELOG, guides)
         run: python3 .github/scripts/check_docs.py
 
+      - name: Tester le changement de mois dans les six README
+        run: python3 -B -m unittest discover -s .github/scripts -p readme_month_test.py
+
       - name: Vérifier les icônes raster et leurs références
         run: python3 .github/scripts/check_icons.py
 
@@ -335,6 +338,10 @@ jobs:
       - name: Tests de la fusion automatique Dependabot
         if: steps.docs.outputs.docs_only != 'true'
         run: node --test .github/scripts/dependabot-auto-merge.test.mjs
+
+      - name: Tester les conditions de publication des six README
+        if: steps.docs.outputs.docs_only != 'true'
+        run: node --test .github/scripts/readme-month-workflow.test.mjs
 
       - name: Tests des ressources et de l’historique par stack
         if: steps.docs.outputs.docs_only != 'true'
