@@ -2,8 +2,8 @@ name: Changement de mois des six README
 
 on:
   schedule:
-    # UTC, avec rattrapage quotidien si le premier passage a échoué.
-    - cron: "17 0 * * *"
+    # Bascule le 1er à 00 h 17 UTC, avec rattrapage les 2 et 3.
+    - cron: "17 0 1-3 * *"
   workflow_dispatch:
     inputs:
       preview_next:
