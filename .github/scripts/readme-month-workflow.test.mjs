@@ -11,9 +11,9 @@ const checks = job.steps.find(step => step.id === "checks");
 const publish = job.steps.find(step => step.id === "publish");
 const sha = "a".repeat(40);
 
-test("the documented daily UTC schedule and manual preview stay available", () => {
+test("the schedule runs only on days 1 to 3 at 00:17 UTC and keeps manual preview available", () => {
     assert.deepEqual(Object.keys(config.on), ["schedule", "workflow_dispatch"]);
-    assert.deepEqual(config.on.schedule, [{ cron: "17 0 * * *" }]);
+    assert.deepEqual(config.on.schedule, [{ cron: "17 0 1-3 * *" }]);
     assert.equal(config.on.workflow_dispatch.inputs.preview_next.type, "boolean");
     assert.equal(config.on.workflow_dispatch.inputs.preview_next.default, false);
     assert.equal(job.steps.find(step => step.id === "prepare").env.PREVIEW, "${{ inputs.preview_next }}");
