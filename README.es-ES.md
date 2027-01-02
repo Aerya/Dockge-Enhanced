@@ -65,7 +65,7 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Enero de 2027
 
-**Instancias vinculadas en Órbita y Consola** - Inicio muestra en columnas el estado, los stacks, los stacks fijados, la CPU, la RAM, el espacio usado y total de cada disco, la potencia de PowerWatch y el tiempo de actividad. Pulsa el nombre de una instancia en línea para filtrar los stacks. Cuando hay enlaces disponibles, la flecha abre la instancia remota y la lectura de potencia abre PowerWatch. La cabecera o el menú móvil incluye enlaces a Dockge y Dockge-Enhanced en GitHub. El selector queda a la derecha en los tres diseños, incluido Clásico.
+**Instancias vinculadas en Órbita y Consola** - Inicio muestra en columnas el estado, los stacks, los stacks fijados, la CPU, la RAM, el espacio usado y total de cada punto de montaje, la potencia de PowerWatch y el tiempo de actividad. Pulsa el nombre de una instancia en línea para filtrar los stacks. Cuando hay enlaces disponibles, la flecha abre la instancia remota y la lectura de potencia abre PowerWatch. La cabecera o el menú móvil incluye enlaces a Dockge y Dockge-Enhanced en GitHub. El selector queda a la derecha en los tres diseños, incluido Clásico.
 
 **Mis plantillas Compose** - Cada administrador puede guardar una copia personalizada del YAML de un stack en su biblioteca. Las variables simples rellenan el .env de un nuevo borrador sin desplegarlo. Se excluyen el .env y el override originales. Retira los secretos del YAML antes de guardarlo en texto plano en el servidor. `$TAG` / `${TAG}`. Para valores predeterminados y nombres que empiecen por COMPOSE_ o DOCKER_, usa el editor .env.
 

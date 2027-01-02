@@ -336,6 +336,7 @@ body[data-layout] .workspace .workspace-home {
             &:hover { text-decoration: underline; }
         }
         &:not(.offline):is(:hover, :focus-within) { background: var(--bg-raised); }
+        &.offline { row-gap: 0; }
         &.offline .view-host-state, &.offline .view-host-select svg { color: var(--danger); }
     }
     .view-host-identity { grid-area: identity; display: flex; align-items: center; }
