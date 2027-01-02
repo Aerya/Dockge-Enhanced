@@ -13,16 +13,27 @@ Ces règles s’appliquent à toute modification de Dockge-Enhanced qui touche u
 
 ## Règles permanentes
 
-- **Ne jamais ajouter de mention de statut provisoire dans les README**, telle que « Proposed fix, not yet published », « Correctif proposé, pas encore publié » ou une traduction équivalente. Les informations de suivi de publication restent dans la PR, pas dans les titres ou le catalogue des README.
+- **Ne jamais ajouter de mention de statut provisoire dans les README**, telle que "Proposed fix, not yet published", "Correctif proposé, pas encore publié" ou une traduction équivalente. Réservez les informations de suivi de publication à la PR.
 
-1. **Vérifier le code avant toute annonce.** Le code de `main` est la source de vérité, pas les README ni les CHANGELOG existants. Avant de documenter une fonctionnalité, retrouvez son implémentation (backend, frontend, libellés dans `frontend/src/lang/`) et la PR qui l’a fusionnée. N’inventez ni option, ni valeur par défaut, ni libellé d’interface.
-2. **Mettre à jour les six langues ensemble.** Toute fonctionnalité visible ajoutée, modifiée ou retirée est décrite dans les six README et les six CHANGELOG, avec le même contenu, les mêmes avertissements et les mêmes liens. Citez les libellés tels qu’ils apparaissent dans l’interface de chaque langue ; si une traduction d’interface manque, citez le libellé affiché (souvent anglais).
-3. **Conserver les nouveautés en haut des README.** La section « Latest updates » / « Dernières nouveautés » reste juste après le tableau de synthèse, dans un bloc `<details>`. Ajoutez chaque évolution significative au début du mois en cours (la plus récente en premier), avec une explication compréhensible et les précautions utiles. Chaque nouveauté prend la forme d’un titre en gras suivi d’un paragraphe, séparé du suivant par une ligne vide : aucun préfixe de liste `-`, aucune puce ni épingle devant le titre. Les listes à puces restent réservées au catalogue et aux véritables énumérations. Ne raccourcissez pas, ne supprimez pas et ne déplacez pas vers le CHANGELOG les descriptions récentes existantes. Les correctifs ayant un effet visible pour l’utilisateur y ont aussi leur place.
-4. **Placer chaque fonctionnalité dans la bonne catégorie du catalogue.** Le « Feature catalogue » ne contient que des catégories `###` suivies de listes à puces courtes : aucun paragraphe, aucun élément avant la première catégorie. Catégories actuelles : multi-serveurs et fédération, gestion des stacks, édition Compose, migration et réplication, sauvegarde et restauration, mises à jour et ImageWatcher, sécurité et authentification, supervision, ressources Docker, recherche et fichiers, automatisation et audit, intégrations, apparence et langues, notifications et accès. Les explications longues vont dans un guide de `docs/`, lié depuis la catégorie.
+1. **Vérifier le code avant toute annonce.** Pour une fonctionnalité existante, vérifiez l’implémentation dans `main` et la PR qui l’a introduite. Pour un changement en cours, comparez le code de la PR à `main` et documentez le comportement que la fusion livrera. Vérifiez le backend, le frontend et les libellés dans `frontend/src/lang/`. N’inventez ni option, ni valeur par défaut, ni libellé d’interface.
+2. **Tenir les deux sections de présentation à jour dans les six README.** À chaque ajout, modification, renommage ou retrait d’une fonctionnalité visible, relisez systématiquement les deux sections ci-dessous dans les six langues. Corrigez les lignes et les puces concernées dans la même PR que le changement. Vérifiez ces deux sections même si les nouveautés et le CHANGELOG sont déjà à jour.
+
+   - **"What sets Dockge Enhanced apart"** ("Ce qui distingue Dockge Enhanced") résume les apports du fork dans un tableau à deux colonnes. Actualisez la ligne du domaine concerné. Ajoutez une ligne seulement si aucun domaine existant ne convient. Retirez les descriptions devenues inexactes.
+   - **"Feature catalogue"** ("Catalogue des fonctionnalités") détaille les fonctions disponibles par catégorie. Ajoutez, corrigez, renommez ou retirez la puce concernée. Conservez les limites d’usage et les liens vers les guides.
+   - Gardez les mêmes rubriques, catégories, fonctionnalités, avertissements et liens équivalents dans le même ordre dans les six versions. Utilisez les libellés de l’interface de chaque langue, y compris le libellé de repli quand une traduction manque. Synchronisez aussi les six CHANGELOG selon la règle 7.
+
+3. **Ouvrir uniquement le mois en cours dans les six README.** La section "Latest updates" ("Dernières nouveautés") reste juste après le tableau de synthèse. Le bloc général "Show the latest changes" ("Afficher les dernières nouveautés") reste replié par défaut avec `<details>`. À son ouverture, seul le mois courant est déplié.
+
+   - Classez les mois du plus récent au plus ancien, chacun dans un bloc indépendant. Réservez `<details open>` et le repère 🆕 au mois courant. Placez immédiatement après la balise un titre cliquable de la forme `<summary><strong>🆕 Mois Année</strong></summary>`, traduit selon la langue. Chaque mois passé utilise `<details>` sans `open` et garde son titre cliquable sans 🆕.
+   - Au changement de mois ou d’année, ajoutez le nouveau bloc en tête s’il manque. Retirez `open` et 🆕 de l’ancien mois dans les six fichiers. Vérifiez le mois et l’année en UTC avant la fusion, comme pour les dates des CHANGELOG. Le Markdown de GitHub ne change pas de mois automatiquement.
+   - Ajoutez les nouveautés et correctifs visibles en tête de leur mois, du plus récent au plus ancien. Chaque entrée a un titre en gras et un paragraphe explicatif avec les précautions utiles. Séparez les entrées par une ligne vide, sans puce ni épingle devant le titre. Ne raccourcissez pas, ne supprimez pas et ne déplacez pas vers le CHANGELOG les descriptions récentes existantes.
+   - Fermez chaque mois avec `</details>`. Gardez le lien vers le CHANGELOG de la langue après tous les mois, à l’intérieur du bloc général.
+
+4. **Placer chaque fonctionnalité dans la bonne catégorie du catalogue.** Le catalogue ne contient que des catégories `###` suivies de listes à puces courtes. Ne placez aucun paragraphe ni élément avant la première catégorie. Utilisez les catégories du README anglais comme référence pour toutes les langues et conservez leur ordre. Les explications longues vont dans un guide de `docs/`, lié depuis la catégorie.
 5. **Éviter les doublons.** Avant d’ajouter une puce ou une entrée, cherchez si la fonctionnalité est déjà décrite ; complétez l’existant plutôt que de répéter. Une même fonctionnalité n’apparaît qu’une fois dans le catalogue.
 6. **Vérifier les liens.** Liens entre langues, guides, captures (`screens/`), ancres et chemins relatifs doivent pointer vers des fichiers existants. Un guide traduit garde la ligne de navigation entre ses cinq versions.
 7. **Synchroniser les CHANGELOG.** Chaque entrée suit le format `**AAAA-MM-JJ - Titre** - description`, du plus récent au plus ancien. La date est celle de la fusion dans `main` (UTC, `gh pr view <n> --json mergedAt`). Les six fichiers contiennent les mêmes entrées, dans le même ordre. Le README présente les nouveautés importantes ; le CHANGELOG garde l’historique complet, sans le recopier entièrement dans le README.
-8. **Contrôler le statut de publication.** Ne documentez comme disponible que ce qui est fusionné dans `main`. Les modifications applicatives fusionnées sont publiées sous `ghcr.io/aerya/dockge-enhanced:latest` par `build-publish.yml` (les commits purement documentaires ne produisent pas d’image) ; vérifiez l’exécution avec `gh run list --workflow build-publish.yml`. Une PR ouverte ou une image de test (`test-*`) n’est jamais présentée comme publiée, et aucune entrée « Unreleased » / « À paraître » ne reste après la fusion.
+8. **Contrôler le statut de publication.** Dans les annonces, confirmez la fusion dans `main` avant de présenter un changement comme disponible. Pour les modifications applicatives, vérifiez la publication de `ghcr.io/aerya/dockge-enhanced:latest` avec `gh run list --workflow build-publish.yml`. Les commits purement documentaires ne produisent pas d’image. Ne présentez jamais une PR ouverte ou une image de test (`test-*`) comme publiée. Aucune entrée "Unreleased" ou "À paraître" ne doit rester après la fusion.
 9. **Préserver les avertissements de sécurité et de récupération.** Ne supprimez jamais une précaution (rétrogradation, secrets dans les logs, montages à ne pas exposer, clé `two-factor.key`, réinitialisation de dépôt, proxy de confiance, etc.) pour raccourcir un texte : déplacez-la dans un guide si nécessaire, sans la perdre. Ne supprimez ni capture, ni crédit, ni attribution (Dockge, crossly, hamphh, Lorwell, darthrater78 et les autres projets cités).
 10. **Vérifier la structure et le rendu avant toute PR.** Exécutez :
 
@@ -31,18 +42,20 @@ Ces règles s’appliquent à toute modification de Dockge-Enhanced qui touche u
     git diff --check
     ```
 
-    Relisez ensuite le diff complet pour repérer les modifications accidentelles, et contrôlez le rendu Markdown (tableaux, blocs `<details>`, titres) dans l’aperçu GitHub ou un équivalent.
+    Relisez le diff complet et contrôlez le rendu des six README dans l’aperçu GitHub ou un équivalent. Comparez le tableau et le catalogue au code livré. Ouvrez le bloc des nouveautés et vérifiez que seul le mois courant est déplié, que chaque mois passé s’ouvre séparément et que le lien vers le CHANGELOG reste accessible quand tous les mois sont repliés. Indiquez le résultat de ces vérifications dans le bilan de validation de la PR.
 
 ## Ce que vérifie `check_docs.py`
 
 - liens relatifs, ancres internes, images et liens entre les six langues ;
 - équilibre des blocs `<details>`, `<summary>`, `<table>` et des clôtures de code ;
 - présence des crédits ;
-- position de « Latest updates » et catalogue composé uniquement de catégories et de puces, sans doublon ;
-- même nombre de sections, catégories, puces, mois de nouveautés, captures et variables d’environnement dans les six README ;
-- format, ordre chronologique et absence d’entrée "Unreleased" dans les CHANGELOG, et même nombre d’entrées par date dans les six langues.
+- tableau de synthèse à deux colonnes avec des cellules renseignées et le même nombre de rubriques dans les six langues,
+- bloc des nouveautés fermé, premier mois seul ouvert, titres mensuels distincts et lien vers le CHANGELOG après les mois,
+- catalogue composé de catégories et de puces, sans doublon textuel, avec le même nombre de puces par catégorie dans les six langues,
+- même nombre de sections, de mois, de captures et de variables d’environnement dans les six README,
+- format et ordre chronologique des CHANGELOG, absence d’entrée "Unreleased" et même nombre d’entrées par date dans les six langues.
 
-Le script ne vérifie pas l’exactitude technique ni la qualité des traductions : les règles 1, 2 et 8 restent indispensables.
+Le script contrôle la structure. Il ne compare ni les fonctionnalités au code ni le libellé du premier mois à la date courante. Vérifiez ces deux points et la qualité des traductions à la relecture.
 
 ## Langue des journaux serveur
 
