@@ -48,6 +48,9 @@ jobs:
       - name: Contrôle documentaire (README, CHANGELOG, guides)
         run: python3 .github/scripts/check_docs.py
 
+      - name: Tester le changement de mois dans les six README
+        run: python3 -B -m unittest discover -s .github/scripts -p readme_month_test.py
+
       - name: Vérifier les icônes raster et leurs références
         run: python3 .github/scripts/check_icons.py
 

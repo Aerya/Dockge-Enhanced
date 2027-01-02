@@ -10,6 +10,7 @@ Ces règles s’appliquent à toute modification de Dockge-Enhanced qui touche u
 | Historique complet | `CHANGELOG.md`, `CHANGELOG.fr.md`, `CHANGELOG.de.md`, `CHANGELOG.es-ES.md`, `CHANGELOG.zh-CN.md`, `CHANGELOG.ru.md` |
 | Guides techniques | `docs/*.md` (suffixes `.fr`, `.de`, `.es`, `.zh-CN` pour les traductions) |
 | Contrôle automatique | `.github/scripts/check_docs.py` (exécuté par `ci.yml` sur chaque PR) |
+| Changement de mois | `.github/workflows/readme-month.yml` et `.github/scripts/readme_month.py` |
 
 ## Règles permanentes
 
@@ -25,7 +26,8 @@ Ces règles s’appliquent à toute modification de Dockge-Enhanced qui touche u
 3. **Ouvrir uniquement le mois en cours dans les six README.** La section "Latest updates" ("Dernières nouveautés") reste juste après le tableau de synthèse. Le bloc général "Show the latest changes" ("Afficher les dernières nouveautés") reste replié par défaut avec `<details>`. À son ouverture, seul le mois courant est déplié.
 
    - Classez les mois du plus récent au plus ancien, chacun dans un bloc indépendant. Réservez `<details open>` et le repère 🆕 au mois courant. Placez immédiatement après la balise un titre cliquable de la forme `<summary><strong>🆕 Mois Année</strong></summary>`, traduit selon la langue. Chaque mois passé utilise `<details>` sans `open` et garde son titre cliquable sans 🆕.
-   - Au changement de mois ou d’année, ajoutez le nouveau bloc en tête s’il manque. Retirez `open` et 🆕 de l’ancien mois dans les six fichiers. Vérifiez le mois et l’année en UTC avant la fusion, comme pour les dates des CHANGELOG. Le Markdown de GitHub ne change pas de mois automatiquement.
+   - L’Action "Changement de mois des six README" vérifie le calendrier chaque jour à 00 h 17 UTC. Elle ouvre le nouveau mois en tête, sans inventer d’entrée, et replie les précédents. Si les six fichiers sont à jour, elle ne crée aucun commit. Sinon, elle teste le commit sur une branche temporaire et avance `main` sans forcer après les quatre contrôles obligatoires. Si `main` a changé, le passage suivant repart de sa dernière version.
+   - Avant la fusion, vérifiez le mois et l’année en UTC, comme pour les CHANGELOG. Si la bascule manque, lancez `python3 -B .github/scripts/readme_month.py` avant d’ajouter la première entrée ou relancez l’Action sur `main`. Pour tester le mois suivant sans modifier `main`, cochez `preview_next` lors du lancement manuel. Gardez le bloc du mois vide jusqu’à la première nouveauté.
    - Ajoutez les nouveautés et correctifs visibles en tête de leur mois, du plus récent au plus ancien. Chaque entrée a un titre en gras et un paragraphe explicatif avec les précautions utiles. Séparez les entrées par une ligne vide, sans puce ni épingle devant le titre. Ne raccourcissez pas, ne supprimez pas et ne déplacez pas vers le CHANGELOG les descriptions récentes existantes.
    - Fermez chaque mois avec `</details>`. Gardez le lien vers le CHANGELOG de la langue après tous les mois, à l’intérieur du bloc général.
 
@@ -39,6 +41,7 @@ Ces règles s’appliquent à toute modification de Dockge-Enhanced qui touche u
 
     ```bash
     python3 .github/scripts/check_docs.py
+    python3 -B -m unittest discover -s .github/scripts -p readme_month_test.py
     git diff --check
     ```
 
@@ -55,7 +58,7 @@ Ces règles s’appliquent à toute modification de Dockge-Enhanced qui touche u
 - même nombre de sections, de mois, de captures et de variables d’environnement dans les six README,
 - format et ordre chronologique des CHANGELOG, absence d’entrée "Unreleased" et même nombre d’entrées par date dans les six langues.
 
-Le script contrôle la structure. Il ne compare ni les fonctionnalités au code ni le libellé du premier mois à la date courante. Vérifiez ces deux points et la qualité des traductions à la relecture.
+Le contrôle de structure est indépendant de la date. L’Action mensuelle compare les titres traduits au calendrier UTC et refuse les doublons, les mois futurs ou les historiques divergents. Comparez toujours les fonctionnalités au code et relisez les traductions.
 
 ## Langue des journaux serveur
 
