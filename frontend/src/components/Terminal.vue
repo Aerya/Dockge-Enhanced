@@ -139,7 +139,7 @@ export default {
         this.terminalSearchAddOn = new SearchAddon();
         this.terminal.loadAddon(this.terminalSearchAddOn);
 
-        this.pasteText = bindTerminalInput(this.terminal, this.mode, data => {
+        this.terminalInput = bindTerminalInput(this.terminal, this.mode, data => {
             this.$root.emitAgent(this.endpoint, "terminalInput", this.name, data, res => {
                 if (res && !res.ok) {
                     this.$root.toastRes(res);
@@ -354,7 +354,7 @@ export default {
                 ? (this.pausedViewportY ?? this.terminal.buffer.active.viewportY)
                 : null;
 
-            this.terminal.write(data, () => {
+            this.terminal.write(this.terminalInput.output(data), () => {
                 if (this.mode !== "displayOnly") {
                     return;
                 }
@@ -598,7 +598,7 @@ export default {
             }
             event.preventDefault();
             event.stopPropagation();
-            this.pasteText(text);
+            this.terminalInput.paste(text);
         },
 
         /**

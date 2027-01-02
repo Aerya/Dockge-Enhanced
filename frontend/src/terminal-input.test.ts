@@ -7,7 +7,9 @@ function fixture(mode: string) {
     const sent: string[] = [];
     let onData: ((text: string) => void) | undefined;
     let handleKey: ((event: KeyboardEvent) => boolean) | undefined;
-    const paste = bindTerminalInput({
+    const { paste } = bindTerminalInput({
+        rows: 24,
+        cols: 80,
         write: () => {},
         onData: handler => {
             onData = handler;
@@ -75,6 +77,47 @@ test("editing wide characters preserves xterm cursor cells and the shell prompt"
     assert.equal(row(), "$ ");
     assert.equal(terminal.buffer.active.cursorX, 2);
     assert.deepEqual(sent, [ "a本\r" ]);
+});
+
+test("editing a console draft keeps concurrent PTY output, including wrapped lines", async t => {
+    const terminal = new xterm.Terminal({ cols: 12 });
+    t.after(() => terminal.dispose());
+    const sent: string[] = [];
+    const { output } = bindTerminalInput(terminal, "mainTerminal", text => sent.push(text));
+    terminal.write(output("log 1\r\n"));
+    terminal.input("echo streaming!");
+    terminal.input("\x1b[D");
+    terminal.write(output("log 2\r\n"));
+    terminal.write(output("log 3\r\n"));
+    terminal.input("\x1b[3~");
+    terminal.input("\r");
+    await new Promise<void>(resolve => terminal.write("", resolve));
+    const row = (n: number) => terminal.buffer.active.getLine(n)?.translateToString(true);
+    assert.deepEqual([ 0, 1, 2, 3, 4 ].map(row), [ "log 1", "log 2", "log 3", "", "" ]);
+    assert.deepEqual(sent, [ "echo streaming\r" ]);
+});
+
+test("editing a command longer than the viewport keeps the prompt and full input", async t => {
+    const terminal = new xterm.Terminal({ cols: 10,
+        rows: 3 });
+    t.after(() => terminal.dispose());
+    const sent: string[] = [];
+    bindTerminalInput(terminal, "mainTerminal", text => sent.push(text));
+    terminal.write("one\r\ntwo\r\n$ ");
+    terminal.input("a".repeat(29));
+    const flush = () => new Promise<void>(resolve => terminal.write("", resolve));
+    await flush();
+    const buffer = terminal.buffer.active;
+    const rows = () => [ 0, 1, 2 ].map(i => buffer.getLine(buffer.baseY + i)?.translateToString(true));
+    const before = rows();
+    terminal.input("\x1b[D");
+    await flush();
+    assert.deepEqual(rows(), before);
+    terminal.input("b");
+    terminal.input("\r");
+    await flush();
+    assert.ok(rows().includes("$ "));
+    assert.deepEqual(sent, [ "a".repeat(28) + "ba\r" ]);
 });
 
 test("backspace and delete remove a whole grapheme, even across input events", () => {

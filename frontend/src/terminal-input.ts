@@ -8,11 +8,14 @@ function graphemes(text: string): string[] {
 
 /** Use xterm's data stream for hardware keys, virtual keyboards and IME commits. */
 export function bindTerminalInput(
-    terminal: Pick<Terminal, "write" | "onData" | "attachCustomKeyEventHandler">,
+    terminal: Pick<Terminal, "write" | "onData" | "attachCustomKeyEventHandler" | "cols" | "rows">,
     mode: string, send: (data: string) => void,
-): (text: string) => void {
+): { paste: (text: string) => void;
+    output: (text: string) => string } {
+    const passthrough = (text: string) => text;
     if (mode === "displayOnly") {
-        return () => {};
+        return { paste: () => {},
+            output: passthrough };
     }
     // Let the browser deliver the clipboard once, through the capture listener.
     terminal.attachCustomKeyEventHandler(event =>
@@ -23,7 +26,8 @@ export function bindTerminalInput(
                 send(data);
             }
         });
-        return send;
+        return { paste: send,
+            output: passthrough };
     }
 
     // The console edits one line locally. IME events can contain a whole word
@@ -35,9 +39,22 @@ export function bindTerminalInput(
     const save = "\x1b7";
     const restore = "\x1b8";
     const clear = restore + "\x1b[J";
-    const redraw = () => {
-        const position = cursor < line.length ? restore + line.slice(0, cursor).join("") : "";
-        terminal.write(clear + line.join("") + position);
+    const render = () => {
+        // Keep the saved prompt on screen. For an oversized paste, slide the
+        // visible portion around the cursor without truncating the command.
+        const capacity = (terminal.cols - 1) * (terminal.rows - 1) - 2;
+        const width = line.some(glyph => /[^\x20-\x7e]/.test(glyph)) ? 2 : 1;
+        const limit = Math.max(1, Math.floor(capacity / width));
+        const start = Math.max(0, Math.min(cursor - Math.floor(limit / 2), line.length - limit));
+        const end = start + limit;
+        const prefix = (start ? "…" : "") + line.slice(start, cursor).join("");
+        const suffix = line.slice(cursor, end).join("") + (end < line.length ? "…" : "");
+        return suffix ? prefix + suffix + restore + prefix : prefix;
+    };
+    // Keep PTY output ahead of the editable draft, even while a foreground
+    // command is streaming. Subsequent edits only erase the draft after it.
+    const output = (data: string) => {
+        return line.length && data ? clear + data + save + render() : data;
     };
     const insert = (data: string) => {
         const text = data.replace(/\r\n?|\n|\t/g, " ").replace(/[\x00-\x1f\x7f]/g, "");
@@ -49,11 +66,7 @@ export function bindTerminalInput(
         const tail = line.slice(cursor).join("");
         line = graphemes(prefix + tail);
         cursor = tail ? graphemes(prefix).length : line.length;
-        if (tail) {
-            redraw();
-        } else {
-            terminal.write((first ? save : "") + text);
-        }
+        terminal.write((first ? save : clear) + render());
     };
     terminal.onData(data => {
         if (data === "\r" || data === "\x03") {
@@ -75,15 +88,17 @@ export function bindTerminalInput(
                 cursor--;
             }
             line.splice(cursor, 1);
-            redraw();
+            terminal.write(clear + render());
         } else if (data === "\x1b[C" && cursor < line.length) {
-            terminal.write(line[cursor++]);
+            cursor++;
+            terminal.write(clear + render());
         } else if (data === "\x1b[D" && cursor > 0) {
             cursor--;
-            terminal.write(restore + line.slice(0, cursor).join(""));
+            terminal.write(clear + render());
         } else if (!data.startsWith("\x1b")) {
             insert(data);
         }
     });
-    return insert;
+    return { paste: insert,
+        output };
 }

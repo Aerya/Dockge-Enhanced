@@ -348,10 +348,15 @@ export async function managedComposeProjects(
 ): Promise<Map<string, string | null>> {
     const matches = new Map<string, string | null>();
     const missing = new Set<string>();
+    const inventory = managedNames ? new Set(managedNames) : undefined;
     for (const project of projects) {
         const name = getManagedStackNameFromConfigFiles(project.ConfigFiles, stacksDir);
         if (name) {
-            matches.set(project.Name, name);
+            // Compose can retain a path after the local stack was removed.
+            // Only an existing alias can reserve a different project's name.
+            if (name === project.Name || (inventory ? inventory.has(name) : await Stack.composeFileExists(stacksDir, name))) {
+                matches.set(project.Name, name);
+            }
         } else if (!external.has(project.Name) && (project.ConfigFiles == null || /^\s*$/.test(project.ConfigFiles))) {
             missing.add(project.Name);
         }
@@ -371,12 +376,12 @@ export async function managedComposeProjects(
 
     // A status-only refresh has no inventory. Check files only for potential matches.
     const candidates = new Map<string, string | null>();
-    for (const name of managedNames ?? await fsAsync.readdir(stacksDir)) {
+    for (const name of inventory ?? await fsAsync.readdir(stacksDir)) {
         const project = normalizeComposeProjectName(name);
         if (!missing.has(project) || !managedStackNamePattern.test(name)) {
             continue;
         }
-        if (!managedNames && !await Stack.composeFileExists(stacksDir, name)) {
+        if (!inventory && !await Stack.composeFileExists(stacksDir, name)) {
             continue;
         }
         // Keep exact names, but never guess between e.g. A.B and a.b.

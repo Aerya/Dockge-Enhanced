@@ -18,10 +18,10 @@ function fixture(viewportY = 10, readOnly = false) {
         focus: () => focused++,
     };
     const dispose = bindTerminalTouch(host as unknown as HTMLElement, terminal as unknown as Parameters<typeof bindTerminalTouch>[1]);
-    function fire(type: string, y = 100, x = 50, time = 0) {
+    function fire(type: string, y = 100, x = 50, time = 0, remainingFinger = false) {
         const event = new Event("touch" + type, { cancelable: true });
         Object.defineProperty(event, "timeStamp", { value: time });
-        Object.assign(event, { touches: [{ clientX: x,
+        Object.assign(event, { touches: type === "end" && !remainingFinger ? [] : [{ clientX: x,
             clientY: y }] });
         host.dispatchEvent(event);
         return event.defaultPrevented;
@@ -44,6 +44,8 @@ test("only short deliberate taps focus an interactive terminal", () => {
     fire("end");
     fire("start");
     fire("end", 100, 50, 700);
+    fire("start");
+    fire("end", 100, 50, 100, true);
     dispose();
     fire("start");
     fire("end");

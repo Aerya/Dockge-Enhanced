@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { CREATED_FILE, EXITED, RUNNING, UNKNOWN } from "../common/util-common";
 import childProcessAsync from "./buffered-process";
+import { originFor } from "./container-manager";
 import { topologyStackNames } from "./docker-topology";
 import type { DockgeServer } from "./dockge-server";
 import { getManagedStackNameFromConfigFiles, Stack } from "./stack";
@@ -125,6 +126,12 @@ test("the list and individual refresh agree when Compose omits paths", async t =
             Status: "running(1)" },
         { Name: "offlineapp",
             Status: "running(1)" },
+        { Name: "oldproject",
+            ConfigFiles: path.join(stacksDir, "removed", "compose.yaml"),
+            Status: "exited(1)" },
+        { Name: "removed",
+            ConfigFiles: "/outside/removed/compose.yaml",
+            Status: "running(1)" },
         { Name: "custom",
             ConfigFiles: path.join(stacksDir, "With.Name", "compose.yaml"),
             Status: "exited(1)" },
@@ -154,6 +161,14 @@ test("the list and individual refresh agree when Compose omits paths", async t =
     assert.equal(topology.get("pathfirst")?.name, "Path.First");
     assert.equal(topology.get("owner")?.name, "claimed");
     assert.equal(topology.has("claimed"), false);
+    for (const [ project, state ] of [[ "oldproject", EXITED ], [ "removed", RUNNING ]] as const) {
+        const stack = list.get(project)!;
+        assert.equal(stack.isManagedByDockge, false);
+        assert.equal(topology.has(project), false);
+        assert.equal(stack.status, state);
+        await stack.updateStatus();
+        assert.equal(stack.status, state);
+    }
     for (const name of [ "dockgebugexampleorg", "my-stack", "otherapp", "custom" ]) {
         assert.equal(list.has(name), false, name);
     }
@@ -181,4 +196,15 @@ test("the list and individual refresh agree when Compose omits paths", async t =
     const reversed = await Stack.getStackList(server, true);
     assert.equal(reversed.get("claimed")?.status, EXITED);
     assert.equal((await Stack.getStatusList(server)).get("claimed"), EXITED);
+
+    // Two entries cannot share a stack key. Docker Resources still exposes
+    // the unrelated container without linking it to the local Compose file.
+    const other = projects.find(row => row.Name === "claimed")!;
+    other.ConfigFiles = "/outside/claimed/compose.yaml";
+    assert.equal((await Stack.getStackList(server, true)).get("claimed")?.status, EXITED);
+    assert.equal((await Stack.getStatusList(server)).get("claimed"), EXITED);
+    assert.deepEqual(originFor(other.Name, other.ConfigFiles, stacksDir, new Set(managed), new Map()), {
+        origin: "external",
+        stack: "",
+    });
 });

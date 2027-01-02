@@ -69,7 +69,7 @@ export function bindTerminalTouch(
             return;
         }
         event.stopPropagation();
-        if (!touch.moved && event.timeStamp - touch.start < 500 && !terminal.options.disableStdin) {
+        if (!event.touches.length && !touch.moved && event.timeStamp - touch.start < 500 && !terminal.options.disableStdin) {
             terminal.focus();
         }
         touch = undefined;
