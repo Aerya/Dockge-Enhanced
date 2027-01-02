@@ -65,6 +65,10 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 ### 🆕 Enero de 2027
 
+**Terminales en pantallas táctiles** - Toca la consola o el terminal de un contenedor para escribir con el teclado virtual. Desliza el dedo para recorrer el historial. El terminal se ajusta al ancho disponible y los registros siguen siendo de solo lectura.
+
+**Estado de stacks con puntos o mayúsculas en el nombre** - Si Compose omite la ruta del archivo, Enhanced puede asociar el proyecto `monsite` a la carpeta `Mon.Site` en la lista de stacks y el mapa de red. El nombre exacto tiene prioridad. Si coinciden varios nombres normalizados, los stacks se mantienen separados.
+
 **Instancias vinculadas en Órbita y Consola** - Inicio muestra en columnas el estado, los stacks, los stacks fijados, la CPU, la RAM, el espacio usado y total de cada punto de montaje, la potencia de PowerWatch y el tiempo de actividad. Pulsa el nombre de una instancia en línea para filtrar los stacks. Cuando hay enlaces disponibles, la flecha abre la instancia remota y la lectura de potencia abre PowerWatch. La cabecera o el menú móvil incluye enlaces a Dockge y Dockge-Enhanced en GitHub. El selector queda a la derecha en los tres diseños, incluido Clásico.
 
 **Mis plantillas Compose** - Cada administrador puede guardar una copia personalizada del YAML de un stack en su biblioteca. Las variables simples rellenan el .env de un nuevo borrador sin desplegarlo. Se excluyen el .env y el override originales. Retira los secretos del YAML antes de guardarlo en texto plano en el servidor. `$TAG` / `${TAG}`. Para valores predeterminados y nombres que empiecen por COMPOSE_ o DOCKER_, usa el editor .env.
@@ -728,6 +732,8 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 
 ### Gestión de stacks
 
+- Teclado virtual y desplazamiento táctil en los terminales
+- Asociación de proyectos Compose sin ruta de archivo a carpetas de stacks sin ambigüedad
 - Acciones en grupo para contenedores
 - Resumen de eliminación y conservación de archivos por defecto
 - Ocultar contenedores detenidos

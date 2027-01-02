@@ -125,7 +125,7 @@ jobs:
 
       - name: Tests natifs du terminal web
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/terminal-env.test.ts backend/terminal.test.ts backend/stack-action-command-preview.test.ts backend/container-shell.test.ts frontend/src/terminal-focus.test.ts frontend/src/console-navigation.test.ts
+        run: npx tsx --test backend/terminal-env.test.ts backend/terminal.test.ts backend/stack-action-command-preview.test.ts backend/container-shell.test.ts frontend/src/terminal-focus.test.ts frontend/src/terminal-input.test.ts frontend/src/console-navigation.test.ts
 
       - name: Tests des connexions SSO et des jetons de fédération
         if: steps.docs.outputs.docs_only != 'true'

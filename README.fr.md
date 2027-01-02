@@ -66,6 +66,10 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Janvier 2027
 
+**Terminal sur écran tactile** - Touchez la console ou le terminal d’un conteneur pour saisir du texte au clavier virtuel. Faites glisser le doigt pour parcourir l’historique. La largeur du terminal s’adapte à l’écran et les journaux restent en lecture seule.
+
+**État des stacks avec points ou majuscules** - Si Compose omet le chemin du fichier, Enhanced peut associer le projet `monsite` au dossier `Mon.Site` dans la liste et la carte réseau. Un nom exact reste prioritaire. En cas d’ambiguïté entre plusieurs noms normalisés, les stacks restent distinctes.
+
 **Instances liées dans Orbite et Console** - Sur l’accueil, les colonnes alignent l’état, les stacks, les épingles, le CPU, la RAM, l’espace utilisé et la capacité de chaque point de montage, la puissance PowerWatch et la durée de fonctionnement. Cliquez sur le nom d’une instance en ligne pour filtrer les stacks. Quand les liens sont disponibles, la flèche ouvre l’instance distante et la valeur en watts ouvre PowerWatch. Les liens GitHub de Dockge et Dockge-Enhanced figurent dans l’en-tête ou le menu mobile. Le sélecteur reste à droite dans les trois modèles, y compris Classique.
 
 **Mes modèles Compose** - Depuis une stack, chaque administrateur peut enregistrer une copie personnalisée du YAML dans sa bibliothèque. Les variables simples alimentent le .env d'un nouveau brouillon sans déploiement. Le .env et l'override source sont exclus. Retirez les secrets du YAML avant son stockage en clair sur le serveur. `$TAG` / `${TAG}`. Pour les valeurs par défaut et les préfixes COMPOSE_ ou DOCKER_, utilisez l'éditeur .env.
@@ -726,6 +730,8 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 
 ### Gestion des stacks
 
+- Saisie au clavier virtuel et défilement tactile dans les terminaux
+- Rapprochement des projets Compose sans chemin avec les dossiers de stacks identifiés sans ambiguïté
 - Actions groupées sur les conteneurs
 - Bilan avant suppression et conservation par défaut des fichiers de la stack
 - Masquer les conteneurs arrêtés

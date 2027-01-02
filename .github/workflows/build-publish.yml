@@ -71,6 +71,12 @@ jobs:
             -t ${{ env.REGISTRY }}/${{ steps.image.outputs.name }}-updater:${{ matrix.tag }} \
             .
 
+      - name: Vérifier TypeScript et les modules natifs dans l’image à publier
+        run: |
+          docker run --rm --network none --read-only --tmpfs /tmp --tmpfs /app/data \
+            -v "$PWD/.github/scripts/docker-runtime-smoke.cjs:/runtime-smoke.cjs:ro" \
+            --entrypoint node "${{ env.REGISTRY }}/${{ steps.image.outputs.name }}:${{ matrix.tag }}" /runtime-smoke.cjs
+
       - name: Dérogation temporaire BusyBox ARM64 pour la PR 791
         run: bash .github/scripts/busybox-791.sh "${{ matrix.tag }}"
       - name: 🔐 Refuser une image vulnérable

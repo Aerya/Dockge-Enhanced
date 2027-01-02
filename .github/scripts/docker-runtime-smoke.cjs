@@ -1,6 +1,7 @@
 "use strict";
 
 const assert = require("node:assert/strict");
+const { execFileSync } = require("node:child_process");
 const { createRequire } = require("node:module");
 const { mkdtempSync, rmSync } = require("node:fs");
 const { tmpdir } = require("node:os");
@@ -15,6 +16,13 @@ async function main() {
     const payload = Buffer.from("Dockge-Enhanced : test Brotli bénin");
     assert.deepEqual(brotliDecompressSync(brotliCompressSync(payload)), payload);
     if (process.argv.includes("--runtime-only")) return;
+
+    // A working Node executable alone does not guarantee tsx can run TypeScript.
+    const output = execFileSync("/app/node_modules/.bin/tsx", [
+        "-e", "const value: number = 42; console.log(value)",
+    ], { encoding: "utf8", timeout: 30000 });
+    assert.equal(output.trim(), "42");
+    console.log(`tsx: TypeScript execution OK on ${process.arch}`);
 
     const requireApp = createRequire("/app/package.json");
     for (const name of [ "tar", "tar-v8", "node-gyp" ]) {

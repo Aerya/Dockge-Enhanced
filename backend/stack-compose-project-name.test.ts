@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { getManagedStackNameFromConfigFiles } from "./stack";
+import { promises as fs } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { CREATED_FILE, EXITED, RUNNING, UNKNOWN } from "../common/util-common";
+import childProcessAsync from "./buffered-process";
+import { topologyStackNames } from "./docker-topology";
+import type { DockgeServer } from "./dockge-server";
+import { getManagedStackNameFromConfigFiles, Stack } from "./stack";
 
 test("maps a dotted Compose project back to its managed stack directory", () => {
     assert.equal(
@@ -65,4 +72,91 @@ test("ignores unknown config filenames", () => {
 test("handles missing ConfigFiles safely", () => {
     assert.equal(getManagedStackNameFromConfigFiles(undefined, "/opt/stacks"), null);
     assert.equal(getManagedStackNameFromConfigFiles("", "/opt/stacks"), null);
+});
+
+test("the list and individual refresh agree when Compose omits paths", async t => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "dockge-projects-"));
+    t.after(() => fs.rm(root, { recursive: true,
+        force: true }));
+    const stacksDir = path.join(root, "stacks");
+    const managed = [
+        "dockge.bug.example.org", "My-Stack", "A.B", "a.b", "Web.Site", "Exact", "exact", "Other.App", "With.Name",
+        "Path.First", "pathfirst",
+    ];
+    for (const name of managed) {
+        const directory = path.join(stacksDir, name);
+        await fs.mkdir(directory, { recursive: true });
+        await fs.writeFile(path.join(directory, "compose.yaml"), "services: {}\n");
+    }
+    const registration = {
+        name: "adopted",
+        project: "otherapp",
+        workingDir: path.join(root, "outside"),
+        composeFile: path.join(root, "outside", "compose.yaml"),
+    };
+    const server = {
+        stacksDir,
+        externalStacks: {
+            list: async () => [ registration ],
+            get: async () => undefined,
+            assertRegisteredPath: async () => registration,
+        },
+    } as unknown as DockgeServer;
+    const projects = [
+        { Name: "dockgebugexampleorg",
+            Status: "running(1)" },
+        { Name: "my-stack",
+            ConfigFiles: " ",
+            Status: "exited(1)" },
+        { Name: "ab",
+            Status: "running(1)" },
+        { Name: "website",
+            ConfigFiles: "/outside/website/compose.yaml",
+            Status: "running(1)" },
+        { Name: "exact",
+            Status: "running(1)" },
+        { Name: "otherapp",
+            Status: "running(1)" },
+        { Name: "custom",
+            ConfigFiles: path.join(stacksDir, "With.Name", "compose.yaml"),
+            Status: "exited(1)" },
+        { Name: "withname",
+            Status: "running(1)" },
+        { Name: "pathfirst",
+            ConfigFiles: path.join(stacksDir, "Path.First", "compose.yaml"),
+            Status: "running(1)" },
+    ];
+    t.mock.method(childProcessAsync, "spawn", async (_command: string, args: string[]) => ({
+        stdout: args[0] === "ps" ? "" : JSON.stringify(projects),
+    }));
+
+    const list = await Stack.getStackList(server);
+    const topology = await topologyStackNames(server, async () => JSON.stringify(projects));
+    assert.equal(topology.get("dockgebugexampleorg")?.name, "dockge.bug.example.org");
+    assert.equal(topology.get("my-stack")?.name, "My-Stack");
+    assert.equal(topology.get("otherapp")?.name, "adopted");
+    assert.equal(topology.get("otherapp")?.external, true);
+    assert.equal(topology.get("pathfirst")?.name, "Path.First");
+    for (const name of [ "dockgebugexampleorg", "my-stack", "otherapp", "custom" ]) {
+        assert.equal(list.has(name), false, name);
+    }
+    for (const [ name, status ] of [
+        [ "dockge.bug.example.org", RUNNING ], [ "My-Stack", EXITED ], [ "exact", RUNNING ],
+        [ "adopted", RUNNING ], [ "With.Name", EXITED ], [ "Path.First", RUNNING ],
+    ] as const) {
+        const stack = list.get(name)!;
+        assert.equal(stack.status, status, name);
+        await stack.updateStatus();
+        assert.equal(stack.status, status, name);
+    }
+    for (const name of [ "A.B", "a.b", "Web.Site", "Other.App", "Exact", "pathfirst" ]) {
+        const stack = list.get(name)!;
+        assert.equal(stack.status, CREATED_FILE, name);
+        await stack.updateStatus();
+        assert.equal(stack.status, UNKNOWN, name);
+    }
+    for (const name of [ "ab", "website", "withname" ]) {
+        assert.equal(list.get(name)?.isManagedByDockge, false, name);
+        assert.equal(topology.has(name), false, name);
+    }
 });

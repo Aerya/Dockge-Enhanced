@@ -1,6 +1,7 @@
 import { recreateTimeoutMs } from "./recreate-timeout";
 import { portabaseFor } from "./integrations/portabase-manager";
 import { composeInvocation, composeOverrideNames, managedComposeEnvFiles } from "./compose-invocation";
+import { normalizeComposeProjectName } from "./external-stacks";
 import { DockgeServer } from "./dockge-server";
 import { resolvedStackUrls } from "./stack-url-environment";
 import { resolveContainerShell, withShellCreation } from "./container-shell";
@@ -293,9 +294,10 @@ export function resolveHostMountPoint(mountInfo: string, target: string): string
 // avec le fichier principal lorsqu'il est présent dans le dossier de la stack
 // (découverte automatique, sans `-f` explicite).
 const defaultOverrideName = "compose.override.yaml";
+const managedStackNamePattern = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
 
 export function resolveStackPath(stacksDir: string, stackName: string): string {
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(stackName)) {
+    if (!managedStackNamePattern.test(stackName)) {
         throw new ValidationError("Invalid stack name");
     }
     const root = path.resolve(stacksDir);
@@ -332,6 +334,56 @@ export function getManagedStackNameFromConfigFiles(configFiles: unknown, stacksD
     }
 
     return null;
+}
+
+interface ComposeListEntry {
+    Name: string;
+    ConfigFiles?: string | null;
+    Status: string;
+}
+
+/** Match default Compose project names only when the file path is missing. */
+export async function managedComposeProjects(
+    projects: ComposeListEntry[], stacksDir: string, external: ReadonlyMap<string, unknown>, managedNames?: Iterable<string>,
+): Promise<Map<string, string>> {
+    const matches = new Map<string, string>();
+    const missing = new Set<string>();
+    for (const project of projects) {
+        const name = getManagedStackNameFromConfigFiles(project.ConfigFiles, stacksDir);
+        if (name) {
+            matches.set(project.Name, name);
+        } else if (!external.has(project.Name) && (project.ConfigFiles == null || /^\s*$/.test(project.ConfigFiles))) {
+            missing.add(project.Name);
+        }
+    }
+    if (!missing.size) {
+        return matches;
+    }
+
+    // A status-only refresh has no inventory. Check files only for potential matches.
+    const candidates = new Map<string, string | null>();
+    const assigned = new Set(matches.values());
+    for (const name of managedNames ?? await fsAsync.readdir(stacksDir)) {
+        const project = normalizeComposeProjectName(name);
+        if (!missing.has(project) || !managedStackNamePattern.test(name)) {
+            continue;
+        }
+        if (!managedNames && !await Stack.composeFileExists(stacksDir, name)) {
+            continue;
+        }
+        // Keep exact names, but never guess between e.g. A.B and a.b.
+        if (name === project || !candidates.has(project)) {
+            candidates.set(project, name);
+        } else if (candidates.get(project) !== project) {
+            candidates.set(project, null);
+        }
+    }
+    for (const [ project, name ] of candidates) {
+        if (name && !assigned.has(name)) {
+            matches.set(project, name);
+        }
+    }
+    return matches;
 }
 
 export class Stack {
@@ -1257,6 +1309,7 @@ export class Stack {
             this.managedStackList = new Map(stackList);
         }
 
+        const managedNames = [ ...stackList.keys() ];
         const externalByProject = new Map<string, Stack>();
         for (const registration of await server.externalStacks.list()) {
             if (stackList.has(registration.name)) {
@@ -1285,10 +1338,11 @@ export class Stack {
             return stackList;
         }
 
-        let composeList = JSON.parse(res.stdout.toString());
+        const composeList: ComposeListEntry[] = JSON.parse(res.stdout.toString());
+        const managed = await managedComposeProjects(composeList, stacksDir, externalByProject, managedNames);
 
-        for (let composeStack of composeList) {
-            const managedName = getManagedStackNameFromConfigFiles(composeStack.ConfigFiles, stacksDir);
+        for (const composeStack of composeList) {
+            const managedName = managed.get(composeStack.Name);
             let stack = managedName ? stackList.get(managedName) : undefined;
             if (!stack) stack = externalByProject.get(composeStack.Name);
             if (!stack) stack = stackList.get(composeStack.Name);
@@ -1304,7 +1358,7 @@ export class Stack {
             }
 
             stack._status = await this.resolveComposeStatus(composeStack.Name, composeStack.Status);
-            if (!stack.isExternal) stack._configFilePath = composeStack.ConfigFiles;
+            if (!stack.isExternal) stack._configFilePath = composeStack.ConfigFiles ?? undefined;
         }
 
         return stackList;
@@ -1325,7 +1379,7 @@ export class Stack {
             return statusList;
         }
 
-        let composeList = JSON.parse(res.stdout.toString());
+        const composeList: ComposeListEntry[] = JSON.parse(res.stdout.toString());
 
         const externalProjectToName = new Map<string, string>();
         if (server) {
@@ -1353,18 +1407,19 @@ export class Stack {
             log.warn("getStatusList", `Could not discover ignored Compose services: ${error instanceof Error ? error.message : String(error)}`);
         }
 
-        for (let composeStack of composeList) {
+        const managed = server && await managedComposeProjects(composeList, server.stacksDir, externalProjectToName);
+        for (const composeStack of composeList) {
             const converted = await this.resolveComposeStatus(
                 composeStack.Name,
                 composeStack.Status,
                 ignoredStatusProjects.has(composeStack.Name),
             );
-            statusList.set(composeStack.Name, converted);
-            if (server) {
-                const managedName = getManagedStackNameFromConfigFiles(composeStack.ConfigFiles, server.stacksDir);
-                if (managedName) statusList.set(managedName, converted);
-                const externalName = externalProjectToName.get(composeStack.Name);
-                if (externalName) statusList.set(externalName, converted);
+            // A path may point at My.App even if a separate myapp directory exists.
+            const managedName = managed?.get(composeStack.Name);
+            statusList.set(managedName ?? composeStack.Name, converted);
+            const externalName = externalProjectToName.get(composeStack.Name);
+            if (externalName && !managedName) {
+                statusList.set(externalName, converted);
             }
         }
 
