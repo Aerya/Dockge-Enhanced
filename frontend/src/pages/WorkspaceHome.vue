@@ -16,17 +16,47 @@
                 <font-awesome-icon icon="chevron-right" />
             </router-link>
             <div class="view-hosts">
-                <button
-                    v-for="instance in instances" :key="instance.endpoint" class="view-host" type="button" :disabled="!instance.online"
-                    :title="$t('home.overview.stacks') + ' · ' + instance.name" @click="$emit('select-instance', instance.endpoint)"
-                >
-                    <b><font-awesome-icon icon="circle" />{{ instance.name }}</b>
+                <div v-for="instance in instances" :key="instance.endpoint" class="view-host" :class="{ offline: !instance.online }">
+                    <div class="view-host-identity">
+                        <button
+                            type="button" class="view-host-select" :disabled="!instance.online"
+                            :title="stackSummary(instance)" :aria-label="$t('views.filter') + ' · ' + instance.name"
+                            @click="$emit('select-instance', instance.endpoint)"
+                        >
+                            <font-awesome-icon icon="circle" />{{ instance.name }}
+                        </button>
+                        <a
+                            v-if="instance.href" class="view-host-link" :href="instance.href" target="_blank" rel="noopener noreferrer"
+                            :title="$t('remoteInstances.openOnNamed', { name: instance.name })"
+                            :aria-label="$t('remoteInstances.openOnNamed', { name: instance.name })"
+                        ><font-awesome-icon icon="external-link-square-alt" /></a>
+                    </div>
                     <span class="view-host-state">{{ $t(instance.online ? "agentOnline" : "agentOffline") }}</span>
-                    <span v-if="instance.counts"><font-awesome-icon icon="layer-group" />{{ instance.counts.total }} {{ $t("linkedInstances.stacks") }}</span>
-                    <span v-if="valid(instance.cpu)">CPU <strong>{{ percent(instance.cpu) }}</strong></span>
-                    <span v-if="instance.ram">RAM <strong>{{ instance.ram }}</strong></span>
-                    <span v-if="instance.uptime"><font-awesome-icon icon="clock" />{{ instance.uptime }}</span>
-                </button>
+                    <template v-if="instance.online">
+                        <span class="view-host-stacks"><font-awesome-icon icon="layer-group" />{{ instance.counts.total }} {{ $t("linkedInstances.stacks") }}</span>
+                        <span class="view-host-pins"><font-awesome-icon icon="thumbtack" /><span class="visually-hidden">{{ $t("views.pinnedStacks") }}</span>{{ instance.pins ?? "-" }}</span>
+                        <span class="view-host-cpu">CPU <strong>{{ percent(instance.cpu) }}</strong></span>
+                        <span class="view-host-ram">RAM <strong>{{ instance.ram || "-" }}</strong></span>
+                        <div class="view-host-disks">
+                            <span class="visually-hidden">{{ $t("views.disk") }}</span>
+                            <span v-for="disk in instance.disks" :key="disk.mount" class="view-host-disk">
+                                <span class="view-host-mount"><font-awesome-icon icon="hard-drive" />{{ disk.mount }}</span>
+                                <strong v-if="disk.usage">{{ disk.usage }}</strong>
+                                <progress v-if="valid(disk.percent)" :value="disk.percent" max="100" aria-hidden="true"></progress>
+                                <span v-if="valid(disk.percent) || !disk.usage" class="view-host-percent">{{ percent(disk.percent) }}</span>
+                            </span>
+                            <span v-if="!instance.disks.length" class="view-host-mount"><font-awesome-icon icon="hard-drive" />-</span>
+                        </div>
+                        <a
+                            v-if="instance.power?.href" class="view-host-power" :href="instance.power.href" target="_blank" rel="noopener noreferrer"
+                            :title="instance.power.title" :aria-label="instance.power.title + ' · ' + instance.name + ' · ' + instance.power.value"
+                        ><font-awesome-icon icon="bolt" />{{ instance.power.value }}</a>
+                        <span v-else class="view-host-power" :title="instance.power?.title">
+                            <font-awesome-icon icon="bolt" /><span class="visually-hidden">PowerWatch</span>{{ instance.power?.value ?? "-" }}
+                        </span>
+                        <span class="view-host-uptime"><font-awesome-icon icon="clock" /><span class="visually-hidden">{{ $t("watcher.monitoring.hostUptime") }}</span>{{ instance.uptime || "-" }}</span>
+                    </template>
+                </div>
             </div>
         </section>
 
@@ -273,6 +303,17 @@ export default {
         valid: Number.isFinite,
         percent(value) {
             return Number.isFinite(value) ? value.toLocaleString(this.$i18n.locale, { maximumFractionDigits: 1 }) + "%" : "-";
+        },
+        stackSummary(instance) {
+            const counts = instance.counts;
+            if (!counts) {
+                return instance.name;
+            }
+            const states = [ "active", "stopped", "inactive" ].map(key => counts[key] + " " + this.$t("linkedInstances." + key, counts[key]));
+            if (counts.paused) {
+                states.push(counts.paused + " " + this.$t("paused"));
+            }
+            return [ this.$t("views.filter"), instance.name, ...states ].join(" · ");
         },
         inspect(card) {
             if (card.icon === "cube" && this.$root.userAccess?.role === "admin") {

@@ -44,6 +44,7 @@
     "views.new": "新增堆疊",
     "views.running": "執行中",
     "views.disk": "磁碟",
+    "views.pinnedStacks": "已釘選的堆疊",
     "views.filter": "篩選堆疊",
     "views.state": "狀態",
     "views.empty": "沒有可顯示的堆疊。",

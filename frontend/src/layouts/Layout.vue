@@ -103,13 +103,7 @@
                     <img class="bi me-2 ms-4" width="40" height="40" :src="appIcon" alt="" />
                     <span class="fs-4 title" :title="appName">{{ appName }}</span>
                 </router-link>
-                <span v-if="!workspace" class="ms-2 d-flex gap-1 align-items-center brand-badges">
-                    <a href="https://github.com/louislam/dockge" target="_blank" rel="noopener"
-                        class="github-badge" title="Dockge upstream">Dockge</a>
-                    <span style="opacity:.35">+</span>
-                    <a href="https://github.com/Aerya/dockge-enhanced" target="_blank" rel="noopener"
-                        class="github-badge github-badge-enhanced" title="Dockge Enhanced">Enhanced</a>
-                </span>
+                <RepositoryLinks class="ms-2" />
                 <span
                     v-if="$root.loggedIn"
                     class="instance-identity-badge ms-2"
@@ -119,7 +113,6 @@
                     <span class="instance-identity-dot" aria-hidden="true"></span>
                     <span class="instance-identity-name">{{ localInstanceName }}</span>
                 </span>
-                <TemplateSwitch v-if="$root.loggedIn && !workspace" class="ms-3" />
             </div>
 
             <WorkspaceShortcuts v-if="workspace" />
@@ -202,20 +195,13 @@
                     <GlobalSearch :show-trigger="$root.navigationVisible('search')" />
                 </li>
 
-                <li v-if="workspace" class="nav-item me-2 d-flex align-items-center">
-                    <TemplateSwitch />
-                </li>
-                <li class="nav-item me-2 d-flex align-items-center">
+                <li class="nav-item desktop-controls">
+                    <TemplateSwitch v-if="$root.loggedIn" />
                     <button type="button" class="nav-link theme-toggle" :aria-label="$t('Theme')" @click="$root.toggleTheme">
                         <font-awesome-icon :icon="$root.theme === 'dark' ? 'sun' : 'moon'" />
                     </button>
-                </li>
-
-                <li v-if="workspace" class="nav-item">
-                    <WorkspaceNav @scan="scanFolder" />
-                </li>
-                <li v-else-if="$root.loggedIn" class="nav-item">
-                    <div class="dropdown dropdown-profile-pic">
+                    <WorkspaceNav v-if="workspace" @scan="scanFolder" />
+                    <div v-else-if="$root.loggedIn" class="dropdown dropdown-profile-pic">
                         <div class="nav-link" data-bs-toggle="dropdown">
                             <div class="profile-pic">{{ $root.usernameFirstChar }}</div>
                             <font-awesome-icon icon="angle-down" />
@@ -376,6 +362,8 @@
                 </router-link>
             </nav>
 
+            <RepositoryLinks class="p-2" />
+
             <div v-if="$root.loggedIn" class="mobile-drawer-footer">
                 <button type="button" class="mobile-drawer-link mobile-drawer-logout" @click="mobileLogout">
                     <font-awesome-icon icon="sign-out-alt" /> {{ $t("Logout") }}
@@ -407,6 +395,7 @@
 </template>
 
 <script>
+import RepositoryLinks from "../components/RepositoryLinks.vue";
 import TemplateSwitch from "../components/TemplateSwitch.vue";
 import WorkspaceShortcuts from "../components/WorkspaceShortcuts.vue";
 import WorkspaceNav from "../components/WorkspaceNav.vue";
@@ -426,6 +415,7 @@ import {
 export default {
 
     components: {
+        RepositoryLinks,
         TemplateSwitch,
         WorkspaceNav,
         WorkspaceShortcuts,
@@ -934,8 +924,15 @@ export default {
     }
 
     @media (max-width: 1500px) {
-        justify-self: start;
+        justify-self: stretch;
     }
+}
+
+.desktop-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline-start: auto;
 }
 
 .theme-toggle {
@@ -1176,35 +1173,6 @@ main {
 .title {
     font-weight: bold;
     white-space: nowrap;
-}
-
-.brand-badges {
-    flex-shrink: 0;
-    font-size: var(--fs-xs);
-}
-
-.github-badge {
-    color: var(--text-muted);
-    text-decoration: none;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-pill);
-    padding: 1px 7px;
-    transition: color .15s, border-color .15s;
-
-    &:hover {
-        color: var(--text-color);
-        border-color: var(--text-muted);
-    }
-}
-
-.github-badge-enhanced {
-    color: var(--warning);
-    border-color: color-mix(in srgb, var(--warning) 40%, transparent);
-
-    &:hover {
-        color: var(--warning);
-        border-color: color-mix(in srgb, var(--warning) 70%, transparent);
-    }
 }
 
 .nav {

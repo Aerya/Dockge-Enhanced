@@ -65,6 +65,8 @@ The most important recent changes are grouped here so you can quickly see what h
 
 ### 🆕 January 2027
 
+**Linked instances in Orbit and Console** - Home aligns status, stacks, pins, CPU, RAM, used and total space for each mount point, PowerWatch readings and uptime in columns. Select an online instance by name to filter stacks. When links are available, the arrow opens the remote instance and the power reading opens PowerWatch. The header or mobile menu links to Dockge and Dockge-Enhanced on GitHub. The layout picker stays on the right in all three layouts, including Classic.
+
 **My Compose templates** - Administrators can save a customized copy of a stack's YAML in their own library. Simple variables populate a new draft's .env without deployment. The original .env and override are excluded. Remove secrets from YAML before storing it in plain text on the server. `$TAG` / `${TAG}`. Use the .env editor for defaults and names starting with COMPOSE_ or DOCKER_.
 
 ### 🆕 December 2026
@@ -906,7 +908,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Custom name, logo and favicon per instance (PNG, JPEG, WebP)
 - Optional navigation links saved per account. Home and Enhanced remain accessible. Orbit and Console group secondary links in the top-right menu.
 - **Service links** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
-- Classic, Orbit and Console layouts with day and night palettes per layout, including the original Dockge-Enhanced themes
+- Classic, Orbit and Console layouts with day and night palettes per layout, including the original Dockge-Enhanced themes. All three layouts have a right-side picker and GitHub links.
 - AutoLog (light and dark), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night and Rosé Pine options
 - Browser-persisted preferences with a system-aware Auto mode
 - Enhanced features translated in English, French, German, Spanish, Russian and Simplified Chinese; other interface languages fall back to English for them; stack conflicts identify the active operation and elapsed time

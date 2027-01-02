@@ -409,7 +409,7 @@ import AgentColorPicker from "../components/AgentColorPicker.vue";
 import ReverseAgentSetup from "../components/ReverseAgentSetup.vue";
 import AgentTagsEditor from "../components/AgentTagsEditor.vue";
 import { externalTotals } from "../external-overview";
-import { aggregateHomeValues, homeSummaryValue, homeInstanceLink } from "../home-summary";
+import { aggregateHomeValues, homeSummaryValue, homeInstanceLink, instanceUsage, instanceDisks } from "../home-summary";
 import { statusNameShort } from "../../../common/util-common";
 import { formatPowerWatts, resolvePowerWatchWebUrl } from "../powerwatch";
 
@@ -563,15 +563,26 @@ export default {
         workspaceInstances() {
             return this.agentOverviewList.map(([ endpoint, agent ]) => {
                 const online = this.$root.agentStatusList?.[endpoint] === "online";
-                const data = this.instanceSystemStats[endpoint]?.data;
+                const stats = online ? this.instanceSystemStats[endpoint] : null;
+                const data = stats?.data;
+                const power = stats?.powerWatch;
+                const powerUrl = online ? this.instancePowerWatchUrl(endpoint, agent) : null;
                 return {
                     endpoint,
                     name: agent.displayName || endpoint || this.$t("currentEndpoint"),
+                    href: endpoint && !agent.reverse ? homeInstanceLink(agent.url) : null,
                     online,
                     counts: online ? this.instanceOverview(endpoint) : null,
-                    cpu: online ? data?.cpu : null,
-                    ram: online && data?.ram ? this.formatInstanceRam(data.ram) : null,
-                    uptime: online && data?.host ? this.formatInstanceUptime(data.host.uptimeSeconds) : null,
+                    pins: online ? this.instancePins[endpoint]?.length : null,
+                    cpu: data?.cpu,
+                    ram: instanceUsage(data?.ram, this.$i18n.locale),
+                    disks: instanceDisks(data, this.$i18n.locale),
+                    uptime: data?.host ? this.formatInstanceUptime(data.host.uptimeSeconds) : null,
+                    power: power?.enabled ? {
+                        href: powerUrl,
+                        value: this.instancePower(power),
+                        title: this.powerWatchTooltip(power, Boolean(powerUrl)),
+                    } : null,
                 };
             });
         },
@@ -824,7 +835,8 @@ export default {
             if (!snapshot?.enabled) {
                 return null;
             }
-            return resolvePowerWatchWebUrl(snapshot.webUrl, window.location.hostname, endpoint === "" ? "" : agent?.url);
+            const agentUrl = endpoint === "" ? "" : agent?.reverse ? null : homeInstanceLink(agent?.url);
+            return resolvePowerWatchWebUrl(snapshot.webUrl, window.location.hostname, agentUrl);
         },
 
         /**
@@ -1285,6 +1297,7 @@ table {
 .agent-identity {
     min-width: 0;
     flex: 1;
+    overflow-wrap: anywhere;
 }
 
 .agent-name-line {

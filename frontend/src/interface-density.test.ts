@@ -7,7 +7,23 @@ import { parse as parseTemplate, type ElementNode, type TemplateChildNode } from
 import { parse } from "@vue/compiler-sfc";
 import { loadCompactInterface, saveCompactInterface } from "./interface-density";
 
-test("desktop and mobile navigation put Home first without exposing the layout switch", async () => {
+test("the header keeps both repository links and one layout picker next to the theme control", async () => {
+    const template = (file: string) => parse(readFileSync(new URL(file, import.meta.url), "utf8")).descriptor.template!.content;
+    const header = template("./layouts/Layout.vue").match(/<header v-if="! \$root.isMobile"[\s\S]*?<\/header>/)?.[0];
+    assert.ok(header);
+    assert.equal(header.match(/<TemplateSwitch/g)?.length, 1);
+    assert.match(header, /class="nav-item desktop-controls">\s*<TemplateSwitch v-if="\$root.loggedIn" \/>\s*<button[^>]+theme-toggle/);
+    assert.match(header, /<RepositoryLinks class="ms-2" \/>/);
+    assert.match(template("./components/WorkspaceNav.vue"), /<RepositoryLinks v-if="\$root.isMobile"/);
+    const app = createSSRApp({ render: compile(template("./components/RepositoryLinks.vue")) });
+    app.config.globalProperties.$t = (key: string) => key;
+    const html = await renderToString(app);
+    assert.deepEqual([ ...html.matchAll(/href="([^"]+)"/g) ].map(match => match[1]), [
+        "https://github.com/louislam/dockge", "https://github.com/Aerya/Dockge-Enhanced",
+    ]);
+});
+
+test("desktop and mobile navigation put Home first without exposing the density switch", async () => {
     const source = readFileSync(new URL("./layouts/Layout.vue", import.meta.url), "utf8");
     const nodes: ElementNode[] = [];
     const visit = (children: TemplateChildNode[]) => {
@@ -32,6 +48,7 @@ test("desktop and mobile navigation put Home first without exposing the layout s
             for (const compactInterface of [ false, true ]) {
                 const app = createSSRApp({
                     data: () => ({ loggedIn: true,
+                        workspace: false,
                         userAccess: { role },
                         compactInterface }),
                     methods: { navigationVisible: () => true },

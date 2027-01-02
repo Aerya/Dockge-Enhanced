@@ -39,6 +39,7 @@
     "views.new": "Neuer Stack",
     "views.running": "Aktiv",
     "views.disk": "Festplatte",
+    "views.pinnedStacks": "Angeheftete Stacks",
     "views.filter": "Stacks filtern",
     "views.state": "Status",
     "views.empty": "Keine Stacks vorhanden.",

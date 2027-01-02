@@ -66,6 +66,7 @@ declare module 'vue' {
     PlugNPiNLabelAssistant: typeof import('./src/components/PlugNPiNLabelAssistant.vue')['default']
     PostUpdateOptions: typeof import('./src/components/PostUpdateOptions.vue')['default']
     RemoteInstanceLinks: typeof import('./src/components/RemoteInstanceLinks.vue')['default']
+    RepositoryLinks: typeof import('./src/components/RepositoryLinks.vue')['default']
     ResourceSparkline: typeof import('./src/components/ResourceSparkline.vue')['default']
     ReverseAgentSetup: typeof import('./src/components/ReverseAgentSetup.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']

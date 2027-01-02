@@ -1,7 +1,8 @@
 import { agentPalette } from "../../common/agent-colors.ts";
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { aggregateHomeValues, homeSummaryValue, homeInstanceLink } from './home-summary.js';
+import { aggregateHomeValues, homeSummaryValue, homeInstanceLink, instanceUsage, instanceDisks } from './home-summary.js';
+import { formatPowerWatts, resolvePowerWatchWebUrl } from './powerwatch.ts';
 
 test('remote updates contribute even when local instance is up to date', () => {
     const values = [0, 6, 2].map(count => homeSummaryValue({enabled: true, count}, 'images'));
@@ -35,8 +36,24 @@ test('all disabled is distinct from healthy and malformed counters are unavailab
 });
 test('remote links retain deployment prefix and never expose credentials', () => {
     assert.equal(homeInstanceLink('https://user:secret@example.test/dockge/', 'backup'), 'https://example.test/dockge/watcher?tab=backup');
+    assert.equal(homeInstanceLink('https://user:secret@example.test/dockge/?token=test#app'), 'https://example.test/dockge/');
+    assert.equal(homeInstanceLink('reverse://no-ui'), null);
     assert.equal(homeInstanceLink('javascript:alert(1)', 'images'), null);
     assert.equal(homeInstanceLink('invalid', 'images'), null);
+});
+
+test('workspace storage keeps every mount and handles legacy and missing samples', () => {
+    const gib = 1024 ** 3;
+    const root = {mount:'/', used:0, total:8*gib, percent:0};
+    const media = {mount:'/media', used:1.5*1024*gib, total:2*1024*gib};
+    const unavailable = {mount:'/offline', used:0, total:0, percent:0};
+    assert.deepEqual(instanceDisks({disks:[root, media, unavailable], disk:root}, 'fr'), [
+        {mount:'/', usage:'0 / 8 Gio', percent:0},
+        {mount:'/media', usage:'1,5 / 2 Tio', percent:75},
+        {mount:'/offline', usage:null, percent:null},
+    ]);
+    assert.deepEqual(instanceDisks({disk:root}, 'en'), [{mount:'/', usage:'0 / 8 GiB', percent:0}]);
+    assert.deepEqual(instanceDisks(null, 'en'), []);
 });
 
 import { readFileSync } from 'node:fs';
@@ -44,7 +61,8 @@ import { runInNewContext } from 'node:vm';
 import { parse } from '@vue/compiler-sfc';
 const { descriptor } = parse(readFileSync(new URL('./pages/DashboardHome.vue', import.meta.url), 'utf8'));
 const component = runInNewContext(descriptor.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), {
-    aggregateHomeValues, homeSummaryValue, homeInstanceLink, agentPalette, defineAsyncComponent: Vue.defineAsyncComponent,
+    aggregateHomeValues, homeSummaryValue, homeInstanceLink, instanceUsage, instanceDisks, agentPalette, defineAsyncComponent: Vue.defineAsyncComponent,
+    formatPowerWatts, resolvePowerWatchWebUrl, window:{location:{hostname:'local.test'}},
     // These editors are outside the summary fragment rendered by this test.
     AgentTagsEditor: {}, ReverseAgentSetup: {}, AgentColorPicker: {},
     statusNameShort: value => value,
@@ -83,6 +101,58 @@ test('per-instance detail immediately marks offline cached summaries unavailable
 import * as Vue from 'vue';
 import { compile } from '@vue/compiler-dom';
 import { renderToString } from '@vue/server-renderer';
+test('Orbit and Console keep filtering separate from host and PowerWatch links and hide offline metrics', async () => {
+    const context = {
+        ...component.data(), ...component.methods,
+        $root:{agentStatusList:{'':'online',remote:'online',reverse:'online',down:'offline'}},
+        $t:key=>key, $i18n:{locale:'fr'},
+        agentOverviewList:[
+            ['', {displayName:'Local'}],
+            ['remote', {url:'https://remote.test/prefix/'}],
+            ['reverse', {url:'reverse://node', reverse:true}],
+            ['down', {url:'https://down.test/'}],
+        ],
+    };
+    for (const [endpoint] of context.agentOverviewList) {
+        context.instanceSystemStats[endpoint] = {
+            data:{cpu:0, disk:{mount:'/', used:2, total:4}},
+            powerWatch:{enabled:true, reachable:true, totalWatts:12.5, webUrl:'http://127.0.0.1:3064', confidence:'Measured'},
+        };
+        context.instancePins[endpoint] = ['sample'];
+    }
+    const instances = component.computed.workspaceInstances.call(context);
+    assert.equal(instances[0].href, null);
+    assert.equal(instances[0].power.href, 'http://local.test:3064');
+    assert.equal(instances[1].pins, 1);
+    assert.equal(instances[2].href, null);
+    assert.equal(instances[2].power.href, null);
+    assert.equal(instances[2].power.value, '12,5 W');
+    assert.equal(instances[3].power, null);
+    assert.equal(instances[3].disks.length, 0);
+    const workspace = parse(readFileSync(new URL('./pages/WorkspaceHome.vue', import.meta.url), 'utf8')).descriptor;
+    const section = workspace.template.content.match(/<section class="view-panel view-instances"[\s\S]*?<\/section>/)[0];
+    const view = runInNewContext(workspace.script.content.replace(/^import .*;$/gm, '').replace('export default', 'result ='), {
+        WorkspaceChart:{}, WorkspaceStacks:{}, formatMem:()=>{},
+    });
+    const app = Vue.createSSRApp({
+        data:()=>({instances}), methods:view.methods,
+        render:new Function('Vue', compile(section, {mode:'function',prefixIdentifiers:true}).code)(Vue),
+    });
+    app.config.globalProperties.$t = key=>key;
+    app.config.globalProperties.$i18n = context.$i18n;
+    app.component('router-link', {render(){return Vue.h('a', this.$slots.default());}});
+    app.component('font-awesome-icon', {render:()=>Vue.h('i')});
+    const html = await renderToString(app);
+    assert.match(html, /href="https:\/\/remote.test\/prefix\/" target="_blank" rel="noopener noreferrer"/);
+    assert.match(html, /href="http:\/\/remote.test:3064" target="_blank" rel="noopener noreferrer"/);
+    assert.equal(html.match(/12,5 W<\//g)?.length, 3);
+    assert.equal(html.match(/class="view-host-cpu"/g)?.length, 3);
+    assert.equal(html.match(/class="view-host-select"/g)?.length, 4);
+    for (const [button] of html.matchAll(/<button[^>]*>[\s\S]*?<\/button>/g)) {
+        assert.doesNotMatch(button, /<a /);
+    }
+});
+
 test('renders local/global cards, expandable remote links and incomplete status', async () => {
     const source = descriptor.template.content;
     const template = '<div>' + source.slice(source.indexOf('<!-- Stats -->'), source.indexOf('<!-- Docker Run -->')) + '</div>';
@@ -96,6 +166,7 @@ test('renders local/global cards, expandable remote links and incomplete status'
     });
     app.config.globalProperties.$t = (key, args) => args ? key + JSON.stringify(args) : key;
     app.config.globalProperties.$tc = key => key;
+    app.provide('externalOverview', {snapshots:{}});
     app.component('router-link', {props:['to'],render(){return Vue.h('a',{href:this.to},this.$slots.default());}});
     app.component('font-awesome-icon', {render:()=>Vue.h('i')});
     const html = await renderToString(app);
@@ -128,6 +199,36 @@ test('rendering instance colors cannot lock subsequent home requests in a mixed-
     assert.equal(context.refreshingHome, false);
     await component.methods.refreshInstanceOverviews.call(context);
     assert.equal(context.refreshingHome, false);
+});
+
+test('a missed refresh preserves readings for online instances, including a real zero after recovery', async () => {
+    const context = {
+        ...component.data(), ...component.methods,
+        $root: {agentList:{remote:{}}, agentStatusList:{remote:'online'}},
+        $i18n: {locale:'fr'},
+        agentOverviewList: [['remote', {url:'https://remote.test'}]],
+        instanceSystemStats: {remote: {data:{cpu:42}, powerWatch:{enabled:true,reachable:true,totalWatts:18}}},
+        instancePins: {remote:['one']},
+        requestInstanceAgent: async () => null,
+    };
+    const row = () => component.computed.workspaceInstances.call(context)[0];
+    await context.refreshInstanceOverviews();
+    assert.equal(row().cpu, 42);
+    assert.equal(row().power.value, '18 W');
+    assert.equal(row().pins, 1);
+    context.$root.agentStatusList.remote = 'offline';
+    assert.equal(row().cpu, undefined);
+    assert.equal(row().power, null);
+    assert.equal(row().pins, null);
+    context.$root.agentStatusList.remote = 'online';
+    context.requestInstanceAgent = async (_endpoint, event) => ({
+        instanceSystemStatsGet: {data:{cpu:0}, powerWatch:{enabled:true,reachable:true,totalWatts:0}},
+        stackPinsGet: {pinnedStacks:[]},
+    })[event];
+    await context.refreshInstanceOverviews();
+    assert.equal(row().cpu, 0);
+    assert.equal(row().power.value, '0 W');
+    assert.equal(row().pins, 0);
 });
 
 test('a failed refresh releases the lock so the next interval can retry', async () => {

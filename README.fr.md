@@ -66,6 +66,8 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 ### 🆕 Janvier 2027
 
+**Instances liées dans Orbite et Console** - Sur l’accueil, les colonnes alignent l’état, les stacks, les épingles, le CPU, la RAM, l’espace utilisé et la capacité de chaque point de montage, la puissance PowerWatch et la durée de fonctionnement. Cliquez sur le nom d’une instance en ligne pour filtrer les stacks. Quand les liens sont disponibles, la flèche ouvre l’instance distante et la valeur en watts ouvre PowerWatch. Les liens GitHub de Dockge et Dockge-Enhanced figurent dans l’en-tête ou le menu mobile. Le sélecteur reste à droite dans les trois modèles, y compris Classique.
+
 **Mes modèles Compose** - Depuis une stack, chaque administrateur peut enregistrer une copie personnalisée du YAML dans sa bibliothèque. Les variables simples alimentent le .env d'un nouveau brouillon sans déploiement. Le .env et l'override source sont exclus. Retirez les secrets du YAML avant son stockage en clair sur le serveur. `$TAG` / `${TAG}`. Pour les valeurs par défaut et les préfixes COMPOSE_ ou DOCKER_, utilisez l'éditeur .env.
 
 ### 🆕 Décembre 2026
@@ -907,7 +909,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Nom, logo et favicon par instance (PNG, JPEG, WebP)
 - Liens de navigation au choix, enregistrés par compte. Accueil et Enhanced restent accessibles. Orbite et Console regroupent les liens secondaires dans le menu en haut à droite.
 - **Liens des services** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
-- Modèles Classique, Orbite et Console avec palettes de jour et de nuit propres à chaque modèle, y compris les thèmes d’origine de Dockge-Enhanced
+- Modèles Classique, Orbite et Console avec palettes de jour et de nuit propres à chaque modèle, y compris les thèmes d’origine de Dockge-Enhanced. Sélecteur à droite et liens GitHub sur les trois modèles.
 - Options AutoLog (clair et sombre), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night et Rosé Pine
 - Préférences enregistrées dans le navigateur et mode Auto qui suit le système
 - Fonctionnalités d’Enhanced traduites en anglais, français, allemand, espagnol, russe et chinois simplifié ; les autres langues de l’interface utilisent l’anglais pour ces ajouts ; les conflits de stack indiquent l’opération active et sa durée écoulée
