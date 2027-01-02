@@ -27,7 +27,10 @@ import { AuditLogger, setAuditUser } from "../audit-log";
 import { normalizeRegistryHost } from "../registry-auth";
 import { resolveScheduledTime } from "../../common/image-update-time";
 import { StackScheduler } from "../watchers/stack-scheduler";
-import { requireHttpAuth } from "../auth";
+import { security, listImages } from "../security/manager";
+import { falco } from "../security/falco";
+import { requireLocalRuntime } from "../hub-mode";
+import { getAuthMode, requireHttpAuth } from "../auth";
 import { normalizeUpdatePause } from "../watchers/update-policy";
 import { SelfUpdateManager } from "../self-update/manager";
 import { getAutomaticImageUpdateWindow } from "../self-update/settings";
@@ -74,6 +77,69 @@ export class WatcherRouter extends Router {
         // Optional integration, protected by the same HTTP authentication middleware.
         router.use("/zerobyte", createZerobyteRouter(server));
         router.use("/portabase", createPortabaseRouter(server));
+
+        router.get("/security", async (_req, res) => {
+            try {
+                requireLocalRuntime();
+                const data = security.status();
+                res.json({ ok: true,
+                    data: { ...data,
+                        falco: falco.status(),
+                        authenticated: await getAuthMode() !== "disabled" } });
+            } catch {
+                res.status(503).json({ ok: false });
+            }
+        });
+        router.get("/security/images", async (_req, res) => {
+            try {
+                requireLocalRuntime();
+                res.json({ ok: true,
+                    data: await listImages() });
+            } catch {
+                res.status(503).json({ ok: false });
+            }
+        });
+        router.post("/security/:action", async (req, res) => {
+            const action = req.params.action;
+            if (!req.is("application/json") || req.body?.confirmed !== true ||
+                ![ "scan", "settings", "trust", "except", "reset", "falco", "probe" ].includes(action)) {
+                res.status(400).json({ ok: false });
+                return;
+            }
+            try {
+                requireLocalRuntime();
+                const { key, rule, enabled, policy } = req.body;
+                if (action === "scan") {
+                    if (key !== undefined && (typeof key !== "string" || !key)) {
+                        throw new Error("Invalid target");
+                    }
+                    await security.run(key);
+                } else if (action === "settings") {
+                    security.configure(policy);
+                } else if (action === "probe") {
+                    if (await getAuthMode() === "disabled") {
+                        throw new Error("Authentication required");
+                    }
+                    await falco.probe();
+                } else if (action === "falco") {
+                    if (typeof enabled !== "boolean" || enabled && await getAuthMode() === "disabled") {
+                        throw new Error("Authentication required");
+                    }
+                    await falco.toggle(enabled);
+                } else if (action === "trust" || action === "except" || action === "reset") {
+                    if (typeof key !== "string") {
+                        throw new Error("Invalid key");
+                    }
+                    security.decide(action, key, rule);
+                }
+                await auditWatcherAction(req, "security." + action, "security", typeof key === "string" ? key : null, "success", null,
+                    action === "falco" ? { enabled } : action === "settings" ? security.status().policy : undefined);
+                res.json({ ok: true });
+            } catch {
+                await auditWatcherAction(req, "security." + action, "security", null, "failure").catch(() => undefined);
+                res.status(409).json({ ok: false });
+            }
+        });
 
         // Isolated registry DNS fallback. Authenticated like all watcher routes.
 
@@ -503,8 +569,14 @@ export class WatcherRouter extends Router {
         });
 
         router.post("/trivy/run", async (req: Request, res: Response) => {
-            const { image } = req.body;
-            TrivyScanner.getInstance().runScan(image).catch(console.error);
+            const { image, stack, imageId } = req.body ?? {};
+            if ((image !== undefined && (typeof image !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_./:@-]{0,511}$/.test(image))) ||
+                (stack !== undefined && (!image || typeof stack !== "string" || !stack || stack.length > 512)) ||
+                (imageId !== undefined && (!stack || typeof imageId !== "string" || !/^sha256:[a-f0-9]{64}$/.test(imageId)))) {
+                res.status(400).json({ ok: false });
+                return;
+            }
+            TrivyScanner.getInstance().runScan(image, stack, imageId).catch(() => console.warn("[TrivyScanner] Scan failed"));
             auditWatcherAction(req, "trivy.scan.run", "image", image || "all").catch(() => {});
             res.json({ ok: true,
                 message: "Scan lancé" });

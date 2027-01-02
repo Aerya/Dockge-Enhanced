@@ -58,13 +58,17 @@ for (const failure of [ "none", "current", "target", "database", "changed-contai
             }
             if (args[0] === "inspect") {
                 if (args.includes("{{json .Config.Image}}")) {
+                    return JSON.stringify(failure === "changed-container" ? digest : job.image);
+                }
+                if (args.some(arg => arg.includes("io.dockge.security.source"))) {
                     return JSON.stringify(job.image);
                 }
                 if (args.includes("{{.Image}}")) {
                     return digest;
                 }
-                return JSON.stringify({ Config: { Image: job.image },
-                    Image: failure === "changed-container" ? target : digest });
+                return JSON.stringify({ Config: { Image: failure === "changed-container" ? digest : job.image,
+                    Labels: { "io.dockge.security.source": job.image } },
+                Image: failure === "changed-container" ? target : digest });
             }
             if (args[0] === "image" && args[1] === "inspect") {
                 return JSON.stringify({ Os: "linux",

@@ -229,13 +229,14 @@
                                     }}</span>
                                 </td>
                             </tr>
-                            <template v-for="r in group.items" :key="r.image + r.stack">
+                            <template v-for="r in group.items" :key="resultKey(r)">
                                 <tr
                                     class="trivy-row"
-                                    @click="toggleTrivyDetail(r.image + r.stack)"
+                                    @click="toggleTrivyDetail(resultKey(r))"
                                 >
                                     <td>
                                         <code class="small">{{ r.image }}</code>
+                                        <small v-if="r.imageId" class="d-block text-muted" :title="r.imageId">{{ r.imageId.slice(7, 19) }}</small>
                                     </td>
                                     <td>
                                         <span
@@ -299,7 +300,7 @@
                                             class="btn btn-xs btn-outline-secondary btn-scan-single"
                                             :disabled="scanning"
                                             :title="$t('watcher.trivy.scanImage')"
-                                            @click="runScanSingle(r.image)"
+                                            @click="runScanSingle(r)"
                                         >
                                             <font-awesome-icon icon="shield-alt" />
                                         </button>
@@ -307,7 +308,7 @@
                                     <td class="text-end pe-2" style="width: 30px">
                                         <font-awesome-icon
                                             :icon="
-                                                expandedTrivyImage === r.image + r.stack
+                                                expandedTrivyImage === resultKey(r)
                                                     ? 'chevron-up'
                                                     : 'chevron-down'
                                             "
@@ -316,14 +317,14 @@
                                     </td>
                                 </tr>
                                 <tr
-                                    v-if="expandedTrivyImage === r.image + r.stack"
+                                    v-if="expandedTrivyImage === resultKey(r)"
                                     class="trivy-detail-row"
                                 >
                                     <td colspan="6" class="p-0">
                                         <div class="trivy-detail-panel">
                                             <div
                                                 v-if="
-                                                    !fullResultFor(r.image, r.stack)?.vulns?.length
+                                                    !fullResultFor(r)?.vulns?.length
                                                 "
                                                 class="fst-italic text-muted p-2"
                                             >
@@ -347,7 +348,7 @@
                                                 <tbody>
                                                     <tr
                                                         v-for="v in (
-                                                            fullResultFor(r.image, r.stack)?.vulns ?? []
+                                                            fullResultFor(r)?.vulns ?? []
                                                         ).filter((v) => !ignoredCVEsSet.has(v.id))"
                                                         :key="v.id + v.pkg"
                                                     >
@@ -401,7 +402,7 @@
                                                     <tr
                                                         v-if="
                                                             (
-                                                                fullResultFor(r.image, r.stack)?.vulns ?? []
+                                                                fullResultFor(r)?.vulns ?? []
                                                             ).some((v) => ignoredCVEsSet.has(v.id))
                                                         "
                                                     >
@@ -413,7 +414,7 @@
                                                             {{
                                                                 $t("watcher.trivy.ignoredCount", {
                                                                     count: (
-                                                                        fullResultFor(r.image, r.stack)
+                                                                        fullResultFor(r)
                                                                             ?.vulns ?? []
                                                                     ).filter((v) => ignoredCVEsSet.has(v.id))
                                                                         .length,
@@ -441,7 +442,7 @@ import SchedulingTimezoneNotice from "../SchedulingTimezoneNotice.vue";
 import { ref, computed, onMounted } from "vue";
 import { useI18n } from "vue-i18n/dist/vue-i18n.esm-browser.prod.js";
 import { watcherApi } from "./shared";
-import type { TrivyFullResult, TrivySettings, TrivyStatus } from "./shared";
+import type { TrivyFullResult, TrivyScanResult, TrivySettings, TrivyStatus } from "./shared";
 
 const trivySettings = defineModel<TrivySettings>("trivySettings", { required: true });
 const emit = defineEmits<{
@@ -495,13 +496,12 @@ function toggleTrivyDetail(key: string) {
     expandedTrivyImage.value = expandedTrivyImage.value === key ? null : key;
 }
 
-function fullResultFor(
-    image: string,
-    stack: string,
-): TrivyFullResult | undefined {
-    return trivyStatus.value.lastFullResults?.find(
-        (r) => r.image === image && r.stack === stack,
-    );
+function resultKey(row: TrivyScanResult | TrivyFullResult): string {
+    return JSON.stringify([ row.stack, row.image, row.imageId ]);
+}
+
+function fullResultFor(row: TrivyScanResult): TrivyFullResult | undefined {
+    return trivyStatus.value.lastFullResults?.find(r => resultKey(r) === resultKey(row));
 }
 
 function fmtDate(iso: string): string {
@@ -545,18 +545,20 @@ async function loadTrivyStatus() {
     }
 }
 
-async function runScan(image?: string) {
+async function runScan(image?: string, stack?: string, imageId?: string) {
     scanning.value = true;
     try {
-        await watcherApi("POST", "/trivy/run", image ? { image } : {});
+        await watcherApi("POST", "/trivy/run", image ? { image,
+            stack,
+            imageId } : {});
         showToast(t("watcher.trivy.scanning"));
     } finally {
         scanning.value = false;
     }
 }
 
-async function runScanSingle(image: string) {
-    await runScan(image);
+async function runScanSingle(row: TrivyScanResult) {
+    await runScan(row.image, row.stack, row.imageId);
     let attempts = 0;
     const poll = setInterval(async () => {
         await loadTrivyStatus();

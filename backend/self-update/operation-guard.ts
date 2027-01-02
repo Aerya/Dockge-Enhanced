@@ -3,6 +3,7 @@ import * as path from "node:path";
 import { Settings } from "../settings";
 import { BackupManager } from "../watchers/backup-manager";
 import { ImageWatcher } from "../watchers/image-watcher";
+import { security } from "../security/manager";
 import { TrivyScanner } from "../watchers/trivy-scanner";
 import { ComposeEditLeaseManager } from "./editor-lease";
 import { resolveDataDir } from "../data-dir";
@@ -66,7 +67,7 @@ export async function getSelfUpdateBlocker(options: { ownsImageReservation?: boo
             resticRestore: BackupManager.getInstance().isRestoreRunActive(),
             stackTransfer,
             stackReplication,
-            trivyScan: TrivyScanner.getInstance().getStatus().running,
+            trivyScan: security.busy || TrivyScanner.getInstance().getStatus().running,
             externalStackIntegration,
         });
     } catch {

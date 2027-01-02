@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2027-01-02 - Docker 安全** - Malcontent 在镜像层中查找可疑代码。Regctl 比较启动配置、脚本和可执行文件。Trivy 保留 CVE 例外规则。可在兼容的 Linux 主机上单独启用 Falco，Synology DSM 除外。 批准和规则例外仅对指定应用栈和镜像生效。Dockge 使用已检查的镜像 ID，保留 Compose 文件中的标签。
+
 **2027-01-02 - 触摸屏终端** - 轻触控制台或容器终端即可使用虚拟键盘输入文字。滑动手指可浏览历史记录。终端宽度随屏幕自动调整，日志保持只读。
 
 **2027-01-02 - 名称含点号或大写字母的 Stack 状态** - 如果 Compose 未提供文件路径，Enhanced 可以在 Stack 列表和网络拓扑图中将项目 `monsite` 与目录 `Mon.Site` 匹配。优先采用完全相同的名称。如果有多个规范化名称匹配，则各个 Stack 保持独立。

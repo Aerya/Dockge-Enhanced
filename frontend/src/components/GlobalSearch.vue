@@ -462,7 +462,7 @@ export default defineComponent({
                 [ "/watcher/updates", "updates.heading", "self update automatic sidecar maintenance pause" ],
                 [ "/watcher/images", "watcher.tab.images", "images watcher update registry credentials" ],
                 [ "/watcher/scheduler", "watcher.tab.scheduler", "scheduler schedule stacks cron" ],
-                [ "/watcher/trivy", "watcher.tab.security", "trivy vulnerabilities cve scanner security" ],
+                [ "/watcher/security", "watcher.tab.security", "trivy vulnerabilities cve scanner security falco malware malcontent regctl integrity" ],
                 [ "/watcher/backup", "watcher.tab.backup", "backup restic snapshot restore retention destination" ],
                 [ "/watcher/resources", "watcher.tab.resources", "resources images volumes networks prune" ],
                 [ "/watcher/notifications", "watcher.tab.notifications", "notifications discord apprise webhook" ],

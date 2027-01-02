@@ -156,7 +156,7 @@ export async function runBuildUpdate(options: {
     mode: GitUpdateMode;
     preview: unknown;
     compose: ComposeRun;
-    execute: (args: string[]) => Promise<void>;
+    execute: (args: string[], targets?: string[]) => Promise<void>;
     beforeGit: () => Promise<void>;
     beforeUpdate: (services: string[]) => Promise<void>;
     beforeUp: () => Promise<void>;
@@ -196,7 +196,7 @@ export async function runBuildUpdate(options: {
     const restart = active.filter(name => live.has(name));
     if (restart.length) {
         await options.beforeUp();
-        await execute([ "up", "-d", "--no-deps", "--no-build", "--pull", "never", ...restart ]);
+        await execute([ "up", "-d", "--no-deps", "--no-build", "--pull", "never", ...restart ], restart);
     }
 }
 

@@ -6,6 +6,7 @@ import { RUNNING } from "../../common/util-common";
 import { AuditLogger } from "../audit-log";
 import { DockgeServer } from "../dockge-server";
 import { Stack } from "../stack";
+import { security } from "../security/manager";
 import { ValidationError } from "../util-server";
 import { BackupManager } from "../watchers/backup-manager";
 import { trackDockerBuild } from "../docker-operation-state";
@@ -531,10 +532,10 @@ export class AutomationManager {
             await stack.preparePortabaseUpdate();
         }
         const outputs: string[] = [];
-        const run = async (command: string, ...args: string[]) => {
+        const execute = async (args: string[]) => {
             const result = await childProcessAsync.spawn(
                 "docker",
-                stack.getComposeOptions(command, ...args),
+                args,
                 {
                     cwd: stack.fullPath,
                     encoding: "utf-8",
@@ -544,7 +545,12 @@ export class AutomationManager {
             const stdout = result.stdout?.toString() ?? "";
             const stderr = result.stderr?.toString() ?? "";
             outputs.push([ stdout, stderr ].filter(Boolean).join("\n"));
-            const code = result.code ?? 0;
+            return result.code ?? 0;
+        };
+        const run = async (command: string, ...args: string[]) => {
+            const code = command === "up" && security.enabled
+                ? await stack.guardedUp([ command, ...args ], undefined, action === "start" || action === "recreate", { run: execute })
+                : await execute(stack.getComposeOptions(command, ...args));
             if (code !== 0) {
                 throw new Error(`docker compose ${command} failed with exit code ${code}`);
             }

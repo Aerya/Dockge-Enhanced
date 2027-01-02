@@ -104,6 +104,7 @@ declare module 'vue' {
     WatcherHostsTab: typeof import('./src/components/watcher/WatcherHostsTab.vue')['default']
     WatcherImagesTab: typeof import('./src/components/watcher/WatcherImagesTab.vue')['default']
     WatcherNotificationsTab: typeof import('./src/components/watcher/WatcherNotificationsTab.vue')['default']
+    WatcherSecurity: typeof import('./src/components/watcher/WatcherSecurity.vue')['default']
     WatcherSettings: typeof import('./src/components/WatcherSettings.vue')['default']
     WatcherTrivyTab: typeof import('./src/components/watcher/WatcherTrivyTab.vue')['default']
     WatcherUpdatesTab: typeof import('./src/components/watcher/WatcherUpdatesTab.vue')['default']

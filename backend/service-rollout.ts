@@ -63,7 +63,7 @@ export function rolloutTransport(prefix: string[], cwd: string): { compose: Comp
 export interface RolloutPlan {
     services: string[];
     managedServices: string[];
-    execute(allowed?: () => boolean | Promise<boolean>): Promise<{ pending: string[] }>;
+    execute(allowed?: () => boolean | Promise<boolean>, reviewed?: ReadonlyMap<string, string>): Promise<{ pending: string[] }>;
 }
 
 /**
@@ -179,8 +179,28 @@ export async function prepareRollout(
             throw new Error("Rollout: deploy routing label changes separately before enabling rolling updates");
         }
         const running = await inspect(ids(await docker([ "ps", "-q" ], 15_000)));
-        const proxy = running.some(container => /(^|\/)traefik(:|@|$)/.test(container.Config.Image) && container.State.Running &&
-            old.every(previous => Object.keys(previous.NetworkSettings?.Networks ?? {}).some(network => network in (container.NetworkSettings?.Networks ?? {}))));
+        const traefik = /(^|\/)traefik(:|@|$)/;
+        let proxy = false;
+        for (const container of running) {
+            if (!container.State.Running || !old.every(previous => Object.keys(previous.NetworkSettings?.Networks ?? {})
+                .some(network => network in (container.NetworkSettings?.Networks ?? {})))) {
+                continue;
+            }
+            if (traefik.test(container.Config.Image)) {
+                proxy = true;
+                break;
+            }
+            // Never rely on a user-controlled source label alone. Verify the
+            // immutable running ID against the daemon's own repository records.
+            if (container.Config.Image === container.Image && /^sha256:[a-f0-9]{64}$/.test(container.Image)
+                && traefik.test(container.Config.Labels["io.dockge.security.source"] ?? "")) {
+                const info = JSON.parse(await docker([ "image", "inspect", "--format", "{{json .}}", container.Image ], 15_000));
+                if (info.Id === container.Image && [ ...info.RepoDigests ?? [], ...info.RepoTags ?? [] ].some(ref => traefik.test(ref))) {
+                    proxy = true;
+                    break;
+                }
+            }
+        }
         if (!proxy) {
             throw new Error("Rollout: no running Traefik on a shared network");
         }
@@ -191,7 +211,7 @@ export async function prepareRollout(
     return {
         services: selected,
         managedServices: plans.flatMap(plan => plan.relayService ? [ plan.relayService ] : []),
-        async execute(allowed = () => true) {
+        async execute(allowed = () => true, reviewed) {
             const pending: string[] = [];
             for (const plan of plans) {
                 if (!await allowed()) {
@@ -205,7 +225,7 @@ export async function prepareRollout(
                 if (current.length !== plan.old.length || current.some(item => !plan.old.some(old => old.Id === item.Id) || item.State.Health?.Status !== "healthy")) {
                     throw new Error("Rollout: container state changed during pull");
                 }
-                const imageId = (await docker([ "image", "inspect", "--format", "{{.Id}}", plan.image ], 15_000)).trim();
+                const imageId = reviewed ? reviewed.get(plan.name) ?? "" : (await docker([ "image", "inspect", "--format", "{{.Id}}", plan.image ], 15_000)).trim();
                 if (!/^sha256:[a-f0-9]{64}$/.test(imageId)) {
                     throw new Error("Rollout: invalid target image ID");
                 }

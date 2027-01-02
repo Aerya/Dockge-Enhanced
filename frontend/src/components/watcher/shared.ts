@@ -89,6 +89,7 @@ export interface UpdateHistoryEntry {
 
 export interface TrivyScanResult {
     image: string;
+    imageId?: string;
     stack: string;
     maxSeverity: string;
     counts: Record<string, number>;
@@ -107,6 +108,7 @@ export interface TrivyVuln {
 
 export interface TrivyFullResult {
     image: string;
+    imageId?: string;
     stack: string;
     vulns: TrivyVuln[];
     error?: string;
@@ -135,7 +137,7 @@ export async function watcherApi(method: string, path: string, body?: unknown): 
     const token = localStorage.getItem("token") ?? sessionStorage.getItem("token") ?? "";
     const base = API + path;
     const sep = base.includes("?") ? "&" : "?";
-    const url = token ? `${base}${sep}token=${encodeURIComponent(token)}` : base;
+    const url = token && !path.startsWith("/security") ? `${base}${sep}token=${encodeURIComponent(token)}` : base;
     const res = await fetch(url, {
         method,
         headers: {
