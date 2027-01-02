@@ -67,6 +67,7 @@ jobs:
           echo "created=true" >> "$GITHUB_OUTPUT"
 
       - name: Exécuter les quatre contrôles obligatoires sur ce commit
+        id: checks
         if: steps.stage.outputs.created == 'true'
         timeout-minutes: 38
         env:
@@ -99,7 +100,8 @@ jobs:
           done
 
       - name: Avancer main uniquement sur le commit validé du mois courant
-        if: steps.stage.outputs.created == 'true' && inputs.preview_next != true
+        id: publish
+        if: steps.checks.outcome == 'success' && inputs.preview_next != true
         env:
           GH_TOKEN: ${{ github.token }}
           MONTH: ${{ steps.prepare.outputs.month }}

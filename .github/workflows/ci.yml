@@ -339,6 +339,10 @@ jobs:
         if: steps.docs.outputs.docs_only != 'true'
         run: node --test .github/scripts/dependabot-auto-merge.test.mjs
 
+      - name: Tester les conditions de publication des six README
+        if: steps.docs.outputs.docs_only != 'true'
+        run: node --test .github/scripts/readme-month-workflow.test.mjs
+
       - name: Tests des ressources et de l’historique par stack
         if: steps.docs.outputs.docs_only != 'true'
         run: npx tsx --test backend/stack-resource-stats.test.ts backend/stack-resource-history.test.ts backend/monitoring-history.test.ts backend/watchers/monitoring-watcher.test.ts frontend/src/stack-resource-sort.test.ts frontend/src/resource-thresholds.test.ts

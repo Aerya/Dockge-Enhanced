@@ -13,7 +13,7 @@ env:
   TRIVY_IMAGE: aquasec/trivy:0.72.0
 
 concurrency:
-  group: docker-pr-${{ github.event.pull_request.number }}
+  group: docker-pr-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:

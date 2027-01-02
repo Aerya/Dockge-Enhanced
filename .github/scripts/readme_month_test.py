@@ -75,11 +75,16 @@ class ReadmeMonthTest(unittest.TestCase):
             first, last = root / README["en"], root / README["ru"]
             january = date(2027, 1, 1)
             first.write_text(update(fixture("en"), "en", january)[0], encoding="utf-8")
+
+            def snapshot():
+                return {name: (root / name).read_bytes() for name in README.values()}
+
             for title in ("Unknown", "Май 2029", "Май 2026"):
                 last.write_text(fixture("ru").replace(DECEMBER["ru"], title), encoding="utf-8")
+                before = snapshot()
                 with self.assertRaises(ValueError):
                     rollover(root, january)
-                self.assertEqual((root / README["fr"]).read_text(encoding="utf-8"), fixture("fr"))
+                self.assertEqual(snapshot(), before)
             last.write_text(fixture("ru"), encoding="utf-8")
             rollover(root, date(2027, 1, 31))
             for lang, name in README.items():
