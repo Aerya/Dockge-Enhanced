@@ -40,20 +40,20 @@ Dockge Enhanced is a fork of [Dockge](https://github.com/louislam/dockge) for ma
 
 | Area | Dockge Enhanced adds |
 | --- | --- |
-| **Multi-server** | Full-mesh federation between Dockge-Enhanced instances, management from any linked server, optional reverse agent connections with per-node tokens, persistent agent tags, server grouping and selection, remote update status, transactional stack copy/migration, resumable transfers and scheduled cold replication |
-| **Stack management** | Pinned stacks, compact status and resource indicators, collapsible/resizable navigation, flexible Logs/Compose workspace, a directly accessible action bar with icons-only or icons-and-text modes, explained stack/container actions, stack pause/resume, per-container scheduling, Build + Recreate, notes, Git tools, host start prerequisites and automatic recreation of services sharing VPN/network namespaces |
-| **Compose editing** | Compose, override and `.env` editors, default Compose and `.env` templates, named links, YAML repair, a per-service healthcheck assistant, port-conflict and image-drift checks and an optional per-stack `TZ`; optional per-service CPU/RAM limits |
-| **Backup & recovery** | Multi-destination Restic backups, bind mounts and volumes, per-stack consistency, selective restore, repository checks, snapshot verification and diffs, safe repository reset, plus recovery workflows used by protected updates. Optional Zerobyte connection or managed installation, protected application workflows and dedicated test restores |
-| **Updates** | Stack-wide bulk policies with exception preservation, 5-minute targeted Immediate image checks, ignored images respected before any change, manual, sequential bulk or automatic container updates with rollback, a shared maintenance window, remote update badges, global/per-image pause controls, and protected Dockge-Enhanced self-updates with backup by default, integrity checks and automatic recovery |
+| **Multi-server** | Manage linked instances from any WebUI. Choose full-mesh or one-way links, a hub without local Docker, agents without a WebUI or reverse connections with per-node tokens. Group and filter servers by tags |
+| **Stack management** | Pin and group stacks, schedule operations, manage VPN dependencies and start, stop or restart selected containers. Use Git tools and a touch-friendly terminal |
+| **Compose editing** | Edit Compose, overrides and `.env`. Start from personal or default templates or the application catalog (beta). Preview active profiles and services, repair YAML and check ports, images and healthchecks |
+| **Backup & recovery** | Back up bind mounts and volumes with Restic, inspect backup coverage, compare snapshots and test selective restores. Optional Zerobyte integration and Portabase database backups |
+| **Updates** | Preview image versions and CVEs, choose manual or automatic updates, combine Git and image updates and configure recovery workflows. Protected self-updates include a backup by default |
 | **Migration & replication** | Transactional stack transfers between instances, Compose and persistent-data migration, resumable jobs, explicit move finalization, scheduled cold replicas, recovery snapshots and failover workflows |
-| **Security & authentication** | Restricted local accounts with per-stack and per-service permissions, optional TOTP 2FA, native OIDC sign-in, trusted-proxy authentication, Cloudflare Turnstile, Trivy vulnerability scanning, CVE exceptions and protected update workflows |
-| **Monitoring** | System, stack and container statistics, optional 5-minute CPU/RAM history, configurable status bar, health cards, crash-loop detection, healthcheck auto-heal, responsive/fullscreen logs, and optional Kula, Dozzle, PowerWatch and PowerWatch Hub integrations |
-| **Docker resources** | Protected unified cleanup for images, volumes, networks and build cache, exact catch-up scheduling, previews, exclusions, history and safeguards around destructive actions |
-| **Search & files** | Global multi-instance search, restricted host file manager, volume browsing, chunked transfers, text editing and file log viewing |
-| **External stacks** | Discover and integrate existing Compose projects, authorize their paths and inspect actual containers without moving their data |
+| **Security & authentication** | Per-stack and per-service permissions, TOTP, OIDC, trusted proxies, Turnstile, per-stack secret managers and Trivy scans with CVE exceptions |
+| **Monitoring** | CPU/RAM history, health alerts, automatic recovery, searchable logs by container, a connection map across instances and optional host monitoring and updates (beta) |
+| **Docker resources** | Inspect containers across instances, view Docker topology, configure networks and preview cleanup of images, volumes, networks and build cache with exclusions |
+| **Search & files** | Search across instances, browse container files in read-only mode, edit mounted files and transfer files through the restricted host file manager |
+| **External stacks** | Review external Compose projects and standalone containers from Home or the sidebar. Adopt projects with authorized paths without moving data |
 | **Automation & audit** | Permission-scoped REST API, per-stack webhooks, Home Assistant integration, scheduled operations, and centralized history including operation origin, status and duration |
-| **Integrations** | Zerobyte, PowerWatch and PowerWatch Hub, PlugNPiN plus per-service label assistance for Nginx Proxy Manager, Pi-hole and AdGuard Home, Dozzle, Kula and Home Assistant |
-| **Appearance** | Classic, Orbit and Console layouts, day and night palettes per layout, browser preferences and stack actions with icons or icons and text |
+| **Integrations** | Zerobyte, Portabase, PowerWatch, PowerWatch Hub, Dozzle, Kula, Home Assistant and PlugNPiN labels for Nginx Proxy Manager, Pi-hole and AdGuard Home |
+| **Appearance** | Classic, Orbit and Console layouts with separate day and night palettes and sidebar preferences. Customize each instance’s name and logo, and choose navigation links per account |
 | **Notifications & access** | Discord and Apprise notifications localized in EN/FR/ES/zh-CN, multi-instance awareness, remote announcements and third-party mobile clients |
 
 ## Latest updates
@@ -737,7 +737,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Optional reverse agent connections for hosts behind NAT/CGNAT, with one token per node, automatic attachment and revocation; reverse agents belong to their hub ([guide](docs/compose-and-reverse-agents.md))
 - Persistent agent tags and tag filtering, combined with the instance filter
 - Server selection, grouping and matching identity colours in cards and stacks; saved non-red color choices when adding or editing a linked instance
-- Linked-instance overview on the home page, with Instance / Global statistics, reachability and direct WebUI links
+- Linked-instance overview on the home page, with Instance / Global statistics, reachability and direct WebUI links. Orbit and Console align per-instance resources and mount usage in columns. Select an online instance to filter stacks
 - Remote stack status, image-update badges and per-stack CPU/RAM statistics from each instance
 - Dedicated federation tokens, broken-link recovery and connections preserved during browser refreshes
 - Process-wide federation transport with bounded reconnects, a circuit breaker and one availability alert per outage
@@ -748,10 +748,11 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 ### Stack management
 
 - On-screen keyboard input and touch scrolling in terminals
-- Bulk container actions
+- **Bulk container actions** - Administrators can start, stop or restart selected containers and replicas in a stack, with confirmation and individual results
 - Deletion summary and stack files kept by default
 - Hide stopped containers
 - Deployment progress with real stages, bounded console and explicit retry.
+- Stack conflicts show the active operation and elapsed time
 
 - Application catalog (BETA): community templates imported into editable drafts, with provenance and safety warnings. [Application catalog (BETA)](docs/application-catalog.md).
 - Container terminal shell selector with a per-instance default and fallback to sh. Supports valid Compose service names.
@@ -768,18 +769,19 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Scheduled stack and container start/stop
 - Host mount and `systemd` start prerequisites, with optional monitoring and recovery
 - Server-persisted pinned stacks shared across linked WebUIs
-- Optional WebUI display names, without changing the Compose project or Restic identity On-demand read-only inventory by instance and stack of mounted named volumes and bind mounts. Configuration is not proof of backup. New Restic histories retain source scope and repository identity; older histories remain unknown. Built-in and custom exclusions make coverage partial. A sample-file read is not a full restore test. Zerobyte job success is shown separately; without snapshot-level scope proof its coverage remains unknown. Unreachable/older agents and undeployed stacks are explicit. No retention or destination changes.
+- Optional WebUI display names, without changing the Compose project or Restic identity
 - Per-stack notes, Markdown `README.md` and Git tools
 - Sorting by name, status, instance, creation date, last update, CPU or RAM
 - Collapsible, resizable stack sidebar with compact status, CPU and RAM indicators, and a flexible Logs/Compose workspace
 - Compose project matching for directory names with dots or uppercase letters, using the file path or a unique name match when the path is missing
+- Home and the sidebar show administrators external Compose projects and standalone containers by instance
 - External Compose stack discovery and adoption without moving files or data, with protected path authorization
 - Optional complete removal of adopted external stacks and label-based cleanup of broken external stacks, with reinforced confirmations
 - Per-service option to ignore an optional service in the overall stack status
 
 ### Compose editing
 
-- My Compose templates
+- **My Compose templates** - Save a stack’s YAML as a personal draft without its `.env` or overrides. Administrators must remove secrets before saving the plain-text copy
 - Inline YAML lists and maps
 - Compose profiles (Show profiles and services)
 - Favorite paths (Absolute host path)
@@ -821,6 +823,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Safe repository reset for Local, SFTP, S3 and REST destinations, keeping the previous repository for recovery
 - Snapshot browser with previews and diffs, selective restore and per-stack restore (10 / 20 / 50)
 - Preview cleanup by host and distinguish update backups
+- **Backup coverage** - On-demand read-only inventory by instance and stack of mounted named volumes and bind mounts. Configuration is not proof of backup. New Restic histories retain source scope and repository identity. Older histories remain unknown. Built-in and custom exclusions make coverage partial. A sample-file read is not a full restore test. Zerobyte job success is shown separately. Without snapshot-level scope proof its coverage remains unknown. Unreachable/older agents and undeployed stacks are explicit. No retention or destination changes.
 - Restore tests after scheduled backups, `restic check`, backup history and overdue alerts
 - Optional Zerobyte connection or dedicated managed Compose installation, alongside native Restic or for scheduled backups with separate repositories
 - Guided Zerobyte source, repository and job creation; new jobs stay disabled until reviewed, and existing jobs can be migrated after confirmation
@@ -842,7 +845,9 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Digest and version preview before image updates, including linked instances.
 - Targeted post-update image cleanup and independent 24-hour rollback, configurable per service
 
-- **Updates without service interruption** — `dockge.rollout.enabled: "true"`. Check compatibility before enabling this option. The application container count temporarily doubles: allow enough CPU/RAM. Fixed container names and shared writable volumes are refused. The relay adds a container and a configuration volume. Its initial installation moves the access port and may cause an outage. Afterwards, use Update; Recreate, restarts and rollback do not guarantee that connections stay open. TCP only, not UDP/QUIC; no universal zero-downtime guarantee. [Deployment](docs/service-rollout.md). Canary requires the existing managed TCP relay, healthy replicas, no shared writable mounts and an explicit migration-free declaration. New connections progress through 10%, 25%, 50%, then 100%; this is not a request percentage or a universal zero-downtime guarantee. Health is checked every 2 s, at least 30 s per stage. Manual promotion expires after 30 minutes per stage. Failure or restart before promotion restores the old route through the existing recovery journal. One to four services, image or strict Compose. No network, published ports, shared mounts, external resources, builds or privileges. Read-only root filesystem, bounded CPU/RAM, temporary private data. Runs health checks for up to 60 s after startup then destroys the preview; recovery cleans leftovers after restart. This is not a browsable environment or a database/migration test. Missing images may be downloaded; image cache is retained.
+- **Updates without service interruption** - `dockge.rollout.enabled: "true"`. Check compatibility before enabling this option. The application container count temporarily doubles. Allow enough CPU/RAM. Fixed container names and shared writable volumes are refused. The relay adds a container and a configuration volume. Its initial installation moves the access port and may cause an outage. Afterwards, use Update. Recreate, restarts and rollback do not guarantee that connections stay open. TCP only, not UDP/QUIC. No universal zero-downtime guarantee. [Deployment](docs/service-rollout.md).
+- **Canary mode** - Canary requires the existing managed TCP relay, healthy replicas, no shared writable mounts and an explicit migration-free declaration. New connections progress through 10%, 25%, 50%, then 100%. This is not a request percentage or a universal zero-downtime guarantee. Health is checked every 2 s, at least 30 s per stage. Manual promotion expires after 30 minutes per stage. Failure or restart before promotion restores the old route through the existing recovery journal.
+- **Isolated health preview** - One to four services, image or strict Compose. No network, published ports, shared mounts, external resources, builds or privileges. Read-only root filesystem, bounded CPU/RAM, temporary private data. Runs health checks for up to 60 s after startup then destroys the preview. Recovery cleans leftovers after restart. This is not a browsable environment or a database/migration test. Missing images may be downloaded. Image cache is retained.
 - Image update detection by digest, without pulling, including remote instances [Verified image updates](docs/image-update-verification.md). Compose overrides and explicit file order are preserved.
 - Off, Immediate and Scheduled policies per image, plus stack-wide bulk policies that preserve individual exceptions by default
 - Global default for current and future images, explicit exceptions and return to inheritance; stopped services stay stopped; Configurable default scheduled time (02:00), without changing existing schedules; each hosting instance keeps its own setting
@@ -892,7 +897,8 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 
 ### Docker resources
 - **Docker topology** — `/topology` · TCP/UDP Opt-in, administrator-only collection per instance. Rates are approximate Docker counter differences; shared/host namespaces are unavailable. History holds up to 30 samples in memory. Host details require a proven native Linux namespace and local Docker socket; missing tools or permissions remain unavailable. No active probes, privilege changes or VPN configuration. WireGuard interfaces do not establish tunnel health.
-- Search images, volumes and networks, view image build age and manage individual containers in Docker Resources.
+- Search images, volumes and networks and view image build dates
+- Administrator inventory across instances, including standalone containers. Inspect details, view logs, open a shell and manage individual containers. Dockge stays read-only. Removal requires a stopped container and two confirmations
 - `bridge`, `macvlan` and `ipvlan` network management with IPv4 and IPv6 per container
 - Unified manual and automatic cleanup for images, networks, volumes and build cache, with previews, exclusions and history
 - Compact, translated Discord/Apprise cleanup reports with instance name and full details retained in history
@@ -934,7 +940,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Classic, Orbit and Console layouts with day and night palettes per layout, including the original Dockge-Enhanced themes. All three layouts have a right-side picker and GitHub links.
 - AutoLog (light and dark), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night and Rosé Pine options
 - Browser-persisted preferences with a system-aware Auto mode
-- Enhanced features translated in English, French, German, Spanish, Russian and Simplified Chinese; other interface languages fall back to English for them; stack conflicts identify the active operation and elapsed time
+- Enhanced features translated in English, French, German, Spanish, Russian and Simplified Chinese. Other interface languages fall back to English for them
 
 ### Notifications & access
 - Discord and Apprise notifications, localized in EN / FR / ES / zh-CN [→](docs/apprise-notifications.md).

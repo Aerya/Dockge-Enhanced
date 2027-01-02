@@ -40,20 +40,20 @@ Dockge Enhanced ist ein Fork von [Dockge](https://github.com/louislam/dockge) zu
 
 | Bereich | Dockge Enhanced fügt hinzu |
 | --- | --- |
-| **Multi-Server** | Full-Mesh-Föderation zwischen Dockge-Enhanced-Instanzen, Verwaltung von jedem verknüpften Server aus, optionale Rückwärtsverbindungen mit Token pro Knoten, persistente Agent-Tags, Servergruppierung und -auswahl, Remote-Aktualisierungsstatus, transaktionales Kopieren/Migrieren von Stacks, fortsetzbare Übertragungen und geplante Kaltreplikation |
-| **Stack-Verwaltung** | Fixierte Stacks, kompakte Status- und Ressourcenindikatoren, einklappbare/größenveränderbare Navigation, flexibler Logs-/Compose-Arbeitsbereich, direkt erreichbare Aktionsleiste mit Symbolen oder Symbolen und Text, erläuterte Stack-/Container-Aktionen, Pausieren/Fortsetzen von Stacks, containerbezogene Zeitplanung, Build + Recreate, Notizen, Git-Tools, Startvoraussetzungen auf dem Host sowie die automatische Neuerstellung von Diensten, die sich ein VPN-/Netzwerk-Namespace teilen |
-| **Compose-Bearbeitung** | Editoren für Compose, Override und `.env`, Standardvorlagen für Compose und `.env`, benannte Links, YAML-Reparatur, Healthcheck-Assistent pro Dienst, Prüfungen auf Portkonflikte und Image-Abweichungen sowie optionale `TZ` pro Stack; optionale CPU-/RAM-Limits pro Dienst |
-| **Backup & Wiederherstellung** | Restic-Backups an mehrere Ziele, Bind-Mounts und Volumes, Konsistenz pro Stack, selektive Wiederherstellung, Repository-Prüfungen, Snapshot-Verifizierung und Diffs, sicheres Zurücksetzen von Repositories sowie Wiederherstellungsworkflows, die von geschützten Updates verwendet werden. Optionale Zerobyte-Verbindung oder verwaltete Installation, geschützte Anwendungsworkflows und separate Testwiederherstellungen |
-| **Updates** | Stack-weite Bulk-Richtlinien unter Beibehaltung von Ausnahmen, zielgerichtete sofortige Image-Prüfungen alle 5 Minuten, Beachtung ignorierter Images vor jeder Änderung, manuelles, sequenzielles Bulk- oder automatisches Container-Update mit Rollback, ein gemeinsames Wartungsfenster, Remote-Update-Badges, globale/imagebezogene Pausensteuerungen sowie geschützte Dockge-Enhanced-Selbst-Updates mit standardmäßigem Backup, Integritätsprüfungen und automatischer Wiederherstellung |
+| **Multi-Server** | Verknüpfte Instanzen über jede Weboberfläche verwalten. Vollvermaschung oder einseitige Verbindungen, Hub ohne lokales Docker, Agenten ohne Weboberfläche und Rückverbindungen mit eigenem Token je Knoten. Server nach Tags gruppieren und filtern |
+| **Stack-Verwaltung** | Stacks anheften und gruppieren, Aufgaben planen, VPN-Abhängigkeiten verwalten und ausgewählte Container starten, stoppen oder neu starten. Git-Werkzeuge und Terminal mit Touch-Bedienung |
+| **Compose-Bearbeitung** | Compose, Overrides und `.env` bearbeiten. Persönliche Vorlagen, Standardvorlagen oder den Anwendungskatalog (Beta) nutzen. Profile und Dienste vorab anzeigen, YAML reparieren sowie Ports, Images und Healthchecks prüfen |
+| **Backup & Wiederherstellung** | Bind-Mounts und Volumes mit Restic sichern, Sicherungsabdeckung prüfen, Snapshots vergleichen und selektive Wiederherstellungen testen. Optional Zerobyte und Datenbanksicherungen mit Portabase |
+| **Updates** | Image-Versionen und CVEs prüfen, Updates manuell oder automatisch ausführen, Git- und Image-Updates kombinieren und Wiederherstellung konfigurieren. Selbstupdates enthalten standardmäßig eine Sicherung |
 | **Migration & Replikation** | Transaktionsbasierte Stack-Übertragungen zwischen Instanzen, Migration von Compose und persistenten Daten, fortsetzbare Jobs, explizite Verschiebe-Finalisierung, geplante Kaltrepliken, Wiederherstellungs-Snapshots und Failover-Workflows |
-| **Sicherheit & Authentifizierung** | Eingeschränkte lokale Konten mit Berechtigungen pro Stack und Dienst, optionale TOTP-2FA, native OIDC-Anmeldung, Trusted-Proxy-Authentifizierung, Cloudflare Turnstile, Trivy-Schwachstellen-Scans, CVE-Ausnahmen und geschützte Update-Workflows |
-| **Monitoring** | System-, Stack- und Container-Statistiken, optionaler 5-Minuten-CPU/RAM-Verlauf, konfigurierbare Statusleiste, Health-Cards, Erkennung von Crash-Loops, Healthcheck-Auto-Heal, responsive/vollbildfähige Logs sowie optionale Kula-, Dozzle-, PowerWatch- und PowerWatch-Hub-Integrationen |
-| **Docker-Ressourcen** | Geschützte, einheitliche Bereinigung für Images, Volumes, Netzwerke und Build-Cache, exakte Aufhol-Zeitplanung, Vorschauen, Ausschlüsse, Verlauf und Schutzmaßnahmen bei destruktiven Aktionen |
-| **Suche & Dateien** | Globale Suche über mehrere Instanzen, eingeschränkter Host-Dateimanager, Volume-Browser, stückweise Übertragungen, Textbearbeitung und Dateiprotokolle |
-| **Externe Stacks** | Vorhandene Compose-Projekte erkennen und integrieren, Pfade freigeben und tatsächliche Container ohne Datenverschiebung prüfen |
+| **Sicherheit & Authentifizierung** | Berechtigungen je Stack und Dienst, TOTP, OIDC, vertrauenswürdige Proxys, Turnstile, Secret-Manager je Stack und Trivy-Scans mit CVE-Ausnahmen |
+| **Monitoring** | CPU/RAM-Verlauf, Zustandswarnungen, automatische Wiederherstellung, durchsuchbare Container-Logs, instanzübergreifende Verbindungskarte und optionale Hostüberwachung und -updates (Beta) |
+| **Docker-Ressourcen** | Container aller Instanzen prüfen, Docker-Topologie anzeigen, Netzwerke konfigurieren und die Bereinigung von Images, Volumes, Netzwerken und Build-Cache mit Ausschlüssen vorab prüfen |
+| **Suche & Dateien** | Instanzübergreifende Suche, schreibgeschützter Zugriff auf Containerdateien, Bearbeitung eingebundener Dateien und Übertragungen über den zugriffsbeschränkten Host-Dateimanager |
+| **Externe Stacks** | Externe Compose-Projekte und eigenständige Container auf der Startseite und in der Seitenleiste prüfen. Projekte nach Pfadfreigabe ohne Verschieben der Daten übernehmen |
 | **Automatisierung & Audit** | Berechtigungsgeschützte REST-API, Webhooks pro Stack, Home-Assistant-Integration, geplante Operationen sowie zentralisierter Verlauf einschließlich Operationsursprung, -status und -dauer |
-| **Integrationen** | Zerobyte, PowerWatch und PowerWatch Hub, PlugNPiN sowie dienstspezifische Label-Unterstützung für Nginx Proxy Manager, Pi-hole und AdGuard Home, Dozzle, Kula und Home Assistant |
-| **Darstellung** | Layouts Klassisch, Orbit und Konsole, Tag- und Nachtpaletten pro Layout, Browsereinstellungen und Stack-Aktionen mit Symbolen oder Symbolen und Text |
+| **Integrationen** | Zerobyte, Portabase, PowerWatch, PowerWatch Hub, Dozzle, Kula, Home Assistant und PlugNPiN-Labels für Nginx Proxy Manager, Pi-hole und AdGuard Home |
+| **Darstellung** | Klassisch, Orbit und Konsole mit separaten Tag- und Nachtpaletten und Einstellungen für die Seitenleiste. Name und Logo je Instanz, Navigationslinks je Konto |
 | **Benachrichtigungen & Zugriff** | Discord- und Apprise-Benachrichtigungen lokalisiert in EN/FR/ES/zh-CN, Multi-Instanz-Erkennung, Remote-Ankündigungen und mobile Apps von Drittanbietern |
 
 ## Neueste Aktualisierungen
@@ -737,7 +737,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Optionale Rückwärtsverbindungen für Hosts hinter NAT/CGNAT, mit einem Token pro Knoten, automatischer Anbindung und Widerruf; Rückwärts-Agents gehören zu ihrem Hub ([Anleitung](docs/compose-and-reverse-agents.md))
 - Persistente Agent-Tags und Tag-Filter, kombinierbar mit dem Instanzfilter
 - Serverauswahl und Gruppierung; einheitliche Karten- und Stack-Farben mit wählbarer Palette ohne Rot beim Hinzufügen oder Bearbeiten.
-- Übersicht verknüpfter Instanzen auf der Startseite, mit Instance-/Global-Statistiken, Erreichbarkeit und direkten WebUI-Links
+- Übersicht verknüpfter Instanzen auf der Startseite, mit Instance-/Global-Statistiken, Erreichbarkeit und direkten WebUI-Links. Orbit und Konsole zeigen Ressourcen und Speicherbelegung pro Einhängepunkt in Spalten an. Eine erreichbare Instanz auswählen, um Stacks zu filtern
 - Stack-Status, Image-Update-Badges und CPU/RAM-Statistiken pro Stack von jeder Instanz
 - Dedizierte Föderations-Tokens, Reparatur unterbrochener Verbindungen und erhaltene Verbindungen bei Browser-Aktualisierungen
 - Prozessweiter Föderationstransport mit begrenzten Wiederverbindungen, Circuit Breaker und einer Verfügbarkeitswarnung pro Ausfall
@@ -748,10 +748,11 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 ### Stack-Verwaltung
 
 - Bildschirmtastatur und Scrollen per Wischgeste in Terminals
-- Sammelaktionen für Container
+- **Sammelaktionen für Container** - Administratoren können ausgewählte Container und Replikate eines Stacks nach Bestätigung starten, stoppen oder neu starten. Für jeden Container wird das Ergebnis angezeigt
 - Löschübersicht und standardmäßiger Erhalt der Stack-Dateien
 - Gestoppte Container ausblenden
 - Bereitstellungsfortschritt mit realen Schritten, begrenzter Konsole und ausdrücklicher Wiederholung.
+- Bei Stack-Konflikten werden der aktive Vorgang und seine Laufzeit angezeigt
 
 - Anwendungskatalog (BETA): Community-Vorlagen als editierbare Entwürfe mit Herkunft und Sicherheitshinweisen. [Anwendungskatalog (BETA)](docs/application-catalog.de.md).
 - Shell-Auswahl im Container-Terminal mit Instanzstandard und Rückfall auf sh. Gültige Compose-Dienstnamen werden unterstützt.
@@ -768,18 +769,19 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Geplantes Starten/Stoppen von Stacks und Containern
 - Startvoraussetzungen auf dem Host (Mounts und `systemd`-Dienste), mit optionaler Überwachung und Wiederherstellung
 - Serverseitig gespeicherte fixierte Stacks, gemeinsam für verknüpfte WebUIs
-- Optionale Anzeigenamen in der WebUI, ohne Compose-Projekt oder Restic-Identität zu ändern Schreibgeschütztes Inventar auf Anfrage je Instanz und Stack für eingebundene benannte Volumes und Bind-Mounts. Konfiguration beweist keine Sicherung. Neue Restic-Verläufe speichern Umfang und Repository-Identität; alte bleiben unbestimmt. Integrierte und eigene Ausschlüsse bedeuten Teilabdeckung. Eine gelesene Datei ist kein vollständiger Wiederherstellungstest. Zerobyte-Auftragserfolg wird getrennt angezeigt; ohne Snapshot-Umfang bleibt die Abdeckung unbestimmt. Alte/nicht erreichbare Agenten und nicht bereitgestellte Stacks werden angegeben. Keine Änderungen an Aufbewahrung oder Zielen.
+- Optionale Anzeigenamen in der WebUI, ohne Compose-Projekt oder Restic-Identität zu ändern
 - Notizen pro Stack, Markdown-`README.md` und Git-Tools
 - Sortierung nach Name, Status, Instanz, Erstellungsdatum, letzter Aktualisierung, CPU oder RAM
 - Einklappbare, größenveränderbare Stack-Seitenleiste mit kompakten Status-, CPU- und RAM-Anzeigen sowie flexibler Logs-/Compose-Arbeitsbereich
 - Zuordnung von Compose-Projekten zu Ordnern mit Punkten oder Großbuchstaben anhand des Dateipfads oder, falls dieser fehlt, anhand eines eindeutigen Namens
+- Startseite und Seitenleiste zeigen Administratoren externe Compose-Projekte und eigenständige Container je Instanz
 - Erkennung und Übernahme externer Compose-Stacks ohne Verschieben von Dateien oder Daten, mit geschützter Pfadfreigabe
 - Optionales vollständiges Entfernen übernommener externer Stacks und labelbasierte Bereinigung defekter externer Stacks, mit verstärkten Bestätigungen
 - Option pro Dienst, einen optionalen Dienst beim Gesamtstatus des Stacks zu ignorieren
 
 ### Compose-Bearbeitung
 
-- Meine Compose-Vorlagen
+- **Meine Compose-Vorlagen** - Stack-YAML ohne `.env` und Overrides als persönlichen Entwurf speichern. Administratoren müssen Geheimnisse vor dem Speichern im Klartext entfernen
 - YAML-Listen und Zuordnungen in Flussschreibweise
 - Compose-Profile (Profile und Dienste anzeigen)
 - Favoriten für Pfade (Absoluter Host-Pfad)
@@ -821,6 +823,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Sicheres Zurücksetzen von Local-, SFTP-, S3- und REST-Repositories, wobei das alte Repository zur Wiederherstellung erhalten bleibt
 - Snapshot-Browser mit Vorschau und Diffs, selektive Wiederherstellung und Wiederherstellung pro Stack (10 / 20 / 50)
 - Bereinigungsvorschau nach Host und Filter für Update-Sicherungen
+- **Sicherungsabdeckung** - Schreibgeschütztes Inventar auf Anfrage je Instanz und Stack für eingebundene benannte Volumes und Bind-Mounts. Konfiguration beweist keine Sicherung. Neue Restic-Verläufe speichern Umfang und Repository-Identität. Alte bleiben unbestimmt. Integrierte und eigene Ausschlüsse bedeuten Teilabdeckung. Eine gelesene Datei ist kein vollständiger Wiederherstellungstest. Zerobyte-Auftragserfolg wird getrennt angezeigt. Ohne Snapshot-Umfang bleibt die Abdeckung unbestimmt. Alte/nicht erreichbare Agenten und nicht bereitgestellte Stacks werden angegeben. Keine Änderungen an Aufbewahrung oder Zielen.
 - Wiederherstellungstests nach geplanten Backups, `restic check`, Backup-Verlauf und Warnungen bei überfälligen Backups
 - Optionales Zerobyte: Verbindung zu einer bestehenden Instanz oder dedizierte verwaltete Compose-Installation, ergänzend zu Restic oder für geplante Backups, mit getrennten Repositories
 - Geführte Erstellung von Zerobyte-Quellen, -Repositories und -Jobs; neue Jobs bleiben bis zur Prüfung deaktiviert, bestehende Jobs können nach Bestätigung migriert werden
@@ -842,7 +845,9 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Digest- und Versionsvorschau vor Image-Updates, auch auf verknüpften Instanzen.
 - Gezielte Image-Bereinigung nach Updates und unabhängiger 24-Stunden-Rollback pro Dienst
 
-- **Updates ohne Dienstunterbrechung** — `dockge.rollout.enabled: "true"`. Prüfen Sie diese Kompatibilität vor dem Aktivieren. Die Anzahl der Anwendungscontainer verdoppelt sich vorübergehend: ausreichend CPU/RAM einplanen. Feste Containernamen und gemeinsam beschreibbare Volumes werden abgelehnt. Das Relay ergänzt einen Container und ein Konfigurationsvolume. Bei der Erstinstallation wird der Zugangsport verschoben; dabei kann es zu einer Unterbrechung kommen. Danach Aktualisieren verwenden; Recreate, Neustarts und Rollback garantieren keine offenen Verbindungen. Nur TCP, kein UDP/QUIC; keine allgemeine Garantie für unterbrechungsfreien Betrieb. [Einrichtung](docs/service-rollout.de.md). Canary benötigt das bestehende verwaltete TCP-Relay, gesunde Replikate, keine gemeinsam beschreibbaren Mounts und eine ausdrückliche Erklärung ohne Migrationen. Neue Verbindungen durchlaufen 10 %, 25 %, 50 %, dann 100 %; keine Anfrageanteile oder universelle Ausfallfreiheitsgarantie. Gesundheitsprüfung alle 2 s, mindestens 30 s je Stufe. Manuelle Freigabe läuft nach 30 Minuten je Stufe ab. Fehler oder Neustart vor Freigabe stellen die alte Route über das bestehende Wiederherstellungsjournal wieder her. Ein bis vier Dienste, Image oder striktes Compose. Kein Netzwerk, veröffentlichte Ports, gemeinsame Mounts, externe Ressourcen, Builds oder Privilegien. Schreibgeschütztes Root-Dateisystem, begrenzte CPU/RAM, private temporäre Daten. Bis zu 60 s Gesundheitsprüfung nach Start, dann Entfernung; Wiederherstellung bereinigt Reste nach Neustart. Keine Browserumgebung und kein Datenbank- oder Migrationstest. Fehlende Images können heruntergeladen werden; Image-Cache bleibt erhalten.
+- **Updates ohne Dienstunterbrechung** - `dockge.rollout.enabled: "true"`. Prüfen Sie diese Kompatibilität vor dem Aktivieren. Die Anzahl der Anwendungscontainer verdoppelt sich vorübergehend. Ausreichend CPU/RAM einplanen. Feste Containernamen und gemeinsam beschreibbare Volumes werden abgelehnt. Das Relay ergänzt einen Container und ein Konfigurationsvolume. Bei der Erstinstallation wird der Zugangsport verschoben. Dabei kann es zu einer Unterbrechung kommen. Danach Aktualisieren verwenden. Recreate, Neustarts und Rollback garantieren keine offenen Verbindungen. Nur TCP, kein UDP/QUIC. Keine allgemeine Garantie für unterbrechungsfreien Betrieb. [Einrichtung](docs/service-rollout.de.md).
+- **Canary-Modus** - Canary benötigt das bestehende verwaltete TCP-Relay, gesunde Replikate, keine gemeinsam beschreibbaren Mounts und eine ausdrückliche Erklärung ohne Migrationen. Neue Verbindungen durchlaufen 10 %, 25 %, 50 %, dann 100 %. Keine Anfrageanteile oder universelle Ausfallfreiheitsgarantie. Gesundheitsprüfung alle 2 s, mindestens 30 s je Stufe. Manuelle Freigabe läuft nach 30 Minuten je Stufe ab. Fehler oder Neustart vor Freigabe stellen die alte Route über das bestehende Wiederherstellungsjournal wieder her.
+- **Isolierte Gesundheitsvorschau** - Ein bis vier Dienste, Image oder striktes Compose. Kein Netzwerk, veröffentlichte Ports, gemeinsame Mounts, externe Ressourcen, Builds oder Privilegien. Schreibgeschütztes Root-Dateisystem, begrenzte CPU/RAM, private temporäre Daten. Bis zu 60 s Gesundheitsprüfung nach Start, dann Entfernung. Wiederherstellung bereinigt Reste nach Neustart. Keine Browserumgebung und kein Datenbank- oder Migrationstest. Fehlende Images können heruntergeladen werden. Image-Cache bleibt erhalten.
 - Erkennung von Image-Updates per Digest, ohne Pull, auch auf entfernten Instanzen [Geprüfte Image-Updates](docs/image-update-verification.de.md). Compose-Overrides und die ausdrückliche Dateireihenfolge bleiben erhalten.
 - Richtlinien Aus, Sofort und Geplant pro Image sowie stackweite Sammelrichtlinien, die einzelne Ausnahmen standardmäßig beibehalten
 - Globaler Standard für aktuelle und zukünftige Images, eigene Ausnahmen und Rückkehr zur Vererbung; gestoppte Dienste bleiben gestoppt; Konfigurierbare Standardzeit für geplante Updates (02:00), ohne bestehende Zeitpläne zu ändern; jede Host-Instanz behält ihre eigene Einstellung
@@ -892,7 +897,8 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 
 ### Docker-Ressourcen
 - **Docker-Topologie** — `/topology` · TCP/UDP Optionale Erfassung je Instanz nur für Administratoren. Ungefähre Datenraten aus Docker-Zählern; gemeinsame und Host-Netzwerkräume nicht verfügbar. Bis zu 30 Messungen im Arbeitsspeicher. Hostdetails erfordern einen nachgewiesenen nativen Linux-Netzwerkraum und lokalen Docker-Socket; fehlende Werkzeuge oder Rechte bleiben erkennbar. Keine aktiven Prüfungen, zusätzlichen Rechte oder VPN-Änderungen. WireGuard-Schnittstellen belegen keine Tunnelgesundheit.
-- Suche nach Images, Volumes und Netzwerken, Alter seit dem Image-Build und Verwaltung einzelner Container unter Docker-Ressourcen.
+- Images, Volumes und Netzwerke suchen und das Erstellungsdatum von Images anzeigen
+- Instanzübergreifende Containerübersicht für Administratoren, auch für eigenständige Container. Details, Logs, Shell und Einzelaktionen. Dockge bleibt schreibgeschützt. Löschen erfordert einen gestoppten Container und zwei Bestätigungen
 - Verwaltung von `bridge`-, `macvlan`- und `ipvlan`-Netzwerken mit IPv4 und IPv6 pro Container
 - Einheitliche manuelle und automatische Bereinigung für Images, Netzwerke, Volumes und Build-Cache, mit Vorschau, Ausschlüssen und Verlauf
 - Kompakte, übersetzte Discord/Apprise-Bereinigungsberichte mit Instanzname und vollständigen Details im Verlauf
@@ -934,7 +940,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Klassisch, Orbit und Konsole mit eigenen Tag- und Nachtpaletten einschließlich der ursprünglichen Dockge-Enhanced-Themes. Alle drei Layouts bieten die Auswahl rechts und Links zu GitHub.
 - Optionen AutoLog (hell und dunkel), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night und Rosé Pine
 - Im Browser gespeicherte Einstellungen mit systemabhängigem Auto-Modus
-- Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch, Russisch und vereinfachtem Chinesisch; andere Oberflächensprachen verwenden dafür Englisch; Stack-Konflikte zeigen den aktiven Vorgang und seine Laufzeit
+- Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch, Russisch und vereinfachtem Chinesisch. Andere Oberflächensprachen verwenden dafür Englisch
 
 ### Benachrichtigungen & Zugriff
 - Discord- und Apprise-Benachrichtigungen, lokalisiert in EN / FR / ES / zh-CN [→](docs/apprise-notifications.de.md).
