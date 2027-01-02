@@ -3085,7 +3085,7 @@ export default {
                 this.normalizeLogServiceSelection();
 
                 let env = dotenv.parse(this.stack.composeENV);
-                let envYAML = envsubstYAML(this.stack.composeYAML, env);
+                let envYAML = envsubstYAML(this.stack.composeYAML, env, true);
                 this.envsubstJSONConfig = this.yamlToJSON(envYAML).config;
 
                 clearTimeout(yamlErrorTimeout);
