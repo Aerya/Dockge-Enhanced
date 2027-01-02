@@ -39,6 +39,7 @@
     "views.new": "Новый стек",
     "views.running": "Запущены",
     "views.disk": "Диск",
+    "views.pinnedStacks": "Закреплённые стеки",
     "views.filter": "Фильтр стеков",
     "views.state": "Статус",
     "views.empty": "Нет стеков для отображения.",

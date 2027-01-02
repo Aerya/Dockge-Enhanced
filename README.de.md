@@ -65,6 +65,8 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 ### 🆕 Januar 2027
 
+**Verknüpfte Instanzen in Orbit und Konsole** - Die Startseite zeigt Status, Stacks, angeheftete Stacks, CPU, RAM, belegten und gesamten Speicher je Laufwerk, PowerWatch-Leistung und Betriebszeit in Spalten. Ein Klick auf den Namen filtert die Stacks. Der Pfeil öffnet die entfernte Instanz, der Leistungswert öffnet PowerWatch, sofern die Links verfügbar sind. Die Kopfzeile oder das mobile Menü enthält die GitHub-Links zu Dockge und Dockge-Enhanced. Die Layoutauswahl bleibt in allen drei Layouts rechts, auch in Klassisch.
+
 **Meine Compose-Vorlagen** - Administratoren können eine angepasste Kopie der Stack-YAML in ihrer eigenen Bibliothek speichern. Einfache Variablen füllen die .env eines neuen Entwurfs ohne Deployment. Die ursprüngliche .env und das Override bleiben außen vor. Entferne Geheimnisse vor der Speicherung im Klartext auf dem Server. `$TAG` / `${TAG}`. Für Standardwerte und Namen mit COMPOSE_ oder DOCKER_ verwende den .env-Editor.
 
 ### 🆕 Dezember 2026
@@ -906,7 +908,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Name, Logo und Favicon je Instanz (PNG, JPEG, WebP)
 - Optionale Navigationslinks pro Konto. Startseite und Enhanced bleiben erreichbar. Orbit und Konsole bündeln weitere Links im Menü oben rechts.
 - **Dienstlinks** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
-- Klassisch, Orbit und Konsole mit eigenen Tag- und Nachtpaletten einschließlich der ursprünglichen Dockge-Enhanced-Themes
+- Klassisch, Orbit und Konsole mit eigenen Tag- und Nachtpaletten einschließlich der ursprünglichen Dockge-Enhanced-Themes. Alle drei Layouts bieten die Auswahl rechts und Links zu GitHub.
 - Optionen AutoLog (hell und dunkel), Catppuccin, Nord, Solarized, Dracula, Gruvbox, Tokyo Night und Rosé Pine
 - Im Browser gespeicherte Einstellungen mit systemabhängigem Auto-Modus
 - Enhanced-Funktionen auf Englisch, Französisch, Deutsch, Spanisch, Russisch und vereinfachtem Chinesisch; andere Oberflächensprachen verwenden dafür Englisch; Stack-Konflikte zeigen den aktiven Vorgang und seine Laufzeit

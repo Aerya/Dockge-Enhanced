@@ -64,6 +64,8 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 ### 🆕 一月 2027
 
+**轨道和控制台布局中的关联实例** - 主页按列对齐显示状态、堆栈数、置顶堆栈数、CPU、RAM、每个磁盘的已用空间和总容量、PowerWatch 功率及运行时间。点击名称可筛选堆栈。有可用链接时，点击箭头可打开远程实例，点击功率值可打开 PowerWatch。页眉或移动端菜单提供 Dockge 和 Dockge-Enhanced 的 GitHub 链接。三种布局的切换器都位于右侧，包括经典布局。
+
 **我的 Compose 模板** - 管理员可将自定义的 Stack YAML 副本保存到个人库。简单变量可填入新草稿的 .env，不会部署。原始 .env 和覆盖文件不会复制。YAML 将以明文存储在服务器上，请先移除敏感信息。 `$TAG` / `${TAG}`. 默认值和以 COMPOSE_ 或 DOCKER_ 开头的名称请在 .env 编辑器中处理。
 
 ### 🆕 十二月 2026
@@ -906,7 +908,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - 按实例设置名称、标志和网站图标 (PNG, JPEG, WebP)
 - 按账户保存可选导航链接。主页和 Enhanced 始终可用。轨道和控制台将其他链接收纳在右上角菜单中。
 - **服务链接** — `/service-links` · HTTP/HTTPS · `x-dockge.urls`
-- 经典、轨道和控制台布局分别保存日间和夜间配色，包括 Dockge-Enhanced 原有主题
+- 经典、轨道和控制台布局分别保存日间和夜间配色，包括 Dockge-Enhanced 原有主题。三种布局均提供右侧切换器和 GitHub 链接。
 - AutoLog（浅色和深色）、Catppuccin、Nord、Solarized、Dracula、Gruvbox、Tokyo Night 和 Rosé Pine 选项
 - 偏好保存在浏览器中，“自动”模式跟随系统
 - Enhanced 功能提供英语、法语、德语、西班牙语、俄语和简体中文版本；其他界面语言对这些功能回退为英语；堆栈冲突显示当前操作及已运行时间

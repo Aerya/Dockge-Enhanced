@@ -39,6 +39,7 @@
     "views.new": "New stack",
     "views.running": "Running",
     "views.disk": "Disk",
+    "views.pinnedStacks": "Pinned stacks",
     "views.filter": "Filter stacks",
     "views.state": "Status",
     "views.empty": "No stacks to display.",

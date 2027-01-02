@@ -23,7 +23,7 @@ export function formatPowerWatts(value: unknown, locale = "en"): string {
 export function resolvePowerWatchWebUrl(
     webUrl: string | null | undefined,
     browserHostname: string,
-    agentUrl = "",
+    agentUrl: string | null = "",
 ): string | null {
     if (!webUrl) {
         return null;
@@ -39,6 +39,10 @@ export function resolvePowerWatchWebUrl(
     }
     const loopback = [ "localhost", "127.0.0.1", "0.0.0.0", "::1", "[::1]" ].includes(parsed.hostname);
     if (loopback) {
+        // A remote agent without a web address cannot use the dashboard's hostname.
+        if (agentUrl === null) {
+            return null;
+        }
         let replacement = browserHostname;
         if (agentUrl) {
             try {

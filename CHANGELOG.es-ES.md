@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2027-01-02 - Instancias vinculadas en Órbita y Consola** - Inicio muestra en columnas el estado, los stacks, los stacks fijados, la CPU, la RAM, el espacio usado y total de cada disco, la potencia de PowerWatch y el tiempo de actividad. El nombre filtra los stacks. La flecha abre la instancia remota y la lectura de potencia abre PowerWatch cuando hay enlaces disponibles. La cabecera o el menú móvil incluye enlaces a Dockge y Dockge-Enhanced en GitHub. El selector queda a la derecha en los tres diseños, incluido Clásico.
+
 **2027-01-02 - Mis plantillas Compose** - Cada administrador puede guardar una copia personalizada del YAML de un stack en su biblioteca. Las variables simples rellenan el .env de un nuevo borrador sin desplegarlo. Se excluyen el .env y el override originales. Retira los secretos del YAML antes de guardarlo en texto plano en el servidor. `$TAG` / `${TAG}`. Para valores predeterminados y nombres que empiecen por COMPOSE_ o DOCKER_, usa el editor .env.
 
 **2026-12-31 - Conservación de artefactos de GitHub Actions** - Los informes de compilación de Docker, seguridad y uso se conservan 7 días. Las imágenes publicadas siguen disponibles.

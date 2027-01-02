@@ -9,6 +9,8 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
+**2027-01-02 - Linked instances in Orbit and Console** - Home aligns status, stacks, pins, CPU, RAM, used and total space on each disk, PowerWatch readings and uptime in columns. Select a name to filter stacks. The arrow opens the remote instance and the power reading opens PowerWatch when the links are available. The header or mobile menu links to Dockge and Dockge-Enhanced on GitHub. The layout picker stays on the right in all three layouts, including Classic.
+
 **2027-01-02 - My Compose templates** - Administrators can save a customized copy of a stack's YAML in their own library. Simple variables populate a new draft's .env without deployment. The original .env and override are excluded. Remove secrets from YAML before storing it in plain text on the server. `$TAG` / `${TAG}`. Use the .env editor for defaults and names starting with COMPOSE_ or DOCKER_.
 
 **2026-12-31 - GitHub Actions artifact retention** - Docker build records, security reports and usage reports are kept for 7 days. Published images remain available.

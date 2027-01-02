@@ -32,9 +32,32 @@ export function homeInstanceLink(base, tab) {
         if (!["http:", "https:"].includes(url.protocol)) return null;
         url.username = "";
         url.password = "";
-        url.pathname = url.pathname.replace(/\/$/, "") + "/watcher";
-        url.search = "?tab=" + encodeURIComponent(tab);
+        if (tab) url.pathname = url.pathname.replace(/\/$/, "") + "/watcher";
+        url.search = tab ? "?tab=" + encodeURIComponent(tab) : "";
         url.hash = "";
         return url.href;
     } catch { return null; }
+}
+
+// Keep both numbers in the same binary unit for compact, comparable readings.
+export function instanceUsage(resource, locale) {
+    const { used, total } = resource ?? {};
+    if (!Number.isFinite(used) || used < 0 || !Number.isFinite(total) || total <= 0) return null;
+    const units = locale.startsWith("fr") ? ["o", "Kio", "Mio", "Gio", "Tio", "Pio"] : ["B", "KiB", "MiB", "GiB", "TiB", "PiB"];
+    const index = Math.min(units.length - 1, Math.max(0, Math.floor(Math.log2(total) / 10)));
+    const format = bytes => {
+        const value = bytes / (1024 ** index);
+        return value.toLocaleString(locale, value < 0.1 ? { maximumSignificantDigits: 2 } : { maximumFractionDigits: 1 });
+    };
+    return `${format(used)} / ${format(total)} ${units[index]}`;
+}
+
+export function instanceDisks(data, locale) {
+    const disks = Array.isArray(data?.disks) && data.disks.length ? data.disks : [data?.disk];
+    return disks.filter(disk => disk?.mount).map(disk => {
+        const usage = instanceUsage(disk, locale);
+        const percent = disk.total === 0 ? null : Number.isFinite(disk.percent) ? disk.percent
+            : usage ? Math.round(100 * disk.used / disk.total) : null;
+        return { mount: disk.mount, usage, percent };
+    });
 }

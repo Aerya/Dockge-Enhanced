@@ -39,6 +39,7 @@
     "views.new": "新建堆栈",
     "views.running": "运行中",
     "views.disk": "磁盘",
+    "views.pinnedStacks": "已置顶的堆栈",
     "views.filter": "筛选堆栈",
     "views.state": "状态",
     "views.empty": "没有可显示的堆栈。",

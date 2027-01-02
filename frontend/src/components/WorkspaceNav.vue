@@ -31,6 +31,7 @@
                 <font-awesome-icon icon="arrows-rotate" />{{ $t("scanFolder") }}
             </button>
             <hr class="dropdown-divider">
+            <RepositoryLinks v-if="$root.isMobile" class="p-2" />
             <div class="menu-account">
                 <span :title="$root.username">{{ $root.username ?? $t('signedInDispDisabled') }}</span>
                 <button type="button" class="dropdown-item" :title="$t('Logout')" :aria-label="$t('Logout')" @click="$root.logout">
@@ -42,6 +43,7 @@
 </template>
 
 <script>
+import RepositoryLinks from "./RepositoryLinks.vue";
 import { NAVIGATION_ITEMS } from "../../../common/ui-preferences";
 
 const routes = {
@@ -53,6 +55,7 @@ const routes = {
     files: [ "/files", "folder" ],
 };
 export default {
+    components: { RepositoryLinks },
     emits: [ "scan" ],
     computed: {
         links() {
