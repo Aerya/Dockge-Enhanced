@@ -75,7 +75,7 @@ export function manualTrivyTarget(previous: Array<{ image: string;
     stack: string;
     manual?: boolean;
     imageId?: string }>, running: Array<{ image: string;
-    stack: string }>, image: string, stack?: string, imageId?: string) {
+        stack: string }> | undefined, image: string, stack?: string, imageId?: string) {
     if (!stack) {
         return true;
     }
@@ -88,7 +88,8 @@ export function manualTrivyTarget(previous: Array<{ image: string;
     }
     // A legacy row has no origin marker and no immutable ID. Prefer the
     // running project when present, even if its image tag has since moved.
-    return !running.some(c => c.stack === stack && c.image === image);
+    // Undefined keeps an unresolved legacy origin retryable after a Docker outage.
+    return running ? !running.some(c => c.stack === stack && c.image === image) : undefined;
 }
 
 export function runningTrivyTargets(images: Array<{ image: string;
@@ -318,23 +319,27 @@ export class TrivyScanner {
         console.log("[TrivyScanner] Starting security scan...");
         this.scanStatus.running = true;
         const scanResults: ScanResult[] = [];
-        let manual = false;
+        let manual: boolean | undefined = false;
 
         try {
             let images: Array<{ image: string;
                 stack: string;
                 scanTarget?: string }>;
 
-            const legacy = targetStack === "manuel" && !imageId ? await this.getAllRunningImages() : undefined;
-            manual = !!targetImage && manualTrivyTarget(this.scanStatus.lastResults, legacy ?? [], targetImage, targetStack, imageId);
+            const previous = this.scanStatus.lastResults;
+            manual = !!targetImage && manualTrivyTarget(previous, undefined, targetImage, targetStack, imageId);
+            const running = manual === true ? undefined : await this.getAllRunningImages();
+            if (targetImage && targetStack && running) {
+                manual ??= manualTrivyTarget(previous, running, targetImage, targetStack, imageId);
+            }
             if (targetImage && targetStack && !manual) {
-                images = runningTrivyTargets(legacy ?? await this.getAllRunningImages(), targetImage, targetStack, imageId);
+                images = runningTrivyTargets(running ?? [], targetImage, targetStack, imageId);
             } else if (targetImage) {
                 images = [{ image: targetImage,
                     scanTarget: imageId || targetImage,
                     stack: "manuel" }];
             } else {
-                images = await this.getAllRunningImages();
+                images = running ?? [];
             }
 
             let next = 0;

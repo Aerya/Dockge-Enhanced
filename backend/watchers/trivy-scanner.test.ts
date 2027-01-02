@@ -33,6 +33,11 @@ test("a manual retry retains its ID without treating a project named manuel as a
     const running = [{ image,
         stack,
         scanTarget: imageId }];
+    assert.equal(manualTrivyTarget(legacy, undefined, image, stack), undefined);
+    assert.equal(manualTrivyTarget([{ ...legacy[0],
+        manual: true }], undefined, image, stack), true);
+    assert.equal(manualTrivyTarget([{ ...legacy[0],
+        manual: false }], undefined, image, stack), false);
     assert(manualTrivyTarget(legacy, [], image, stack));
     assert(!manualTrivyTarget(legacy, running, image, stack));
     assert.deepEqual(runningTrivyTargets(running, image, stack), running);
