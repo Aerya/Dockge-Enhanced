@@ -62,9 +62,10 @@ Dockge Enhanced est un fork de [Dockge](https://github.com/louislam/dockge) pour
 <details>
 <summary>Afficher les dernières nouveautés</summary>
 
-Les évolutions majeures récentes sont regroupées ici afin de comprendre rapidement ce qui vient d'arriver dans Dockge-Enhanced.
+Cliquez sur un mois pour consulter ses nouveautés.
 
-### 🆕 Janvier 2027
+<details open>
+<summary><strong>🆕 Janvier 2027</strong></summary>
 
 **Terminal sur écran tactile** - Touchez la console ou le terminal d’un conteneur pour saisir du texte au clavier virtuel. Faites glisser le doigt pour parcourir l’historique. La largeur du terminal s’adapte à l’écran et les journaux restent en lecture seule.
 
@@ -74,7 +75,10 @@ Les évolutions majeures récentes sont regroupées ici afin de comprendre rapid
 
 **Mes modèles Compose** - Depuis une stack, chaque administrateur peut enregistrer une copie personnalisée du YAML dans sa bibliothèque. Les variables simples alimentent le .env d'un nouveau brouillon sans déploiement. Le .env et l'override source sont exclus. Retirez les secrets du YAML avant son stockage en clair sur le serveur. `$TAG` / `${TAG}`. Pour les valeurs par défaut et les préfixes COMPOSE_ ou DOCKER_, utilisez l'éditeur .env.
 
-### 🆕 Décembre 2026
+</details>
+
+<details>
+<summary><strong>Décembre 2026</strong></summary>
 
 **Actions groupées sur les conteneurs** - Dans une stack, les administrateurs peuvent sélectionner plusieurs conteneurs visibles, y compris des répliques. Confirmez le démarrage, l'arrêt ou le redémarrage des conteneurs compatibles. Les commandes sont exécutées une par une avec un résultat par conteneur. Restez sur la page jusqu'à la fin.
 
@@ -192,7 +196,10 @@ Sur ordinateur, Orbite et Console affichent les stacks à gauche par défaut. Le
 
 **En-tête ordinateur sans chevauchement :** Les liens vers les services et les applications ont chacun leur entrée. Le titre reste sur une ligne, les badges conservent leur place et la navigation revient à la ligne en restant centrée verticalement lorsque l’espace manque.
 
-### 🆕 Novembre 2026
+</details>
+
+<details>
+<summary><strong>Novembre 2026</strong></summary>
 
 **Badge Dockge après auto-mise à jour :** Le badge de mise à jour de la stack vérifie l’image réellement exécutée après une auto-mise à jour par digest, même si le tag local latest est ancien ou absent. Une réplique exécutant encore une ancienne image conserve le badge ; une image non vérifiable reste dans un état inconnu. Les formats d’identifiant Docker et Podman sont pris en charge. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
 
@@ -324,7 +331,10 @@ Sur ordinateur, Orbite et Console affichent les stacks à gauche par défaut. Le
 
 **Reprise des mises à jour planifiées reportées :** Si une autre mise à jour occupe le verrou Docker à l’heure prévue, l’image reste en attente et une nouvelle tentative a lieu aux passages suivants du planificateur, chaque minute, y compris après un redémarrage d’Enhanced. Les pauses, exclusions, changements d’horaire et le créneau global de maintenance restent respectés. Un véritable échec de mise à jour n’est pas réessayé chaque minute.
 
-### 🆕 Octobre 2026
+</details>
+
+<details>
+<summary><strong>Octobre 2026</strong></summary>
 
 **Monitoring avec les versions récentes de Docker :** Lecture de `Action` et `Actor.ID` dans les événements Docker, avec repli sur les anciens champs, pour rétablir les alertes de crash loop, les notifications unhealthy et les actions auto-heal configurées. Les délais anti-spam et les protections des mises à jour sans interruption sont conservés.
 
@@ -560,7 +570,10 @@ Le clic droit ouvre désormais le menu natif Copier/Coller du terminal. Le colla
 
 La page d’une stack permet d’afficher et de modifier un `README.md` en Markdown, enregistré à côté du fichier Compose. Ce fichier est distinct de la note courte et suit la stack lors d’une copie ou d’un déplacement vers une autre instance Dockge-Enhanced. Cette fonction ne modifie pas les stacks externes.
 
-### 🆕 Septembre 2026
+</details>
+
+<details>
+<summary><strong>Septembre 2026</strong></summary>
 
 **Purge automatique des images fiabilisée**
 
@@ -680,7 +693,10 @@ Le **nom de l’instance locale** défini dans Dockge Agents est affiché en per
 
 La popup de nouveautés conserve désormais chaque entrée de release individuellement. Si plusieurs mises à jour automatiques sont installées sans que la WebUI soit ouverte, **toutes les nouveautés accumulées** sont présentées à la prochaine ouverture. Ouvrir ou recharger la page ne marque rien comme lu : les entrées affichées ne sont acquittées que lorsque l’utilisateur ferme explicitement la popup. Le stockage repose sur les IDs des releases et ne dépend plus de leur position dans la liste. L’ancien marqueur `releaseNewsSeen` est migré automatiquement sans réafficher tout l’historique aux utilisateurs existants.
 
-### Août 2026
+</details>
+
+<details>
+<summary><strong>Août 2026</strong></summary>
 
 **Migration transactionnelle et réplication des stacks**
 
@@ -697,6 +713,8 @@ Une stack peut exiger qu'un montage hôte ou un service `systemd` soit disponibl
 **Interface responsive et supervision enrichie**
 
 La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, les cartes de santé, les thèmes et l'affichage mobile ont été largement remaniés.
+
+</details>
 
 ➡️ **[Consulter le changelog complet](CHANGELOG.fr.md)**
 
@@ -731,7 +749,6 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 ### Gestion des stacks
 
 - Saisie au clavier virtuel et défilement tactile dans les terminaux
-- Rapprochement des projets Compose sans chemin avec les dossiers de stacks identifiés sans ambiguïté
 - Actions groupées sur les conteneurs
 - Bilan avant suppression et conservation par défaut des fichiers de la stack
 - Masquer les conteneurs arrêtés
@@ -756,7 +773,7 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Notes par stack, `README.md` Markdown et outils Git
 - Tri par nom, état, instance, date de création, dernière mise à jour, CPU ou RAM
 - Barre latérale repliable et redimensionnable avec indicateurs compacts d’état, CPU et RAM, et espace Logs/Compose flexible
-- Rapprochement des noms de projets Compose : les dossiers contenant des points ou des majuscules ne créent pas de stacks en double
+- Rapprochement des projets Compose avec les dossiers contenant des points ou des majuscules, par chemin de fichier ou, à défaut, par nom si la correspondance est unique
 - Détection et adoption des stacks Compose externes sans déplacer fichiers ni données, avec autorisation protégée des chemins
 - Suppression complète facultative des stacks externes adoptées et nettoyage par labels des stacks externes cassées, avec confirmations renforcées
 - Option par service pour ignorer un service facultatif dans l’état global de la stack

@@ -61,9 +61,10 @@ Dockge Enhanced es un fork de [Dockge](https://github.com/louislam/dockge) para 
 <details>
 <summary>Mostrar las últimas novedades</summary>
 
-Los cambios recientes más importantes se agrupan aquí para entender rápidamente qué ha cambiado en Dockge-Enhanced.
+Selecciona un mes para consultar sus novedades.
 
-### 🆕 Enero de 2027
+<details open>
+<summary><strong>🆕 Enero de 2027</strong></summary>
 
 **Terminales en pantallas táctiles** - Toca la consola o el terminal de un contenedor para escribir con el teclado virtual. Desliza el dedo para recorrer el historial. El terminal se ajusta al ancho disponible y los registros siguen siendo de solo lectura.
 
@@ -73,7 +74,10 @@ Los cambios recientes más importantes se agrupan aquí para entender rápidamen
 
 **Mis plantillas Compose** - Cada administrador puede guardar una copia personalizada del YAML de un stack en su biblioteca. Las variables simples rellenan el .env de un nuevo borrador sin desplegarlo. Se excluyen el .env y el override originales. Retira los secretos del YAML antes de guardarlo en texto plano en el servidor. `$TAG` / `${TAG}`. Para valores predeterminados y nombres que empiecen por COMPOSE_ o DOCKER_, usa el editor .env.
 
-### 🆕 Diciembre 2026
+</details>
+
+<details>
+<summary><strong>Diciembre de 2026</strong></summary>
 
 **Acciones en grupo para contenedores** - Los administradores pueden seleccionar varios contenedores visibles de un stack, incluidas las réplicas. Confirma el inicio, la parada o el reinicio de los contenedores compatibles. Las órdenes se ejecutan una a una y se muestra cada resultado. Permanece en la página hasta el final.
 
@@ -191,7 +195,10 @@ En escritorio, Órbita y Consola muestran la lista de stacks a la izquierda de f
 
 **Cabecera de escritorio sin solapamientos :** Los enlaces a servicios y aplicaciones tienen entradas separadas. El título permanece en una línea, las insignias conservan su espacio y la navegación se distribuye en varias filas y permanece centrada verticalmente cuando falta espacio.
 
-### 🆕 Noviembre de 2026
+</details>
+
+<details>
+<summary><strong>Noviembre de 2026</strong></summary>
 
 **Indicador de Dockge tras la autoactualización :** El indicador de actualización de la stack comprueba la imagen realmente ejecutada tras una autoactualización por digest, aunque la etiqueta local latest sea antigua o no exista. Una réplica que aún ejecuta una imagen antigua conserva el indicador; una imagen no verificable permanece en estado desconocido. Se admiten los formatos de identificador de Docker y Podman. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
 
@@ -323,7 +330,10 @@ En escritorio, Órbita y Consola muestran la lista de stacks a la izquierda de f
 
 **Reintentar actualizaciones programadas aplazadas :** Si otra actualización ocupa el bloqueo de Docker a la hora prevista, la imagen permanece en espera y se reintenta en los siguientes ciclos de un minuto, incluso tras reiniciar Enhanced. Se respetan las pausas, exclusiones, cambios de horario y la ventana global de mantenimiento. Los fallos reales de actualización no se reintentan cada minuto.
 
-### 🆕 Octubre de 2026
+</details>
+
+<details>
+<summary><strong>Octubre de 2026</strong></summary>
 
 **Monitorización con versiones recientes de Docker :** Lectura de `Action` y `Actor.ID` en los eventos Docker, con respaldo de los campos antiguos, para recuperar las alertas de reinicios en bucle, notificaciones unhealthy y acciones auto-heal configuradas. Se conservan los intervalos entre alertas y las protecciones de actualización sin interrupción.
 
@@ -562,7 +572,10 @@ El clic derecho abre el menú nativo Copiar/Pegar del terminal. El pegado con te
 
 La página de una pila permite mostrar y editar un `README.md` en Markdown, guardado junto al archivo Compose. Es distinto de la nota breve y se transfiere al copiarla o moverla a otra instancia Dockge-Enhanced. Esta función no modifica las pilas externas.
 
-### 🆕 Septiembre de 2026
+</details>
+
+<details>
+<summary><strong>Septiembre de 2026</strong></summary>
 
 **Limpieza automática de imágenes más fiable**
 
@@ -682,7 +695,10 @@ El **nombre de la instancia local** configurado en Dockge Agents se muestra perm
 
 La ventana de novedades conserva ahora cada entrada de release individualmente. Si se instalan varias actualizaciones automáticas sin abrir la WebUI, **todas las novedades acumuladas** se muestran en la siguiente visita. Abrir o recargar la página no marca nada como leído: las entradas mostradas solo se confirman cuando el usuario cierra explícitamente la ventana. El seguimiento usa los IDs de las releases y ya no depende de su posición en la lista. El antiguo marcador `releaseNewsSeen` se migra automáticamente sin volver a mostrar todo el historial a los usuarios existentes.
 
-### Agosto de 2026
+</details>
+
+<details>
+<summary><strong>Agosto de 2026</strong></summary>
 
 **Migración transaccional y replicación de stacks**
 
@@ -699,6 +715,8 @@ Una stack puede requerir montajes del host o servicios `systemd` antes de arranc
 **Interfaz responsive y monitorización mejorada**
 
 La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas y vista móvil fueron ampliamente renovados.
+
+</details>
 
 ➡️ **[Consultar el changelog completo](CHANGELOG.es-ES.md)**
 
@@ -733,7 +751,6 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 ### Gestión de stacks
 
 - Teclado virtual y desplazamiento táctil en los terminales
-- Asociación de proyectos Compose sin ruta de archivo a carpetas de stacks sin ambigüedad
 - Acciones en grupo para contenedores
 - Resumen de eliminación y conservación de archivos por defecto
 - Ocultar contenedores detenidos
@@ -758,7 +775,7 @@ La navegación, Logs/Compose, indicadores de recursos, tarjetas de salud, temas 
 - Notas por stack, `README.md` en Markdown y herramientas Git
 - Ordenación por nombre, estado, instancia, fecha de creación, última actualización, CPU o RAM
 - Barra lateral plegable y redimensionable con indicadores compactos de estado, CPU y RAM, y espacio Logs/Compose flexible
-- Correspondencia de nombres de proyectos Compose: los directorios con puntos o mayúsculas no crean stacks duplicados
+- Asociación de proyectos Compose a carpetas con puntos o mayúsculas mediante la ruta del archivo o, si falta, una coincidencia de nombre inequívoca
 - Detección y adopción de stacks Compose externos sin mover archivos ni datos, con autorización protegida de rutas
 - Eliminación completa opcional de los stacks externos adoptados y limpieza por etiquetas de stacks externos rotos, con confirmaciones reforzadas
 - Opción por servicio para ignorar un servicio opcional en el estado global del stack

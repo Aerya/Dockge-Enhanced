@@ -61,9 +61,10 @@ Dockge Enhanced ist ein Fork von [Dockge](https://github.com/louislam/dockge) zu
 <details>
 <summary>Neueste Änderungen anzeigen</summary>
 
-Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell sehen können, was sich in Dockge-Enhanced geändert hat.
+Wählen Sie einen Monat, um die Änderungen anzuzeigen.
 
-### 🆕 Januar 2027
+<details open>
+<summary><strong>🆕 Januar 2027</strong></summary>
 
 **Terminals auf dem Touchscreen** - Tippen Sie auf die Konsole oder das Terminal eines Containers, um die Bildschirmtastatur zu verwenden. Wischen Sie, um durch den Verlauf zu blättern. Die Terminalbreite passt sich dem Bildschirm an. Protokolle bleiben schreibgeschützt.
 
@@ -73,7 +74,10 @@ Die wichtigsten kürzlichen Änderungen sind hier gruppiert, damit Sie schnell s
 
 **Meine Compose-Vorlagen** - Administratoren können eine angepasste Kopie der Stack-YAML in ihrer eigenen Bibliothek speichern. Einfache Variablen füllen die .env eines neuen Entwurfs ohne Deployment. Die ursprüngliche .env und das Override bleiben außen vor. Entferne Geheimnisse vor der Speicherung im Klartext auf dem Server. `$TAG` / `${TAG}`. Für Standardwerte und Namen mit COMPOSE_ oder DOCKER_ verwende den .env-Editor.
 
-### 🆕 Dezember 2026
+</details>
+
+<details>
+<summary><strong>Dezember 2026</strong></summary>
 
 **Sammelaktionen für Container** - Administratoren können mehrere sichtbare Container eines Stacks einschließlich Replikaten auswählen. Bestätige das Starten, Stoppen oder Neustarten der geeigneten Container. Die Befehle laufen nacheinander mit einem Ergebnis pro Container. Bleibe bis zum Abschluss auf der Seite.
 
@@ -191,7 +195,10 @@ Auf dem Desktop zeigen Orbit und Konsole die Stack-Liste standardmäßig links a
 
 **Desktop-Kopfzeile ohne Überlappungen :** Dienstlinks und Anwendungen haben getrennte Navigationseinträge. Der Titel bleibt einzeilig, Badges behalten ihren Platz und die Navigation bricht bei Platzmangel um und bleibt vertikal zentriert.
 
-### 🆕 November 2026
+</details>
+
+<details>
+<summary><strong>November 2026</strong></summary>
 
 **Dockge-Update-Badge nach Selbstaktualisierung :** Das Update-Badge der Stack prüft nach einer Selbstaktualisierung per Digest das tatsächlich laufende Image, auch wenn das lokale latest-Tag veraltet ist oder fehlt. Eine tatsächlich veraltete laufende Replik behält das Badge; ein nicht prüfbares Image bleibt unbekannt. Docker- und Podman-Image-ID-Formate werden unterstützt. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
 
@@ -323,7 +330,10 @@ Auf dem Desktop zeigen Orbit und Konsole die Stack-Liste standardmäßig links a
 
 **Verschobene geplante Updates erneut versuchen :** Wenn ein anderes Update zur geplanten Zeit die Docker-Sperre hält, bleibt das Image in der Warteschlange und wird bei den nächsten minütlichen Durchläufen erneut versucht, auch nach einem Neustart von Enhanced. Pausen, ignorierte Images, geänderte Zeitpläne und das globale Wartungsfenster werden weiterhin berücksichtigt. Fehlgeschlagene Updates werden nicht jede Minute wiederholt.
 
-### 🆕 Oktober 2026
+</details>
+
+<details>
+<summary><strong>Oktober 2026</strong></summary>
 
 **Monitoring mit aktuellen Docker-Versionen :** Docker-Ereignisse werden über `Action` und `Actor.ID` mit Rückfall auf ältere Felder gelesen, damit Crash-Loop-Warnungen, Unhealthy-Meldungen und konfigurierte Auto-Heal-Aktionen wieder ausgelöst werden. Benachrichtigungsintervalle und Rollout-Schutz bleiben erhalten.
 
@@ -559,7 +569,10 @@ Ein Rechtsklick öffnet nun das native Kopieren/Einfügen-Menü des Terminals. D
 
 Die Stack-Seite kann eine Markdown-Datei namens `README.md` anzeigen und bearbeiten, die neben der zugehörigen Compose-Datei gespeichert ist. Diese Datei unterscheidet sich von der kurzen Stack-Notiz und wird bei einem auf eine andere Dockge-Enhanced-Instanz kopierten oder verschobenen Stack mitgenommen. Externe Stacks werden von dieser Funktion nicht bearbeitet.
 
-### 🆕 September 2026
+</details>
+
+<details>
+<summary><strong>September 2026</strong></summary>
 
 **Zuverlässige automatische Image-Bereinigung**
 
@@ -679,7 +692,10 @@ Der in den Dockge Agents konfigurierte **lokale Instanzname** ist dauerhaft im D
 
 Das Release-News-Popup verfolgt nun jeden Release-Eintrag einzeln. Werden mehrere automatische Updates installiert, während das WebUI nicht geöffnet ist, werden **alle angesammelten Änderungen** beim nächsten Besuch angezeigt. Das Öffnen oder Neuladen der Seite markiert nichts als gelesen: angezeigte Einträge werden erst dann als bestätigt gewertet, wenn der Benutzer das Popup explizit schließt. Die Nachverfolgung verwendet Release-IDs und hängt nicht mehr von deren Position in der Liste ab. Der veraltete `releaseNewsSeen`-Marker wird automatisch migriert, ohne den vollständigen Verlauf für bestehende Benutzer erneut abzuspielen.
 
-### August 2026
+</details>
+
+<details>
+<summary><strong>August 2026</strong></summary>
 
 **Transaktionsbasierte Stack-Migration und -Replikation**
 
@@ -696,6 +712,8 @@ Ein Stack kann Host-Mounts oder `systemd`-Dienste erfordern, bevor er startet. D
 **Responsive Benutzeroberfläche und umfangreicheres Monitoring**
 
 Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, Statuskarten, Themes und die mobile Ansicht wurden umfassend überarbeitet.
+
+</details>
 
 ➡️ **[Vollständiges Changelog anzeigen](CHANGELOG.de.md)**
 
@@ -730,7 +748,6 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 ### Stack-Verwaltung
 
 - Bildschirmtastatur und Scrollen per Wischgeste in Terminals
-- Eindeutige Zuordnung von Compose-Projekten ohne Dateipfad zu Stack-Ordnern
 - Sammelaktionen für Container
 - Löschübersicht und standardmäßiger Erhalt der Stack-Dateien
 - Gestoppte Container ausblenden
@@ -755,7 +772,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Notizen pro Stack, Markdown-`README.md` und Git-Tools
 - Sortierung nach Name, Status, Instanz, Erstellungsdatum, letzter Aktualisierung, CPU oder RAM
 - Einklappbare, größenveränderbare Stack-Seitenleiste mit kompakten Status-, CPU- und RAM-Anzeigen sowie flexibler Logs-/Compose-Arbeitsbereich
-- Abgleich von Compose-Projektnamen, damit Verzeichnisnamen mit Punkten oder Großbuchstaben keine doppelten Stacks erzeugen
+- Zuordnung von Compose-Projekten zu Ordnern mit Punkten oder Großbuchstaben anhand des Dateipfads oder, falls dieser fehlt, anhand eines eindeutigen Namens
 - Erkennung und Übernahme externer Compose-Stacks ohne Verschieben von Dateien oder Daten, mit geschützter Pfadfreigabe
 - Optionales vollständiges Entfernen übernommener externer Stacks und labelbasierte Bereinigung defekter externer Stacks, mit verstärkten Bestätigungen
 - Option pro Dienst, einen optionalen Dienst beim Gesamtstatus des Stacks zu ignorieren

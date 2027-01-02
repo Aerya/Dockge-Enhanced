@@ -60,9 +60,10 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 <details>
 <summary>查看最新变化</summary>
 
-本节汇总近期最重要的变化，方便快速了解 Dockge-Enhanced 最近新增了什么。
+点击月份查看当月更新。
 
-### 🆕 一月 2027
+<details open>
+<summary><strong>🆕 2027 年 1 月</strong></summary>
 
 **触摸屏终端** - 轻触控制台或容器终端即可使用虚拟键盘输入文字。滑动手指可浏览历史记录。终端宽度随屏幕自动调整，日志保持只读。
 
@@ -72,7 +73,10 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 **我的 Compose 模板** - 管理员可将自定义的 Stack YAML 副本保存到个人库。简单变量可填入新草稿的 .env，不会部署。原始 .env 和覆盖文件不会复制。YAML 将以明文存储在服务器上，请先移除敏感信息。 `$TAG` / `${TAG}`. 默认值和以 COMPOSE_ 或 DOCKER_ 开头的名称请在 .env 编辑器中处理。
 
-### 🆕 十二月 2026
+</details>
+
+<details>
+<summary><strong>2026 年 12 月</strong></summary>
 
 **批量操作容器** - 管理员可在 Stack 中选择多个可见容器，包括副本。确认启动、停止或重启符合条件的容器。命令逐个执行并分别显示结果。请留在此页直至完成。
 
@@ -190,7 +194,10 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 **桌面页眉不再重叠 :** 服务链接和应用程序各有独立的导航项。标题保持单行，徽章保留所需空间；空间不足时导航自动换行，并保持垂直居中。
 
-### 🆕 2026 年 11 月
+</details>
+
+<details>
+<summary><strong>2026 年 11 月</strong></summary>
 
 **Dockge 自动更新后的更新标记 :** 按摘要自动更新后，堆栈更新标记检查实际运行的镜像，即使本地 latest 标签已过时或不存在。仍运行旧镜像的副本会保留更新标记；无法验证的镜像保持未知状态。支持 Docker 和 Podman 的镜像 ID 格式。[#724](https://github.com/Aerya/Dockge-Enhanced/issues/724)。
 
@@ -320,7 +327,10 @@ Dockge Enhanced 是 [Dockge](https://github.com/louislam/dockge) 的分支，通
 
 **重试已推迟的计划更新 :** 如果其他更新在计划时间占用 Docker 锁，镜像会保留在队列中，并在后续每分钟调度时重试，Enhanced 重启后也会继续。暂停、忽略的镜像、时间变更和全局维护窗口仍然有效。实际更新失败不会每分钟重试。
 
-### 🆕 2026 年 10 月
+</details>
+
+<details>
+<summary><strong>2026 年 10 月</strong></summary>
 
 **兼容新版 Docker 的监控 :** 读取 Docker 事件的 `Action` 和 `Actor.ID`，并兼容旧字段，恢复崩溃循环告警、unhealthy 通知及已配置的自动修复操作。保留通知冷却时间和无中断更新保护。
 
@@ -557,7 +567,10 @@ Stack 按钮现在说明实际执行的命令。帮助面板展示所选 Stack �
 
 现在可以在 Stack 页面查看和编辑与 Compose 文件同目录的 Markdown `README.md`。它与简短的 Stack 备注相互独立，并会在复制或迁移到其他 Dockge-Enhanced 实例时一同传输。此功能不会修改外部 Stack。
 
-### 🆕 2026 年 9 月
+</details>
+
+<details>
+<summary><strong>2026 年 9 月</strong></summary>
 
 **更可靠的自动镜像清理**
 
@@ -679,7 +692,10 @@ Dockge Agents 中配置的**本地实例名称**现在会始终显示在桌面/�
 
 更新说明弹窗现在会单独跟踪每个 release 条目。如果在未打开 WebUI 的情况下连续安装了多次自动更新，下次访问时会显示**所有累积的更新内容**。仅打开或刷新页面不会将内容标记为已读；只有用户明确关闭弹窗时，当前显示的条目才会被确认。已读状态基于 release ID，不再依赖条目在列表中的位置。旧的 `releaseNewsSeen` 标记会自动迁移，同时避免向现有用户重新显示全部历史记录。
 
-### 2026 年 8 月
+</details>
+
+<details>
+<summary><strong>2026 年 8 月</strong></summary>
 
 **事务式 Stack 迁移与复制**
 
@@ -696,6 +712,8 @@ Stack 可以要求主机挂载点或 `systemd` 服务可用后再启动。
 **响应式界面与增强监控**
 
 Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端显示均得到改进。
+
+</details>
 
 ➡️ **[查看完整更新日志](CHANGELOG.zh-CN.md)**
 
@@ -730,7 +748,6 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 ### Stack 管理
 
 - 终端支持虚拟键盘输入和触摸滚动
-- 仅在匹配结果唯一时将缺少文件路径的 Compose 项目关联到 Stack 目录
 - 批量操作容器
 - 删除摘要及默认保留 Stack 文件
 - 隐藏已停止的容器
@@ -755,7 +772,7 @@ Stack 导航、Logs/Compose、资源指标、健康卡片、主题和移动端�
 - Stack 备注、Markdown `README.md` 和 Git 工具
 - 按名称、状态、实例、创建日期、最后更新、CPU 或 RAM 排序
 - 可折叠、可调整宽度的 Stack 侧栏，带紧凑的状态、CPU 和 RAM 指示，以及灵活的日志/Compose 工作区
-- 匹配 Compose 项目名称，目录名包含点或大写字母时不会产生重复 Stack
+- 根据文件路径将 Compose 项目关联到名称含点或大写字母的目录。缺少路径时，仅在名称匹配结果唯一时关联
 - 发现并接管外部 Compose Stack，无需移动文件或数据，并提供受保护的路径授权
 - 可选彻底删除已接管的外部 Stack，并按标签清理损坏的外部 Stack，均需加强确认
 - 可按服务设置在 Stack 整体状态中忽略某个可选服务

@@ -61,9 +61,10 @@ Dockge Enhanced is a fork of [Dockge](https://github.com/louislam/dockge) for ma
 <details>
 <summary>Show the latest changes</summary>
 
-The most important recent changes are grouped here so you can quickly see what has changed in Dockge-Enhanced.
+Select a month to see its updates.
 
-### 🆕 January 2027
+<details open>
+<summary><strong>🆕 January 2027</strong></summary>
 
 **Touchscreen terminals** - Tap the console or a container terminal to type with the on-screen keyboard. Swipe to scroll through the history. The terminal fits the available width and logs remain read-only.
 
@@ -73,7 +74,10 @@ The most important recent changes are grouped here so you can quickly see what h
 
 **My Compose templates** - Administrators can save a customized copy of a stack's YAML in their own library. Simple variables populate a new draft's .env without deployment. The original .env and override are excluded. Remove secrets from YAML before storing it in plain text on the server. `$TAG` / `${TAG}`. Use the .env editor for defaults and names starting with COMPOSE_ or DOCKER_.
 
-### 🆕 December 2026
+</details>
+
+<details>
+<summary><strong>December 2026</strong></summary>
 
 **Bulk container actions** - In a stack, administrators can select multiple visible containers, including replicas. Confirm starting, stopping or restarting eligible containers. Commands run one at a time with a result for each container. Stay on the page until completion.
 
@@ -191,7 +195,10 @@ On desktop, Orbit and Console open the stack list on the left. Toggle it with **
 
 **Desktop header without overlaps :** Service links and Applications have separate navigation items. The title stays on one line, badges keep their space, and navigation wraps and stays vertically centered when space is limited.
 
-### 🆕 November 2026
+</details>
+
+<details>
+<summary><strong>November 2026</strong></summary>
 
 **Dockge update badge after self-update :** The stack update badge checks the image actually running after a digest-pinned self-update, even if the local latest tag is old or absent. A genuinely outdated running replica still triggers the badge; an unverifiable image remains unknown. Docker and Podman image ID formats are supported. [#724](https://github.com/Aerya/Dockge-Enhanced/issues/724).
 
@@ -323,7 +330,10 @@ On desktop, Orbit and Console open the stack list on the left. Toggle it with **
 
 **Retry deferred scheduled updates :** When another update holds the Docker lock at the scheduled time, the image stays queued and is retried on the next minute ticks, including after an Enhanced restart. Pauses, ignored images, changed schedules and the global maintenance window remain respected. Actual update failures are not retried every minute.
 
-### 🆕 October 2026
+</details>
+
+<details>
+<summary><strong>October 2026</strong></summary>
 
 **Monitoring with recent Docker versions :** Read `Action` and `Actor.ID` from Docker events, with fallback to the legacy fields, so crash-loop alerts, unhealthy notifications and configured auto-heal actions are triggered again. Existing cooldowns and rollout protections are preserved.
 
@@ -559,7 +569,10 @@ Right-click now opens the terminal’s native Copy/Paste menu. Pasting also work
 
 The stack page can display and edit a Markdown `README.md` stored beside its Compose file. This file is distinct from the short stack note and follows a stack copied or moved to another Dockge-Enhanced instance. External stacks are not edited by this feature.
 
-### 🆕 September 2026
+</details>
+
+<details>
+<summary><strong>September 2026</strong></summary>
 
 **Reliable automatic image cleanup**
 
@@ -679,7 +692,10 @@ The **local instance name** configured in Dockge Agents is permanently visible i
 
 The release-news popup now tracks each release entry individually. If several automatic updates are installed while the WebUI is not opened, **all accumulated changes** are shown on the next visit. Opening or reloading the page does not mark anything as read: displayed entries are acknowledged only when the user explicitly closes the popup. Tracking uses release IDs and no longer depends on their position in the list. The legacy `releaseNewsSeen` marker is migrated automatically without replaying the full history to existing users.
 
-### August 2026
+</details>
+
+<details>
+<summary><strong>August 2026</strong></summary>
 
 **Transactional stack migration and replication**
 
@@ -696,6 +712,8 @@ A stack can require host mounts or `systemd` services before it starts. Dockge-E
 **Responsive interface and richer monitoring**
 
 Stack navigation, the Logs/Compose workspace, resource indicators, health cards, themes and mobile display were extensively reworked.
+
+</details>
 
 ➡️ **[View the complete changelog](CHANGELOG.md)**
 
@@ -730,7 +748,6 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 ### Stack management
 
 - On-screen keyboard input and touch scrolling in terminals
-- Matching Compose projects without file paths to unambiguous stack directories
 - Bulk container actions
 - Deletion summary and stack files kept by default
 - Hide stopped containers
@@ -755,7 +772,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Per-stack notes, Markdown `README.md` and Git tools
 - Sorting by name, status, instance, creation date, last update, CPU or RAM
 - Collapsible, resizable stack sidebar with compact status, CPU and RAM indicators, and a flexible Logs/Compose workspace
-- Compose project-name reconciliation, so dotted or uppercase directory names do not create duplicate stacks
+- Compose project matching for directory names with dots or uppercase letters, using the file path or a unique name match when the path is missing
 - External Compose stack discovery and adoption without moving files or data, with protected path authorization
 - Optional complete removal of adopted external stacks and label-based cleanup of broken external stacks, with reinforced confirmations
 - Per-service option to ignore an optional service in the overall stack status
