@@ -190,7 +190,7 @@ export class SecurityManager {
             }
             entry.snapshot = item.snapshot;
             entry.trusted = item.id;
-        } else if (action === "except" && rule && item.result.findings.some(f => f.rule === rule)) {
+        } else if (action === "except" && rule && (item.result.findings.some(f => f.rule === rule) || item.result.moreRules.includes(rule))) {
             entry.rules = [ ...new Set([ ...entry.rules, rule ]) ];
         } else {
             throw error();
@@ -311,6 +311,9 @@ export class SecurityManager {
                 }
                 const reference = scope?.trusted ? this.read(scope.snapshot ?? "") :
                     previous && previous !== id ? await inspect(previous) : undefined;
+                if (scope?.trusted && reference?.id !== scope.trusted) {
+                    throw new Error("Incorrect trust reference");
+                }
                 const result = evaluate(scan, reference, scope?.rules ?? []);
                 mkdirSync(this.dir, { recursive: true,
                     mode: 0o700 });

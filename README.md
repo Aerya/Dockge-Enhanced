@@ -877,7 +877,7 @@ Stack navigation, the Logs/Compose workspace, resource indicators, health cards,
 - Non-interactive administrator bootstrap from a secret file
 - Cloudflare Turnstile login protection
 - Trivy scans for vulnerabilities with CVE exceptions. The 3 and 7 day intervals survive restarts.
-- Run Malcontent and Regctl on local images manually or on a schedule. The optional check before Compose starts and updates pauses on new high or critical findings, sensitive changes or incomplete scans. Review both reports, approve the exact image for this stack and retry. Build missing local images explicitly. Scans require temporary disk space.
+- Run Malcontent and Regctl manually or on a schedule for images used by running containers (up to 16 GiB per image). The optional check before Compose starts, recreations and updates pauses on new high or critical findings, sensitive changes or incomplete scans. Review both reports, approve the exact image for this stack and retry. Build missing local images explicitly. Scans require temporary disk space.
 - Falco monitors container activity with eBPF on supported Linux hosts (5.8+, amd64/arm64, BTF, rootful Docker, authentication required, no Synology DSM). The persistent sensor alerts without blocking. The sensor, scheduled image checks, update checks and Discord/Apprise alerts are off by default.
 - Centralized stack-name validation against path traversal
 - Restricted self-update sidecar with a signed update plan

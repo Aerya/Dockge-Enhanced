@@ -96,7 +96,9 @@ jobs:
 
       - name: Tests des contrôles de sécurité des images et de Falco
         if: steps.docs.outputs.docs_only != 'true'
-        run: npx tsx --test backend/security/*.test.ts
+        run: |
+          docker image inspect busybox:stable >/dev/null 2>&1 || docker pull busybox:stable
+          DOCKGE_SECURITY_DOCKER_TEST=1 npx tsx --test backend/security/*.test.ts
 
       - name: Tests de l’aperçu des versions d’images
         if: steps.docs.outputs.docs_only != 'true'

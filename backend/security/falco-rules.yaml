@@ -15,7 +15,7 @@
   priority: WARNING
 - rule: Dockge Shell
   desc: Interactive shell or interpreter launched by a web server
-  condition: dockge_spawn and proc.name in (sh,bash,dash,ash,zsh,ksh) and (proc.tty != 0 or proc.pname in (httpd,apache2,nginx,php-fpm))
+  condition: dockge_spawn and ((proc.name in (sh,bash,dash,ash,zsh,ksh) and proc.tty != 0) or (proc.pname in (httpd,apache2,nginx,php-fpm) and proc.name in (sh,bash,dash,ash,zsh,ksh,python,python3,perl,ruby,node,php)))
   output: "Unexpected shell (container=%container.id process=%proc.name parent=%proc.pname)"
   priority: WARNING
 - rule: Dockge Credentials

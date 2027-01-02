@@ -877,7 +877,7 @@ Die Stack-Navigation, der Logs/Compose-Arbeitsbereich, Ressourcenindikatoren, St
 - Nicht interaktive Erstellung des ersten Administrators aus einer Secret-Datei
 - Anmeldeschutz mit Cloudflare Turnstile
 - Trivy prüft auf Schwachstellen mit CVE-Ausnahmen. Intervalle von 3 oder 7 Tagen bleiben nach dem Neustart erhalten.
-- Lokale Images mit Malcontent und Regctl manuell oder nach Zeitplan prüfen. Die optionale Prüfung vor Compose-Starts und Updates hält den Vorgang bei neuen hohen oder kritischen Warnungen, sensiblen Änderungen oder unvollständigen Scans an. Beide Berichte prüfen, die genaue Image-ID für den Stack freigeben und erneut versuchen. Fehlende lokale Images explizit bauen. Temporärer Speicherplatz ist erforderlich.
+- Images laufender Container mit Malcontent und Regctl manuell oder nach Zeitplan prüfen (maximal 16 GiB pro Image). Die optionale Prüfung vor Start, Neuerstellung und Aktualisierung mit Compose hält den Vorgang bei neuen hohen oder kritischen Warnungen, sensiblen Änderungen oder unvollständigen Scans an. Beide Berichte prüfen, die genaue Image-ID für den Stack freigeben und erneut versuchen. Fehlende lokale Images explizit bauen. Temporärer Speicherplatz ist erforderlich.
 - Falco überwacht Container per eBPF auf kompatiblen Linux-Hosts (5.8+, amd64/arm64, BTF, Docker als root, Anmeldung erforderlich, kein Synology DSM). Der dauerhafte Sensor meldet Vorfälle, ohne sie zu blockieren. Sensor, Zeitplan, Update-Prüfungen und Discord/Apprise-Benachrichtigungen sind standardmäßig deaktiviert.
 - Zentrale Prüfung von Stack-Namen gegen Pfad-Traversal
 - Eingeschränkter Self-Update-Sidecar mit signiertem Update-Plan

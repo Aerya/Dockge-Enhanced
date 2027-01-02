@@ -1,4 +1,4 @@
-import { execFile } from "node:child_process";
+import { execFile } from "../buffered-process";
 import { promisify } from "node:util";
 import { chmod, mkdtemp, rm, statfs } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -7,6 +7,7 @@ import { randomUUID } from "node:crypto";
 
 // Review upstream multi-architecture manifests when updating these tools.
 // Only the database is refreshed at scan time. No mutable scanner tags.
+// regclient/regctl:v0.12.1-alpine includes sh, sleep and tar. The scratch variant cannot run this workflow.
 export const REGCTL = "regclient/regctl@sha256:bf2e879cfff70af635d958c9ad7b7026453f7316545dc358a05715fe9d47c017";
 export const MALCONTENT = "cgr.dev/chainguard/malcontent@sha256:81d7d61bd53333f8ee62bc4a2a8dfb1b356b63f8c65564b33cce12ad7933c5b9";
 export const TRIVY = "ghcr.io/aquasecurity/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36";

@@ -1,10 +1,10 @@
-import { docker, temporaryTool, TRIVY, withArchive } from "../security/tools";
 /**
  * TrivyScanner — Scanne les images Docker avec Trivy et notifie Discord selon la sévérité.
  * Fichier : backend/watchers/trivy-scanner.ts
  */
 
 import { scheduleInTimezone } from "../scheduling-cron";
+import { docker, DIGEST, temporaryTool, TRIVY, withArchive } from "../security/tools";
 import { runningImages } from "../security/manager";
 import * as path from "path";
 import { DiscordNotifier } from "../notification/discord";
@@ -69,6 +69,16 @@ export function selectTrivyScanTarget(reportedImage: string, originalImage?: str
     return originalImage || reportedImage;
 }
 
+export function runningTrivyTargets(images: Array<{ image: string;
+    stack: string;
+    scanTarget: string }>, image: string, stack: string, imageId?: string) {
+    const targets = images.filter(c => c.stack === stack && c.image === image && (!imageId || c.scanTarget === imageId));
+    if (!targets.length || targets.some(c => !DIGEST.test(c.scanTarget))) {
+        throw new Error("Requested container image is no longer running");
+    }
+    return targets;
+}
+
 interface ScannerSettings {
     enabled: boolean;
     intervalHours: number;
@@ -100,6 +110,7 @@ interface TrivyResult {
 
 interface ScanResult {
     image: string;
+    imageId?: string;
     stack: string;
     results: TrivyResult[];
     counts: Record<Severity, number>;
@@ -109,6 +120,7 @@ interface ScanResult {
 
 interface ScanSummary {
     image: string;
+    imageId?: string;
     stack: string;
     maxSeverity: Severity;
     counts: Record<Severity, number>;
@@ -117,6 +129,7 @@ interface ScanSummary {
 
 interface ScanDetailEntry {
     image: string;
+    imageId?: string;
     stack: string;
     vulns: Array<{
         id: string;
@@ -275,7 +288,7 @@ export class TrivyScanner {
     }
 
     /** Lance un scan manuel immédiat */
-    async runScan(targetImage?: string): Promise<ScanResult[]> {
+    async runScan(targetImage?: string, targetStack?: string, imageId?: string): Promise<ScanResult[]> {
         if (this.getStatus().running) {
             return [];
         }
@@ -288,26 +301,37 @@ export class TrivyScanner {
                 stack: string;
                 scanTarget?: string }>;
 
-            if (targetImage) {
+            if (targetImage && targetStack) {
+                images = runningTrivyTargets(await this.getAllRunningImages(), targetImage, targetStack, imageId);
+            } else if (targetImage) {
                 images = [{ image: targetImage,
                     stack: "manuel" }];
             } else {
                 images = await this.getAllRunningImages();
             }
 
-            if (images.length) {
+            let next = 0;
+            while (next < images.length) {
                 await temporaryTool([ "--entrypoint", "sh", TRIVY, "-c", "sleep 86400" ], async tool => {
                     await docker([ "start", tool ]);
-                    for (const { image, stack, scanTarget } of images) {
-                        scanResults.push(await this.scanImage(tool, image, stack, scanTarget));
+                    while (next < images.length) {
+                        const { image, stack, scanTarget } = images[next++];
+                        const result = await this.scanImage(tool, image, stack, scanTarget);
+                        scanResults.push(result);
+                        // A timed-out docker exec may still be reading its input.
+                        // Remove the helper before copying another archive.
+                        if (result.error) {
+                            break;
+                        }
                     }
                 });
             }
-            await this.sendDiscordNotifications(scanResults);
+            await this.sendDiscordNotifications(scanResults).catch(() => console.warn("[TrivyScanner] Notification failed"));
         } catch {
             console.error("[TrivyScanner] Scan failed");
             scanResults.push({ image: targetImage ?? "Trivy",
-                stack: "-",
+                stack: targetStack ?? "-",
+                imageId,
                 results: [],
                 counts: { UNKNOWN: 0,
                     LOW: 0,
@@ -327,6 +351,7 @@ export class TrivyScanner {
             scannedCount: scanResults.length,
             lastResults: scanResults.map(r => ({
                 image: r.image,
+                imageId: r.imageId,
                 stack: r.stack,
                 maxSeverity: r.maxSeverity,
                 counts: r.counts,
@@ -334,6 +359,7 @@ export class TrivyScanner {
             })),
             lastFullResults: scanResults.map(r => ({
                 image: r.image,
+                imageId: r.imageId,
                 stack: r.stack,
                 error: r.error,
                 vulns: r.results
@@ -375,6 +401,7 @@ export class TrivyScanner {
                 throw new Error("Invalid image");
             }
             const info = JSON.parse(await docker([ "image", "inspect", "--format", "{{json .}}", scanTarget ]));
+            result.imageId = info.Id;
             const stdout = await withArchive(info.Id, info.Size, async file => {
                 await docker([ "cp", file, tool + ":/tmp/image.tar" ], 600_000);
                 return docker([ "exec", tool, "trivy", "image", "--scanners", "vuln", "--format", "json", "--quiet",

@@ -2,7 +2,7 @@ import { recreateTimeoutMs } from "./recreate-timeout";
 import { portabaseFor } from "./integrations/portabase-manager";
 import { approveWorkflow, protectedCompose } from "./security/gate";
 import { security } from "./security/manager";
-import { composeInvocation, composeOverrideNames, managedComposeEnvFiles } from "./compose-invocation";
+import { composeInvocation, composeOverrideNames, composePrefixWithOverride, managedComposeEnvFiles } from "./compose-invocation";
 import { normalizeComposeProjectName } from "./external-stacks";
 import { DockgeServer } from "./dockge-server";
 import { resolvedStackUrls } from "./stack-url-environment";
@@ -1180,14 +1180,15 @@ export class Stack {
         const outputChunks : string[] = [];
         let outputLength = 0;
         const maxOutputLength = 16_384;
-        let exitCode = security.enabled ? await this.guardedUp([ "up", "-d", "--remove-orphans" ]) : await Terminal.exec(this.server, socket, terminalName, "docker", this.getComposeOptions("up", "-d", "--remove-orphans"), this.path, (data) => {
+        const output = (data: string) => {
             progress?.output(data);
             outputChunks.push(data);
             outputLength += data.length;
             while (outputLength > maxOutputLength && outputChunks.length > 1) {
                 outputLength -= outputChunks.shift()?.length || 0;
             }
-        });
+        };
+        const exitCode = await this.terminalUp(socket, terminalName, [ "-d", "--remove-orphans" ], { output });
         if (exitCode !== 0) {
             const output = outputChunks.join("")
                 .replace(/[\u001B\u009B][[\]()#;?]*(?:(?:(?:[a-zA-Z\d]*(?:;[-a-zA-Z\d/#&.:=?%@~_]+)*)?\u0007)|(?:(?:\d{1,4}(?:[;:]\d{0,4})*)?[\dA-PR-TZcf-nq-uy=><~]))/g, "")
@@ -1577,17 +1578,50 @@ export class Stack {
         ).args;
     }
 
+    // Keep progress streaming and the existing diagnostic capture. Only the
+    // resolved, pinned Compose up command goes through the interactive terminal.
+    private async terminalUp(socket: DockgeSocket, terminal: string, args: string[], options: {
+        targets?: string[];
+        prior?: PostUpdateSnapshot[];
+        allowPull?: boolean;
+        output?: (chunk: string) => void;
+    } = {}) {
+        const run = (command: string[]) => Terminal.exec(this.server, socket, terminal, "docker", command, this.path, options.output);
+        if (!security.enabled) {
+            return run(this.getComposeOptions("up", ...args));
+        }
+        return this.guardedUp([ "up", ...args ], options.targets, options.allowPull ?? !options.prior, { run,
+            prior: options.prior });
+    }
+
     // A previous pull may have moved the tag even if the update was denied.
     // Re-check local candidates for later starts, deploys and recreations too.
-    async guardedUp(args: string[], targets?: string[], allowPull = true): Promise<number> {
+    async guardedUp(args: string[], targets?: string[], allowPull = true, terminal?: {
+        run: (command: string[]) => Promise<number>;
+        prior?: PostUpdateSnapshot[];
+    }): Promise<number> {
         if (args[0] !== "up" || (targets && !args.includes("--no-deps"))) {
             throw new Error("Invalid guarded Compose operation");
         }
-        const transport = rolloutTransport(this.getComposeOptions("config").slice(0, -1), this.path);
-        const prior = await capturePostUpdateSnapshot(transport.compose, transport.docker, targets);
-        const secure = await protectedCompose(this.name, transport.compose, transport.docker, targets, prior, security, allowPull);
+        const prefix = this.getComposeOptions("config").slice(0, -1);
+        const transport = rolloutTransport(prefix, this.path);
+        const prior = terminal?.prior ?? await capturePostUpdateSnapshot(transport.compose, transport.docker, targets);
+        let exitCode = 0;
+        const compose: ComposeRun = async (command, timeout, override) => {
+            if (!terminal || command[0] !== "up") {
+                return transport.compose(command, timeout, override);
+            }
+            if (!override) {
+                throw new Error("Missing image security override");
+            }
+            const base = await composePrefixWithOverride(prefix, this.path, override, transport.docker);
+            exitCode = await terminal.run([ ...base, ...command ]);
+            return "";
+        };
+        const start = !targets && args.length === 3 && args[1] === "-d" && !args[2].startsWith("-") ? args[2] : undefined;
+        const secure = await protectedCompose(this.name, compose, transport.docker, targets, prior, security, allowPull, start);
         await secure(args, recreateTimeoutMs());
-        return 0;
+        return exitCode;
     }
 
     /** Read-only preview of the commands used by the stack action buttons. */
@@ -1622,7 +1656,7 @@ export class Stack {
         await this.assertStartGuard();
         await this.repairStartNetworks();
         const terminalName = getComposeTerminalName(socket.endpoint, this.name);
-        let exitCode = security.enabled ? await this.guardedUp([ "up", "-d", "--remove-orphans" ]) : await Terminal.exec(this.server, socket, terminalName, "docker", this.getComposeOptions("up", "-d", "--remove-orphans"), this.path);
+        let exitCode = await this.terminalUp(socket, terminalName, [ "-d", "--remove-orphans" ]);
         if (exitCode !== 0) {
             throw new Error("Failed to start, please check the terminal output for more information.");
         }
@@ -1875,12 +1909,9 @@ export class Stack {
         }
         const terminalName = getComposeTerminalName(socket.endpoint, this.name);
         const exec = async (command: string, ...args: string[]) => {
-            if (command === "up" && security.enabled) {
-                const services = args.includes("--no-deps") ? (action === "start" ? [ serviceName ] : targets) : undefined;
-                await this.guardedUp([ command, ...args ], services);
-                return;
-            }
-            const exitCode = await Terminal.exec(this.server, socket, terminalName, "docker", this.getComposeOptions(command, ...args), this.path);
+            const services = args.includes("--no-deps") ? (action === "start" ? [ serviceName ] : targets) : undefined;
+            const exitCode = command === "up" ? await this.terminalUp(socket, terminalName, args, { targets: services })
+                : await Terminal.exec(this.server, socket, terminalName, "docker", this.getComposeOptions(command, ...args), this.path);
             if (exitCode !== 0) {
                 throw new Error(`Failed to ${action} service ${serviceName}; check the terminal for details.`);
             }
@@ -1908,11 +1939,10 @@ export class Stack {
                 await exec("pull", serviceName);
                 await resolvePostUpdateTargets(postUpdate, transport.docker);
                 await this.retainUpdateImages(postUpdate);
-                if (security.enabled) {
-                    const secure = await protectedCompose(this.name, transport.compose, transport.docker, targets, postUpdate);
-                    await secure(targetedComposeRecreateArgsForTargets(targets), recreateTimeoutMs());
-                } else {
-                    await exec(...targetedComposeRecreateArgsForTargets(targets));
+                const code = await this.terminalUp(socket, terminalName, targetedComposeRecreateArgsForTargets(targets).slice(1), { targets,
+                    prior: postUpdate });
+                if (code !== 0) {
+                    throw new Error("Failed to recreate service after pull");
                 }
                 await this.writeMeta({ lastUpdated: new Date().toISOString(),
                     lastStartedAt: new Date().toISOString() });
@@ -1931,7 +1961,7 @@ export class Stack {
     async recreate(socket: DockgeSocket) : Promise<number> {
         await this.assertStartGuard();
         const terminalName = getComposeTerminalName(socket.endpoint, this.name);
-        const exitCode = security.enabled ? await this.guardedUp([ "up", "-d", "--force-recreate", "--remove-orphans" ]) : await Terminal.exec(this.server, socket, terminalName, "docker", this.getComposeOptions("up", "-d", "--force-recreate", "--remove-orphans"), this.path);
+        const exitCode = await this.terminalUp(socket, terminalName, [ "-d", "--force-recreate", "--remove-orphans" ]);
         if (exitCode !== 0) {
             throw new Error("Failed to recreate, please check the terminal output for more information.");
         }
@@ -2132,15 +2162,10 @@ export class Stack {
                     }
                     started = true;
                 },
-                execute: async ([ command, ...args ]) => {
-                    if (command === "up" && security.enabled) {
-                        const runner = transport();
-                        const secure = await protectedCompose(this.name, runner.compose, runner.docker, undefined, snapshots);
-                        await secure([ command, ...args ], recreateTimeoutMs());
-                        return;
-                    }
-                    const result = await Terminal.exec(this.server, socket, terminal, "docker",
-                        this.getComposeOptions(command, ...args), this.path);
+                execute: async ([ command, ...args ], targets) => {
+                    const result = command === "up" ? await this.terminalUp(socket, terminal, args, { prior: snapshots,
+                        targets })
+                        : await Terminal.exec(this.server, socket, terminal, "docker", this.getComposeOptions(command, ...args), this.path);
                     if (result !== 0) {
                         throw new ValidationError("gitBuild.failed");
                     }
@@ -2181,12 +2206,7 @@ export class Stack {
             await resolvePostUpdateTargets(postUpdate, transport.docker);
             await this.retainUpdateImages(postUpdate);
 
-            if (security.enabled) {
-                const secure = await protectedCompose(this.name, transport.compose, transport.docker, undefined, postUpdate);
-                await secure([ "up", "-d", "--force-recreate", "--remove-orphans" ], recreateTimeoutMs());
-            } else {
-                exitCode = await Terminal.exec(this.server, socket, terminalName, "docker", this.getComposeOptions("up", "-d", "--force-recreate", "--remove-orphans"), this.path);
-            }
+            exitCode = await this.terminalUp(socket, terminalName, [ "-d", "--force-recreate", "--remove-orphans" ], { prior: postUpdate });
             if (exitCode !== 0) {
                 throw new Error("Failed to recreate, please check the terminal output for more information.");
             }
@@ -2236,7 +2256,8 @@ export class Stack {
             const postUpdate = await capturePostUpdateSnapshot(compose, transport.docker, names);
             await compose([ "pull", ...names ], 600_000);
             await resolvePostUpdateTargets(postUpdate, transport.docker);
-            checked = await protectedCompose(this.name, transport.compose, transport.docker, names, postUpdate);
+            const guarded = await protectedCompose(this.name, transport.compose, transport.docker, names, postUpdate);
+            checked = guarded;
             await this.retainUpdateImages(postUpdate);
             if (authorize) {
                 await authorize([ ...names, ...plan.managedServices ], plan.managedServices);
@@ -2246,7 +2267,7 @@ export class Stack {
                     await authorize([ ...names, ...plan.managedServices ], plan.managedServices);
                 }
                 return true;
-            });
+            }, guarded.reviewed);
             const remaining = names.filter(name => !plan.services.includes(name) && !plan.managedServices.includes(name));
             if (remaining.length) {
                 await compose([ "up", "-d", "--force-recreate", "--no-deps", ...remaining ], recreateTimeoutMs());
@@ -2282,13 +2303,7 @@ export class Stack {
                 throw new Error("Failed to build, please check the terminal output for more information.");
             }
 
-            if (security.enabled) {
-                const transport = rolloutTransport(this.getComposeOptions("config").slice(0, -1), this.path);
-                const secure = await protectedCompose(this.name, transport.compose, transport.docker);
-                await secure([ "up", "-d", "--remove-orphans" ], recreateTimeoutMs());
-            } else {
-                exitCode = await Terminal.exec(this.server, socket, terminalName, "docker", this.getComposeOptions("up", "-d", "--remove-orphans"), this.path);
-            }
+            exitCode = await this.terminalUp(socket, terminalName, [ "-d", "--remove-orphans" ], { allowPull: false });
             if (exitCode !== 0) {
                 throw new Error("Build succeeded but recreate failed, please check the terminal output for more information.");
             }

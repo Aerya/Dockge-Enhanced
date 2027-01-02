@@ -2676,7 +2676,11 @@ export class ImageWatcher {
             protectPendingPull(key, withExplicitTag(status.image), pulled.imageId, this.dataDir);
             await resolveServiceImageTargets(verificationTargets, runDocker);
             await resolvePostUpdateTargets(postUpdate, runDocker);
-            checkedCompose = await protectedCompose(status.stack, baseCompose, runDocker, rolloutTargets, postUpdate);
+            const guarded = await protectedCompose(status.stack, baseCompose, runDocker, rolloutTargets, postUpdate).catch(() => {
+                console.info("[ImageWatcher] Update deferred by image security check");
+                throw new UpdateWorkflowDeferredError();
+            });
+            checkedCompose = guarded;
             // Recheck immediately before up: a service may have stopped during pull.
             const stillRunning = await docker(runningCommand.args, { cwd: runningCommand.cwd,
                 timeout: 15_000 });
@@ -2694,7 +2698,7 @@ export class ImageWatcher {
             await this.retainPostUpdateImages(postUpdate.filter(snapshot => snapshot.targetImageId !== snapshot.oldImageId), { ...watched,
                 name: status.stack });
             if (rollout) {
-                retirementDeferred = (await rollout.execute(() => !ignored())).pending.length > 0;
+                retirementDeferred = (await rollout.execute(() => !ignored(), guarded.reviewed)).pending.length > 0;
             }
             if (ordinaryTargets.length) {
                 if (ignored()) {

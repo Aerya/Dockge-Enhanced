@@ -7,6 +7,7 @@ import { inventory, changes, findings, inspectImage, type ImageScan } from "./st
 import { parsePolicy, evaluate } from "./policy";
 import { FalcoSensor, parseEvent, unsupported } from "./falco";
 import { SecurityManager, runningImages } from "./manager";
+import { RELAY_IMAGE } from "../../common/rollout-relay";
 import { UpdateWorkflowDeferredError } from "../update-workflow";
 import { approveWorkflow, protectedCompose } from "./gate";
 import { TRIVY, REGCTL, MALCONTENT, FALCO, temporaryTool } from "./tools";
@@ -57,6 +58,27 @@ test("Regctl detects a changed launcher even when its command and extension stay
     assert(!JSON.stringify(launcher(a)).includes("hidden_secret"));
     assert(changes(launcher(a), launcher(b)).review);
     assert(!changes(launcher(a), launcher(a)).review);
+});
+
+test("Regctl reviews executable changes, mode switches, account changes and bounds PATH expansion", () => {
+    const f = (digest:string, mode:string, path:string) => inventory({}, "DOCKGE_LAYER\n+ " + mode + " 0/0 4 " + path + "    " + digest);
+    assert(changes(f(a, "-rwxr-xr-x", "usr/bin/app"), f(b, "-rwxr-xr-x", "usr/bin/app")).review);
+    assert(changes(f(a, "-rw-r--r--", "opt/module.js"), f(a, "-rwxr-xr-x", "opt/module.js")).review);
+    assert(changes(f(a, "-rw-r--r--", "etc/passwd"), f(b, "-rw-r--r--", "etc/passwd")).review);
+    assert(changes(inventory({ User: "first" }, ""), inventory({ User: "second" }, "")).review);
+    assert.throws(() => inventory({ Env: [ "PATH=" + ":".repeat(100_000) ] }, ""));
+});
+
+test("Regctl detects a changed launcher symlink, PATH search order and zero-padded root UID", () => {
+    const link = (target: string) => inventory({ Cmd: [ "/bin/start" ] },
+        "DOCKGE_LAYER\n+ -rwxrwxrwx 0/0 0 bin/start\nDOCKGE_LINK lrwxrwxrwx root/root 0 2027-01-02 14:00 bin/start -> " + target);
+    assert(changes(link("a"), link("b")).review);
+    assert.deepEqual(link("a").files, inventory({}, "DOCKGE_LAYER\n+ -rwxrwxrwx 0/0 0 bin/start\nDOCKGE_LINK lrwxrwxrwx 0/0 0 2027-01-02 14:00:17 bin/start -> a").files);
+    assert(!changes(link("a"), link("a")).review);
+    const path = (value:string) => inventory({ Cmd: [ "app" ],
+        Env: [ "PATH=" + value ] }, "");
+    assert(changes(path("/a:/b"), path("/b:/a")).review);
+    assert(inventory({ User: "00:100" }, "").root);
 });
 
 test("Malcontent ignores matched content, deduplicates aliases and preserves new file hashes", () => {
@@ -136,7 +158,9 @@ test("Incomplete checks, overlapping requests and invalid files never grant perm
     assert.throws(() => manager.decide("trust", manager.status().history[0].key));
     assert(!JSON.stringify(manager.status()).includes("hidden_secret"));
     await writeFile(join(root, "policy.json"), "{}");
-    assert.throws(() => new SecurityManager(root).enabled);
+    const damaged = new SecurityManager(root);
+    assert.throws(() => damaged.enabled);
+    await assert.rejects(approveWorkflow("demo", { services: {} }, new Map(), [], damaged), UpdateWorkflowDeferredError);
 });
 
 test("Workflow and regular Compose updates stop before up, pin reviewed IDs and clean overrides", async t => {
@@ -147,6 +171,9 @@ test("Workflow and regular Compose updates stop before up, pin reviewed IDs and 
     const model = { name: item.stack,
         services: { app: { image: item.image } } };
     const compose = async (args:string[], timeout:number, override?:string) => {
+        if (args[0] === "ps") {
+            return "";
+        }
         if (args[0] === "config") {
             return JSON.stringify(model);
         }
@@ -165,13 +192,99 @@ test("Workflow and regular Compose updates stop before up, pin reviewed IDs and 
     assert.equal(up, 0);
     manager.decide("trust", manager.status().history[0].key);
     const checked = await prepare();
-    await checked([ "up", "-d" ], 100);
+    assert.equal(checked.reviewed?.get("app"), b);
+    await assert.rejects(checked([ "up", "-d" ], 100));
+    await assert.rejects(checked([ "up", "-d", "--no-deps", "other" ], 100));
+    await assert.rejects(checked([ "up", "-d", "app" ], 100));
+    await assert.rejects(checked([ "up", "-d", "--no-deps", "--scale", "other=2", "app" ], 100));
+    await checked([ "up", "-d", "--no-deps", "--scale", "app=2", "app" ], 100);
     assert.equal(up, 1);
     await assert.rejects(readFile(path));
     model.services.app.image = "changed";
-    await assert.rejects(checked([ "up" ], 100));
+    await assert.rejects(checked([ "up", "--no-deps", "app" ], 100), /Compose changed/);
     await assert.rejects(protectedCompose(item.stack, compose, async () => "bad", [ "app" ], [], manager));
     assert.equal(up, 1);
+});
+
+test("an exception can target a rule beyond the first 80 files", async t => {
+    const m = new SecurityManager(await dir(t), async id => ({ ...scan(id),
+        findings: Array.from({ length: 81 }, (_, i) => ({ ...signal,
+            rule: "rule" + i })) }));
+    m.configure(settings);
+    await assert.rejects(m.authorize([ item ]));
+    const entry = m.status().history[0];
+    assert.deepEqual(entry.result?.moreRules, [ "rule80" ]);
+    m.decide("except", entry.key, "rule80");
+    assert.deepEqual(m.status().scopes[0].rules, [ "rule80" ]);
+});
+
+test("a stopped service supplies the comparison and the Compose project supplies the scope", async t => {
+    const m = new SecurityManager(await dir(t), async id => scan(id));
+    m.configure(settings);
+    const compose = async (args:string[]) => args[0] === "ps" ? "f".repeat(64) : JSON.stringify({ name: "production",
+        services: { app: { image: item.image } } });
+    const docker = async (args:string[]) => args[0] === "container" ? a : b;
+    await assert.rejects(protectedCompose("directory", compose, docker, undefined, [], m));
+    const entry = m.status().history[0];
+    assert.equal(entry.stack, "production");
+    assert.equal(entry.result?.reference, a);
+});
+
+test("a single service start checks only its resolved dependencies", async t => {
+    const m = new SecurityManager(await dir(t), async id => scan(id));
+    m.configure(settings);
+    const compose = async (args:string[], timeout:number, override?:string) => {
+        if (args[0] === "ps") {
+            return "";
+        }
+        if (args[0] === "config") {
+            return JSON.stringify({ services: {
+                app: { image: "app",
+                    depends_on: { db: { condition: "service_started" } } },
+                db: { image: "db" },
+                other: { image: "other" },
+            } });
+        }
+        assert.deepEqual(Object.keys(JSON.parse(await readFile(override!, "utf8")).services), [ "app", "db" ]);
+        return "";
+    };
+    const up = await protectedCompose("demo", compose, async args => args.at(-1) === "other" ? b : a, undefined, [], m, true, "app");
+    await up([ "up", "-d", "app" ], 100);
+    await assert.rejects(up([ "up", "-d" ], 100));
+    assert.deepEqual(m.status().history.map(r => r.image), [ "db", "app" ]);
+});
+
+test("Compose keeps an already immutable managed relay reference intact", async t => {
+    const m = new SecurityManager(await dir(t), async id => scan(id));
+    m.configure(settings);
+    const compose = async (args: string[], timeout: number, override?: string) => {
+        if (args[0] === "ps") {
+            return "";
+        }
+        if (args[0] === "config") {
+            return JSON.stringify({ services: { relay: { image: RELAY_IMAGE } } });
+        }
+        assert.equal(JSON.parse(await readFile(override!, "utf8")).services.relay.image, RELAY_IMAGE);
+        return "";
+    };
+    const up = await protectedCompose("demo", compose, async () => a, undefined, [], m);
+    await up([ "up", "-d" ], 100);
+});
+
+test("Falco can recover from Docker being unavailable during startup", async t => {
+    let ready = false;
+    const sensor = new FalcoSensor(await dir(t), async () => {
+        if (!ready) {
+            throw new Error("offline");
+        }
+        return JSON.stringify({ OSType: "linux",
+            OperatingSystem: "Debian",
+            Architecture: "amd64",
+            KernelVersion: "6.12" });
+    });
+    assert.equal(await sensor.probe(), "unavailable");
+    ready = true;
+    assert.equal(await sensor.probe(), "");
 });
 
 test("Falco rejects Synology, old kernels, rootless and missing BTF before privileged create", async t => {

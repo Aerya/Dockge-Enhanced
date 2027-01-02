@@ -31,8 +31,13 @@ export function evaluate(scan: ImageScan, reference: ImageScan | undefined, exce
         ignored: exceptions.includes(f.rule),
         known: known.has(JSON.stringify(f)) }));
     const review = Boolean(diff?.review || findings.some(f => !f.ignored && !f.known));
+    findings.sort((a, b) => Number(a.ignored || a.known) - Number(b.ignored || b.known));
+    const visible = findings.slice(0, 80);
+    const shown = new Set(visible.filter(f => !f.ignored && !f.known).map(f => f.rule));
+    const moreRules = [ ...new Set(findings.slice(80).filter(f => !f.ignored && !f.known && !shown.has(f.rule)).map(f => f.rule)) ];
     return { platform: scan.platform,
-        findings: findings.sort((a, b) => Number(a.ignored || a.known) - Number(b.ignored || b.known)).slice(0, 80),
+        findings: visible,
+        moreRules,
         total: findings.length,
         diff,
         review,

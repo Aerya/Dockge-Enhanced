@@ -102,7 +102,7 @@ export class WatcherRouter extends Router {
         router.post("/security/:action", async (req, res) => {
             const action = req.params.action;
             if (!req.is("application/json") || req.body?.confirmed !== true ||
-                ![ "scan", "settings", "trust", "except", "reset", "falco" ].includes(action)) {
+                ![ "scan", "settings", "trust", "except", "reset", "falco", "probe" ].includes(action)) {
                 res.status(400).json({ ok: false });
                 return;
             }
@@ -116,6 +116,8 @@ export class WatcherRouter extends Router {
                     await security.run(key);
                 } else if (action === "settings") {
                     security.configure(policy);
+                } else if (action === "probe") {
+                    await falco.probe();
                 } else if (action === "falco") {
                     if (typeof enabled !== "boolean" || enabled && await getAuthMode() === "disabled") {
                         throw new Error("Authentication required");
@@ -564,8 +566,14 @@ export class WatcherRouter extends Router {
         });
 
         router.post("/trivy/run", async (req: Request, res: Response) => {
-            const { image } = req.body;
-            TrivyScanner.getInstance().runScan(image).catch(console.error);
+            const { image, stack, imageId } = req.body ?? {};
+            if ((image !== undefined && (typeof image !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9_./:@-]{0,511}$/.test(image))) ||
+                (stack !== undefined && (!image || typeof stack !== "string" || !stack || stack.length > 512)) ||
+                (imageId !== undefined && (!stack || typeof imageId !== "string" || !/^sha256:[a-f0-9]{64}$/.test(imageId)))) {
+                res.status(400).json({ ok: false });
+                return;
+            }
+            TrivyScanner.getInstance().runScan(image, stack, imageId).catch(() => console.warn("[TrivyScanner] Scan failed"));
             auditWatcherAction(req, "trivy.scan.run", "image", image || "all").catch(() => {});
             res.json({ ok: true,
                 message: "Scan lancé" });

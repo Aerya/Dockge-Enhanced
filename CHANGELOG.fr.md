@@ -9,7 +9,7 @@
   🇷🇺 <a href="https://github.com/Aerya/Dockge-Enhanced/blob/main/CHANGELOG.ru.md">Русский</a>
 </p>
 
-**2027-01-02 - Sécurité Docker** - Malcontent recherche du code suspect dans les couches des images. Regctl compare le démarrage, les scripts et les exécutables. Trivy conserve ses exceptions de CVE. Falco s’active séparément sur les hôtes Linux compatibles hors Synology DSM. Les validations et les exceptions de règles sont propres à chaque couple stack et image. Dockge utilise l’identifiant contrôlé sans modifier les tags du fichier Compose.
+**2027-01-02 - Sécurité Docker** - Malcontent recherche du code suspect dans les couches des images. Regctl compare la configuration de démarrage, les scripts et les exécutables. Trivy conserve ses exceptions de CVE. Falco s’active séparément sur les hôtes Linux compatibles hors Synology DSM. Les validations et les exceptions de règles sont propres à chaque couple stack et image. Dockge utilise l’identifiant contrôlé sans modifier les tags du fichier Compose.
 
 **2027-01-02 - Terminal sur écran tactile** - Touchez la console ou le terminal d’un conteneur pour saisir du texte au clavier virtuel. Faites glisser le doigt pour parcourir l’historique. La largeur du terminal s’adapte à l’écran et les journaux restent en lecture seule.
 

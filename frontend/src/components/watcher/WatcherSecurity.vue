@@ -21,7 +21,10 @@
                         </button>
                     </div>
                     <p class="form-text">{{ msg('probeInfo') }}</p>
-                    <p v-if="state.reason" class="alert alert-warning">{{ msg(state.reason) }}</p>
+                    <p v-if="state.reason" class="alert alert-warning">
+                        {{ msg(state.reason) }}
+                        <button v-if="['unavailable', 'btf'].includes(state.reason)" class="btn btn-sm btn-normal" :disabled="busy" @click="act('probe',{})">{{ msg('refresh') }}</button>
+                    </p>
                     <p v-else-if="!data.authenticated" class="alert alert-warning">{{ msg('auth') }}</p>
                     <p v-else-if="state.state==='error'" class="alert alert-warning">{{ msg('probeFailed') }}</p>
                     <p v-if="!state.events.length" class="empty">{{ msg('noEvents') }}</p>
@@ -104,7 +107,7 @@
                         <div class="event-body">
                             <code>{{ entry.id }}</code>
                             <template v-if="entry.result">
-                                <p class="form-text">{{ entry.result.platform }} · {{ entry.result.fileCount }} {{ msg('tracked') }}</p>
+                                <p class="form-text">{{ entry.result.platform }} · {{ msg('tracked') }} ({{ entry.result.fileCount }})</p>
                                 <template v-if="panel==='integrity'">
                                     <template v-if="entry.result.diff">
                                         <p>{{ msg('baseline') }} <code>{{ entry.result.reference }}</code></p>
@@ -124,6 +127,10 @@
                                         <code>{{ f.path }}</code> {{ f.rule }}
                                         <small v-if="f.ignored || f.known">{{ msg(f.ignored?'ignored':'known') }}</small>
                                         <button v-else class="btn btn-sm btn-normal" :disabled="busy || !!data.active" @click="decision('except',entry,f.rule)">{{ msg('except') }}</button>
+                                    </div>
+                                    <div v-for="rule in entry.result.moreRules" :key="rule" class="finding">
+                                        <span>{{ msg('rule') }}</span><code>{{ rule }}</code>
+                                        <button class="btn btn-sm btn-normal" :disabled="busy || !!data.active" @click="decision('except',entry,rule)">{{ msg('except') }}</button>
                                     </div>
                                 </template>
                                 <div class="controls mt-3">
@@ -205,7 +212,9 @@ async function load(refresh = false, sync = false) {
         }
         error.value = false;
     } catch {
-        error.value = true;
+        if (seq === request) {
+            error.value = true;
+        }
     }
 }
 async function act(action:string, body:Record<string, unknown>) {
@@ -216,7 +225,9 @@ async function act(action:string, body:Record<string, unknown>) {
     try {
         const res = await watcherApi("POST", "/security/" + action, { ...body,
             confirmed: true });
-        emit("toast", msg(res.ok ? (action === "scan" ? "started" : "saved") : "failure"), res.ok);
+        if (!res.ok || action !== "probe") {
+            emit("toast", msg(res.ok ? (action === "scan" ? "started" : "saved") : "failure"), res.ok);
+        }
     } catch {
         emit("toast", msg("failure"), false);
     } finally {
@@ -241,8 +252,9 @@ function decision(action:string, entry:{ key: string;
 }
 onMounted(() => {
     void load(true);
+    let tick = 0;
     timer = setInterval(() => {
-        if (!busy.value && (panel.value === "falco" || data.value?.active)) {
+        if (!busy.value && !document.hidden && (panel.value === "falco" || data.value?.active || ++tick % 5 === 0)) {
             void load();
         }
     }, 4000);

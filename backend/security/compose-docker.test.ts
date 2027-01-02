@@ -8,13 +8,16 @@ import test from "node:test";
 import { rolloutTransport } from "../service-rollout";
 import { capturePostUpdateSnapshot } from "../post-update-snapshot";
 import { docker } from "./tools";
-import { SecurityManager } from "./manager";
+import { SecurityManager, security } from "./manager";
+import { Stack } from "../stack";
+import { Terminal } from "../terminal";
+import type { DockgeSocket } from "../util-server";
 import { protectedCompose } from "./gate";
 
 test("real scanners hold a local change and Compose runs only the reviewed ID after a tag moves", {
     skip: process.env.DOCKGE_SECURITY_DOCKER_TEST !== "1",
     timeout: 600_000,
-}, async () => {
+}, async t => {
     const root = await mkdtemp(join(tmpdir(), "dockge-integrity-"));
     const project = "dockge-test-" + randomUUID();
     const image = project + ":target";
@@ -55,9 +58,33 @@ test("real scanners hold a local change and Compose runs only the reviewed ID af
         assert(entry.result.diff.files.some(f => f.path === "/bin/check.sh"));
         assert.equal(await current(), old);
         manager.decide("trust", entry.key);
-        const approved = await check();
-        await docker([ "tag", old, image ]);
-        await approved([ "up", "-d", "--force-recreate" ], 30_000);
+        // Exercise the interactive deploy path. Keep the fixture policy out of
+        // the production data directory and run the actual composed CLI args.
+        const stack = Object.create(Stack.prototype) as Stack;
+        Object.defineProperties(stack, { name: { value: project },
+            path: { value: root },
+            server: { value: {} },
+            assertStartGuard: { value: async () => {} },
+            writeMeta: { value: async () => {} },
+            getComposeOptions: { value: (...args: string[]) => [ "compose", "-p", project, ...args ] } });
+        t.mock.getter(security, "enabled", () => true);
+        t.mock.method(security, "authorize", async (candidates: Parameters<SecurityManager["authorize"]>[0]) => {
+            await manager.authorize(candidates);
+            await docker([ "tag", old, image ]);
+        });
+        t.mock.method(Terminal, "exec", async (...parameters: Parameters<typeof Terminal.exec>) => {
+            const args = parameters[4] as string[];
+            assert(args.includes("--no-build") && args.includes("never") && args.includes("-f"));
+            await docker(args, 30_000);
+            parameters[6]?.("progress");
+            return 0;
+        });
+        const chunks: string[] = [];
+        await stack.deploy({ endpoint: "" } as DockgeSocket, {
+            phase: async () => {},
+            output: chunk => chunks.push(chunk),
+        });
+        assert.deepEqual(chunks, [ "progress" ]);
         assert.equal(await current(), next);
         assert.equal(await id(image), old);
     } finally {

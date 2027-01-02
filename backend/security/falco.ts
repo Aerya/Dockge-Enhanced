@@ -187,7 +187,7 @@ export class FalcoSensor {
             // Check the daemon host, even if Dockge itself sees a different /sys.
             const check = await this.command([ "run", "--rm", "--network", "none", "--read-only", "--user", "65534:65534", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                 "--mount", "type=bind,src=/etc,dst=/host/etc,readonly", FALCO, "sh", "-c",
-                "if test -e /host/etc/synoinfo.conf; then echo synology; elif ! test -r /sys/kernel/btf/vmlinux; then echo btf; else echo ok; fi" ], 300_000);
+                "if test -e /host/etc/synoinfo.conf || test -L /host/etc/synoinfo.conf; then echo synology; elif ! test -r /sys/kernel/btf/vmlinux; then echo btf; else echo ok; fi" ], 300_000);
             if (check.trim() !== "ok") {
                 this.reason = check.trim() === "synology" ? "synology" : "btf";
                 this.state = "off";

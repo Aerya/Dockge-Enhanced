@@ -89,6 +89,7 @@ export interface UpdateHistoryEntry {
 
 export interface TrivyScanResult {
     image: string;
+    imageId?: string;
     stack: string;
     maxSeverity: string;
     counts: Record<string, number>;
@@ -107,6 +108,7 @@ export interface TrivyVuln {
 
 export interface TrivyFullResult {
     image: string;
+    imageId?: string;
     stack: string;
     vulns: TrivyVuln[];
     error?: string;

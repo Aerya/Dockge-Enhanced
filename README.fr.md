@@ -67,7 +67,7 @@ Cliquez sur un mois pour consulter ses nouveautés.
 <details open>
 <summary><strong>🆕 Janvier 2027</strong></summary>
 
-**Sécurité Docker** - Malcontent recherche du code suspect dans les couches des images. Regctl compare le démarrage, les scripts et les exécutables. Trivy conserve ses exceptions de CVE. Falco s’active séparément sur les hôtes Linux compatibles hors Synology DSM.
+**Sécurité Docker** - Malcontent recherche du code suspect dans les couches des images. Regctl compare la configuration de démarrage, les scripts et les exécutables. Trivy conserve ses exceptions de CVE. Falco s’active séparément sur les hôtes Linux compatibles hors Synology DSM.
 
 **Terminal sur écran tactile** - Touchez la console ou le terminal d’un conteneur pour saisir du texte au clavier virtuel. Faites glisser le doigt pour parcourir l’historique. La largeur du terminal s’adapte à l’écran et les journaux restent en lecture seule.
 
@@ -878,8 +878,8 @@ La navigation des stacks, l'espace Logs/Compose, les indicateurs de ressources, 
 - Création non interactive du premier administrateur depuis un fichier secret
 - Protection de la connexion par Cloudflare Turnstile
 - Trivy analyse les vulnérabilités avec exceptions de CVE. Les intervalles de 3 et 7 jours sont conservés après redémarrage.
-- Analyse manuelle ou planifiée des images locales avec Malcontent et Regctl. Le contrôle facultatif avant démarrage ou mise à jour Compose suspend l’opération en cas de nouvelle alerte élevée ou critique, de changement sensible ou d’analyse incomplète. Vérifiez les deux rapports, validez l’empreinte pour cette stack et relancez. Construisez explicitement les images locales manquantes. Prévoyez de l’espace disque temporaire.
-- Falco surveille les conteneurs via eBPF sous Linux compatible (5.8+, amd64/arm64, BTF, moteur Docker exécuté en root, authentification obligatoire, hors Synology DSM). Le capteur persistant alerte sans bloquer. Le capteur, la planification, le contrôle avant mise à jour et les alertes Discord/Apprise sont désactivés par défaut.
+- Malcontent et Regctl analysent à la demande ou à intervalles réguliers les images des conteneurs en cours d’exécution (16 Gio maximum par image). Le contrôle facultatif avant démarrage, recréation ou mise à jour Compose suspend l’opération en cas de nouvelle alerte élevée ou critique, de changement sensible ou d’analyse incomplète. Vérifiez les deux rapports, validez l’empreinte pour cette stack et relancez. Construisez explicitement les images locales manquantes. Prévoyez de l’espace disque temporaire.
+- Falco surveille les conteneurs via eBPF sous Linux compatible (5.8+, amd64/arm64, BTF, moteur Docker exécuté en root, authentification obligatoire, hors Synology DSM). Le capteur persistant alerte sans bloquer. Le capteur, les analyses planifiées, le contrôle avant mise à jour et les alertes Discord/Apprise sont désactivés par défaut.
 - Validation centralisée des noms de stacks contre les traversées de chemin
 - Sidecar d’auto-mise à jour restreint avec plan de mise à jour signé
 - Transfert chiffré des identifiants de registres privés

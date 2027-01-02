@@ -75,6 +75,10 @@ function fixture() {
             return JSON.stringify(args.slice(1).map(id => [ old, proxy, ...state.created ].find(item => item.Id === id)));
         }
         if (args[0] === "image") {
+            if (args.includes("{{json .}}")) {
+                return JSON.stringify({ Id: proxy.Image,
+                    RepoDigests: [ "traefik@" + proxy.Image ] });
+            }
             return target;
         }
         if (args[0] === "exec") {
@@ -96,6 +100,7 @@ function fixture() {
         attempts: 2,
         stateDir });
     return { model,
+        proxy,
         old,
         state,
         calls,
@@ -179,6 +184,21 @@ test("revoked permission during readiness preserves old replicas", async () => {
     }));
     assert.equal(f.calls.some(args => args[0] === "stop"), false);
 });
+test("a guarded rollout verifies the same ID as Compose without resolving the tag again", async () => {
+    const f = fixture();
+    const plan = await f.prepare();
+    await plan!.execute(undefined, new Map([[ "app", target ]]));
+    assert(!f.calls.some(args => args[0] === "image" && args.includes("fixture/app:latest")));
+});
+
+test("a proxy pinned by Dockge must still have a Traefik repository in Docker", async () => {
+    const f = fixture();
+    f.proxy.Config.Image = f.proxy.Image = "sha256:" + "d".repeat(64);
+    f.proxy.Config.Labels["io.dockge.security.source"] = "traefik:v3";
+    assert.ok(await f.prepare());
+    assert(f.calls.some(args => args[0] === "image" && args.includes(f.proxy.Image)));
+});
+
 test("no live proxy, unhealthy old container, or leftover replicas fail before up", async () => {
     for (const kind of [ "proxy", "health", "leftover" ]) {
         const f = fixture();

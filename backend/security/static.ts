@@ -14,6 +14,7 @@ export interface Inventory {
     files: Record<string, string>;
     root: boolean;
     launchers: string[];
+    permissions: Record<string, string>;
 }
 export interface ImageScan extends Inventory {
     id: string;
@@ -31,11 +32,19 @@ const cleaned = (s: string) => s.replace(/[\x00-\x1f\x7f-\x9f\u202a-\u202e\u2066
 // attacker-selected filenames onto the host. A whiteout hides only lower layers.
 export function inventory(config: Record<string, unknown>, report: string): Inventory {
     const files = new Map<string, string>();
+    const permissions = new Map<string, string>();
     const workingDir = typeof config.WorkingDir === "string" ? config.WorkingDir : "/";
     const searchPath = Array.isArray(config.Env) && config.Env.find(v => typeof v === "string" && v.startsWith("PATH="));
-    const search = (searchPath || "PATH=/usr/local/bin:/usr/bin:/bin").slice(5).split(":");
-    const tracked = new Set<string>();
-    for (const arg of [ config.Entrypoint, config.Cmd ].flatMap(v => Array.isArray(v) ? v : [])) {
+    if (workingDir.length > 4096 || searchPath && searchPath.length > 16_384) {
+        throw new Error("Oversized startup path");
+    }
+    const search = (searchPath || "PATH=/usr/local/bin:/usr/bin:/bin").slice(5).split(":", 257);
+    const args = [ config.Entrypoint, config.Cmd ].flatMap(v => Array.isArray(v) ? v : []);
+    if (search.length > 256 || args.length > 1024 || search.length * args.length > 8192) {
+        throw new Error("Oversized launcher search");
+    }
+    const tracked = new Set<string>([ "/etc/passwd", "/etc/group" ]);
+    for (const arg of args) {
         if (typeof arg !== "string" || !arg || arg.startsWith("-") || arg.length > 4096) {
             continue;
         }
@@ -50,12 +59,25 @@ export function inventory(config: Record<string, unknown>, report: string): Inve
         }
     }
     for (const layer of report.split(/^DOCKGE_LAYER$/m).slice(1)) {
-        const added = new Map<string, string>();
-        for (const line of layer.split("\n")) {
-            if (!line || line.startsWith("@@")) {
+        const added = new Map<string, { digest: string;
+            mode: string }>();
+        const links = new Map<string, string>();
+        const rows = layer.split("\n");
+        for (const row of rows) {
+            if (!row.startsWith("DOCKGE_LINK ")) {
                 continue;
             }
-            const match = /^\+ (\S+) \d+\/\d+\s+(\d+) (.+?)(?:\s+sha256:([a-f0-9]{64}))?\s*$/.exec(line);
+            const link = /^DOCKGE_LINK \S+\s+\S+\s+\d+\s+\d{4}-\d+-\d+\s+\d+:\d+(?::\d+)?\s+(.+?) -> (.+)$/.exec(row);
+            if (!link || links.has(link[1])) {
+                throw new Error("Ambiguous layer link");
+            }
+            links.set(link[1], hash(JSON.stringify([ row[12], link[2] ])));
+        }
+        for (const line of rows) {
+            if (!line || line.startsWith("@@") || line.startsWith("DOCKGE_LINK ")) {
+                continue;
+            }
+            const match = /^\+ (\S+ \d+\/\d+)\s+(\d+) (.+?)(?:\s+sha256:([a-f0-9]{64}))?\s*$/.exec(line);
             if (!match || (Number(match[2]) > 0 && !match[4])) {
                 throw new Error("Unrecognized layer report");
             }
@@ -71,39 +93,53 @@ export function inventory(config: Record<string, unknown>, report: string): Inve
                 for (const name of files.keys()) {
                     if (opaque ? name.startsWith(prefix) : name === prefix || name.startsWith(prefix + "/")) {
                         files.delete(name);
+                        permissions.delete(name);
                     }
                 }
-            } else if (digest && (mode.includes("x") || script.test(path) || startup.test(path) || tracked.has(path))) {
-                added.set(path, digest);
+            } else if (!digest && links.has(raw)) {
+                added.set(path, { digest: links.get(raw)!,
+                    mode });
+                links.delete(raw);
+                tracked.add(path);
+            } else if (digest && (/[xst]/i.test(mode) || script.test(path) || startup.test(path) || tracked.has(path))) {
+                added.set(path, { digest,
+                    mode });
             } else {
                 added.delete(path);
                 files.delete(path);
+                permissions.delete(path);
             }
         }
-        for (const [ name, digest ] of added) {
-            files.set(name, digest);
+        if (links.size) {
+            throw new Error("Link missing from layer report");
+        }
+        for (const [ name, file ] of added) {
+            files.set(name, file.digest);
+            permissions.set(name, file.mode);
         }
         if (files.size > 100_000) {
             throw new Error("Inventory too large");
         }
     }
     const user = String(config.User ?? "").split(":")[0];
-    return { config: Object.fromEntries(fields.map(key => [ key, hash(JSON.stringify(config[key] ?? null)) ])),
-        files: Object.fromEntries(files),
-        launchers: [ ...files.keys() ].filter(path => tracked.has(path)),
-        root: !user || user === "0" || user === "root" };
+    return { config: { ...Object.fromEntries(fields.map(key => [ key, hash(JSON.stringify(config[key] ?? null)) ])),
+        PATH: hash(search.join(":")) },
+    files: Object.fromEntries(files),
+    launchers: [ ...files.keys() ].filter(path => tracked.has(path)),
+    permissions: Object.fromEntries(permissions),
+    root: !user || /^0+$/.test(user) || user === "root" };
 }
 
 export function changes(before: Inventory, after: Inventory) {
-    const config = fields.filter(key => before.config[key] !== after.config[key]);
+    const config = [ ...fields, "PATH" ].filter(key => before.config[key] !== after.config[key]);
     const names = new Set([ ...Object.keys(before.files), ...Object.keys(after.files) ]);
-    const paths = [ ...names ].filter(key => before.files[key] !== after.files[key]);
+    const paths = [ ...names ].filter(key => before.files[key] !== after.files[key] || before.permissions[key] !== after.permissions[key]);
     const launchers = new Set([ ...before.launchers, ...after.launchers ]);
     const items = paths.map(path => ({ path: cleaned(path),
         action: !after.files[path] ? "removed" : !before.files[path] ? "added" : "modified",
-        sensitive: launchers.has(path) || startup.test(path) || /\.(sh|bash|zsh|pl|ps1)$/i.test(path) }));
+        sensitive: launchers.has(path) || /[xst]/i.test((before.permissions[path] ?? "") + (after.permissions[path] ?? "")) || startup.test(path) || /\.(sh|bash|zsh|pl|ps1)$/i.test(path) }));
     items.sort((a, b) => Number(b.sensitive) - Number(a.sensitive));
-    const review = config.some(key => [ "Entrypoint", "Cmd", "Healthcheck", "WorkingDir" ].includes(key))
+    const review = config.some(key => [ "Entrypoint", "Cmd", "Healthcheck", "WorkingDir", "User", "PATH" ].includes(key))
         || (after.root && !before.root) || items.some(f => f.sensitive);
     return { config,
         rootChanged: after.root && !before.root,
@@ -172,6 +208,7 @@ fi
 echo "$ref" > /tmp/reference
 regctl image inspect "$ref" --platform "$1"`;
 const layers = `set -eu
+set -o pipefail
 cd /tmp
 repo=ocidir:///tmp/i
 empty=$(dd if=/dev/zero bs=1024 count=1 2>/dev/null | regctl blob put "$repo")
@@ -179,6 +216,8 @@ layers=$(regctl manifest get "$(cat /tmp/reference)" --platform "$1" --format '{
 for layer in $layers; do
     echo DOCKGE_LAYER
     regctl blob diff-layer "$repo" "$empty" "$repo" "$layer" --ignore-timestamp
+    # diff-layer omits tar link targets. List metadata only, never extract the layer.
+    tar -tvf "/tmp/i/blobs/sha256/\${layer#sha256:}" | awk '/ -> / {print "DOCKGE_LINK " $0}'
 done`;
 
 export class ScanFailure extends Error {
