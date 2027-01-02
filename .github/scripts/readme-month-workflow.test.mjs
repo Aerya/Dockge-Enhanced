@@ -11,9 +11,15 @@ const checks = job.steps.find(step => step.id === "checks");
 const publish = job.steps.find(step => step.id === "publish");
 const sha = "a".repeat(40);
 
-test("only main can publish after successful checks and previews never publish", () => {
+test("the documented daily UTC schedule and manual preview stay available", () => {
     assert.deepEqual(Object.keys(config.on), ["schedule", "workflow_dispatch"]);
+    assert.deepEqual(config.on.schedule, [{ cron: "17 0 * * *" }]);
     assert.equal(config.on.workflow_dispatch.inputs.preview_next.type, "boolean");
+    assert.equal(config.on.workflow_dispatch.inputs.preview_next.default, false);
+    assert.equal(job.steps.find(step => step.id === "prepare").env.PREVIEW, "${{ inputs.preview_next }}");
+});
+
+test("only main can publish after successful checks and previews never publish", () => {
     assert.equal(job.if, "github.repository == 'Aerya/Dockge-Enhanced' && github.ref == 'refs/heads/main'");
     assert.equal(checks.if, "steps.stage.outputs.created == 'true'");
     assert.equal(publish.if, "steps.checks.outcome == 'success' && inputs.preview_next != true");
